@@ -1,0 +1,3588 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="twilight" data-text-size="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Diverse Universe</title>
+
+  <!-- Standalone App / PWA Metadata (iOS, Android, Windows & Mac) -->
+  <meta name="theme-color" content="#131722" id="meta-theme-color" />
+  <meta name="application-name" content="Diverse Universe" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Diverse Universe" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Calm focus, priorities and an AI coach for ADHD and dyslexic leaders. Works offline." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & COLOUR SCHEME (ADHD + Dyslexia Friendly)
+       100% Self-Contained CSS — Zero External CDNs, Fonts, or Libraries.
+       No pure #000000 or #FFFFFF to prevent visual halation and eye strain.
+       ========================================================================== */
+    :root {
+      --font-main: 'Verdana', 'Segoe UI', 'Trebuchet MS', sans-serif;
+      --font-size-base: 15.5px;
+      --letter-spacing: 0.025em;
+      --word-spacing: 0.06em;
+      --line-height: 1.6;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+    }
+
+    /* Extra-Calm Dyslexia Text & Spacing Mode (Aa+ Toggle) */
+    [data-text-size="large"] {
+      --font-size-base: 18px;
+      --letter-spacing: 0.04em;
+      --word-spacing: 0.12em;
+      --line-height: 1.75;
+    }
+
+    /* Deep Twilight (Default Night Theme) */
+    [data-theme="twilight"] {
+      --bg-base: #131722;
+      --bg-card: #1C2233;
+      --bg-card-elevated: #242C42;
+      --bg-input: #161B29;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #EAE6DF;
+      --text-secondary: #B4BCCF;
+      --text-muted: #9BA3B8;
+
+      --nebula-1: rgba(124, 156, 245, 0.10);
+      --nebula-2: rgba(104, 184, 158, 0.08);
+
+      /* Primary Action: Soft Periwinkle */
+      --accent-primary: #7C9CF5;
+      --accent-primary-soft: rgba(124, 156, 245, 0.16);
+      --accent-primary-border: rgba(124, 156, 245, 0.44);
+      --accent-text: #131722;
+
+      /* Do / Focus: Soft Lavender (#B39DDB) */
+      --do-bg: rgba(179, 157, 219, 0.16);
+      --do-border: rgba(179, 157, 219, 0.45);
+      --do-text: #D1C4E9;
+
+      /* Delegate / Gentle Nudges: Warm Sand (#DFB06E) */
+      --delegate-bg: rgba(223, 176, 110, 0.16);
+      --delegate-border: rgba(223, 176, 110, 0.45);
+      --delegate-text: #EAC896;
+
+      /* Coach / Grounding: Calm Sage (#68B89E) */
+      --coach-bg: rgba(104, 184, 158, 0.16);
+      --coach-border: rgba(104, 184, 158, 0.45);
+      --coach-text: #92D4BE;
+
+      --nav-bg: rgba(19, 23, 34, 0.96);
+      --ring-track: rgba(255, 255, 255, 0.10);
+      --ring-progress: #7C9CF5;
+      --modal-backdrop: rgba(11, 14, 22, 0.84);
+      --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Warm Paper (Light Theme) */
+    [data-theme="paper"] {
+      --bg-base: #F6F1E7;
+      --bg-card: #FCF9F2;
+      --bg-card-elevated: #EFE9DD;
+      --bg-input: #FFFDF8;
+      --border-subtle: #E2DACB;
+      --border-strong: #C9BFAE;
+      --text-primary: #262421;
+      --text-secondary: #4E4A44;
+      --text-muted: #5E5A54;
+
+      --nebula-1: rgba(181, 125, 46, 0.08);
+      --nebula-2: rgba(75, 110, 214, 0.06);
+
+      /* Primary Action: Deepened Periwinkle */
+      --accent-primary: #3F62C8;
+      --accent-primary-soft: rgba(63, 98, 200, 0.12);
+      --accent-primary-border: rgba(63, 98, 200, 0.38);
+      --accent-text: #FCF9F2;
+
+      /* Do / Focus: Deepened Lavender */
+      --do-bg: rgba(116, 86, 160, 0.13);
+      --do-border: rgba(116, 86, 160, 0.42);
+      --do-text: #563C7E;
+
+      /* Delegate / Gentle Nudges: Deepened Amber */
+      --delegate-bg: rgba(173, 118, 40, 0.14);
+      --delegate-border: rgba(173, 118, 40, 0.42);
+      --delegate-text: #7D5215;
+
+      /* Coach / Grounding: Deepened Sage */
+      --coach-bg: rgba(42, 125, 102, 0.14);
+      --coach-border: rgba(42, 125, 102, 0.42);
+      --coach-text: #1B5A49;
+
+      --nav-bg: rgba(246, 241, 231, 0.96);
+      --ring-track: rgba(38, 36, 33, 0.12);
+      --ring-progress: #3F62C8;
+      --modal-backdrop: rgba(38, 36, 33, 0.58);
+      --shadow-soft: 0 8px 24px rgba(38, 36, 33, 0.10);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      font-family: var(--font-main);
+      font-size: var(--font-size-base);
+      line-height: var(--line-height);
+      letter-spacing: var(--letter-spacing);
+      word-spacing: var(--word-spacing);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      letter-spacing: inherit;
+      word-spacing: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Static Calm Cosmic Glow */
+    .cosmic-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 12%, var(--nebula-1) 0%, transparent 50%),
+        radial-gradient(circle at 82% 85%, var(--nebula-2) 0%, transparent 52%);
+    }
+
+    /* Main Centered Container (Great on Mobile & Snapped Side-Window on Work PC) */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: max(14px, env(safe-area-inset-top)) 16px 104px;
+    }
+
+    /* ==========================================================================
+       3. HEADER & TOP CONTROLS
+       ========================================================================== */
+    .app-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-primary);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .header-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      min-height: 40px;
+      min-width: 40px;
+      padding: 0 11px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .coach-pill-btn {
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: transform 0.12s ease;
+    }
+    .coach-pill-btn:active { transform: scale(0.96); }
+
+    .mode-pill-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       4. SHARED COMPONENTS (Cards, Inputs, Pills, Buttons)
+       ========================================================================== */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card-lg {
+      padding: 20px;
+    }
+
+    .card-flagged {
+      border-color: var(--accent-primary-border);
+      background-color: var(--bg-card);
+      box-shadow: inset 3px 0 0 var(--accent-primary);
+    }
+
+    .list-group-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 6px 2px 2px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .emblem-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .input-field {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      min-height: 46px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .input-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Harmonious Role & Status Pills */
+    .pill-do {
+      background-color: var(--do-bg);
+      border: 1px solid var(--do-border);
+      color: var(--do-text);
+    }
+    .pill-delegate {
+      background-color: var(--delegate-bg);
+      border: 1px solid var(--delegate-border);
+      color: var(--delegate-text);
+    }
+    .pill-coach {
+      background-color: var(--coach-bg);
+      border: 1px solid var(--coach-border);
+      color: var(--coach-text);
+    }
+    .pill-primary {
+      background-color: var(--accent-primary-soft);
+      border: 1px solid var(--accent-primary-border);
+      color: var(--accent-primary);
+    }
+    .pill-neutral {
+      background-color: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: var(--accent-text);
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      min-height: 46px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      transition: opacity 0.2s ease, transform 0.12s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background-color: var(--bg-card-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      min-height: 44px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      transition: background-color 0.2s ease, transform 0.12s ease;
+    }
+    .btn-secondary:active { transform: scale(0.98); }
+
+    .chip-btn {
+      min-height: 42px;
+      padding: 0 13px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease;
+    }
+    .chip-btn:active { transform: scale(0.97); }
+
+    .chip-sm {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    .stack-lg { display: flex; flex-direction: column; gap: 18px; }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .divider-top {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .banner {
+      padding: 14px 16px;
+      border-radius: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       5. TAB PANELS & BOTTOM NAVIGATION
+       ========================================================================== */
+    .tab-panel { display: none; }
+    .tab-panel.active {
+      display: block;
+      animation: gentleFade 0.18s ease-out;
+    }
+
+    @keyframes gentleFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background-color: var(--nav-bg);
+      border-top: 1px solid var(--border-subtle);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding-bottom: env(safe-area-inset-bottom, 6px);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .bottom-nav-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 4px 6px;
+    }
+
+    .nav-btn {
+      color: var(--text-muted);
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       6. SPECIFIC SECTIONS (Checkboxes, Timer Ring, Empty States)
+       ========================================================================== */
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .check-btn {
+      min-width: 40px;
+      min-height: 40px;
+      margin: -4px 0 0 -4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .check-box.checked {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: var(--accent-text);
+    }
+
+    .item-text {
+      flex: 1;
+      padding-top: 4px;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .item-text.done {
+      opacity: 0.56;
+      text-decoration: line-through;
+    }
+
+    .del-btn {
+      min-width: 40px;
+      min-height: 40px;
+      margin: -4px -6px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Timer Ring */
+    .timer-ring-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 4px auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .timer-ring-track { stroke: var(--ring-track); }
+    .timer-ring-progress {
+      stroke: var(--ring-progress);
+      transition: stroke-dashoffset 0.5s linear;
+    }
+
+    .timer-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-digits {
+      font-size: 2.6rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    .timer-status {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 24px 18px;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       7. AI / OFFLINE COACH OVERLAY & MODALS
+       ========================================================================== */
+    .coach-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background-color: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .coach-inner {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .coach-header {
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .coach-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+
+    .msg-bubble {
+      max-width: 85%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .msg-time {
+      font-size: 0.68rem;
+      opacity: 0.65;
+      margin-top: 6px;
+    }
+
+    .coach-dock {
+      padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .starter-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .starter-chip {
+      flex-shrink: 0;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    @keyframes calmBreathe {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(104, 184, 158, 0.35); transform: scale(1); }
+      50% { box-shadow: 0 0 0 12px rgba(104, 184, 158, 0.0); transform: scale(1.02); }
+    }
+
+    .mic-listening {
+      animation: calmBreathe 2.6s ease-in-out infinite;
+      background-color: var(--coach-bg) !important;
+      border-color: var(--coach-border) !important;
+      color: var(--coach-text) !important;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: var(--modal-backdrop);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-soft);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .install-step {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background-color: var(--bg-card-elevated);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .install-step strong {
+      color: var(--text-primary);
+    }
+
+    /* Calm Toast */
+    .toast {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background-color: var(--bg-card-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 92vw;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.visible { opacity: 1; }
+
+    .field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .help-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .status-line {
+      font-size: 0.84rem;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    #coach-title, #coach-mode-sub { white-space: nowrap; }
+    @media (max-width: 420px) {
+      .coach-header .emblem-box { display: none; }
+      .coach-header { padding-left: 10px; padding-right: 10px; }
+      .coach-header .chip-sm { padding: 0 8px; white-space: nowrap; }
+      .coach-header > div { gap: 4px !important; }
+      #close-coach-btn { font-size: 0; min-width: 40px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Static Calm Cosmic Glow -->
+  <div class="cosmic-bg" aria-hidden="true"></div>
+
+  <!-- Main Centered Shell -->
+  <div class="app-shell">
+
+    <!-- ========================================================================
+         HEADER: Brand, Coach Pill, Aa+ Text Toggle, Theme Toggle, Work-Safe Pill
+         ======================================================================== -->
+    <header class="app-header">
+      <div class="header-top-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"></ellipse>
+            </svg>
+          </div>
+          <div style="min-width: 0;">
+            <h1 class="brand-title">Diverse Universe</h1>
+            <p id="header-date" class="brand-date"></p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- Coach Overlay Pill -->
+          <button id="open-coach-btn" type="button" class="coach-pill-btn pill-primary" aria-label="Open Coach to talk or type">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 10c0-4 3-6 7-6s7 2 7 6v5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5v-5z"></path>
+              <circle cx="9.5" cy="11.5" r="1.3"></circle>
+              <circle cx="14.5" cy="11.5" r="1.3"></circle>
+            </svg>
+            <span>Coach</span>
+          </button>
+
+          <!-- Dyslexia Extra-Calm Spacing / Text Size Toggle -->
+          <button id="text-size-toggle" type="button" class="icon-btn" title="Toggle larger dyslexia-friendly text and spacing" aria-pressed="false">
+            Aa+
+          </button>
+
+          <!-- Night / Warm Paper Theme Toggle -->
+          <button id="theme-toggle" type="button" class="icon-btn" aria-label="Switch color theme" title="Switch Twilight / Warm Paper theme">
+            <span id="theme-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Work-Safe Offline Mode Toggle + Install App & Quick Backup Buttons -->
+      <div class="header-sub-row">
+        <button id="work-safe-toggle" type="button" class="mode-pill-btn pill-coach" aria-pressed="true" title="Toggle Work-Safe Offline Mode (zero outbound network calls) vs Online AI">
+          <span id="work-safe-dot" aria-hidden="true"></span>
+          <span id="work-safe-label">Offline / Work-Safe</span>
+        </button>
+
+        <div class="row-wrap" style="gap: 6px;">
+          <button id="open-install-btn" type="button" class="mode-pill-btn pill-primary" title="Install Diverse Universe as a standalone app">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            <span>Install App</span>
+          </button>
+
+          <button id="header-backup-btn" type="button" class="mode-pill-btn pill-neutral" title="Save local JSON backup file">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Backup</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+         MAIN CONTENT: 5 CALM TABS
+         ======================================================================== -->
+    <main style="flex: 1;">
+
+      <!-- TAB 1: PRIORITIES (North Star) -->
+      <section id="tab-priorities" class="tab-panel active" aria-labelledby="priorities-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="priorities-heading" class="section-title">Morning Lock-In</h2>
+            <p class="section-sub">Add today's tasks and flag 3–5 as Top Priorities.</p>
+          </div>
+          <div class="emblem-box" style="color: var(--accent-primary);" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path>
+              <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Gentle Lantern Nudge if 3+ Top Priorities are all set to Do -->
+        <div id="all-do-nudge" class="banner pill-delegate hidden" role="status">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;" aria-hidden="true">
+            <path d="M9 4h6"></path>
+            <rect x="7" y="6" width="10" height="12" rx="4"></rect>
+            <path d="M12 10v4"></path>
+            <path d="M8 20h8"></path>
+          </svg>
+          <p>All your Top Priorities are set to Do — could one be delegated or coached?</p>
+        </div>
+
+        <!-- New-Day Carry-Over Banner -->
+        <div id="carryover-banner" class="banner pill-primary hidden" role="status" style="flex-direction: column; align-items: stretch;">
+          <p id="carryover-text">New day — you have unfinished tasks from before.</p>
+          <div class="row-wrap">
+            <button id="carryover-keep" type="button" class="chip-sm pill-primary">Carry over</button>
+            <button id="carryover-clear" type="button" class="chip-sm pill-neutral">Start fresh</button>
+          </div>
+        </div>
+
+        <!-- Add Task Form (Unlimited tasks, optional Top Priority flag up to 5/day) -->
+        <form id="priority-form" class="card stack-sm" style="margin-bottom: 16px;">
+          <label for="priority-input" class="sr-only">New task or priority</label>
+          <input id="priority-input" type="text" maxlength="120" placeholder="Add a task for today..." class="input-field" autocomplete="off" />
+
+          <div class="row-between">
+            <div class="row-wrap" role="group" aria-label="Choose role">
+              <button type="button" data-new-role="Do" class="new-role-btn chip-btn pill-do">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"></circle><line x1="12" y1="7.5" x2="12" y2="21"></line><path d="M5 13a7 7 0 0 0 14 0"></path></svg>
+                <span>Do</span>
+              </button>
+              <button type="button" data-new-role="Delegate" class="new-role-btn chip-btn pill-neutral">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <span>Delegate</span>
+              </button>
+              <button type="button" data-new-role="Coach" class="new-role-btn chip-btn pill-neutral">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6"></path><rect x="7" y="6" width="10" height="12" rx="4"></rect><path d="M12 10v4"></path><path d="M8 20h8"></path></svg>
+                <span>Coach</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="row-between divider-top" style="margin-top: 2px;">
+            <button id="new-priority-flag-btn" type="button" class="chip-sm pill-primary" aria-pressed="true" title="Flag as one of today's 3–5 Top Priorities">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path></svg>
+              <span>Top Priority</span>
+            </button>
+            <button type="submit" class="btn-primary">Add Task</button>
+          </div>
+        </form>
+
+        <!-- Top Priorities Counter Bar (3–5/day target, max 5 flagged) -->
+        <div id="priority-counter-bar" class="card row-between hidden" style="margin-bottom: 14px; padding: 12px 16px; color: var(--text-secondary); font-size: 0.84rem;">
+          <span id="priority-counter-hint">Flag 3–5 Top Priorities to keep your runway clear.</span>
+          <span id="priority-counter-badge" class="badge pill-primary">0 / 5 Top</span>
+        </div>
+
+        <!-- Priorities List -->
+        <div id="priorities-list" class="stack-sm"></div>
+
+        <!-- Empty State -->
+        <div id="priorities-empty" class="card empty-state hidden">
+          <p style="font-weight: 600; color: var(--text-primary);">Your runway is clear.</p>
+          <p style="font-size: 0.88rem;">Add your tasks above and flag 3–5 as Top Priorities before opening email or chat.</p>
+        </div>
+      </section>
+
+      <!-- TAB 2: TIMER (Calm Orbit) -->
+      <section id="tab-timer" class="tab-panel" aria-labelledby="timer-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="timer-heading" class="section-title">Calm Orbit Timer</h2>
+            <p class="section-sub">Stay anchored to one priority at a time.</p>
+          </div>
+          <button id="sound-toggle" type="button" class="icon-btn" aria-pressed="true">
+            <span id="sound-icon" aria-hidden="true"></span>
+            <span id="sound-label">Chime On</span>
+          </button>
+        </div>
+
+        <!-- Anchored Priority Selector -->
+        <div class="card" style="margin-bottom: 16px;">
+          <label for="timer-anchor-select" style="display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">
+            Current Anchor
+          </label>
+          <select id="timer-anchor-select" class="input-field" style="cursor: pointer;">
+            <option value="">No priority locked yet</option>
+          </select>
+          <div id="timer-anchor-badge" class="hidden" style="margin-top: 10px;"></div>
+        </div>
+
+        <!-- Circular Progress Ring with Orbiting Planet Dot -->
+        <div class="card card-lg" style="margin-bottom: 16px;">
+          <div class="timer-ring-wrap">
+            <svg class="timer-svg" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="timer-ring-track" cx="110" cy="110" r="96" fill="none" stroke-width="10"></circle>
+              <circle id="timer-progress-circle" class="timer-ring-progress" cx="110" cy="110" r="96" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
+              <!-- Orbiting Planet Dot -->
+              <circle id="timer-orbit-dot" cx="206" cy="110" r="6" fill="var(--accent-primary)" stroke="var(--bg-card)" stroke-width="2.5" style="transition: cx 0.5s linear, cy 0.5s linear;"></circle>
+            </svg>
+            <div class="timer-center">
+              <span id="timer-display" class="timer-digits">45:00</span>
+              <span id="timer-status-text" class="timer-status">Ready</span>
+            </div>
+          </div>
+
+          <!-- Presets -->
+          <div class="row-wrap" style="justify-content: center; margin-bottom: 16px;">
+            <button type="button" data-minutes="25" class="preset-btn chip-btn pill-neutral">25m</button>
+            <button type="button" data-minutes="45" class="preset-btn chip-btn pill-primary">45m</button>
+            <button type="button" data-minutes="60" class="preset-btn chip-btn pill-neutral">60m</button>
+            <button type="button" data-minutes="90" class="preset-btn chip-btn pill-neutral">90m</button>
+          </div>
+
+          <!-- Start/Pause + Reset -->
+          <div style="display: flex; gap: 10px;">
+            <button id="timer-start-pause" type="button" class="btn-primary" style="flex: 1;">Start Focus</button>
+            <button id="timer-reset" type="button" class="btn-secondary" style="padding: 0 20px;">Reset</button>
+          </div>
+
+          <!-- Check-In Now + 10s Demo -->
+          <div class="row-between divider-top">
+            <button id="open-checkin-now" type="button" class="chip-sm" style="color: var(--accent-primary);">Check In Now</button>
+            <button id="timer-demo-btn" type="button" class="chip-sm" style="color: var(--text-muted);">10s Demo</button>
+          </div>
+        </div>
+
+        <div class="card row-between" style="font-size: 0.88rem;">
+          <span style="color: var(--text-secondary);">Today's drift check-ins</span>
+          <span id="checkin-count-badge" class="badge" style="background-color: var(--bg-card-elevated);">0</span>
+        </div>
+      </section>
+
+      <!-- TAB 3: PARK (Rabbit-Hole Burrow) -->
+      <section id="tab-park" class="tab-panel" aria-labelledby="park-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="park-heading" class="section-title">Rabbit-Hole Burrow</h2>
+            <p class="section-sub">Tuck tangent ideas here so your brain can let go.</p>
+          </div>
+          <div class="emblem-box" style="color: var(--do-text);" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11c-1-3.5-1.5-7 .5-7.5S11.5 7 11.5 10"></path>
+              <path d="M15 11c1-3.5 1.5-7-.5-7.5S12.5 7 12.5 10"></path>
+              <path d="M7 16c0-3 2.2-5 5-5s5 2 5 5"></path>
+              <circle cx="10.2" cy="14.5" r="0.6" fill="currentColor"></circle>
+              <circle cx="13.8" cy="14.5" r="0.6" fill="currentColor"></circle>
+              <ellipse cx="12" cy="18.5" rx="8" ry="2.2"></ellipse>
+            </svg>
+          </div>
+        </div>
+
+        <form id="park-form" class="card stack-sm" style="margin-bottom: 16px;">
+          <label for="park-input" class="sr-only">Park a tangent or idea</label>
+          <input id="park-input" type="text" maxlength="160" placeholder="Capture a tangent so you can return to your anchor..." class="input-field" autocomplete="off" />
+
+          <div class="row-between">
+            <div class="row-wrap" role="group" aria-label="Triage tag">
+              <button type="button" data-park-cat="Later" class="new-park-cat chip-btn pill-do">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <span>Later</span>
+              </button>
+              <button type="button" data-park-cat="Hand Off" class="new-park-cat chip-btn pill-neutral">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <span>Hand Off</span>
+              </button>
+              <button type="button" data-park-cat="1:1" class="new-park-cat chip-btn pill-neutral">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.2 3.8L17 8l-3.8 1.2L12 13l-1.2-3.8L7 8l3.8-1.2L12 3z"></path></svg>
+                <span>1:1</span>
+              </button>
+            </div>
+            <button type="submit" class="btn-primary">Park It</button>
+          </div>
+        </form>
+
+        <!-- Filter Pills + Clear Done -->
+        <div class="row-between" style="margin-bottom: 12px;">
+          <div class="row-wrap" role="group" aria-label="Filter parked items">
+            <button type="button" data-filter="All" class="park-filter-btn chip-sm pill-primary">All</button>
+            <button type="button" data-filter="Later" class="park-filter-btn chip-sm pill-neutral">Later</button>
+            <button type="button" data-filter="Hand Off" class="park-filter-btn chip-sm pill-neutral">Hand Off</button>
+            <button type="button" data-filter="1:1" class="park-filter-btn chip-sm pill-neutral">1:1</button>
+          </div>
+          <button id="clear-completed-park" type="button" class="chip-sm hidden" style="color: var(--text-muted);">Clear Done</button>
+        </div>
+
+        <div id="park-list" class="stack-sm"></div>
+
+        <!-- Serene Rabbit Peeking Out of Moonlit Burrow Empty State -->
+        <div id="park-empty" class="card empty-state hidden">
+          <svg width="112" height="84" viewBox="0 0 112 84" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color: var(--do-text); opacity: 0.92;" aria-hidden="true">
+            <path d="M88 14a8 8 0 1 0 9 9 6.5 6.5 0 0 1-9-9z" style="color: var(--delegate-text);" stroke="currentColor"></path>
+            <circle cx="24" cy="18" r="1.2" fill="currentColor" stroke="none"></circle>
+            <circle cx="36" cy="11" r="1" fill="currentColor" stroke="none"></circle>
+            <path d="M48 39c-3-11-3.5-21 1.5-22.5S55 27 54.5 36"></path>
+            <path d="M64 39c3-11 3.5-21-1.5-22.5S57 27 57.5 36"></path>
+            <path d="M40 58c0-10 7-18 16-18s16 8 16 18"></path>
+            <circle cx="50" cy="49" r="1.3" fill="currentColor" stroke="none"></circle>
+            <circle cx="62" cy="49" r="1.3" fill="currentColor" stroke="none"></circle>
+            <path d="M54.5 53.5c1 .9 2 .9 3 0"></path>
+            <ellipse cx="56" cy="64" rx="34" ry="8" style="color: var(--text-muted);" stroke="currentColor"></ellipse>
+          </svg>
+          <p style="font-weight: 600; color: var(--text-primary);">No rabbits in the burrow yet</p>
+          <p style="font-size: 0.86rem; max-width: 310px;">Tuck tangent ideas here so your brain can let go without losing them.</p>
+        </div>
+      </section>
+
+      <!-- TAB 4: FEELINGS -->
+      <section id="tab-feelings" class="tab-panel" aria-labelledby="feelings-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="feelings-heading" class="section-title">Feelings Check-In</h2>
+            <p class="section-sub">Notice your weather &amp; tides so you can steer gently.</p>
+          </div>
+        </div>
+
+        <!-- Tailored Grounding Cue Banner with Lantern Icon -->
+        <div id="feelings-grounding-banner" class="banner pill-coach hidden" role="status" aria-live="polite">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;" aria-hidden="true">
+            <path d="M9 4h6"></path>
+            <rect x="7" y="6" width="10" height="12" rx="4"></rect>
+            <path d="M12 10v4"></path>
+            <path d="M8 20h8"></path>
+          </svg>
+          <p id="feelings-grounding-text"></p>
+        </div>
+
+        <form id="feelings-form" class="card card-lg stack-lg" style="margin-bottom: 20px;">
+          <!-- 1. Feelings (1-3) -->
+          <div>
+            <div class="row-between" style="margin-bottom: 10px;">
+              <p style="font-size: 0.9rem; font-weight: 600;">1. How are you feeling?</p>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">Pick 1–3</span>
+            </div>
+            <div class="row-wrap" role="group" aria-label="Select 1 to 3 feelings">
+              <button type="button" data-feeling="Focused" class="feeling-chip chip-btn pill-neutral">Focused</button>
+              <button type="button" data-feeling="Calm" class="feeling-chip chip-btn pill-neutral">Calm</button>
+              <button type="button" data-feeling="Curious" class="feeling-chip chip-btn pill-neutral">Curious</button>
+              <button type="button" data-feeling="Energised" class="feeling-chip chip-btn pill-neutral">Energised</button>
+              <button type="button" data-feeling="Scattered" class="feeling-chip chip-btn pill-neutral">Scattered</button>
+              <button type="button" data-feeling="Overwhelmed" class="feeling-chip chip-btn pill-neutral">Overwhelmed</button>
+              <button type="button" data-feeling="Anxious" class="feeling-chip chip-btn pill-neutral">Anxious</button>
+              <button type="button" data-feeling="Frustrated" class="feeling-chip chip-btn pill-neutral">Frustrated</button>
+              <button type="button" data-feeling="Flat" class="feeling-chip chip-btn pill-neutral">Flat</button>
+            </div>
+          </div>
+
+          <!-- 2. Energy & Headspace -->
+          <div class="stack-md divider-top">
+            <div>
+              <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">2. Energy</p>
+              <div class="grid-3" role="group" aria-label="Energy level">
+                <button type="button" data-energy="Low" class="energy-btn chip-btn pill-neutral">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                  <span>Low</span>
+                </button>
+                <button type="button" data-energy="Steady" class="energy-btn chip-btn pill-neutral">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"></path><path d="M2 18h20"></path><path d="M8 18a4 4 0 0 1 8 0"></path></svg>
+                  <span>Steady</span>
+                </button>
+                <button type="button" data-energy="High" class="energy-btn chip-btn pill-neutral">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path></svg>
+                  <span>High</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Headspace</p>
+              <div class="grid-3" role="group" aria-label="Headspace">
+                <button type="button" data-headspace="Clear" class="headspace-btn chip-btn pill-neutral">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line></svg>
+                  <span>Clear</span>
+                </button>
+                <button type="button" data-headspace="Noisy" class="headspace-btn chip-btn pill-neutral">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path><path d="M3 16c2-2 4-2 6 0s4 2 6 0 4-2 6 0"></path></svg>
+                  <span>Noisy</span>
+                </button>
+                <button type="button" data-headspace="Hyperfocused" class="headspace-btn chip-btn pill-neutral">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2.5"></circle></svg>
+                  <span>Hyper</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Need + Note -->
+          <div class="stack-md divider-top">
+            <div>
+              <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">3. What do I need right now? <span style="font-size: 0.78rem; font-weight: 400; color: var(--text-muted);">(optional)</span></p>
+              <div class="row-wrap" role="group" aria-label="What do I need right now">
+                <button type="button" data-need="Pause" class="need-chip chip-btn pill-neutral">Pause</button>
+                <button type="button" data-need="Water/Move" class="need-chip chip-btn pill-neutral">Water/Move</button>
+                <button type="button" data-need="Simplify" class="need-chip chip-btn pill-neutral">Simplify</button>
+                <button type="button" data-need="Talk it out" class="need-chip chip-btn pill-neutral">Talk it out</button>
+                <button type="button" data-need="Body double" class="need-chip chip-btn pill-neutral">Body double</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="feelings-note" style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">One-line note <span style="font-size: 0.78rem; font-weight: 400; color: var(--text-muted);">(optional)</span></label>
+              <input id="feelings-note" type="text" maxlength="180" placeholder="e.g., kicked in fast after coffee, need to slow down" class="input-field" autocomplete="off" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%;">Log Check-In</button>
+        </form>
+
+        <div class="row-between" style="margin-bottom: 10px;">
+          <h3 style="font-size: 1rem; font-weight: 600;">Recent Check-Ins</h3>
+          <span id="feelings-count-label" style="font-size: 0.78rem; color: var(--text-muted);"></span>
+        </div>
+
+        <div id="feelings-list" class="stack-sm"></div>
+
+        <div id="feelings-empty" class="card hidden" style="color: var(--text-secondary); font-size: 0.88rem;">
+          No check-ins logged yet. Naming how you feel takes 10 seconds and makes steering easier.
+        </div>
+      </section>
+
+      <!-- TAB 5: PULSE & BACKUP -->
+      <section id="tab-pulse" class="tab-panel" aria-labelledby="pulse-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="pulse-heading" class="section-title">End-of-Day Pulse</h2>
+            <p class="section-sub">10-second log to spot focus and leadership patterns.</p>
+          </div>
+        </div>
+
+        <form id="pulse-form" class="card card-lg stack-lg" style="margin-bottom: 20px;">
+          <div>
+            <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: 10px;">Focus alignment today?</p>
+            <div class="stack-sm" role="group" aria-label="Focus alignment">
+              <button type="button" data-focus="Mostly On-Task" class="pulse-focus-btn chip-btn pill-neutral" style="justify-content: flex-start;">Mostly On-Task</button>
+              <button type="button" data-focus="Mixed" class="pulse-focus-btn chip-btn pill-neutral" style="justify-content: flex-start;">Mixed</button>
+              <button type="button" data-focus="Rabbit-Hole Drift" class="pulse-focus-btn chip-btn pill-neutral" style="justify-content: flex-start;">Rabbit-Hole Drift</button>
+            </div>
+          </div>
+
+          <div>
+            <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: 10px;">Leadership mix today?</p>
+            <div class="stack-sm" role="group" aria-label="Leadership mix">
+              <button type="button" data-role-mix="Mostly Doing" class="pulse-role-btn chip-btn pill-neutral" style="justify-content: flex-start;">Mostly Doing</button>
+              <button type="button" data-role-mix="Balanced" class="pulse-role-btn chip-btn pill-neutral" style="justify-content: flex-start;">Balanced</button>
+              <button type="button" data-role-mix="Delegating & Coaching" class="pulse-role-btn chip-btn pill-neutral" style="justify-content: flex-start;">Delegating &amp; Coaching</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="pulse-note" style="display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">One-line note <span style="font-size: 0.78rem; font-weight: 400; color: var(--text-muted);">(optional)</span></label>
+            <input id="pulse-note" type="text" maxlength="200" placeholder="e.g., drifted at 10am after opening email" class="input-field" autocomplete="off" />
+          </div>
+
+          <button type="submit" class="btn-primary" style="width: 100%;">Save Today's Pulse</button>
+        </form>
+
+        <!-- Export & Work-PC Local Backup Card -->
+        <div class="card stack-sm" style="margin-bottom: 20px;">
+          <p style="font-size: 0.9rem; font-weight: 600;">Export &amp; Work-PC Backup</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">
+            Save a local <code>.json</code> backup if your work browser clears storage on exit.
+          </p>
+          <div class="grid-2">
+            <button id="copy-summary-btn" type="button" class="btn-secondary">Copy Summary</button>
+            <button id="download-txt-btn" type="button" class="btn-secondary">Download .txt</button>
+            <button id="save-backup-btn" type="button" class="btn-secondary">Save Backup (.json)</button>
+            <button id="load-backup-btn" type="button" class="btn-secondary">Load Backup (.json)</button>
+          </div>
+          <input id="load-backup-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 10px;">Recent History</h3>
+        <div id="pulse-history-list" class="stack-sm"></div>
+        <div id="pulse-history-empty" class="card hidden" style="color: var(--text-secondary); font-size: 0.88rem;">
+          No pulse logs saved yet. Your daily check-ins will appear here.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       BOTTOM NAVIGATION BAR (5 Clean Tabs)
+       ======================================================================== -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" data-tab="priorities" class="nav-btn active">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path>
+        </svg>
+        <span>Priorities</span>
+      </button>
+
+      <button type="button" data-tab="timer" class="nav-btn">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(-25 12 12)"></ellipse>
+          <circle cx="19" cy="8.5" r="1.4" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span>Timer</span>
+      </button>
+
+      <button type="button" data-tab="park" class="nav-btn">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9.5 11.5C8.5 8 8 4.5 10 4s2 3.5 2 6.5"></path>
+          <path d="M14.5 11.5C15.5 8 16 4.5 14 4s-2 3.5-2 6.5"></path>
+          <path d="M7.5 17c0-3 2-5.5 4.5-5.5s4.5 2.5 4.5 5.5"></path>
+          <ellipse cx="12" cy="19" rx="6.5" ry="1.8"></ellipse>
+        </svg>
+        <span>Park</span>
+      </button>
+
+      <button type="button" data-tab="feelings" class="nav-btn">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17.5 19H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 9.5a3.5 3.5 0 0 1 .5 9.5z"></path>
+        </svg>
+        <span>Feelings</span>
+      </button>
+
+      <button type="button" data-tab="pulse" class="nav-btn">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 17h18"></path>
+          <path d="M7 17a5 5 0 0 1 10 0"></path>
+          <circle cx="6" cy="9" r="1" fill="currentColor" stroke="none"></circle>
+          <circle cx="12" cy="6" r="1.2" fill="currentColor" stroke="none"></circle>
+          <circle cx="18" cy="9" r="1" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span>Pulse</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       COACH OVERLAY (Works 100% Offline in Work-Safe Mode OR Online AI)
+       ======================================================================== -->
+  <div id="coach-overlay" class="coach-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="coach-title">
+    <div class="coach-inner coach-header">
+      <button id="close-coach-btn" type="button" aria-label="Back" class="chip-sm" style="color: var(--text-secondary);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        Back
+      </button>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <!-- Minimalist Cosmic Owl Avatar -->
+        <div class="emblem-box pill-coach" style="width: 34px; height: 34px; border-radius: 10px;" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 10c0-4 3-6 7-6s7 2 7 6v5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5v-5z"></path>
+            <path d="M6 6l2.5 2"></path>
+            <path d="M18 6l-2.5 2"></path>
+            <circle cx="9.5" cy="11.5" r="1.4"></circle>
+            <circle cx="14.5" cy="11.5" r="1.4"></circle>
+            <path d="M11 14.5l1 1.2 1-1.2"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 id="coach-title" style="font-size: 0.95rem; font-weight: 600; line-height: 1.2;">Focus Coach</h2>
+          <p id="coach-mode-sub" style="font-size: 0.72rem; color: var(--text-muted);">Built-in Offline Coach</p>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <button id="voice-reply-toggle" type="button" class="chip-sm pill-coach" aria-pressed="true">Voice On</button>
+        <button id="clear-chat-btn" type="button" class="chip-sm" style="color: var(--text-muted);">Clear</button>
+        <button id="open-ai-settings-btn" type="button" class="chip-sm pill-neutral" aria-label="Coach settings" title="Coach settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Speaking Banner -->
+    <div id="speaking-bar" class="coach-inner row-between hidden" style="padding: 8px 16px; background-color: var(--coach-bg); color: var(--coach-text); font-size: 0.8rem;">
+      <span>Speaking reply aloud...</span>
+      <button id="stop-speaking-btn" type="button" class="chip-sm" style="background-color: var(--bg-card); color: var(--text-primary);">Stop</button>
+    </div>
+
+    <!-- Messages -->
+    <div id="coach-messages" class="coach-inner coach-messages"></div>
+
+    <!-- Starters + Mic + Text Input -->
+    <div class="coach-inner coach-dock">
+      <div class="starter-strip">
+        <button type="button" data-starter="I fell down a rabbit hole — help me reset" class="coach-starter starter-chip pill-neutral">I fell down a rabbit hole — help me reset</button>
+        <button type="button" data-starter="Should I do, delegate, or coach this?" class="coach-starter starter-chip pill-neutral">Should I do, delegate, or coach this?</button>
+        <button type="button" data-starter="Help me pick my #1 priority" class="coach-starter starter-chip pill-neutral">Help me pick my #1 priority</button>
+        <button type="button" data-starter="I'm feeling scattered — ground me" class="coach-starter starter-chip pill-neutral">I'm feeling scattered — ground me</button>
+      </div>
+
+      <div id="voice-live-box" class="card hidden" style="padding: 10px 14px; border-color: var(--coach-border); font-size: 0.86rem;">
+        <p style="font-size: 0.75rem; font-weight: 600; color: var(--coach-text); margin-bottom: 4px;">Listening... tap mic to stop &amp; send</p>
+        <p id="voice-live-text" style="font-style: italic; color: var(--text-secondary);">Say what's on your mind...</p>
+      </div>
+
+      <button id="mic-talk-btn" type="button" class="chip-btn pill-primary" style="width: 100%; min-height: 48px; border-radius: 14px; font-size: 0.92rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+        </svg>
+        <span id="mic-talk-label">Tap to Talk</span>
+      </button>
+
+      <form id="coach-text-form" style="display: flex; gap: 8px;">
+        <label for="coach-text-input" class="sr-only">Type a message to your coach</label>
+        <input id="coach-text-input" type="text" maxlength="400" placeholder="Or type here..." class="input-field" style="flex: 1;" autocomplete="off" />
+        <button type="submit" class="btn-primary">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       DRIFT-CHECK MODAL ("Pause & Check In" with Friendly Rabbit in Burrow)
+       ======================================================================== -->
+  <div id="drift-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drift-modal-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between">
+        <div>
+          <p style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Circuit Breaker</p>
+          <h2 id="drift-modal-title" style="font-size: 1.35rem; font-weight: 600;">Pause &amp; Check In</h2>
+        </div>
+        <!-- Friendly Rabbit Peeking Out of a Hole SVG -->
+        <svg width="56" height="46" viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--do-text);" aria-hidden="true">
+          <path d="M26 23c-2-7-2.5-14 1-15s4 7 3.5 13"></path>
+          <path d="M38 23c2-7 2.5-14-1-15s-4 7-3.5 13"></path>
+          <path d="M21 36c0-6.5 4.8-12 11-12s11 5.5 11 12"></path>
+          <circle cx="28.5" cy="30" r="1.2" fill="currentColor" stroke="none"></circle>
+          <circle cx="35.5" cy="30" r="1.2" fill="currentColor" stroke="none"></circle>
+          <ellipse cx="32" cy="40" rx="22" ry="5.5" style="color: var(--text-muted);" stroke="currentColor"></ellipse>
+        </svg>
+      </div>
+
+      <p style="padding: 14px; border-radius: 12px; background-color: var(--bg-card-elevated); font-size: 0.94rem;">
+        Is this still the most important thing—and am I doing something I should be delegating or coaching?
+      </p>
+
+      <div class="stack-sm">
+        <button type="button" data-checkin-action="keep" data-checkin-result="Stay on Task" class="checkin-choice-btn chip-btn pill-coach" style="justify-content: flex-start; min-height: 46px;">Stay on Task</button>
+        <button type="button" data-checkin-action="park" data-checkin-result="Park Rabbit Hole" class="checkin-choice-btn chip-btn pill-do" style="justify-content: flex-start; min-height: 46px;">Park Rabbit Hole</button>
+        <button type="button" data-checkin-action="shift" data-checkin-result="Switch to Delegate/Coach" class="checkin-choice-btn chip-btn pill-delegate" style="justify-content: flex-start; min-height: 46px;">Switch to Delegate / Coach</button>
+      </div>
+
+      <button id="close-drift-modal" type="button" class="chip-sm" style="width: 100%; color: var(--text-muted);">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       INSTALL AS APP MODAL (iOS, Android, Windows & Mac)
+       ======================================================================== -->
+  <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between">
+        <div>
+          <p style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Standalone App</p>
+          <h2 id="install-modal-title" style="font-size: 1.3rem; font-weight: 600;">Install Diverse Universe</h2>
+        </div>
+        <div class="emblem-box pill-primary" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"></ellipse>
+          </svg>
+        </div>
+      </div>
+
+      <p style="font-size: 0.88rem; color: var(--text-secondary);">
+        Run Diverse Universe in its own full-screen app window with its own icon — no browser tabs, no app store needed.
+      </p>
+
+      <p id="install-file-note" class="install-step hidden">
+        <strong>You've opened the downloaded file directly.</strong><br />
+        It works fully offline like this. To install it with its own icon, open it from its web address (see the README).
+      </p>
+
+      <!-- Native 1-Tap Install Button (Shown when supported by Chrome/Edge) -->
+      <button id="native-install-btn" type="button" class="btn-primary hidden" style="width: 100%;">
+        Install Now (1-Tap)
+      </button>
+
+      <div class="stack-sm">
+        <div class="install-step">
+          <strong>iPhone / iPad (Safari):</strong><br />
+          Tap the <strong>Share</strong> icon (square with arrow), then scroll down and tap <strong>Add to Home Screen</strong>.
+        </div>
+        <div class="install-step">
+          <strong>Android (Chrome):</strong><br />
+          Tap the <strong>&#8942; menu</strong> in the top right, then tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.
+        </div>
+        <div class="install-step">
+          <strong>Windows / Mac (Chrome or Edge):</strong><br />
+          Click the <strong>Install icon</strong> in the address bar — or open the browser menu &#8594; <strong>Apps</strong> &#8594; <strong>Install this site as an app</strong>.
+        </div>
+      </div>
+
+      <button id="close-install-modal" type="button" class="btn-secondary" style="width: 100%;">Close</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ONLINE AI COACH SETTINGS
+       ======================================================================== -->
+  <div id="ai-settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ai-settings-title">
+    <form id="ai-settings-form" class="card card-lg modal-card stack-md" autocomplete="off">
+      <div class="row-between">
+        <div>
+          <p style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Online AI Coach</p>
+          <h2 id="ai-settings-title" style="font-size: 1.3rem; font-weight: 600;">Coach Settings</h2>
+        </div>
+        <div class="emblem-box pill-coach" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10c0-4 3-6 7-6s7 2 7 6v5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5v-5z"></path><circle cx="9.5" cy="11.5" r="1.4"></circle><circle cx="14.5" cy="11.5" r="1.4"></circle><path d="M11 14.5l1 1.2 1-1.2"></path></svg>
+        </div>
+      </div>
+
+      <p style="font-size: 0.86rem; color: var(--text-secondary);">
+        Your key stays on this device only. It is never put in backups, exports or summaries.
+        In Work-Safe mode nothing is sent anywhere.
+      </p>
+
+      <div>
+        <span class="field-label">AI provider</span>
+        <div class="grid-2" role="group" aria-label="AI provider">
+          <button type="button" data-provider="claude" class="ai-provider-btn chip-btn pill-neutral">Claude</button>
+          <button type="button" data-provider="gemini" class="ai-provider-btn chip-btn pill-neutral">Gemini</button>
+        </div>
+      </div>
+
+      <div>
+        <label for="ai-key-input" class="field-label">API key</label>
+        <input id="ai-key-input" type="password" class="input-field" autocomplete="off" spellcheck="false" autocapitalize="off" />
+        <p id="ai-key-help" class="help-text"></p>
+      </div>
+
+      <div>
+        <label for="ai-model-input" class="field-label">Model</label>
+        <input id="ai-model-input" type="text" class="input-field" autocomplete="off" spellcheck="false" autocapitalize="off" />
+        <p class="help-text">Leave as is unless you want a different model.</p>
+      </div>
+
+      <p id="ai-test-result" class="status-line hidden" role="status" aria-live="polite"></p>
+
+      <div class="grid-2">
+        <button id="ai-test-btn" type="button" class="btn-secondary">Test Key</button>
+        <button type="submit" class="btn-primary">Save</button>
+      </div>
+
+      <div class="row-between">
+        <button id="ai-forget-key-btn" type="button" class="chip-sm" style="color: var(--text-muted);">Forget this key</button>
+        <button id="ai-settings-close" type="button" class="chip-sm" style="color: var(--text-secondary);">Close</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ========================================================================
+       CALM TOAST NOTIFICATION (Replaces alert())
+       ======================================================================== -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC (100% Vanilla JS, Safe Storage, Offline Coach, PWA)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. CONSTANTS, SAFE STORAGE & INITIAL STATE
+         ---------------------------------------------------------------------- */
+      const STORAGE_KEY = 'diverse_universe_worksafe_v3';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 96; // 603.19
+      const AI_KEY_PREFIX = 'diverse_universe_ai_key_'; // stored apart from app data, never exported
+      const AI_PROVIDERS = {
+        claude: {
+          label: 'Claude',
+          defaultModel: 'claude-haiku-5-5',
+          help: 'Get a key at console.anthropic.com → API Keys. Starts with sk-ant-'
+        },
+        gemini: {
+          label: 'Gemini',
+          defaultModel: 'gemini-3.8-flash',
+          help: 'Get a key at aistudio.google.com → Get API key. Starts with AIza'
+        }
+      };
+
+      const isFileProtocol = window.location.protocol === 'file:';
+      const defaultWorkSafe = true; // Start private: nothing leaves the device until you choose Online AI
+
+      const todayKey = () => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      };
+
+      const formatFriendlyDate = (dateStr) => {
+        const d = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
+        return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      };
+
+      const defaultState = {
+        theme: 'twilight',
+        textSize: 'normal',
+        workSafeMode: defaultWorkSafe,
+        soundEnabled: true,
+        voiceReplyEnabled: true,
+        priorities: [],
+        parkItems: [],
+        feelingsLogs: [],
+        pulseLogs: [],
+        checkins: [],
+        chatMessages: [],
+        aiProvider: 'claude',
+        aiModels: {}
+      };
+
+      let storageAvailable = true;
+      let state = loadState();
+
+      // UI selections
+      const MAX_PRIORITY_FLAGS = 5;
+      let selectedNewRole = 'Do';
+      let selectedNewIsPriority = true;
+      let selectedParkCat = 'Later';
+      let activeParkFilter = 'All';
+      let selectedFeelings = [];
+      let selectedEnergy = '';
+      let selectedHeadspace = '';
+      let selectedNeed = '';
+      let selectedPulseFocus = '';
+      let selectedPulseRoleMix = '';
+
+      // Timer state
+      let timerTotalSeconds = 45 * 60;
+      let timerRemainingSeconds = 45 * 60;
+      let timerInterval = null;
+      let timerRunning = false;
+      let timerEndsAt = 0;
+      let anchoredPriorityId = '';
+      const BASE_TITLE = document.title;
+
+      // Voice state
+      let recognition = null;
+      let isListening = false;
+      let liveTranscript = '';
+      let isCoachThinking = false;
+
+      // PWA / App Install state
+      let deferredInstallPrompt = null;
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('diverse_universe_v2');
+          if (!raw) return { ...defaultState };
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultState,
+            ...parsed,
+            theme: parsed.theme === 'paper' ? 'paper' : 'twilight',
+            textSize: parsed.textSize === 'large' ? 'large' : 'normal',
+            workSafeMode: typeof parsed.workSafeMode === 'boolean' ? parsed.workSafeMode : defaultWorkSafe,
+            aiProvider: AI_PROVIDERS[parsed.aiProvider] ? parsed.aiProvider : 'claude',
+            aiModels: parsed.aiModels && typeof parsed.aiModels === 'object' ? parsed.aiModels : {},
+            priorities: Array.isArray(parsed.priorities)
+              ? parsed.priorities.map((p, idx) => ({
+                  ...p,
+                  isPriority: typeof p.isPriority === 'boolean' ? p.isPriority : idx < MAX_PRIORITY_FLAGS
+                }))
+              : [],
+            parkItems: Array.isArray(parsed.parkItems) ? parsed.parkItems : [],
+            feelingsLogs: Array.isArray(parsed.feelingsLogs) ? parsed.feelingsLogs : [],
+            pulseLogs: Array.isArray(parsed.pulseLogs) ? parsed.pulseLogs : [],
+            checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
+            chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : []
+          };
+        } catch (err) {
+          storageAvailable = false;
+          return { ...defaultState };
+        }
+      }
+
+      function saveState() {
+        if (!storageAvailable) return;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          storageAvailable = false;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         2. SHARED MINI SVG ICONS & HELPERS
+         ---------------------------------------------------------------------- */
+      const MINI_ICONS = {
+        Do: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"></circle><line x1="12" y1="7.5" x2="12" y2="21"></line><path d="M5 13a7 7 0 0 0 14 0"></path></svg>`,
+        Delegate: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
+        Coach: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6"></path><rect x="7" y="6" width="10" height="12" rx="4"></rect><path d="M12 10v4"></path><path d="M8 20h8"></path></svg>`,
+        Later: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+        'Hand Off': `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`,
+        '1:1': `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.2 3.8L17 8l-3.8 1.2L12 13l-1.2-3.8L7 8l3.8-1.2L12 3z"></path></svg>`,
+        rabbit: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 11.5C8.5 8 8 4.5 10 4s2 3.5 2 6.5"></path><path d="M14.5 11.5C15.5 8 16 4.5 14 4s-2 3.5-2 6.5"></path><path d="M7.5 17c0-3 2-5.5 4.5-5.5s4.5 2.5 4.5 5.5"></path><ellipse cx="12" cy="19" rx="6.5" ry="1.8"></ellipse></svg>`,
+        northStar: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path></svg>`,
+        owl: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10c0-4 3-6 7-6s7 2 7 6v5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5v-5z"></path><circle cx="9.5" cy="11.5" r="1.4"></circle><circle cx="14.5" cy="11.5" r="1.4"></circle><path d="M11 14.5l1 1.2 1-1.2"></path></svg>`
+      };
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(message, iconHtml = '') {
+        const el = document.getElementById('toast');
+        el.innerHTML = `${iconHtml ? `<span style="color: var(--do-text); display: inline-flex;">${iconHtml}</span>` : ''}<span>${escapeHtml(message)}</span>`;
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('visible'), 2800);
+      }
+
+      /* Gentle Web Audio API Chime (Zero external audio files) */
+      function playGentleChime() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+            gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.14 + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 1.8);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.14);
+            osc.stop(now + idx * 0.14 + 1.9);
+          });
+        } catch (err) {}
+      }
+
+      /* ----------------------------------------------------------------------
+         3. THEME, TEXT SIZE, WORK-SAFE MODE & NAVIGATION
+         ---------------------------------------------------------------------- */
+      function applyThemeAndPrefs() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.documentElement.setAttribute('data-text-size', state.textSize);
+
+        // Keep mobile status bar & desktop app title bar matched to current theme
+        const metaTheme = document.getElementById('meta-theme-color');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', state.theme === 'paper' ? '#F6F1E7' : '#131722');
+        }
+
+        const themeIcon = document.getElementById('theme-icon');
+        if (state.theme === 'twilight') {
+          themeIcon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+        } else {
+          themeIcon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>`;
+        }
+
+        const aaBtn = document.getElementById('text-size-toggle');
+        const isLarge = state.textSize === 'large';
+        aaBtn.setAttribute('aria-pressed', String(isLarge));
+        aaBtn.className = `icon-btn ${isLarge ? 'pill-primary' : ''}`;
+
+        const wsBtn = document.getElementById('work-safe-toggle');
+        const wsLabel = document.getElementById('work-safe-label');
+        const wsDot = document.getElementById('work-safe-dot');
+        const coachSub = document.getElementById('coach-mode-sub');
+
+        wsBtn.setAttribute('aria-pressed', String(state.workSafeMode));
+        if (state.workSafeMode) {
+          wsBtn.className = 'mode-pill-btn pill-coach';
+          wsLabel.textContent = 'Offline / Work-Safe';
+          wsDot.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`;
+          coachSub.textContent = 'Offline · Work-Safe';
+        } else {
+          wsBtn.className = 'mode-pill-btn pill-primary';
+          wsLabel.textContent = 'Online AI';
+          wsDot.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"></path></svg>`;
+          coachSub.textContent = getApiKey()
+            ? `Online · ${AI_PROVIDERS[state.aiProvider].label}`
+            : 'Online · add key in ⚙';
+        }
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+        if (tabName === 'timer') {
+          renderTimerAnchorOptions();
+          renderCheckinCount();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ----------------------------------------------------------------------
+         4. TAB 1: PRIORITIES
+         ---------------------------------------------------------------------- */
+      const getRolePillClass = (role) => role === 'Do' ? 'pill-do' : role === 'Delegate' ? 'pill-delegate' : 'pill-coach';
+
+      const getFlaggedPriorityCount = () => state.priorities.filter((p) => p.isPriority).length;
+
+      function renderNewRoleButtons() {
+        document.querySelectorAll('.new-role-btn').forEach((btn) => {
+          const r = btn.dataset.newRole;
+          btn.className = `new-role-btn chip-btn ${r === selectedNewRole ? getRolePillClass(r) : 'pill-neutral'}`;
+        });
+      }
+
+      function renderNewPriorityFlagBtn() {
+        const btn = document.getElementById('new-priority-flag-btn');
+        if (!btn) return;
+        const flaggedCount = getFlaggedPriorityCount();
+        if (flaggedCount >= MAX_PRIORITY_FLAGS) {
+          selectedNewIsPriority = false;
+        }
+        btn.setAttribute('aria-pressed', String(selectedNewIsPriority));
+        btn.className = `chip-sm ${selectedNewIsPriority ? 'pill-primary' : 'pill-neutral'}`;
+        btn.innerHTML = selectedNewIsPriority
+          ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path></svg><span>Top Priority (${flaggedCount}/${MAX_PRIORITY_FLAGS})</span>`
+          : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path></svg><span>${flaggedCount >= MAX_PRIORITY_FLAGS ? 'Top 5 Full' : 'Regular Task'}</span>`;
+      }
+
+      function renderPriorityCard(item) {
+        const flagIcon = item.isPriority
+          ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path></svg>`
+          : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path></svg>`;
+
+        return `
+          <div class="card ${item.isPriority ? 'card-flagged' : ''} stack-sm" data-priority-id="${item.id}">
+            <div class="item-row">
+              <button type="button" class="toggle-priority-done check-btn" aria-label="${item.done ? 'Mark incomplete' : 'Mark complete'}">
+                <span class="check-box ${item.done ? 'checked' : ''}">
+                  ${item.done ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                </span>
+              </button>
+              <p class="item-text ${item.done ? 'done' : ''}">${escapeHtml(item.text)}</p>
+              <button type="button" class="toggle-priority-flag del-btn" style="color: ${item.isPriority ? 'var(--accent-primary)' : 'var(--text-muted)'}; margin-right: 0;" aria-label="${item.isPriority ? 'Remove Top Priority flag' : 'Flag as Top Priority'}" title="${item.isPriority ? 'Unflag Top Priority' : 'Flag as Top Priority (max 5/day)'}">
+                ${flagIcon}
+              </button>
+              <button type="button" class="delete-priority del-btn" aria-label="Remove task">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+            <div class="row-between divider-top" style="margin-top: 2px;">
+              <div class="row-wrap">
+                ${['Do', 'Delegate', 'Coach'].map((r) => `
+                  <button type="button" data-set-role="${r}" class="set-priority-role chip-sm ${item.role === r ? getRolePillClass(r) : 'pill-neutral'}">${MINI_ICONS[r]}<span>${r}</span></button>
+                `).join('')}
+              </div>
+              <button type="button" class="start-timer-on-priority btn-secondary" style="min-height: 36px; padding: 0 12px; font-size: 0.78rem;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                Focus
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPriorities() {
+        const listEl = document.getElementById('priorities-list');
+        const emptyEl = document.getElementById('priorities-empty');
+        const counterBar = document.getElementById('priority-counter-bar');
+        const counterHint = document.getElementById('priority-counter-hint');
+        const counterBadge = document.getElementById('priority-counter-badge');
+        const nudgeEl = document.getElementById('all-do-nudge');
+
+        const items = state.priorities;
+        const flaggedItems = items.filter((p) => p.isPriority);
+        const regularItems = items.filter((p) => !p.isPriority);
+        const flaggedCount = flaggedItems.length;
+
+        counterBar.classList.toggle('hidden', items.length === 0);
+        if (items.length > 0) {
+          counterBadge.textContent = `${flaggedCount} / ${MAX_PRIORITY_FLAGS} Top`;
+          counterBadge.className = `badge ${flaggedCount >= 3 ? 'pill-coach' : 'pill-primary'}`;
+          if (flaggedCount >= MAX_PRIORITY_FLAGS) {
+            counterHint.textContent = '5 Top Priorities flagged — unflag one to swap.';
+          } else if (flaggedCount >= 3) {
+            counterHint.textContent = 'Sweet spot (3–5 Top Priorities). Add more tasks anytime.';
+          } else {
+            counterHint.textContent = 'Tap the star on 3–5 tasks to set your Top Priorities.';
+          }
+        }
+
+        // Gentle nudge if 3+ Top Priorities are all set to Do
+        nudgeEl.classList.toggle('hidden', !(flaggedCount >= 3 && flaggedItems.every((p) => p.role === 'Do')));
+        renderNewPriorityFlagBtn();
+
+        if (items.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        let html = '';
+        if (flaggedItems.length > 0) {
+          html += `<p class="list-group-label">Top Priorities (${flaggedItems.length} / ${MAX_PRIORITY_FLAGS})</p>`;
+          html += flaggedItems.map(renderPriorityCard).join('');
+        }
+        if (regularItems.length > 0) {
+          html += `<p class="list-group-label" style="margin-top: ${flaggedItems.length > 0 ? '12px' : '4px'};">Also Today (${regularItems.length})</p>`;
+          html += regularItems.map(renderPriorityCard).join('');
+        }
+        listEl.innerHTML = html;
+      }
+
+      /* ----------------------------------------------------------------------
+         5. TAB 2: TIMER (Calm Orbit)
+         ---------------------------------------------------------------------- */
+      function renderSoundButton() {
+        const label = document.getElementById('sound-label');
+        const icon = document.getElementById('sound-icon');
+        document.getElementById('sound-toggle').setAttribute('aria-pressed', String(state.soundEnabled));
+        if (state.soundEnabled) {
+          label.textContent = 'Chime On';
+          icon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
+        } else {
+          label.textContent = 'Muted';
+          icon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
+        }
+      }
+
+      function renderTimerAnchorOptions() {
+        const select = document.getElementById('timer-anchor-select');
+        const badgeWrap = document.getElementById('timer-anchor-badge');
+        if (state.priorities.length === 0) {
+          select.innerHTML = `<option value="">Add a priority in Morning Lock-In</option>`;
+          anchoredPriorityId = '';
+          badgeWrap.classList.add('hidden');
+          return;
+        }
+        if (!state.priorities.some((p) => p.id === anchoredPriorityId)) {
+          const firstFlagged = state.priorities.find((p) => p.isPriority);
+          anchoredPriorityId = (firstFlagged || state.priorities[0]).id;
+        }
+        const sortedForTimer = [
+          ...state.priorities.filter((p) => p.isPriority),
+          ...state.priorities.filter((p) => !p.isPriority)
+        ];
+        select.innerHTML = sortedForTimer.map((p) => `
+          <option value="${p.id}" ${p.id === anchoredPriorityId ? 'selected' : ''}>${p.isPriority ? '★ ' : ''}[${p.role}] ${escapeHtml(p.text)}</option>
+        `).join('');
+
+        const current = state.priorities.find((p) => p.id === anchoredPriorityId);
+        if (current) {
+          badgeWrap.classList.remove('hidden');
+          badgeWrap.innerHTML = `<span class="badge ${getRolePillClass(current.role)}">${MINI_ICONS[current.role]}<span>Role: ${current.role}</span></span>`;
+        } else {
+          badgeWrap.classList.add('hidden');
+        }
+      }
+
+      function updateTimerDisplay() {
+        const mins = Math.floor(timerRemainingSeconds / 60);
+        const secs = timerRemainingSeconds % 60;
+        const clock = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        document.getElementById('timer-display').textContent = clock;
+        document.title = timerRunning ? `${clock} · Focus — Diverse Universe` : BASE_TITLE;
+        const progress = timerTotalSeconds > 0 ? 1 - (timerRemainingSeconds / timerTotalSeconds) : 0;
+        const circle = document.getElementById('timer-progress-circle');
+        circle.style.strokeDasharray = RING_CIRCUMFERENCE;
+        circle.style.strokeDashoffset = RING_CIRCUMFERENCE * progress;
+
+        const dot = document.getElementById('timer-orbit-dot');
+        if (dot) {
+          const angle = progress * 2 * Math.PI;
+          dot.setAttribute('cx', (110 + 96 * Math.cos(angle)).toFixed(2));
+          dot.setAttribute('cy', (110 + 96 * Math.sin(angle)).toFixed(2));
+        }
+      }
+
+      function setTimerDuration(seconds, activePresetMins) {
+        stopTimer();
+        timerTotalSeconds = seconds;
+        timerRemainingSeconds = seconds;
+        document.getElementById('timer-status-text').textContent = 'Ready';
+        document.getElementById('timer-start-pause').textContent = 'Start Focus';
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.className = `preset-btn chip-btn ${Number(btn.dataset.minutes) === activePresetMins ? 'pill-primary' : 'pill-neutral'}`;
+        });
+        updateTimerDisplay();
+      }
+
+      function startTimer() {
+        if (timerRunning) return;
+        if (timerRemainingSeconds <= 0) timerRemainingSeconds = timerTotalSeconds;
+        timerRunning = true;
+        timerEndsAt = Date.now() + timerRemainingSeconds * 1000;
+        document.getElementById('timer-status-text').textContent = 'Focusing...';
+        document.getElementById('timer-start-pause').textContent = 'Pause';
+        timerInterval = setInterval(() => {
+          // Based on the real clock, so it stays accurate when the tab is in the background
+          timerRemainingSeconds = Math.max(0, Math.round((timerEndsAt - Date.now()) / 1000));
+          updateTimerDisplay();
+          if (timerRemainingSeconds <= 0) {
+            stopTimer();
+            document.getElementById('timer-status-text').textContent = 'Check-in time';
+            document.getElementById('timer-start-pause').textContent = 'Start Again';
+            playGentleChime();
+            openDriftModal();
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        timerRunning = false;
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.title = BASE_TITLE;
+        if (timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds) {
+          document.getElementById('timer-status-text').textContent = 'Paused';
+          document.getElementById('timer-start-pause').textContent = 'Resume';
+        }
+      }
+
+      const openDriftModal = () => {
+        document.getElementById('drift-modal').classList.remove('hidden');
+        document.querySelector('.checkin-choice-btn')?.focus();
+      };
+      const closeDriftModal = () => document.getElementById('drift-modal').classList.add('hidden');
+      const getTodayCheckinCount = () => state.checkins.filter((c) => c.date === todayKey()).length;
+      const renderCheckinCount = () => { document.getElementById('checkin-count-badge').textContent = String(getTodayCheckinCount()); };
+
+      /* ----------------------------------------------------------------------
+         6. TAB 3: PARK (Rabbit-Hole Burrow)
+         ---------------------------------------------------------------------- */
+      const getParkCatClass = (cat) => cat === 'Later' ? 'pill-do' : cat === 'Hand Off' ? 'pill-delegate' : 'pill-coach';
+
+      function renderNewParkCatButtons() {
+        document.querySelectorAll('.new-park-cat').forEach((btn) => {
+          const cat = btn.dataset.parkCat;
+          btn.className = `new-park-cat chip-btn ${cat === selectedParkCat ? getParkCatClass(cat) : 'pill-neutral'}`;
+        });
+      }
+
+      function renderParkFilters() {
+        document.querySelectorAll('.park-filter-btn').forEach((btn) => {
+          btn.className = `park-filter-btn chip-sm ${btn.dataset.filter === activeParkFilter ? 'pill-primary' : 'pill-neutral'}`;
+        });
+      }
+
+      function renderParkList() {
+        const listEl = document.getElementById('park-list');
+        const emptyEl = document.getElementById('park-empty');
+        document.getElementById('clear-completed-park').classList.toggle('hidden', !state.parkItems.some((i) => i.done));
+
+        const filtered = activeParkFilter === 'All' ? state.parkItems : state.parkItems.filter((i) => i.category === activeParkFilter);
+        if (filtered.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        listEl.innerHTML = filtered.map((item) => `
+          <div class="card stack-sm" data-park-id="${item.id}">
+            <div class="item-row">
+              <button type="button" class="toggle-park-done check-btn" aria-label="${item.done ? 'Mark active' : 'Mark done'}">
+                <span class="check-box ${item.done ? 'checked' : ''}">
+                  ${item.done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                </span>
+              </button>
+              <div style="flex: 1; display: flex; align-items: flex-start; gap: 8px; padding-top: 4px; min-width: 0;">
+                <span style="color: var(--do-text); margin-top: 2px; flex-shrink: 0;">${MINI_ICONS.rabbit}</span>
+                <p class="item-text ${item.done ? 'done' : ''}" style="padding-top: 0;">${escapeHtml(item.text)}</p>
+              </div>
+              <button type="button" class="delete-park-item del-btn" aria-label="Delete parked item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+            <div class="row-wrap" style="padding-left: 38px;">
+              ${['Later', 'Hand Off', '1:1'].map((c) => `
+                <button type="button" data-change-cat="${c}" class="change-park-cat chip-sm ${item.category === c ? getParkCatClass(c) : 'pill-neutral'}">${MINI_ICONS[c]}<span>${c}</span></button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      /* ----------------------------------------------------------------------
+         7. TAB 4: FEELINGS
+         ---------------------------------------------------------------------- */
+      let groundingTimeout = null;
+      function getGroundingMessage(feelings, energy, headspace) {
+        const hasAny = (list) => feelings.some((f) => list.includes(f));
+        if (hasAny(['Overwhelmed', 'Anxious', 'Frustrated'])) return 'Drop your shoulders, take one slow breath, and shrink the next step to 5 minutes.';
+        if (headspace === 'Hyperfocused' || (hasAny(['Energised', 'Curious']) && energy === 'High')) return 'Strong momentum is here — aim it at your #1 priority before a rabbit hole grabs it.';
+        if (hasAny(['Scattered']) || headspace === 'Noisy') return 'Dump the noise into your Rabbit-Hole Burrow, then pick just one clear anchor.';
+        if (hasAny(['Flat']) || energy === 'Low') return 'Go gently. Water, a 2-minute stretch, or one tiny win is enough right now.';
+        if (hasAny(['Focused', 'Calm']) && headspace === 'Clear') return 'Steady rhythm — protect this space and keep it simple.';
+        return 'Check-in logged. Notice the signal, then choose your next step calmly.';
+      }
+
+      function showGroundingBanner(message) {
+        const banner = document.getElementById('feelings-grounding-banner');
+        document.getElementById('feelings-grounding-text').textContent = message;
+        banner.classList.remove('hidden');
+        clearTimeout(groundingTimeout);
+        groundingTimeout = setTimeout(() => banner.classList.add('hidden'), 8000);
+      }
+
+      function renderFeelingsControls() {
+        const calmSet = ['Focused', 'Calm', 'Curious', 'Energised'];
+        const nudgeSet = ['Scattered', 'Overwhelmed', 'Anxious', 'Frustrated'];
+
+        document.querySelectorAll('.feeling-chip').forEach((btn) => {
+          const val = btn.dataset.feeling;
+          const sel = selectedFeelings.includes(val);
+          const cls = !sel ? 'pill-neutral' : calmSet.includes(val) ? 'pill-coach' : nudgeSet.includes(val) ? 'pill-delegate' : 'pill-do';
+          btn.className = `feeling-chip chip-btn ${cls}`;
+        });
+
+        document.querySelectorAll('.energy-btn').forEach((btn) => {
+          const val = btn.dataset.energy;
+          const sel = selectedEnergy === val;
+          const cls = !sel ? 'pill-neutral' : val === 'Steady' ? 'pill-coach' : val === 'High' ? 'pill-delegate' : 'pill-do';
+          btn.className = `energy-btn chip-btn ${cls}`;
+        });
+
+        document.querySelectorAll('.headspace-btn').forEach((btn) => {
+          const val = btn.dataset.headspace;
+          const sel = selectedHeadspace === val;
+          const cls = !sel ? 'pill-neutral' : val === 'Clear' ? 'pill-coach' : val === 'Noisy' ? 'pill-delegate' : 'pill-do';
+          btn.className = `headspace-btn chip-btn ${cls}`;
+        });
+
+        document.querySelectorAll('.need-chip').forEach((btn) => {
+          btn.className = `need-chip chip-btn ${selectedNeed === btn.dataset.need ? 'pill-primary' : 'pill-neutral'}`;
+        });
+      }
+
+      function renderFeelingsList() {
+        const listEl = document.getElementById('feelings-list');
+        const emptyEl = document.getElementById('feelings-empty');
+        const todayCount = state.feelingsLogs.filter((l) => l.date === todayKey()).length;
+        document.getElementById('feelings-count-label').textContent = todayCount > 0 ? `${todayCount} today` : '';
+
+        if (state.feelingsLogs.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        listEl.innerHTML = state.feelingsLogs.slice(0, 20).map((entry) => `
+          <div class="card stack-sm" data-feeling-id="${entry.id}">
+            <div class="row-between">
+              <span style="font-size: 0.78rem; color: var(--text-muted);">${formatFriendlyDate(entry.date)} · ${escapeHtml(entry.time)}</span>
+              <button type="button" class="delete-feeling-entry del-btn" style="margin: -6px -6px -6px 0;" aria-label="Delete check-in">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+            <div class="row-wrap">
+              ${entry.feelings.map((f) => `<span class="badge pill-coach">${escapeHtml(f)}</span>`).join('')}
+              ${entry.energy ? `<span class="badge pill-delegate">Energy: ${escapeHtml(entry.energy)}</span>` : ''}
+              ${entry.headspace ? `<span class="badge pill-do">${escapeHtml(entry.headspace)}</span>` : ''}
+            </div>
+            ${entry.need ? `<p style="font-size: 0.8rem; color: var(--text-secondary);">Need: ${escapeHtml(entry.need)}</p>` : ''}
+            ${entry.note ? `<p style="font-size: 0.86rem; color: var(--text-secondary);">${escapeHtml(entry.note)}</p>` : ''}
+          </div>
+        `).join('');
+      }
+
+      /* ----------------------------------------------------------------------
+         8. TAB 5: PULSE, EXPORT & JSON BACKUP/RESTORE
+         ---------------------------------------------------------------------- */
+      function renderPulseButtons() {
+        document.querySelectorAll('.pulse-focus-btn').forEach((btn) => {
+          const val = btn.dataset.focus;
+          const cls = val === 'Mostly On-Task' ? 'pill-coach' : val === 'Mixed' ? 'pill-primary' : 'pill-delegate';
+          btn.className = `pulse-focus-btn chip-btn ${selectedPulseFocus === val ? cls : 'pill-neutral'}`;
+        });
+
+        document.querySelectorAll('.pulse-role-btn').forEach((btn) => {
+          const val = btn.dataset.roleMix;
+          const cls = val === 'Delegating & Coaching' ? 'pill-coach' : val === 'Balanced' ? 'pill-primary' : 'pill-do';
+          btn.className = `pulse-role-btn chip-btn ${selectedPulseRoleMix === val ? cls : 'pill-neutral'}`;
+        });
+      }
+
+      function renderPulseHistory() {
+        const listEl = document.getElementById('pulse-history-list');
+        const emptyEl = document.getElementById('pulse-history-empty');
+        if (state.pulseLogs.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        listEl.innerHTML = state.pulseLogs.map((log) => {
+          const focusPill = log.focus === 'Mostly On-Task' ? 'pill-coach' : log.focus === 'Mixed' ? 'pill-primary' : 'pill-delegate';
+          const focusIcon = log.focus === 'Mostly On-Task' ? MINI_ICONS.northStar : log.focus === 'Rabbit-Hole Drift' ? MINI_ICONS.rabbit : MINI_ICONS.Later;
+          const rolePill = log.roleMix === 'Delegating & Coaching' ? 'pill-coach' : log.roleMix === 'Balanced' ? 'pill-primary' : 'pill-do';
+          return `
+            <div class="card stack-sm">
+              <div class="row-between">
+                <span style="font-size: 0.9rem; font-weight: 600;">${formatFriendlyDate(log.date)}</span>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">${log.checkinsCount || 0} check-ins</span>
+              </div>
+              <div class="row-wrap">
+                <span class="badge ${focusPill}">${focusIcon}<span>${escapeHtml(log.focus)}</span></span>
+                <span class="badge ${rolePill}">${MINI_ICONS.Coach}<span>${escapeHtml(log.roleMix)}</span></span>
+              </div>
+              ${log.note ? `<p style="font-size: 0.86rem; color: var(--text-secondary);">${escapeHtml(log.note)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function buildPlainTextReport() {
+        const lines = [
+          'DIVERSE UNIVERSE — FOCUS, LEADERSHIP & FEELINGS SUMMARY',
+          `Generated: ${new Date().toLocaleDateString()}`,
+          '--------------------------------------------------',
+          '',
+          'END-OF-DAY PULSE LOGS:'
+        ];
+        if (state.pulseLogs.length === 0) {
+          lines.push('No daily pulse logs recorded yet.');
+        } else {
+          state.pulseLogs.forEach((log) => {
+            lines.push(`Date: ${log.date} (${formatFriendlyDate(log.date)})`);
+            lines.push(`  Focus: ${log.focus} | Leadership: ${log.roleMix} | Check-ins: ${log.checkinsCount || 0}`);
+            if (log.note) lines.push(`  Note: ${log.note}`);
+            lines.push('');
+          });
+        }
+        lines.push('--------------------------------------------------');
+        lines.push('FEELINGS CHECK-INS:');
+        lines.push('');
+        if (state.feelingsLogs.length === 0) {
+          lines.push('No feelings check-ins recorded yet.');
+        } else {
+          state.feelingsLogs.forEach((entry) => {
+            lines.push(`${entry.date} ${entry.time} — ${entry.feelings.join(', ')}`);
+            const meta = [];
+            if (entry.energy) meta.push(`Energy: ${entry.energy}`);
+            if (entry.headspace) meta.push(`Headspace: ${entry.headspace}`);
+            if (entry.need) meta.push(`Need: ${entry.need}`);
+            if (meta.length) lines.push(`  ${meta.join(' | ')}`);
+            if (entry.note) lines.push(`  Note: ${entry.note}`);
+            lines.push('');
+          });
+        }
+        return lines.join('\n');
+      }
+
+      function triggerDownload(content, filename, mimeType) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function copySummaryToClipboard() {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = buildPlainTextReport();
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Summary copied to clipboard');
+        } catch (err) {
+          showToast('Could not copy summary');
+        }
+      }
+
+      function saveJsonBackup() {
+        const ok = triggerDownload(JSON.stringify(state, null, 2), `diverse-universe-backup-${todayKey()}.json`, 'application/json');
+        showToast(ok ? 'Backup (.json) saved' : 'Could not save backup');
+      }
+
+      function handleJsonRestore(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid');
+            stopTimer();
+            state = {
+              ...defaultState,
+              ...parsed,
+              theme: parsed.theme === 'paper' ? 'paper' : 'twilight',
+              textSize: parsed.textSize === 'large' ? 'large' : 'normal',
+              workSafeMode: typeof parsed.workSafeMode === 'boolean' ? parsed.workSafeMode : defaultWorkSafe,
+              aiProvider: AI_PROVIDERS[parsed.aiProvider] ? parsed.aiProvider : 'claude',
+              aiModels: parsed.aiModels && typeof parsed.aiModels === 'object' ? parsed.aiModels : {},
+              priorities: Array.isArray(parsed.priorities)
+                ? parsed.priorities.filter((p) => p && typeof p.text === 'string').map((p, idx) => ({
+                    ...p,
+                    role: ['Do', 'Delegate', 'Coach'].includes(p.role) ? p.role : 'Do',
+                    isPriority: typeof p.isPriority === 'boolean' ? p.isPriority : idx < MAX_PRIORITY_FLAGS
+                  }))
+                : [],
+              parkItems: Array.isArray(parsed.parkItems) ? parsed.parkItems : [],
+              feelingsLogs: Array.isArray(parsed.feelingsLogs) ? parsed.feelingsLogs : [],
+              pulseLogs: Array.isArray(parsed.pulseLogs) ? parsed.pulseLogs : [],
+              checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
+              chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : []
+            };
+            saveState();
+            renderAll();
+            showToast('Backup restored successfully');
+          } catch (err) {
+            showToast('Invalid backup file');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ----------------------------------------------------------------------
+         9. COACH ENGINE (Built-In Offline Coach + Optional Online Gemini AI)
+         ---------------------------------------------------------------------- */
+      function renderVoiceReplyToggle() {
+        const btn = document.getElementById('voice-reply-toggle');
+        btn.setAttribute('aria-pressed', String(state.voiceReplyEnabled));
+        btn.textContent = state.voiceReplyEnabled ? 'Voice On' : 'Voice Off';
+        btn.className = `chip-sm ${state.voiceReplyEnabled ? 'pill-coach' : 'pill-neutral'}`;
+      }
+
+      function stopSpeaking() {
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+        document.getElementById('speaking-bar').classList.add('hidden');
+      }
+
+      function speakText(text) {
+        if (!state.voiceReplyEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const clean = text.replace(/[*_`#•-]/g, ' ').replace(/\s+/g, ' ').trim();
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.rate = 0.95;
+          utter.onstart = () => document.getElementById('speaking-bar').classList.remove('hidden');
+          utter.onend = () => document.getElementById('speaking-bar').classList.add('hidden');
+          utter.onerror = () => document.getElementById('speaking-bar').classList.add('hidden');
+          window.speechSynthesis.speak(utter);
+        } catch (err) {}
+      }
+
+      /* Smart Built-In Offline Coach (Zero Network Calls) */
+      function generateOfflineCoachReply(userText) {
+        const q = userText.toLowerCase();
+        const openFlagged = state.priorities.filter((p) => p.isPriority && !p.done);
+        const openPriorities = openFlagged.length > 0 ? openFlagged : state.priorities.filter((p) => !p.done);
+        const topPriority = openPriorities[0];
+        const flaggedItems = state.priorities.filter((p) => p.isPriority);
+        const allDo = flaggedItems.length >= 3 && flaggedItems.every((p) => p.role === 'Do');
+        const activeParked = state.parkItems.filter((k) => !k.done).length;
+        const latestFeeling = state.feelingsLogs[0];
+
+        if (q.includes('rabbit') || q.includes('drift') || q.includes('distract') || q.includes('tangent') || q.includes('reset')) {
+          const anchorLine = topPriority
+            ? `Your current North Star is "${topPriority.text}" (${topPriority.role}).`
+            : `You don't have a priority locked in yet — pick just one before reopening anything else.`;
+          return {
+            text: `Good catch noticing the drift — that's the hardest part. Tuck that tangent into your Rabbit-Hole Burrow so your brain doesn't fear losing it, then take one breath.\n\n${anchorLine} Want to set a short 25-minute Calm Orbit timer?`,
+            actions: [
+              { label: 'Park Tangent', tab: 'park' },
+              { label: 'Open Timer', tab: 'timer' }
+            ]
+          };
+        }
+
+        if (q.includes('delegate') || q.includes('coach') || q.includes('doing') || q.includes('should i do')) {
+          const extra = allDo
+            ? `Notice that all ${flaggedItems.length} of your Top Priorities today are set to "Do" — a classic trap when focus is high.`
+            : `Quick filter: If only you can do it, it's Do. If someone else can own the outcome, Delegate. If they need a 5-minute steer, Coach.`;
+          return {
+            text: `${extra}\n\nAsk yourself: "Am I stepping in because it feels productive, or because it's truly mine to do?"`,
+            actions: [
+              { label: 'Review Priorities', tab: 'priorities' }
+            ]
+          };
+        }
+
+        if (q.includes('priority') || q.includes('top 3') || q.includes('#1') || q.includes('start') || q.includes('next')) {
+          if (openPriorities.length === 0) {
+            return {
+              text: `Your runway is empty right now. Pick just ONE thing that would make today feel like a win, tag it as Do, Delegate, or Coach, and open only that document.`,
+              actions: [{ label: 'Lock In Priority', tab: 'priorities' }]
+            };
+          }
+          const listStr = openPriorities.map((p, i) => `${i + 1}. [${p.role}] ${p.text}`).join('\n');
+          return {
+            text: `Here is your open runway:\n${listStr}\n\nPick "${topPriority.text}" first and give it one calm 25- or 45-minute block.`,
+            actions: [{ label: 'Start Timer', tab: 'timer' }]
+          };
+        }
+
+        if (q.includes('scatter') || q.includes('overwhelm') || q.includes('anxious') || q.includes('ground') || q.includes('calm') || q.includes('stress')) {
+          const feelNote = latestFeeling
+            ? `Your last check-in noted ${latestFeeling.feelings.join(', ')}. `
+            : '';
+          return {
+            text: `${feelNote}Let's lower the noise: drop your shoulders, take one slow breath out, and shrink the next step to 5 minutes.\n\nYou have ${activeParked} item(s) tucked in your burrow — dump any extra mental tabs there so your head can clear.`,
+            actions: [
+              { label: 'Log Feelings', tab: 'feelings' },
+              { label: 'Dump to Burrow', tab: 'park' }
+            ]
+          };
+        }
+
+        const statusSummary = topPriority
+          ? `Your #1 anchor is "${topPriority.text}" (${topPriority.role}).`
+          : `You have no priorities locked in yet.`;
+        return {
+          text: `I hear you. Keep it small and steady: ${statusSummary}\n\nWould it help to park a tangent, start a 25-minute timer, or check in on how you're feeling?`,
+          actions: [
+            { label: 'Priorities', tab: 'priorities' },
+            { label: 'Park Tangent', tab: 'park' },
+            { label: 'Timer', tab: 'timer' }
+          ]
+        };
+      }
+
+      /* ---------- Online AI: key storage (device only, never in backups) ---------- */
+      const memoryKeys = {};
+      function getApiKey(provider = state.aiProvider) {
+        try {
+          return window.localStorage.getItem(AI_KEY_PREFIX + provider) || memoryKeys[provider] || '';
+        } catch (err) {
+          return memoryKeys[provider] || '';
+        }
+      }
+
+      function setApiKey(provider, key) {
+        memoryKeys[provider] = key;
+        try {
+          if (key) window.localStorage.setItem(AI_KEY_PREFIX + provider, key);
+          else window.localStorage.removeItem(AI_KEY_PREFIX + provider);
+        } catch (err) {}
+      }
+
+      function getAiModel(provider = state.aiProvider) {
+        const saved = state.aiModels && state.aiModels[provider];
+        return (typeof saved === 'string' && saved.trim()) || AI_PROVIDERS[provider].defaultModel;
+      }
+
+      class CoachApiError extends Error {
+        constructor(message, status) {
+          super(message);
+          this.status = status;
+        }
+      }
+
+      const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+
+      async function fetchWithTimeout(url, options, ms = 25000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ms);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      /* One call to Claude or Gemini, with retries for busy/temporary errors only */
+      async function callAi({ provider, key, model, system, history, maxTokens = 600 }) {
+        if (!key) throw new CoachApiError('No API key', 0);
+        let delay = 900;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          let res;
+          try {
+            if (provider === 'claude') {
+              res = await fetchWithTimeout('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                  'content-type': 'application/json',
+                  'x-api-key': key,
+                  'anthropic-version': '2023-06-01',
+                  'anthropic-dangerous-direct-browser-access': 'true'
+                },
+                body: JSON.stringify({
+                  model,
+                  max_tokens: maxTokens,
+                  system,
+                  messages: history.map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
+                })
+              });
+            } else {
+              res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+                body: JSON.stringify({
+                  systemInstruction: { parts: [{ text: system }] },
+                  contents: history.map((m) => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] })),
+                  generationConfig: { maxOutputTokens: Math.max(maxTokens, 1024), temperature: 0.7 }
+                })
+              });
+            }
+          } catch (err) {
+            if (attempt === 2) throw new CoachApiError(err && err.name === 'AbortError' ? 'Timed out' : 'Network error', 0);
+            await sleep(delay);
+            delay *= 2;
+            continue;
+          }
+
+          if (res.ok) {
+            const data = await res.json();
+            const text = provider === 'claude'
+              ? (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim()
+              : ((data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [])
+                  .filter((p) => !p.thought).map((p) => p.text || '').join('').trim();
+            if (!text) throw new CoachApiError('Empty reply', res.status);
+            return text;
+          }
+
+          const retryable = res.status === 429 || res.status >= 500;
+          if (!retryable || attempt === 2) throw new CoachApiError(`HTTP ${res.status}`, res.status);
+          await sleep(delay);
+          delay *= 2;
+        }
+        throw new CoachApiError('Unavailable', 0);
+      }
+
+      function describeAiError(err) {
+        const status = err && err.status;
+        if (status === 401 || status === 403) return 'API key was rejected — check Coach Settings';
+        if (status === 400 || status === 404) return 'Model or request not accepted — check the model in Coach Settings';
+        if (status === 429) return 'AI is busy or out of credit — using offline coach';
+        if (status === 0 && err && err.message === 'No API key') return 'Add an API key in Coach Settings to use Online AI';
+        return 'AI unreachable — using offline coach';
+      }
+
+      /* Rich, current context so the coach talks about YOUR day */
+      function buildCoachSystemPrompt() {
+        const now = new Date();
+        const fmt = (p) => `- [${p.role}${p.done ? ', done' : ''}] ${p.text}`;
+        const top = state.priorities.filter((p) => p.isPriority);
+        const others = state.priorities.filter((p) => !p.isPriority);
+        const anchor = state.priorities.find((p) => p.id === anchoredPriorityId);
+        const parked = state.parkItems.filter((k) => !k.done).slice(0, 8).map((k) => `- (${k.category}) ${k.text}`);
+        const feelings = state.feelingsLogs.slice(0, 3).map((f) =>
+          `- ${f.date} ${f.time}: ${f.feelings.join(', ')}${f.energy ? ` | energy ${f.energy}` : ''}${f.headspace ? ` | headspace ${f.headspace}` : ''}${f.need ? ` | needs ${f.need}` : ''}${f.note ? ` | "${f.note}"` : ''}`);
+        const todaysCheckins = state.checkins.filter((c) => c.date === todayKey()).map((c) => `${c.time} ${c.result}`);
+        const lastPulse = state.pulseLogs[0];
+        const timerLine = timerRunning
+          ? `Focus timer running: ${Math.ceil(timerRemainingSeconds / 60)} of ${Math.round(timerTotalSeconds / 60)} minutes left.`
+          : 'Focus timer not running.';
+
+        return [
+          'You are the Focus Coach inside Diverse Universe, a calm focus app for a leader with ADHD and dyslexia.',
+          '',
+          'How to reply:',
+          '- Warm, calm and direct. 2 to 4 short sentences. Plain everyday words. One idea per sentence.',
+          '- Plain text only: no markdown, no bullet symbols, no emoji. Replies may be read aloud.',
+          '- Always give one concrete next step they can start in the next 5 minutes.',
+          '- Use their real tasks and feelings below. Name the task, don\'t be generic.',
+          '- Do / Delegate / Coach lens: Do = only they can do it. Delegate = someone else can own the outcome. Coach = someone else does it with a short steer from them. Gently challenge if they are doing work they could delegate or coach.',
+          '- If they drifted down a rabbit hole, normalise it without judgement, suggest parking the tangent, and point back to their anchor.',
+          '- Ask at most one question.',
+          '- You are a focus coach, not a therapist or doctor. If they mention serious distress or not being safe, reply kindly and encourage them to reach someone they trust or Lifeline on 13 11 14 (Australia).',
+          '- If an app screen would help, add a final separate line exactly like "ACTIONS: timer, park" using up to 2 of: priorities, timer, park, feelings, pulse. Otherwise leave that line out.',
+          '',
+          `Right now: ${now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`,
+          timerLine,
+          `Current anchor task: ${anchor ? anchor.text : 'none chosen'}.`,
+          '',
+          `Top Priorities (target 3–5):\n${top.length ? top.map(fmt).join('\n') : '- none flagged yet'}`,
+          `Also today:\n${others.length ? others.map(fmt).join('\n') : '- nothing else'}`,
+          `Parked tangents:\n${parked.length ? parked.join('\n') : '- empty'}`,
+          `Recent feelings:\n${feelings.length ? feelings.join('\n') : '- no check-ins yet'}`,
+          `Drift check-ins today: ${todaysCheckins.length ? todaysCheckins.join('; ') : 'none'}.`,
+          lastPulse ? `Last end-of-day pulse (${lastPulse.date}): focus ${lastPulse.focus}, leadership ${lastPulse.roleMix}${lastPulse.note ? `, note "${lastPulse.note}"` : ''}.` : ''
+        ].filter((line) => line !== undefined).join('\n');
+      }
+
+      /* Last few turns, merged so roles alternate and the first is from the user */
+      function buildChatHistory() {
+        const out = [];
+        state.chatMessages.slice(-10).forEach((m) => {
+          if (!m.text) return;
+          const role = m.role === 'user' ? 'user' : 'model';
+          const last = out[out.length - 1];
+          if (last && last.role === role) last.text += '\n\n' + m.text;
+          else out.push({ role, text: m.text });
+        });
+        while (out.length && out[0].role !== 'user') out.shift();
+        return out;
+      }
+
+      const ACTION_LABELS = {
+        priorities: 'Priorities',
+        timer: 'Open Timer',
+        park: 'Park Tangent',
+        feelings: 'Log Feelings',
+        pulse: 'Pulse'
+      };
+
+      function parseCoachReply(raw) {
+        let text = String(raw)
+          .replace(/\*\*(.+?)\*\*/g, '$1')
+          .replace(/^#+\s*/gm, '')
+          .replace(/^\s*[-*•]\s+/gm, '')
+          .trim();
+        let actions = [];
+        const match = text.match(/(?:^|\n)\s*ACTIONS?:\s*([a-z ,]+)\s*$/i);
+        if (match) {
+          actions = match[1].split(',')
+            .map((t) => t.trim().toLowerCase())
+            .filter((t, i, arr) => ACTION_LABELS[t] && arr.indexOf(t) === i)
+            .slice(0, 2)
+            .map((t) => ({ label: ACTION_LABELS[t], tab: t }));
+          text = text.slice(0, match.index).trim();
+        }
+        return { text, actions };
+      }
+
+      function pushCoachReply(reply) {
+        state.chatMessages.push({
+          role: 'model',
+          text: reply.text,
+          actions: reply.actions || [],
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        if (state.chatMessages.length > 30) state.chatMessages = state.chatMessages.slice(-30);
+        saveState();
+        renderCoachMessages();
+        speakText(reply.text);
+      }
+
+      function renderCoachMessages() {
+        const container = document.getElementById('coach-messages');
+        if (state.chatMessages.length === 0) {
+          container.innerHTML = `
+            <div class="card stack-sm">
+              <p style="font-size: 0.88rem; font-weight: 600; color: var(--coach-text);">
+                ${state.workSafeMode ? 'Built-In Offline Coach (Work-Safe)' : 'Calm Focus Coach'}
+              </p>
+              <p style="font-size: 0.86rem; color: var(--text-secondary);">
+                Tap a quick starter below, talk, or type. I can read your Priorities, Rabbit-Hole Burrow, and Feelings check-ins to help you steer calmly.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = state.chatMessages.map((msg) => {
+          const isUser = msg.role === 'user';
+          const formatted = escapeHtml(msg.text).replace(/\n/g, '<br>');
+          const actionButtons = (!isUser && Array.isArray(msg.actions) && msg.actions.length > 0)
+            ? `<div class="row-wrap" style="margin-top: 10px;">
+                ${msg.actions.map((a) => `<button type="button" data-jump-tab="${a.tab}" class="coach-jump-btn chip-sm pill-primary">${escapeHtml(a.label)}</button>`).join('')}
+              </div>`
+            : '';
+          return `
+            <div class="msg-row ${isUser ? 'user' : ''}">
+              ${!isUser ? `<div class="emblem-box pill-coach" style="width: 30px; height: 30px; border-radius: 10px; margin-bottom: 2px;" aria-hidden="true">${MINI_ICONS.owl}</div>` : ''}
+              <div class="msg-bubble ${isUser ? 'pill-primary' : 'card'}" style="${isUser ? 'color: var(--text-primary);' : ''}">
+                <div>${formatted}</div>
+                ${actionButtons}
+                <div class="msg-time">${escapeHtml(msg.time || '')}</div>
+              </div>
+            </div>
+          `;
+        }).join('') + (isCoachThinking ? `
+          <div class="msg-row">
+            <div class="emblem-box pill-coach" style="width: 30px; height: 30px; border-radius: 10px;" aria-hidden="true">${MINI_ICONS.owl}</div>
+            <div class="msg-bubble card" style="color: var(--text-muted);">Thinking calmly...</div>
+          </div>
+        ` : '');
+
+        container.scrollTop = container.scrollHeight;
+      }
+
+      async function sendToCoach(userText) {
+        const cleanText = userText.trim();
+        if (!cleanText || isCoachThinking) return;
+
+        stopSpeaking();
+        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        state.chatMessages.push({ role: 'user', text: cleanText, time: nowTime });
+        if (state.chatMessages.length > 30) state.chatMessages = state.chatMessages.slice(-30);
+        saveState();
+
+        // WORK-SAFE / OFFLINE MODE: zero outbound network calls
+        if (state.workSafeMode || !navigator.onLine) {
+          pushCoachReply(generateOfflineCoachReply(cleanText));
+          return;
+        }
+
+        const key = getApiKey();
+        if (!key) {
+          pushCoachReply(generateOfflineCoachReply(cleanText));
+          showToast('Add an API key in Coach Settings to use Online AI');
+          return;
+        }
+
+        // ONLINE AI MODE (falls back to the built-in coach on any problem)
+        isCoachThinking = true;
+        renderCoachMessages();
+        try {
+          const raw = await callAi({
+            provider: state.aiProvider,
+            key,
+            model: getAiModel(),
+            system: buildCoachSystemPrompt(),
+            history: buildChatHistory()
+          });
+          isCoachThinking = false;
+          pushCoachReply(parseCoachReply(raw));
+        } catch (err) {
+          isCoachThinking = false;
+          pushCoachReply(generateOfflineCoachReply(cleanText));
+          showToast(describeAiError(err));
+        }
+      }
+
+      /* ---------- Coach Settings modal ---------- */
+      let settingsProvider = 'claude';
+
+      function fillAiSettingsFields() {
+        document.querySelectorAll('.ai-provider-btn').forEach((btn) => {
+          const on = btn.dataset.provider === settingsProvider;
+          btn.className = `ai-provider-btn chip-btn ${on ? 'pill-primary' : 'pill-neutral'}`;
+          btn.setAttribute('aria-pressed', String(on));
+        });
+        const keyInput = document.getElementById('ai-key-input');
+        keyInput.value = getApiKey(settingsProvider);
+        keyInput.placeholder = settingsProvider === 'claude' ? 'sk-ant-…' : 'AIza…';
+        document.getElementById('ai-key-help').textContent = AI_PROVIDERS[settingsProvider].help;
+        document.getElementById('ai-model-input').value = getAiModel(settingsProvider);
+        document.getElementById('ai-test-result').classList.add('hidden');
+      }
+
+      function openAiSettings() {
+        settingsProvider = state.aiProvider;
+        fillAiSettingsFields();
+        document.getElementById('ai-settings-modal').classList.remove('hidden');
+        document.getElementById('ai-key-input').focus();
+      }
+
+      function closeAiSettings() {
+        document.getElementById('ai-settings-modal').classList.add('hidden');
+      }
+
+      function showAiTestResult(ok, message) {
+        const el = document.getElementById('ai-test-result');
+        el.textContent = message;
+        el.className = `status-line ${ok ? 'pill-coach' : 'pill-delegate'}`;
+      }
+
+      /* Voice Input (Graceful detection for locked-down PCs & file://) */
+      function setupSpeechRecognition() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec || isFileProtocol) return null;
+        try {
+          const rec = new SpeechRec();
+          rec.continuous = false;
+          rec.interimResults = true;
+          rec.lang = 'en-AU';
+
+          rec.onstart = () => {
+            isListening = true;
+            liveTranscript = '';
+            document.getElementById('mic-talk-btn').classList.add('mic-listening');
+            document.getElementById('mic-talk-label').textContent = 'Listening... Tap to Send';
+            document.getElementById('voice-live-box').classList.remove('hidden');
+            document.getElementById('voice-live-text').textContent = 'Say what is on your mind...';
+          };
+
+          rec.onresult = (event) => {
+            let interim = '';
+            let finalStr = '';
+            for (let i = 0; i < event.results.length; i++) {
+              const t = event.results[i][0].transcript;
+              if (event.results[i].isFinal) finalStr += t;
+              else interim += t;
+            }
+            liveTranscript = (finalStr + interim).trim();
+            document.getElementById('voice-live-text').textContent = liveTranscript || 'Listening...';
+          };
+
+          rec.onerror = () => {
+            stopListeningUI();
+            showToast('Voice unavailable on this browser — type below');
+          };
+
+          rec.onend = () => {
+            const toSend = liveTranscript.trim();
+            stopListeningUI();
+            if (toSend) sendToCoach(toSend);
+          };
+          return rec;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function stopListeningUI() {
+        isListening = false;
+        document.getElementById('mic-talk-btn').classList.remove('mic-listening');
+        document.getElementById('mic-talk-label').textContent = 'Tap to Talk';
+        document.getElementById('voice-live-box').classList.add('hidden');
+      }
+
+      function toggleMicListening() {
+        stopSpeaking();
+        if (!recognition) recognition = setupSpeechRecognition();
+        if (!recognition) {
+          showToast('Voice input is blocked or offline here — please type below');
+          document.getElementById('coach-text-input').focus();
+          return;
+        }
+        if (isListening) {
+          recognition.stop();
+        } else {
+          try { recognition.start(); } catch (e) { stopListeningUI(); }
+        }
+      }
+
+      function openCoachOverlay() {
+        document.getElementById('coach-overlay').classList.remove('hidden');
+        renderCoachMessages();
+      }
+
+      function closeCoachOverlay() {
+        if (isListening && recognition) recognition.stop();
+        stopSpeaking();
+        document.getElementById('coach-overlay').classList.add('hidden');
+      }
+
+      /* ----------------------------------------------------------------------
+         9B. INSTALLABLE APP (Manifest + Service Worker for offline use)
+         ---------------------------------------------------------------------- */
+      function initAppInstallSupport() {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) document.getElementById('open-install-btn')?.classList.add('hidden');
+        if (isFileProtocol) document.getElementById('install-file-note')?.classList.remove('hidden');
+
+        const canUseServiceWorker = 'serviceWorker' in navigator &&
+          (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+        if (canUseServiceWorker) {
+          const hadController = !!navigator.serviceWorker.controller;
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (hadController) showToast('Update installed — close and reopen to use it');
+          });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          document.getElementById('native-install-btn')?.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          document.getElementById('native-install-btn')?.classList.add('hidden');
+          document.getElementById('open-install-btn')?.classList.add('hidden');
+          document.getElementById('install-modal')?.classList.add('hidden');
+          showToast('Diverse Universe installed as an app');
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         10. EVENT BINDINGS
+         ---------------------------------------------------------------------- */
+      function bindEvents() {
+        // Header toggles
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+          state.theme = state.theme === 'twilight' ? 'paper' : 'twilight';
+          saveState();
+          applyThemeAndPrefs();
+        });
+
+        document.getElementById('text-size-toggle').addEventListener('click', () => {
+          state.textSize = state.textSize === 'large' ? 'normal' : 'large';
+          saveState();
+          applyThemeAndPrefs();
+          showToast(state.textSize === 'large' ? 'Extra-calm spacing ON' : 'Standard text size');
+        });
+
+        document.getElementById('work-safe-toggle').addEventListener('click', () => {
+          state.workSafeMode = !state.workSafeMode;
+          saveState();
+          applyThemeAndPrefs();
+          renderCoachMessages();
+          if (state.workSafeMode) {
+            showToast('Work-Safe Offline Mode ON (zero network calls)');
+          } else if (!getApiKey()) {
+            showToast('Online AI Mode ON — add your API key');
+            openAiSettings();
+          } else {
+            showToast(`Online AI Mode ON · ${AI_PROVIDERS[state.aiProvider].label}`);
+          }
+        });
+
+        // Coach Settings
+        document.getElementById('open-ai-settings-btn').addEventListener('click', openAiSettings);
+        document.getElementById('ai-settings-close').addEventListener('click', closeAiSettings);
+        document.getElementById('ai-settings-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'ai-settings-modal') closeAiSettings();
+        });
+        document.querySelectorAll('.ai-provider-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            settingsProvider = btn.dataset.provider;
+            fillAiSettingsFields();
+          });
+        });
+
+        document.getElementById('ai-settings-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const key = document.getElementById('ai-key-input').value.trim();
+          const model = document.getElementById('ai-model-input').value.trim();
+          setApiKey(settingsProvider, key);
+          state.aiProvider = settingsProvider;
+          state.aiModels = { ...(state.aiModels || {}), [settingsProvider]: model || AI_PROVIDERS[settingsProvider].defaultModel };
+          saveState();
+          applyThemeAndPrefs();
+          renderCoachMessages();
+          closeAiSettings();
+          if (!key) showToast('Saved — no key, so the offline coach will answer');
+          else if (state.workSafeMode) showToast('Saved. Turn off Work-Safe to use Online AI');
+          else showToast(`Online coach ready · ${AI_PROVIDERS[settingsProvider].label}`);
+        });
+
+        document.getElementById('ai-test-btn').addEventListener('click', async () => {
+          const btn = document.getElementById('ai-test-btn');
+          const key = document.getElementById('ai-key-input').value.trim();
+          const model = document.getElementById('ai-model-input').value.trim() || AI_PROVIDERS[settingsProvider].defaultModel;
+          if (!key) { showAiTestResult(false, 'Paste a key first.'); return; }
+          if (!navigator.onLine) { showAiTestResult(false, 'You are offline right now.'); return; }
+          btn.disabled = true;
+          btn.textContent = 'Testing...';
+          try {
+            await callAi({
+              provider: settingsProvider,
+              key,
+              model,
+              system: 'Reply with the single word: Connected',
+              history: [{ role: 'user', text: 'Test' }],
+              maxTokens: 20
+            });
+            showAiTestResult(true, `Connected to ${AI_PROVIDERS[settingsProvider].label} (${model}). Press Save.`);
+          } catch (err) {
+            showAiTestResult(false, describeAiError(err));
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Test Key';
+          }
+        });
+
+        document.getElementById('ai-forget-key-btn').addEventListener('click', () => {
+          setApiKey(settingsProvider, '');
+          fillAiSettingsFields();
+          applyThemeAndPrefs();
+          showToast(`${AI_PROVIDERS[settingsProvider].label} key removed from this device`);
+        });
+
+        document.getElementById('header-backup-btn').addEventListener('click', saveJsonBackup);
+
+        // Install App Modal
+        const installModal = document.getElementById('install-modal');
+        document.getElementById('open-install-btn').addEventListener('click', () => {
+          installModal.classList.remove('hidden');
+        });
+        document.getElementById('close-install-modal').addEventListener('click', () => {
+          installModal.classList.add('hidden');
+        });
+        installModal.addEventListener('click', (e) => {
+          if (e.target === installModal) installModal.classList.add('hidden');
+        });
+        document.getElementById('native-install-btn').addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (outcome === 'accepted') {
+            installModal.classList.add('hidden');
+          }
+        });
+
+        // Bottom Nav
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Coach Overlay
+        document.getElementById('open-coach-btn').addEventListener('click', openCoachOverlay);
+        document.getElementById('close-coach-btn').addEventListener('click', closeCoachOverlay);
+        document.getElementById('mic-talk-btn').addEventListener('click', toggleMicListening);
+        document.getElementById('stop-speaking-btn').addEventListener('click', stopSpeaking);
+
+        document.getElementById('voice-reply-toggle').addEventListener('click', () => {
+          state.voiceReplyEnabled = !state.voiceReplyEnabled;
+          if (!state.voiceReplyEnabled) stopSpeaking();
+          saveState();
+          renderVoiceReplyToggle();
+        });
+
+        document.getElementById('clear-chat-btn').addEventListener('click', () => {
+          stopSpeaking();
+          state.chatMessages = [];
+          saveState();
+          renderCoachMessages();
+          showToast('Chat cleared');
+        });
+
+        document.querySelectorAll('.coach-starter').forEach((btn) => {
+          btn.addEventListener('click', () => sendToCoach(btn.dataset.starter));
+        });
+
+        document.getElementById('coach-text-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('coach-text-input');
+          if (!input.value.trim()) return;
+          const text = input.value.trim();
+          input.value = '';
+          sendToCoach(text);
+        });
+
+        document.getElementById('coach-messages').addEventListener('click', (e) => {
+          const jump = e.target.closest('.coach-jump-btn');
+          if (!jump) return;
+          closeCoachOverlay();
+          switchTab(jump.dataset.jumpTab);
+        });
+
+        // Priorities
+        document.querySelectorAll('.new-role-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedNewRole = btn.dataset.newRole;
+            renderNewRoleButtons();
+          });
+        });
+
+        document.getElementById('new-priority-flag-btn').addEventListener('click', () => {
+          if (!selectedNewIsPriority && getFlaggedPriorityCount() >= MAX_PRIORITY_FLAGS) {
+            showToast(`Max ${MAX_PRIORITY_FLAGS} Top Priorities per day — unflag one first`);
+            return;
+          }
+          selectedNewIsPriority = !selectedNewIsPriority;
+          renderNewPriorityFlagBtn();
+        });
+
+        document.getElementById('priority-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('priority-input');
+          const text = input.value.trim();
+          if (!text) return;
+          const canFlag = selectedNewIsPriority && getFlaggedPriorityCount() < MAX_PRIORITY_FLAGS;
+          state.priorities.push({
+            id: 'p_' + Date.now(),
+            text,
+            role: selectedNewRole,
+            isPriority: canFlag,
+            done: false,
+            date: todayKey()
+          });
+          input.value = '';
+          saveState();
+          renderPriorities();
+          renderTimerAnchorOptions();
+          showToast(canFlag ? 'Top Priority added' : 'Task added to today');
+        });
+
+        document.getElementById('priorities-list').addEventListener('click', (e) => {
+          const card = e.target.closest('[data-priority-id]');
+          if (!card) return;
+          const id = card.dataset.priorityId;
+          const item = state.priorities.find((p) => p.id === id);
+          if (!item) return;
+
+          if (e.target.closest('.toggle-priority-done')) {
+            item.done = !item.done;
+            saveState();
+            renderPriorities();
+          } else if (e.target.closest('.toggle-priority-flag')) {
+            if (!item.isPriority && getFlaggedPriorityCount() >= MAX_PRIORITY_FLAGS) {
+              showToast(`Max ${MAX_PRIORITY_FLAGS} Top Priorities per day — unflag one first`);
+              return;
+            }
+            item.isPriority = !item.isPriority;
+            saveState();
+            renderPriorities();
+            renderTimerAnchorOptions();
+            showToast(item.isPriority ? 'Flagged as Top Priority' : 'Moved to Also Today');
+          } else if (e.target.closest('.delete-priority')) {
+            state.priorities = state.priorities.filter((p) => p.id !== id);
+            saveState();
+            renderPriorities();
+            renderTimerAnchorOptions();
+          } else if (e.target.closest('.set-priority-role')) {
+            item.role = e.target.closest('.set-priority-role').dataset.setRole;
+            saveState();
+            renderPriorities();
+            renderTimerAnchorOptions();
+          } else if (e.target.closest('.start-timer-on-priority')) {
+            anchoredPriorityId = item.id;
+            switchTab('timer');
+            showToast(`Anchored to: ${item.text.slice(0, 26)}${item.text.length > 26 ? '…' : ''}`);
+          }
+        });
+
+        // Timer
+        document.getElementById('timer-anchor-select').addEventListener('change', (e) => {
+          anchoredPriorityId = e.target.value;
+          renderTimerAnchorOptions();
+        });
+
+        document.getElementById('sound-toggle').addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          saveState();
+          renderSoundButton();
+        });
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mins = Number(btn.dataset.minutes);
+            setTimerDuration(mins * 60, mins);
+          });
+        });
+
+        document.getElementById('timer-demo-btn').addEventListener('click', () => {
+          setTimerDuration(10, null);
+          startTimer();
+          showToast('10-second demo started');
+        });
+
+        document.getElementById('timer-start-pause').addEventListener('click', () => {
+          if (timerRunning) stopTimer();
+          else startTimer();
+        });
+
+        document.getElementById('timer-reset').addEventListener('click', () => {
+          stopTimer();
+          timerRemainingSeconds = timerTotalSeconds;
+          document.getElementById('timer-status-text').textContent = 'Ready';
+          document.getElementById('timer-start-pause').textContent = 'Start Focus';
+          updateTimerDisplay();
+        });
+
+        document.getElementById('open-checkin-now').addEventListener('click', openDriftModal);
+        document.getElementById('close-drift-modal').addEventListener('click', closeDriftModal);
+
+        document.querySelectorAll('.checkin-choice-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const result = btn.dataset.checkinResult;
+            const action = btn.dataset.checkinAction;
+            state.checkins.push({
+              date: todayKey(),
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              result
+            });
+            saveState();
+            renderCheckinCount();
+            closeDriftModal();
+            showToast(`Logged: ${result}`);
+            if (action === 'park') {
+              switchTab('park');
+              document.getElementById('park-input').focus();
+            } else if (action === 'shift') {
+              switchTab('priorities');
+              showToast('Pick who could own this — tap Delegate or Coach on the task');
+            }
+          });
+        });
+
+        // Park
+        document.querySelectorAll('.new-park-cat').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedParkCat = btn.dataset.parkCat;
+            renderNewParkCatButtons();
+          });
+        });
+
+        document.getElementById('park-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('park-input');
+          const text = input.value.trim();
+          if (!text) return;
+          state.parkItems.unshift({ id: 'k_' + Date.now(), text, category: selectedParkCat, done: false, createdAt: Date.now() });
+          input.value = '';
+          saveState();
+          renderParkList();
+          showToast('Tucked safely in the burrow', MINI_ICONS.rabbit);
+        });
+
+        document.querySelectorAll('.park-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeParkFilter = btn.dataset.filter;
+            renderParkFilters();
+            renderParkList();
+          });
+        });
+
+        document.getElementById('clear-completed-park').addEventListener('click', () => {
+          state.parkItems = state.parkItems.filter((i) => !i.done);
+          saveState();
+          renderParkList();
+          showToast('Cleared completed items');
+        });
+
+        document.getElementById('park-list').addEventListener('click', (e) => {
+          const card = e.target.closest('[data-park-id]');
+          if (!card) return;
+          const id = card.dataset.parkId;
+          const item = state.parkItems.find((k) => k.id === id);
+          if (!item) return;
+
+          if (e.target.closest('.toggle-park-done')) {
+            item.done = !item.done;
+            saveState();
+            renderParkList();
+          } else if (e.target.closest('.delete-park-item')) {
+            state.parkItems = state.parkItems.filter((k) => k.id !== id);
+            saveState();
+            renderParkList();
+          } else if (e.target.closest('.change-park-cat')) {
+            item.category = e.target.closest('.change-park-cat').dataset.changeCat;
+            saveState();
+            renderParkList();
+          }
+        });
+
+        // Feelings
+        document.querySelectorAll('.feeling-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.feeling;
+            if (selectedFeelings.includes(val)) {
+              selectedFeelings = selectedFeelings.filter((f) => f !== val);
+            } else {
+              if (selectedFeelings.length >= 3) {
+                showToast('Pick up to 3 feelings');
+                return;
+              }
+              selectedFeelings.push(val);
+            }
+            renderFeelingsControls();
+          });
+        });
+
+        document.querySelectorAll('.energy-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedEnergy = selectedEnergy === btn.dataset.energy ? '' : btn.dataset.energy;
+            renderFeelingsControls();
+          });
+        });
+
+        document.querySelectorAll('.headspace-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedHeadspace = selectedHeadspace === btn.dataset.headspace ? '' : btn.dataset.headspace;
+            renderFeelingsControls();
+          });
+        });
+
+        document.querySelectorAll('.need-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedNeed = selectedNeed === btn.dataset.need ? '' : btn.dataset.need;
+            renderFeelingsControls();
+          });
+        });
+
+        document.getElementById('feelings-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (selectedFeelings.length === 0) {
+            showToast('Pick at least 1 feeling first');
+            return;
+          }
+          const noteInput = document.getElementById('feelings-note');
+          const entry = {
+            id: 'f_' + Date.now(),
+            date: todayKey(),
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            feelings: [...selectedFeelings],
+            energy: selectedEnergy,
+            headspace: selectedHeadspace,
+            need: selectedNeed,
+            note: noteInput.value.trim()
+          };
+          const msg = getGroundingMessage(entry.feelings, entry.energy, entry.headspace);
+          state.feelingsLogs.unshift(entry);
+          saveState();
+          selectedFeelings = [];
+          selectedEnergy = '';
+          selectedHeadspace = '';
+          selectedNeed = '';
+          noteInput.value = '';
+          renderFeelingsControls();
+          renderFeelingsList();
+          showGroundingBanner(msg);
+          showToast('Check-in logged');
+        });
+
+        document.getElementById('feelings-list').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('.delete-feeling-entry');
+          if (!delBtn) return;
+          const card = delBtn.closest('[data-feeling-id]');
+          if (!card) return;
+          state.feelingsLogs = state.feelingsLogs.filter((f) => f.id !== card.dataset.feelingId);
+          saveState();
+          renderFeelingsList();
+        });
+
+        // Pulse & Backup
+        document.querySelectorAll('.pulse-focus-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedPulseFocus = btn.dataset.focus;
+            renderPulseButtons();
+          });
+        });
+
+        document.querySelectorAll('.pulse-role-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedPulseRoleMix = btn.dataset.roleMix;
+            renderPulseButtons();
+          });
+        });
+
+        document.getElementById('pulse-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!selectedPulseFocus || !selectedPulseRoleMix) {
+            showToast('Select both Focus alignment and Leadership mix');
+            return;
+          }
+          const note = document.getElementById('pulse-note').value.trim();
+          const today = todayKey();
+          const idx = state.pulseLogs.findIndex((l) => l.date === today);
+          const entry = {
+            date: today,
+            focus: selectedPulseFocus,
+            roleMix: selectedPulseRoleMix,
+            note,
+            checkinsCount: getTodayCheckinCount()
+          };
+          if (idx >= 0) state.pulseLogs[idx] = entry;
+          else state.pulseLogs.unshift(entry);
+
+          document.getElementById('pulse-note').value = '';
+          selectedPulseFocus = '';
+          selectedPulseRoleMix = '';
+          renderPulseButtons();
+          saveState();
+          renderPulseHistory();
+          showToast("Today's pulse saved");
+        });
+
+        document.getElementById('copy-summary-btn').addEventListener('click', copySummaryToClipboard);
+        document.getElementById('download-txt-btn').addEventListener('click', () => {
+          const ok = triggerDownload(buildPlainTextReport(), `diverse-universe-summary-${todayKey()}.txt`, 'text/plain;charset=utf-8');
+          showToast(ok ? 'Downloaded .txt report' : 'Could not download file');
+        });
+        document.getElementById('save-backup-btn').addEventListener('click', saveJsonBackup);
+        document.getElementById('load-backup-btn').addEventListener('click', () => document.getElementById('load-backup-input').click());
+        document.getElementById('load-backup-input').addEventListener('change', (e) => {
+          handleJsonRestore(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        // Escape closes whatever is open on top
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          if (!document.getElementById('ai-settings-modal').classList.contains('hidden')) closeAiSettings();
+          else if (!document.getElementById('drift-modal').classList.contains('hidden')) closeDriftModal();
+          else if (!installModal.classList.contains('hidden')) installModal.classList.add('hidden');
+          else if (!document.getElementById('coach-overlay').classList.contains('hidden')) closeCoachOverlay();
+        });
+
+        // Tap outside the drift modal to dismiss
+        document.getElementById('drift-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'drift-modal') closeDriftModal();
+        });
+
+        // New-day carry-over
+        document.getElementById('carryover-keep').addEventListener('click', () => {
+          state.priorities = state.priorities.filter((p) => !p.done).map((p) => ({ ...p, date: todayKey() }));
+          finishCarryOver('Unfinished tasks carried into today');
+        });
+        document.getElementById('carryover-clear').addEventListener('click', () => {
+          state.priorities = state.priorities.filter((p) => p.date === todayKey());
+          finishCarryOver('Fresh runway for today');
+        });
+      }
+
+      function getStaleTasks() {
+        return state.priorities.filter((p) => p.date && p.date !== todayKey());
+      }
+
+      function renderCarryOverBanner() {
+        const stale = getStaleTasks();
+        const open = stale.filter((p) => !p.done).length;
+        const banner = document.getElementById('carryover-banner');
+        banner.classList.toggle('hidden', stale.length === 0);
+        if (stale.length) {
+          document.getElementById('carryover-text').textContent = open > 0
+            ? `New day. ${open} unfinished task${open === 1 ? '' : 's'} from before — carry ${open === 1 ? 'it' : 'them'} over or start fresh?`
+            : 'New day. Yesterday\'s tasks are all done — clear them and start fresh?';
+        }
+      }
+
+      function finishCarryOver(message) {
+        saveState();
+        renderCarryOverBanner();
+        renderPriorities();
+        renderTimerAnchorOptions();
+        showToast(message);
+      }
+
+      function renderAll() {
+        applyThemeAndPrefs();
+        renderNewRoleButtons();
+        renderNewPriorityFlagBtn();
+        renderCarryOverBanner();
+        renderPriorities();
+        renderSoundButton();
+        renderTimerAnchorOptions();
+        updateTimerDisplay();
+        renderCheckinCount();
+        renderNewParkCatButtons();
+        renderParkFilters();
+        renderParkList();
+        renderFeelingsControls();
+        renderFeelingsList();
+        renderPulseButtons();
+        renderPulseHistory();
+        renderVoiceReplyToggle();
+        renderCoachMessages();
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('header-date').textContent = formatFriendlyDate();
+        initAppInstallSupport();
+        renderAll();
+        bindEvents();
+
+        // App shortcuts from the installed icon (long-press / right-click)
+        const params = new URLSearchParams(window.location.search);
+        const startTab = params.get('tab');
+        if (['priorities', 'timer', 'park', 'feelings', 'pulse'].includes(startTab)) switchTab(startTab);
+        if (params.get('coach') === '1') openCoachOverlay();
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState !== 'visible') return;
+          document.getElementById('header-date').textContent = formatFriendlyDate();
+          renderCarryOverBanner();
+          if (timerRunning) {
+            timerRemainingSeconds = Math.max(0, Math.round((timerEndsAt - Date.now()) / 1000));
+            updateTimerDisplay();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
