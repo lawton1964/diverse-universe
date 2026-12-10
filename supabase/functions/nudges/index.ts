@@ -42,14 +42,16 @@ const LINES = {
   middayTask: (t: string) => [`Two minutes on “${t}”? That's the whole deal.`, `Still there: “${t}”. Open it, that counts as starting.`],
   evening: (n: number) => [`You did ${n} thing${n === 1 ? "" : "s"} today. Let that land.`, `${n} win${n === 1 ? "" : "s"} today. Small wins stack.`],
   comeback: ["No catching up needed. Just the next thing.", "Welcome back whenever you're ready. Starting again is the skill."],
+  checkin: ["How did today feel? 10 seconds to check in.", "End of the day. Name how you feel, then let it go.", "Quick check-in: how was your energy today?"],
 };
 
 // Local clock for a person, in their own time zone
 function localNow(tz: string) {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz || "Australia/Melbourne", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz || "Australia/Melbourne", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
     .formatToParts(new Date()).reduce((a: Record<string, string>, p) => (a[p.type] = p.value, a), {});
   const hour = Number(parts.hour) % 24;
-  return { day: `${parts.year}-${parts.month}-${parts.day}`, mins: hour * 60 + Number(parts.minute) };
+  const dow = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(String(parts.weekday).slice(0, 3)) + 1; // 1 = Monday
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, mins: hour * 60 + Number(parts.minute), dow };
 }
 const toMins = (t: string) => { const [h, m] = String(t || "0:0").split(":").map(Number); return h * 60 + (m || 0); };
 const inWindow = (now: number, at: string, len = 180) => { const s = toMins(at); return now >= s && now < s + len; };
@@ -101,14 +103,24 @@ async function sweep() {
   // 2) Daily nudges: morning, midday, evening, comeback (max 2 a day, never in quiet hours)
   const { data: prefs } = await db.from("nudge_prefs").select("*").eq("enabled", true).limit(2000);
   for (const p of prefs || []) {
-    const { day, mins } = localNow(p.tz);
-    if (quiet(mins, p.quiet_from, p.quiet_to)) continue;
+    const { day, mins, dow } = localNow(p.tz);
     const { data: logs } = await db.from("nudge_log").select("kind,sent_at").eq("user_id", p.user_id).eq("day", day);
     const sentKinds = new Set((logs || []).map((l: any) => l.kind));
-    if ([...sentKinds].filter((k) => ["morning", "midday", "evening", "comeback"].includes(k as string)).length >= 2) continue;
-
     const { data: st } = await db.from("user_state").select("data,updated_at").eq("user_id", p.user_id).maybeSingle();
     const data = st?.data || {};
+
+    // End-of-day check-in: at the time and on the days the person chose (it's theirs, so no daily cap)
+    if (p.checkin && !sentKinds.has("checkin") && String(p.checkin_days ?? "1234567").includes(String(dow)) && inWindow(mins, p.checkin_at, 120)) {
+      const done = (Array.isArray(data.feelingsLogs) ? data.feelingsLogs : []).some((l: any) => l && l.date === day);
+      if (!done) {
+        const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "checkin" });
+        if (!error) out.daily += await sendToUser(p.user_id, { title: "End-of-day check-in", body: pick(LINES.checkin), tag: "checkin", url: APP_URL + "#mood" });
+        continue;
+      }
+    }
+
+    if (quiet(mins, p.quiet_from, p.quiet_to)) continue;
+    if ([...sentKinds].filter((k) => ["morning", "midday", "evening", "comeback"].includes(k as string)).length >= 2) continue;
     const thing = p.show_task ? oneThing(data) : null;
     const wins = todaysWins(data, day);
     let kind = "", body = "";
