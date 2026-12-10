@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-text-size="normal">
+<html lang="en" data-theme="light" data-text-size="normal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Diverse Universe</title>
 
   <!-- Standalone App / PWA Metadata (iOS, Android, Windows & Mac) -->
-  <meta name="theme-color" content="#0E1117" id="meta-theme-color" />
+  <meta name="theme-color" content="#F2F5F6" id="meta-theme-color" />
   <meta name="application-name" content="Diverse Universe" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -25,7 +25,8 @@
       var st = JSON.parse(localStorage.getItem('diverse_universe_worksafe_v3') || '{}');
       var t = st.theme;
       if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      de.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      if (!(st.styleV >= 3)) t = 'light';
+      de.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       if (st.funMode) de.classList.add('fun');
       if (st.textSize === 'large') de.setAttribute('data-text-size', 'large');
     } catch (e) {}
@@ -37,9 +38,7 @@
        No pure #000000 or #FFFFFF to prevent visual halation and eye strain.
        ========================================================================== */
     :root {
-      --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      --grad: linear-gradient(100deg, #7C6CFF 0%, #3FD0C9 100%);
-      --grad-text: #0E1117;
+      --font-main: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
       --font-size-base: 15.5px;
       --letter-spacing: 0.025em;
       --word-spacing: 0.06em;
@@ -59,76 +58,100 @@
     }
 
 
-    /* ======================= MIDNIGHT FOCUS (dark) ======================= */
-    [data-theme="dark"] {
-      --bg-base: #0E1117;
-      --bg-card: #161B24;
-      --bg-card-elevated: #1D2330;
-      --bg-input: #121722;
-      --border-subtle: #252C38;
-      --border-strong: #343D4D;
-      --text-primary: #EAEDF3;
-      --text-secondary: #B3BBCB;
-      --text-muted: #8C95A6;
-      --nebula-1: rgba(124, 108, 255, 0.10);
-      --nebula-2: rgba(63, 208, 201, 0.07);
-      --accent-primary: #9C90FF;
-      --accent-primary-soft: rgba(124, 108, 255, 0.16);
-      --accent-primary-border: rgba(124, 108, 255, 0.45);
-      --accent-text: #0E1117;
-      --do-bg: rgba(124, 108, 255, 0.16);
-      --do-border: rgba(124, 108, 255, 0.42);
-      --do-text: #B8ACFF;
-      --delegate-bg: rgba(242, 193, 122, 0.13);
-      --delegate-border: rgba(242, 193, 122, 0.38);
-      --delegate-text: #F2C17A;
-      --coach-bg: rgba(63, 208, 201, 0.13);
-      --coach-border: rgba(63, 208, 201, 0.38);
-      --coach-text: #6FE0C9;
-      --nav-bg: rgba(14, 17, 23, 0.94);
-      --ring-track: rgba(255, 255, 255, 0.08);
-      --ring-progress: #7C6CFF;
-      --modal-backdrop: rgba(5, 7, 11, 0.78);
-      --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.45);
-      --glow: 0 10px 28px rgba(124, 108, 255, 0.38);
-      --scene-a: #1A2030; --scene-b: #0E1117; --scene-ground: #121722; --scene-line: #2A3244; --scene-hole: #05070B; --scene-star: #B8ACFF; --scene-fill: #161B24;
-      color-scheme: dark;
+    @font-face {
+      font-family: 'DM Sans';
+      src: url('fonts/DMSans.woff2') format('woff2');
+      font-weight: 100 1000;
+      font-style: normal;
+      font-display: swap;
     }
 
-    /* ======================= DAYLIGHT FOCUS (light) ======================= */
+    /* ======================= MORNING MIST (light, default) ======================= */
     [data-theme="light"] {
-      --bg-base: #F3F5FA;
-      --bg-card: #FCFDFF;
-      --bg-card-elevated: #ECEFF6;
-      --bg-input: #FBFCFE;
-      --border-subtle: #E1E5EE;
-      --border-strong: #C9D0DD;
-      --text-primary: #141823;
-      --text-secondary: #3C4558;
-      --text-muted: #5A6376;
-      --nebula-1: rgba(124, 108, 255, 0.08);
-      --nebula-2: rgba(63, 208, 201, 0.08);
-      --accent-primary: #5B4BE0;
-      --accent-primary-soft: rgba(91, 75, 224, 0.10);
-      --accent-primary-border: rgba(91, 75, 224, 0.35);
-      --accent-text: #FCFDFF;
-      --do-bg: rgba(124, 108, 255, 0.12);
-      --do-border: rgba(91, 75, 224, 0.35);
-      --do-text: #5A46C9;
-      --delegate-bg: rgba(242, 175, 80, 0.16);
-      --delegate-border: rgba(173, 118, 40, 0.38);
-      --delegate-text: #83540E;
-      --coach-bg: rgba(63, 208, 201, 0.16);
-      --coach-border: rgba(11, 116, 100, 0.35);
-      --coach-text: #0B7464;
-      --nav-bg: rgba(243, 245, 250, 0.94);
-      --ring-track: rgba(20, 24, 35, 0.08);
-      --ring-progress: #5B4BE0;
-      --modal-backdrop: rgba(20, 24, 35, 0.45);
-      --shadow-soft: 0 10px 28px rgba(20, 24, 35, 0.10);
-      --glow: 0 10px 26px rgba(91, 75, 224, 0.28);
-      --scene-a: #EEF1F8; --scene-b: #E2E7F2; --scene-ground: #E9EDF5; --scene-line: #CBD3E2; --scene-hole: #1B2030; --scene-star: #7C6CFF; --scene-fill: #FCFDFF;
+      --bg-base: #F2F5F6;
+      --bg-card: #FFFFFF;
+      --bg-card-elevated: #E9EFF1;
+      --bg-input: #FFFFFF;
+      --border-subtle: #E1E8EB;
+      --border-strong: #C6D3D8;
+      --text-primary: #17303A;
+      --text-secondary: #3E5862;
+      --text-muted: #5E727A;
+      --nebula-1: rgba(120, 190, 200, 0.10);
+      --nebula-2: rgba(120, 190, 200, 0.06);
+      --accent-primary: #1F5662;
+      --accent-primary-soft: rgba(31, 86, 98, 0.09);
+      --accent-primary-border: rgba(31, 86, 98, 0.30);
+      --accent-text: #FFFFFF;
+      --do-bg: rgba(31, 86, 98, 0.09);
+      --do-border: rgba(31, 86, 98, 0.28);
+      --do-text: #1F5662;
+      --delegate-bg: rgba(196, 140, 60, 0.14);
+      --delegate-border: rgba(150, 100, 30, 0.30);
+      --delegate-text: #7E5312;
+      --coach-bg: rgba(120, 90, 160, 0.12);
+      --coach-border: rgba(100, 70, 140, 0.28);
+      --coach-text: #5D3F87;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --ring-track: rgba(31, 86, 98, 0.10);
+      --ring-progress: #1F5662;
+      --modal-backdrop: rgba(23, 48, 58, 0.35);
+      --shadow-soft: 0 8px 24px rgba(31, 86, 98, 0.08);
+      --glow: 0 12px 28px rgba(31, 86, 98, 0.28);
+      --grad: linear-gradient(160deg, #2A6D7A 0%, #1F5662 100%);
+      --grad-text: #FFFFFF;
+      --orb-1: rgba(255, 255, 255, 0.92);
+      --orb-2: rgba(196, 226, 230, 0.75);
+      --orb-3: rgba(160, 206, 212, 0.35);
+      --orb-edge: rgba(255, 255, 255, 0.85);
+      --mist-glow: rgba(120, 190, 200, 0.35);
+      --scene-a: #EAF2F4; --scene-b: #DCE8EB; --scene-ground: #E6EEF0; --scene-line: #C6D3D8; --scene-hole: #17303A; --scene-star: #4F8A96; --scene-fill: #FFFFFF;
+      --neon-a: #6FB3BF; --neon-b: #1F5662;
       color-scheme: light;
+    }
+
+    /* ======================= MIST NIGHT (dark) ======================= */
+    [data-theme="dark"] {
+      --bg-base: #0F1A1E;
+      --bg-card: #16252A;
+      --bg-card-elevated: #1D2F35;
+      --bg-input: #132126;
+      --border-subtle: #22353B;
+      --border-strong: #31484F;
+      --text-primary: #E6EEF0;
+      --text-secondary: #B5C6CB;
+      --text-muted: #8FA4AA;
+      --nebula-1: rgba(111, 179, 191, 0.08);
+      --nebula-2: rgba(111, 179, 191, 0.05);
+      --accent-primary: #8CCAD4;
+      --accent-primary-soft: rgba(140, 202, 212, 0.12);
+      --accent-primary-border: rgba(140, 202, 212, 0.35);
+      --accent-text: #0F1A1E;
+      --do-bg: rgba(140, 202, 212, 0.12);
+      --do-border: rgba(140, 202, 212, 0.32);
+      --do-text: #9ED3DB;
+      --delegate-bg: rgba(230, 180, 110, 0.12);
+      --delegate-border: rgba(230, 180, 110, 0.32);
+      --delegate-text: #E9BE80;
+      --coach-bg: rgba(190, 160, 230, 0.12);
+      --coach-border: rgba(190, 160, 230, 0.32);
+      --coach-text: #C9B3EC;
+      --nav-bg: rgba(22, 37, 42, 0.94);
+      --ring-track: rgba(255, 255, 255, 0.08);
+      --ring-progress: #8CCAD4;
+      --modal-backdrop: rgba(5, 10, 12, 0.7);
+      --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.4);
+      --glow: 0 12px 28px rgba(140, 202, 212, 0.18);
+      --grad: linear-gradient(160deg, #A3D6DE 0%, #7FC0CB 100%);
+      --grad-text: #0F1A1E;
+      --orb-1: rgba(140, 202, 212, 0.22);
+      --orb-2: rgba(80, 140, 152, 0.16);
+      --orb-3: rgba(60, 110, 120, 0.06);
+      --orb-edge: rgba(140, 202, 212, 0.25);
+      --mist-glow: rgba(111, 179, 191, 0.16);
+      --scene-a: #172A30; --scene-b: #0F1A1E; --scene-ground: #132126; --scene-line: #2A4148; --scene-hole: #05090B; --scene-star: #8CCAD4; --scene-fill: #16252A;
+      --neon-a: #A3D6DE; --neon-b: #4F9AA7;
+      color-scheme: dark;
     }
 
     /* Deep Twilight (Default Night Theme) */
@@ -995,9 +1018,9 @@
     .btn-secondary { border-radius: 14px; }
     .section-title { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
     .check-box.checked { background: var(--grad); border-color: transparent; color: var(--grad-text); }
-    .card-flagged { box-shadow: inset 3px 0 0 #7C6CFF; border-color: var(--border-subtle); }
+    .card-flagged { box-shadow: inset 3px 0 0 var(--accent-primary); border-color: var(--border-subtle); }
     .nav-btn.active { color: var(--accent-primary); }
-    .nav-btn.active svg { filter: drop-shadow(0 0 6px rgba(124, 108, 255, 0.55)); }
+    .nav-btn.active svg { filter: none; }
     .timer-svg .timer-ring-progress { stroke: url(#ring-grad); }
     .week-bar { background: var(--grad); }
     .progress-fill { background: var(--grad); }
@@ -1020,8 +1043,8 @@
       content: ''; position: absolute; right: 1px; bottom: 1px; width: 11px; height: 11px; border-radius: 50%;
       border: 2px solid var(--bg-base); background: var(--text-muted); display: none;
     }
-    .nh-avatar[data-sync="synced"]::after { display: block; background: #3FD0C9; }
-    .nh-avatar[data-sync="syncing"]::after { display: block; background: #7C6CFF; }
+    .nh-avatar[data-sync="synced"]::after { display: block; background: #3FA37A; }
+    .nh-avatar[data-sync="syncing"]::after { display: block; background: #6FB3BF; }
     .nh-avatar[data-sync="offline"]::after, .nh-avatar[data-sync="paused"]::after { display: block; background: #F2C17A; }
     .nh-avatar[data-sync="error"]::after { display: block; background: #E5534B; }
 
@@ -1037,15 +1060,10 @@
     #priorities-list { order: 7; }
     #priorities-empty { order: 7; }
     #rabbit-card { order: 8; margin-top: 16px; }
-    .now-card {
-      position: relative; overflow: hidden;
-      padding: 18px; margin-bottom: 12px; border-radius: 20px;
-      background: linear-gradient(160deg, var(--bg-card-elevated), var(--bg-card));
-      border: 1px solid var(--border-subtle);
-    }
+    .now-card { position: relative; }
     .now-card::before {
       content: ''; position: absolute; inset: -40% -20% auto auto; width: 220px; height: 220px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(124, 108, 255, 0.22), transparent 65%); pointer-events: none;
+      background: none; pointer-events: none;
     }
     .eyebrow { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
     .now-title { font-size: 1.35rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; margin-bottom: 8px; word-break: break-word; }
@@ -1148,6 +1166,84 @@
     .now-step .step-num { background: var(--bg-card); }
     .now-step b { display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
     .now-step span.t { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+
+
+    /* ======================= MORNING MIST LAYOUT ======================= */
+    body { background-color: var(--bg-base); }
+    .card { border-radius: 20px; box-shadow: var(--shadow-soft); border-color: transparent; }
+    [data-theme="dark"] .card { border-color: var(--border-subtle); box-shadow: none; }
+    .btn-primary { background: var(--grad); color: var(--grad-text); box-shadow: 0 8px 20px rgba(31, 86, 98, 0.20); border-radius: 999px; font-weight: 600; }
+    .btn-secondary { border-radius: 999px; }
+    .section-title { font-weight: 600; letter-spacing: -0.015em; font-size: 1.6rem; }
+    .eyebrow, .field-label { letter-spacing: 0.14em; }
+    .eyebrow { color: var(--accent-primary); font-weight: 600; }
+    .nh-btn { background: var(--bg-card); border: none; box-shadow: 0 2px 10px rgba(31, 86, 98, 0.08); color: var(--accent-primary); width: 42px; height: 42px; }
+    .nh-avatar { background: var(--accent-primary); color: var(--accent-text); }
+    .nh-greet { font-size: 1.05rem; font-weight: 400; color: var(--text-muted); letter-spacing: 0; margin-top: 20px; }
+    .brand-date { color: var(--text-muted); }
+
+    /* hero: no box, one thing, one big breathing button */
+    .now-card { background: none; border: none; padding: 26px 4px 6px; margin-bottom: 4px; overflow: visible; }
+    .now-card::before { display: none; }
+    .now-title { font-size: 2.15rem; font-weight: 500; letter-spacing: -0.025em; line-height: 1.12; margin: 8px 0 10px; }
+    .now-sub { color: var(--text-muted); font-size: 0.95rem; }
+    .orb { position: relative; width: 212px; height: 212px; margin: 26px auto 0; display: flex; align-items: center; justify-content: center; }
+    .orb::before {
+      content: ''; position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 50% 40%, var(--orb-1), var(--orb-2) 55%, var(--orb-3) 100%);
+      box-shadow: 0 30px 60px rgba(31, 86, 98, 0.16), inset 0 0 0 1px var(--orb-edge);
+      animation: mistBreathe 8s ease-in-out infinite;
+    }
+    @keyframes mistBreathe { 0%, 100% { transform: scale(0.96); } 45% { transform: scale(1.04); } }
+    .orb.running::before { animation-duration: 6s; }
+    .orb-btn {
+      position: relative; width: 124px; height: 124px; border-radius: 50%;
+      background: var(--grad); color: var(--grad-text);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: 0 14px 30px rgba(31, 86, 98, 0.32);
+    }
+    .orb-btn:active { transform: scale(0.96); }
+    .orb-btn svg { width: 22px; height: 22px; }
+    .orb-btn b { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .orb-btn small { font-size: 0.78rem; opacity: 0.75; }
+    .breath { text-align: center; font-size: 0.82rem; color: var(--text-muted); margin-top: 14px; }
+    .now-step { width: auto; max-width: 100%; margin: 18px auto 0; display: flex; background: var(--bg-card); border-radius: 22px; box-shadow: 0 4px 14px rgba(31, 86, 98, 0.08); padding: 10px 16px; }
+    [data-theme="dark"] .now-step { box-shadow: none; border: 1px solid var(--border-subtle); }
+    .now-step .step-num { background: var(--accent-primary-soft); color: var(--accent-primary); }
+    .now-links { justify-content: center; gap: 22px; margin-top: 14px; }
+    .now-link { color: var(--text-muted); font-weight: 500; }
+    .go-btn { border-radius: 999px; }
+
+    /* the rest of today stays tucked away */
+    .today-more {
+      order: 2; width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 4px; margin: 6px 0 8px; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 0.95rem;
+    }
+    .today-more .dots { display: flex; gap: 6px; }
+    .today-more .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); display: block; }
+    .today-more .dots i.on { background: var(--accent-primary); }
+    #today-stats { order: 3; }
+    #dump-open { order: 4; }
+    #tab-priorities:not(.list-open) > #today-stats,
+    #tab-priorities:not(.list-open) > #dump-open,
+    #tab-priorities:not(.list-open) > #priority-form,
+    #tab-priorities:not(.list-open) > #priority-counter-bar,
+    #tab-priorities:not(.list-open) > #priorities-list,
+    #tab-priorities:not(.list-open) > #priorities-empty,
+    #tab-priorities:not(.list-open) > #rabbit-card { display: none !important; }
+    .today-stat { border: none; box-shadow: 0 2px 10px rgba(31, 86, 98, 0.06); }
+    [data-theme="dark"] .today-stat { border: 1px solid var(--border-subtle); box-shadow: none; }
+    .dump-btn { border-style: solid; border-color: var(--border-subtle); border-radius: 18px; }
+    .ai-spark { border-radius: 50%; }
+
+    /* floating nav */
+    nav.bottom-nav { left: 14px; right: 14px; max-width: 520px; margin: 0 auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-bottom: 0; border: none; border-radius: 24px; box-shadow: 0 8px 26px rgba(31, 86, 98, 0.12); }
+    [data-theme="dark"] nav.bottom-nav { border: 1px solid var(--border-subtle); box-shadow: none; }
+    .nav-btn { font-weight: 500; }
+    .nav-btn:not(.active) span { opacity: 0.85; }
+    .app-shell { padding-bottom: 120px; }
+
+    @media (prefers-reduced-motion: reduce) { .orb::before { animation: none; } }
 
     /* Theme picker */
     .theme-grid {
@@ -2158,6 +2254,11 @@
         <!-- Your one thing now (ADHD: one clear next action) -->
         <div id="now-card" class="now-card" aria-live="polite"></div>
 
+        <!-- The rest of today, tucked away until you want it -->
+        <button id="today-more" type="button" class="today-more" aria-expanded="false" aria-controls="priorities-list">
+          <span class="tm-label">More today</span><span class="dots" aria-hidden="true"></span>
+        </button>
+
         <!-- Progress at a glance (tap for Wins) -->
         <button id="today-stats" type="button" class="today-stats" aria-label="Today's progress — open Wins" style="text-align: center; width: 100%;"></button>
 
@@ -2173,7 +2274,7 @@
           <svg class="mini-hole" viewBox="0 0 60 44" aria-hidden="true">
             <defs>
               <clipPath id="mini-clip"><rect x="0" y="0" width="60" height="33"></rect></clipPath>
-              <linearGradient id="mini-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7BFF"></stop><stop offset="1" stop-color="#3FD0C9"></stop></linearGradient>
+              <linearGradient id="mini-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--neon-a)"></stop><stop offset="1" style="stop-color: var(--neon-b)"></stop></linearGradient>
             </defs>
             <g clip-path="url(#mini-clip)">
               <g class="mini-ears" fill="none" stroke="url(#mini-grad)" stroke-width="2.2" stroke-linecap="round">
@@ -2289,7 +2390,7 @@
         <div id="timer-card" class="card card-lg" style="margin-bottom: 16px;">
           <div class="timer-ring-wrap">
             <svg class="timer-svg" viewBox="0 0 220 220" aria-hidden="true">
-              <defs><linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C6CFF"></stop><stop offset="1" stop-color="#3FD0C9"></stop></linearGradient></defs>
+              <defs><linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--neon-a)"></stop><stop offset="1" style="stop-color: var(--neon-b)"></stop></linearGradient></defs>
               <circle class="timer-ring-track" cx="110" cy="110" r="96" fill="none" stroke-width="10"></circle>
               <circle id="timer-progress-circle" class="timer-ring-progress" cx="110" cy="110" r="96" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
               <!-- Orbiting Planet Dot -->
@@ -2935,7 +3036,7 @@
         <svg class="climb-scene" viewBox="0 0 300 210" role="img" aria-label="A rabbit climbing out of a rabbit hole">
           <defs>
             <linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--scene-a)"/><stop offset="1" style="stop-color: var(--scene-b)"/></linearGradient>
-            <linearGradient id="neon-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7BFF"/><stop offset="1" stop-color="#3FD0C9"/></linearGradient>
+            <linearGradient id="neon-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--neon-a)"/><stop offset="1" style="stop-color: var(--neon-b)"/></linearGradient>
             <filter id="neon-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
             <clipPath id="climb-hole-clip"><rect x="0" y="0" width="300" height="172"/><ellipse cx="150" cy="172" rx="58" ry="14"/></clipPath>
           </defs>
@@ -3426,7 +3527,7 @@
         <section class="reel-slide" aria-roledescription="slide" aria-label="3 of 8">
           <div class="reel-art"><div class="rv-focus">
             <svg viewBox="0 0 200 200" width="190" height="190" aria-hidden="true">
-              <defs><linearGradient id="rv-ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C6CFF"></stop><stop offset="1" stop-color="#3FD0C9"></stop></linearGradient></defs>
+              <defs><linearGradient id="rv-ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--neon-a)"></stop><stop offset="1" style="stop-color: var(--neon-b)"></stop></linearGradient></defs>
               <circle cx="100" cy="100" r="84" fill="none" stroke="var(--ring-track)" stroke-width="10"></circle>
               <circle class="rv-ring" cx="100" cy="100" r="84" fill="none" stroke="url(#rv-ring-grad)" stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="527.8" stroke-dashoffset="527.8"></circle>
               <text x="100" y="110" text-anchor="middle" font-size="34" font-weight="700" fill="var(--text-primary)" font-family="-apple-system, Segoe UI, Roboto, sans-serif">25:00</text>
@@ -3441,7 +3542,7 @@
           <div class="reel-art"><svg class="rv-scene" viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <linearGradient id="rv-scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--scene-a)"/><stop offset="1" style="stop-color: var(--scene-b)"/></linearGradient>
-            <linearGradient id="rv-neon-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7BFF"/><stop offset="1" stop-color="#3FD0C9"/></linearGradient>
+            <linearGradient id="rv-neon-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--neon-a)"/><stop offset="1" style="stop-color: var(--neon-b)"/></linearGradient>
             <filter id="rv-neon-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
             <clipPath id="rv-hole-clip"><rect x="0" y="0" width="300" height="182"/><ellipse cx="150" cy="172" rx="58" ry="14"/></clipPath>
           </defs>
@@ -3551,11 +3652,11 @@
       const STORAGE_KEY = 'diverse_universe_worksafe_v3';
       const THEMES = {
         auto: { label: 'Match device', note: 'Dark at night, light by day', base: null },
-        dark: { label: 'Dark', note: 'Midnight Focus', base: '#0E1117', card: '#161B24', acc: '#7C6CFF', text: '#EAEDF3' },
-        light: { label: 'Light', note: 'Daylight Focus', base: '#F3F5FA', card: '#FCFDFF', acc: '#5B4BE0', text: '#141823' }
+        dark: { label: 'Dark', note: 'Mist Night', base: '#0F1A1E', card: '#16252A', acc: '#8CCAD4', text: '#E6EEF0' },
+        light: { label: 'Light', note: 'Morning Mist', base: '#F2F5F6', card: '#FFFFFF', acc: '#1F5662', text: '#17303A' }
       };
       // Older themes from before the redesign all move to the new dark look
-      const validTheme = (t) => (Object.prototype.hasOwnProperty.call(THEMES, t) ? t : 'dark');
+      const validTheme = (t) => (Object.prototype.hasOwnProperty.call(THEMES, t) ? t : 'light');
       const prefersDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
       const resolveTheme = (t) => (t === 'auto' ? (prefersDark && prefersDark.matches ? 'dark' : 'light') : (t === 'light' ? 'light' : 'dark'));
       const RING_CIRCUMFERENCE = 2 * Math.PI * 96; // 603.19
@@ -3587,7 +3688,8 @@
       };
 
       const defaultState = {
-        theme: 'dark',
+        theme: 'light',
+        styleV: 3,
         funMode: false,
         textSize: 'normal',
         workSafeMode: defaultWorkSafe,
@@ -3654,6 +3756,7 @@
             theme: validTheme(parsed.theme),
             textSize: parsed.textSize === 'large' ? 'large' : 'normal',
             workSafeMode: typeof parsed.workSafeMode === 'boolean' ? parsed.workSafeMode : defaultWorkSafe,
+            ...(parsed.styleV >= 3 ? {} : { theme: 'light', styleV: 3 }),
             aiProvider: AI_PROVIDERS[parsed.aiProvider] ? parsed.aiProvider : 'claude',
             aiModels: parsed.aiModels && typeof parsed.aiModels === 'object' ? parsed.aiModels : {},
             priorities: Array.isArray(parsed.priorities)
@@ -3902,7 +4005,7 @@
         canvas.width = window.innerWidth * dpr;
         canvas.height = window.innerHeight * dpr;
         const fun = !!state.funMode;
-        const colours = fun ? ['#D9443B', '#E7AE62', '#F2C94C', '#3F62C8', '#2A7D66', '#7456A0'] : ['#7C6CFF', '#3FD0C9', '#B8ACFF', '#6FE0C9'];
+        const colours = fun ? ['#D9443B', '#E7AE62', '#F2C94C', '#3F62C8', '#2A7D66', '#7456A0'] : ['#1F5662', '#6FB3BF', '#A3D6DE', '#4F8A96'];
         if (!fun) {
           // Grown-up celebration: a few soft sparks that drift up and fade
           const n = Math.min(18, Math.max(8, Math.round(count / 5)));
@@ -5732,30 +5835,48 @@
         return anchored || open.find((p) => p.isPriority) || open[0] || null;
       }
 
+      let todayListOpen = false;
+
       function renderNowCard() {
         const el = document.getElementById('now-card');
         if (!el) return;
         const item = currentOneThing();
         const mins = Math.round(timerTotalSeconds / 60);
+        const open = state.priorities.filter((p) => !p.done);
+        const tab = document.getElementById('tab-priorities');
+        const forceOpen = !item;
+        tab.classList.toggle('list-open', todayListOpen || forceOpen);
+        const more = document.getElementById('today-more');
+        if (more) {
+          const others = Math.max(0, open.length - (item ? 1 : 0));
+          more.classList.toggle('hidden', forceOpen);
+          more.querySelector('.tm-label').textContent = todayListOpen ? 'Hide the list' : others ? `${others} more today` : 'Add more for today';
+          more.querySelector('.dots').innerHTML = Array.from({ length: Math.min(5, others + 1) }, (_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
+          more.setAttribute('aria-expanded', String(todayListOpen));
+        }
         if (!item) {
           const allDone = state.priorities.length > 0;
           el.innerHTML = `
-            <span class="eyebrow">${allDone ? 'All clear' : 'Your one thing now'}</span>
-            <p class="now-title">${allDone ? 'Everything on your list is done. Nice work.' : "What's the one thing that would make today a win?"}</p>
-            <button type="button" class="go-btn" data-now="add"><span class="go-ico">${ICON_PLAY}</span><span><b>${allDone ? 'Add something new' : 'Add it'}</b><small>Type it below, then flag it as a Top Priority</small></span></button>`;
+            <span class="eyebrow">${allDone ? 'All clear' : 'Your one thing'}</span>
+            <p class="now-title">${allDone ? 'Everything is done. Lovely work.' : 'What would make today a good day?'}</p>
+            <p class="now-sub">${allDone ? 'Rest, or add something new below.' : 'Add one thing below, or empty your head with a Brain dump.'}</p>`;
           return;
         }
         const running = timerRunning && anchoredPriorityId === item.id;
         const paused = !timerRunning && timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds && anchoredPriorityId === item.id;
         const left = `${String(Math.floor(timerRemainingSeconds / 60)).padStart(2, '0')}:${String(timerRemainingSeconds % 60).padStart(2, '0')}`;
         el.innerHTML = `
-          <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing now'}</span>
+          <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>
           <p class="now-title">${escapeHtml(item.text)}</p>
           <span class="badge ${getRolePillClass(item.role)}">${MINI_ICONS[item.role]}<span>${item.role}</span></span>
-          <button type="button" class="go-btn" data-now="${running ? 'timer' : 'start'}">
-            <span class="go-ico">${running ? ICON_PAUSE : ICON_PLAY}</span>
-            <span><b>${running ? `${left} left` : paused ? 'Resume focus' : 'Start focus'}</b><small>${running ? 'Tap to open the timer' : paused ? `${left} left in this block` : `${mins} min block`}</small></span>
-          </button>
+          <div class="orb ${running ? 'running' : ''}">
+            <button type="button" class="orb-btn" data-now="${running ? 'timer' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Open the timer` : paused ? 'Resume focus' : `Begin a ${mins} minute focus block`}">
+              ${running ? ICON_PAUSE : ICON_PLAY}
+              <b>${running ? left : paused ? 'Resume' : 'Begin'}</b>
+              <small>${running ? 'left' : paused ? `${left} left` : `${mins} min`}</small>
+            </button>
+          </div>
+          <p class="breath">${running ? 'You are in it. Keep going gently.' : 'Take one slow breath, then tap'}</p>
           ${nextStepHtml(item)}
           <div class="now-links">
             <button type="button" class="now-link" data-now="done">Mark done</button>
@@ -5822,6 +5943,12 @@
           }
         });
         document.getElementById('today-stats').addEventListener('click', () => switchTab('pulse'));
+        document.getElementById('priority-input').addEventListener('focus', () => { if (!todayListOpen) { todayListOpen = true; renderNowCard(); } });
+        document.getElementById('today-more').addEventListener('click', () => {
+          todayListOpen = !todayListOpen;
+          renderNowCard();
+          if (todayListOpen) setTimeout(() => document.getElementById('today-stats').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+        });
       }
 
 
@@ -6907,6 +7034,7 @@
               theme: validTheme(parsed.theme),
               textSize: parsed.textSize === 'large' ? 'large' : 'normal',
               workSafeMode: typeof parsed.workSafeMode === 'boolean' ? parsed.workSafeMode : defaultWorkSafe,
+            ...(parsed.styleV >= 3 ? {} : { theme: 'light', styleV: 3 }),
               aiProvider: AI_PROVIDERS[parsed.aiProvider] ? parsed.aiProvider : 'claude',
               aiModels: parsed.aiModels && typeof parsed.aiModels === 'object' ? parsed.aiModels : {},
               priorities: Array.isArray(parsed.priorities)
@@ -7823,6 +7951,7 @@ Reply with JSON only, no other text:
         });
 
         document.getElementById('priority-form').addEventListener('submit', (e) => {
+          todayListOpen = true;
           e.preventDefault();
           const input = document.getElementById('priority-input');
           const text = input.value.trim();

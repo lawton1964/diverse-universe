@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v19';
+const CACHE = 'diverse-universe-v20';
 const APP_FILES = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const APP_FILES = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './icons/favicon-32.png'
+  './icons/favicon-32.png',
+  './fonts/DMSans.woff2'
 ];
 
 self.addEventListener('install', (event) => {
