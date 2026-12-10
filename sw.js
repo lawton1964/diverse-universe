@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v28';
+const CACHE = 'diverse-universe-v29';
 const APP_FILES = [
   './',
   './index.html',
@@ -63,6 +63,36 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => cached);
       return cached || network;
+    })
+  );
+});
+
+/* Gentle nudges: show what the server sends, and open the app when tapped */
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
+  const title = data.title || 'Diverse Universe';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || 'A gentle nudge from Diverse Universe.',
+      icon: './icons/rabbit-icon-192.png',
+      badge: './icons/rabbit-icon-192.png',
+      tag: data.tag || 'nudge',
+      renotify: false,
+      data: { url: data.url || './' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.focus();
+      }
+      return self.clients.openWindow(target);
     })
   );
 });

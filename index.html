@@ -1293,6 +1293,15 @@
     @keyframes motIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .mot-text.swap { animation: none; } }
 
+    /* Gentle nudges */
+    .nudge-row { border-top: 1px solid var(--border-subtle); }
+    .nudge-row .set-row { border-top: none; width: 100%; }
+    .nudge-row .nudge-time { display: block; width: 132px !important; max-width: 132px; margin: -4px 0 10px auto; min-height: 40px; padding: 6px 10px; font-size: 0.92rem; }
+    .nudge-row.off .nudge-time { display: none; }
+    .nudge-quiet-times .nudge-time { width: 134px !important; min-height: 40px; padding: 6px 10px; font-size: 0.92rem; }
+    .nudge-quiet { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 2px 4px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; }
+    .nudge-quiet-times { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.88rem; }
+
     /* Theme picker */
     .theme-grid {
       display: grid;
@@ -3406,6 +3415,84 @@
   </div>
 
   <!-- ========================================================================
+       GENTLE NUDGES (web push)
+       ======================================================================== -->
+  <div id="nudge-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="nudge-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="nudge-title" style="font-size: 1.25rem; font-weight: 700;">Gentle nudges</h2>
+        <button id="nudge-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--text-secondary);">A few kind notifications to help you start and to notice your wins. Never more than 2 a day, never during quiet hours.</p>
+      <div id="nudge-note" class="dump-mic-help hidden" role="status"><p id="nudge-note-text"></p></div>
+      <button id="nudge-master" type="button" class="set-row" role="switch" aria-checked="false" style="border-top: none;">
+        <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
+        <span class="set-text"><b>Send me nudges</b><span id="nudge-master-sub">On this device</span></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+      <div id="nudge-options" class="hidden">
+        
+        <div class="nudge-row">
+          <button id="nudge-morning" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
+            <span class="set-text"><b>Morning start</b><span>What’s your one thing today?</span></span>
+            <span class="switch on" aria-hidden="true"></span>
+          </button>
+          <input id="nudge-morning-at" type="time" class="input-field nudge-time" value="08:30" aria-label="Morning start time" />
+        </div>
+        
+        <div class="nudge-row">
+          <button id="nudge-midday" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
+            <span class="set-text"><b>Midday check-in</b><span>Only if you haven’t started a focus block</span></span>
+            <span class="switch on" aria-hidden="true"></span>
+          </button>
+          <input id="nudge-midday-at" type="time" class="input-field nudge-time" value="12:30" aria-label="Midday check-in time" />
+        </div>
+        
+        <div class="nudge-row">
+          <button id="nudge-evening" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
+            <span class="set-text"><b>Evening wins</b><span>Only on days you did something</span></span>
+            <span class="switch on" aria-hidden="true"></span>
+          </button>
+          <input id="nudge-evening-at" type="time" class="input-field nudge-time" value="18:30" aria-label="Evening wins time" />
+        </div>
+        
+        <div class="nudge-row">
+          <button id="nudge-timer" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
+            <span class="set-text"><b>Timer & rabbit hole</b><span>When a focus block or approved dive ends</span></span>
+            <span class="switch on" aria-hidden="true"></span>
+          </button>
+          
+        </div>
+        
+        <div class="nudge-row">
+          <button id="nudge-comeback" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
+            <span class="set-text"><b>Gentle comeback</b><span>Once, after 3 days away</span></span>
+            <span class="switch on" aria-hidden="true"></span>
+          </button>
+          
+        </div>
+        
+        <div class="nudge-row">
+          <button id="nudge-showtask" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
+            <span class="set-text"><b>Show my one thing</b><span>Puts your task name on the lock screen</span></span>
+            <span class="switch on" aria-hidden="true"></span>
+          </button>
+          
+        </div>
+        <div class="nudge-quiet">
+          <span class="field-label" style="margin: 0;">Quiet hours</span>
+          <div class="nudge-quiet-times">
+            <input id="nudge-quiet-from" type="time" class="input-field nudge-time" value="21:30" aria-label="Quiet hours start" />
+            <span>to</span>
+            <input id="nudge-quiet-to" type="time" class="input-field nudge-time" value="07:00" aria-label="Quiet hours end" />
+          </div>
+        </div>
+        <button id="nudge-test" type="button" class="btn-secondary" style="width: 100%; margin-top: 12px;">Send me a test nudge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        SETTINGS SHEET (one tidy place for everything that isn't today's work)
        ======================================================================== -->
   <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
@@ -3435,6 +3522,11 @@
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
           <span class="set-text"><b>Fun mode</b><span>Cartoon FOCUS-O-MATIC, KA-POW bursts, confetti and silly sounds</span></span>
           <span class="switch" aria-hidden="true"></span>
+        </button>
+        <button id="set-nudges" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
+          <span class="set-text"><b>Gentle nudges</b><span id="set-nudges-sub">Kind notifications, never more than 2 a day</span></span>
+          <span class="chev-r">›</span>
         </button>
         <button id="set-mot" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg></span>
@@ -4456,6 +4548,7 @@
         if (timerRunning) stopTimer(); // pauses the focus block; resume after
         const now = Date.now();
         state.approvedDive = { topic, minutes: diveMinutes, startedAt: now, endsAt: now + diveMinutes * 60000, alerted: false };
+        scheduleNudge('dive', now + diveMinutes * 60000, 'Time’s up on that tangent', 'Climb on out. Your one thing is waiting.');
         saveState();
 
         const rabbit = document.getElementById('climb-rabbit');
@@ -4582,6 +4675,7 @@
           const onTime = Date.now() <= d.endsAt + 2 * 60000;
           addWin({ type: 'explore', topic: d.topic, plannedMinutes: d.minutes, actualMinutes, onTime, text: anchor ? anchor.text : '' });
           state.approvedDive = null;
+          cancelNudge('dive');
           saveState();
           tickDive();
           approvedSummary = onTime
@@ -6523,6 +6617,234 @@
         });
       }
 
+
+      /* ----------------------------------------------------------------------
+         GENTLE NUDGES (web push via the 'nudges' server function)
+         ---------------------------------------------------------------------- */
+      const NUDGE_DEFAULTS = { enabled: false, morning: true, morning_at: '08:30', midday: true, midday_at: '12:30', evening: true, evening_at: '18:30', comeback: true, timer: true, show_task: false, quiet_from: '21:30', quiet_to: '07:00' };
+      let nudgePrefs = null;
+      let nudgeSaveTimer = null;
+      let nudgeDeviceOn = false; // is THIS phone signed up for nudges?
+
+      async function checkDeviceSubscribed() {
+        try {
+          if (!pushSupported()) return (nudgeDeviceOn = false);
+          const reg = await navigator.serviceWorker.ready;
+          nudgeDeviceOn = !!(await reg.pushManager.getSubscription());
+        } catch (e) { nudgeDeviceOn = false; }
+        return nudgeDeviceOn;
+      }
+
+      const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !isFileProtocol;
+      const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+      async function nudgeApi(path, { method = 'GET', body, prefer } = {}) {
+        if (!CLOUD.url || !signedIn()) throw new Error('not signed in');
+        await ensureFreshSession();
+        const headers = { apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' };
+        if (prefer) headers.Prefer = prefer;
+        const res = await fetchWithTimeout(`${CLOUD.url}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined }, 15000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        return text ? JSON.parse(text) : null;
+      }
+
+      const hhmm = (t) => String(t || '').slice(0, 5);
+
+      async function loadNudgePrefs() {
+        try {
+          const rows = await nudgeApi(`/rest/v1/nudge_prefs?user_id=eq.${session.user.id}&select=*`);
+          nudgePrefs = Object.assign({}, NUDGE_DEFAULTS, rows && rows[0] ? rows[0] : {});
+          ['morning_at', 'midday_at', 'evening_at', 'quiet_from', 'quiet_to'].forEach((k) => { nudgePrefs[k] = hhmm(nudgePrefs[k]); });
+        } catch (e) {
+          nudgePrefs = nudgePrefs || Object.assign({}, NUDGE_DEFAULTS);
+        }
+        return nudgePrefs;
+      }
+
+      async function saveNudgePrefs() {
+        const p = nudgePrefs;
+        const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'Australia/Melbourne';
+        await nudgeApi('/rest/v1/nudge_prefs?on_conflict=user_id', {
+          method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+          body: { user_id: session.user.id, enabled: !!p.enabled, tz, morning: !!p.morning, morning_at: p.morning_at, midday: !!p.midday, midday_at: p.midday_at, evening: !!p.evening, evening_at: p.evening_at, comeback: !!p.comeback, timer: !!p.timer, show_task: !!p.show_task, quiet_from: p.quiet_from, quiet_to: p.quiet_to, updated_at: new Date().toISOString() }
+        });
+      }
+      function saveNudgePrefsSoon() {
+        clearTimeout(nudgeSaveTimer);
+        nudgeSaveTimer = setTimeout(() => saveNudgePrefs().catch(() => showToast('Couldn’t save nudge settings. Check your connection.')), 500);
+      }
+
+      function nudgeNote(msg) {
+        const box = document.getElementById('nudge-note');
+        box.classList.toggle('hidden', !msg);
+        document.getElementById('nudge-note-text').textContent = msg || '';
+      }
+
+      function urlB64ToBytes(b64) {
+        const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+        const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+        return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+      }
+
+      async function subscribeThisDevice() {
+        const key = await nudgeApi('/rest/v1/rpc/get_vapid_public', { method: 'POST', body: {} });
+        if (!key) throw new Error('setting-up');
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (sub) {
+          // a subscription made with an old key won't work; replace it
+          const opt = sub.options && sub.options.applicationServerKey;
+          if (opt && btoa(String.fromCharCode(...new Uint8Array(opt))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') !== key) { await sub.unsubscribe(); sub = null; }
+        }
+        if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToBytes(key) });
+        const j = sub.toJSON();
+        await nudgeApi('/rest/v1/rpc/save_push_subscription', { method: 'POST', body: { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth } });
+      }
+
+      async function unsubscribeThisDevice() {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) {
+            await nudgeApi('/rest/v1/rpc/remove_push_subscription', { method: 'POST', body: { p_endpoint: sub.endpoint } }).catch(() => {});
+            await sub.unsubscribe();
+          }
+        } catch (e) {}
+      }
+
+      function renderNudgeSheet() {
+        const p = nudgePrefs || NUDGE_DEFAULTS;
+        const master = document.getElementById('nudge-master');
+        const on = !!p.enabled && nudgeDeviceOn;
+        master.querySelector('.switch').classList.toggle('on', on);
+        master.setAttribute('aria-checked', String(on));
+        document.getElementById('nudge-options').classList.toggle('hidden', !on);
+        const map = { 'nudge-morning': 'morning', 'nudge-midday': 'midday', 'nudge-evening': 'evening', 'nudge-timer': 'timer', 'nudge-comeback': 'comeback', 'nudge-showtask': 'show_task' };
+        Object.entries(map).forEach(([id, key]) => {
+          const b = document.getElementById(id);
+          b.querySelector('.switch').classList.toggle('on', !!p[key]);
+          b.setAttribute('aria-checked', String(!!p[key]));
+          b.closest('.nudge-row').classList.toggle('off', !p[key]);
+        });
+        document.getElementById('nudge-morning-at').value = p.morning_at;
+        document.getElementById('nudge-midday-at').value = p.midday_at;
+        document.getElementById('nudge-evening-at').value = p.evening_at;
+        document.getElementById('nudge-quiet-from').value = p.quiet_from;
+        document.getElementById('nudge-quiet-to').value = p.quiet_to;
+        renderNudgeSettingsRow();
+      }
+
+      function renderNudgeSettingsRow() {
+        const sub = document.getElementById('set-nudges-sub');
+        if (!sub) return;
+        const on = nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn;
+        sub.textContent = on ? `On · morning ${nudgePrefs.morning ? nudgePrefs.morning_at : 'off'}` : 'Kind notifications, never more than 2 a day';
+      }
+
+      async function openNudges() {
+        closeSettings();
+        nudgeNote('');
+        document.getElementById('nudge-modal').classList.remove('hidden');
+        if (!signedIn()) { nudgeNote('Sign in to get nudges. They come from the Diverse Universe server, so they need your account.'); renderNudgeSheet(); return; }
+        if (!pushSupported()) {
+          nudgeNote(isIOS() ? 'On iPhone, nudges work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer. Open it from the home-screen icon, then come back here.' : 'This browser can’t show notifications. Try Chrome on Android, or install the app.');
+          renderNudgeSheet();
+          return;
+        }
+        if (isIOS() && !isStandalone()) nudgeNote('On iPhone, open Diverse Universe from your home-screen icon to turn on nudges.');
+        if (Notification.permission === 'denied') nudgeNote('Notifications are blocked for this app. Allow them in your phone’s settings for Diverse Universe (or the site in Chrome), then try again.');
+        await Promise.all([loadNudgePrefs(), checkDeviceSubscribed()]);
+        renderNudgeSheet();
+      }
+      const closeNudges = () => document.getElementById('nudge-modal').classList.add('hidden');
+
+      async function toggleNudgesMaster() {
+        if (!signedIn() || !pushSupported()) return;
+        const turningOn = !(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn);
+        const master = document.getElementById('nudge-master');
+        master.disabled = true;
+        try {
+          if (turningOn) {
+            const perm = await Notification.requestPermission();
+            if (perm !== 'granted') {
+              nudgeNote(perm === 'denied' ? 'Notifications are blocked. Allow them in your phone’s settings for Diverse Universe, then try again.' : 'No problem. Turn this on whenever you’re ready.');
+              return;
+            }
+            await subscribeThisDevice();
+            nudgeDeviceOn = true;
+            nudgePrefs = Object.assign({}, NUDGE_DEFAULTS, nudgePrefs || {}, { enabled: true });
+            await saveNudgePrefs();
+            nudgeNote('');
+            showToast('Nudges on. Gentle ones only, promise.');
+          } else {
+            nudgePrefs.enabled = false;
+            await saveNudgePrefs();
+            await unsubscribeThisDevice();
+            nudgeDeviceOn = false;
+            showToast('Nudges off');
+          }
+        } catch (e) {
+          nudgeNote(e && e.message === 'setting-up' ? 'Nudges are still being set up on the server. Try again in a minute.' : 'Couldn’t turn nudges on. Check your connection and try again.');
+        } finally {
+          master.disabled = false;
+          renderNudgeSheet();
+        }
+      }
+
+      async function sendTestNudge() {
+        const btn = document.getElementById('nudge-test');
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+        try {
+          await ensureFreshSession();
+          const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/nudges`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ mode: 'test' }) }, 20000);
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.sent > 0) showToast('Test nudge sent. It should appear in a few seconds.');
+          else if (res.ok) { await subscribeThisDevice().catch(() => {}); showToast('This device wasn’t registered yet — fixed. Tap test again.'); }
+          else showToast('Couldn’t send a test nudge right now.');
+        } catch (e) {
+          showToast('Couldn’t send a test nudge right now.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send me a test nudge';
+        }
+      }
+
+      // Timer and rabbit-hole nudges: the server sends these even if the app is closed
+      function scheduleNudge(kind, sendAt, title, body) {
+        if (!signedIn() || !nudgePrefs || !nudgePrefs.enabled || !nudgePrefs.timer) return;
+        nudgeApi('/rest/v1/rpc/schedule_nudge', { method: 'POST', body: { p_kind: kind, p_send_at: new Date(sendAt).toISOString(), p_title: title, p_body: body, p_url: '' } }).catch(() => {});
+      }
+      function cancelNudge(kind) {
+        if (!signedIn() || !nudgePrefs || !nudgePrefs.enabled) return;
+        nudgeApi('/rest/v1/rpc/cancel_nudge', { method: 'POST', body: { p_kind: kind } }).catch(() => {});
+      }
+
+      function bindNudges() {
+        document.getElementById('set-nudges').addEventListener('click', openNudges);
+        document.getElementById('nudge-close').addEventListener('click', closeNudges);
+        document.getElementById('nudge-modal').addEventListener('click', (e) => { if (e.target.id === 'nudge-modal') closeNudges(); });
+        document.getElementById('nudge-master').addEventListener('click', toggleNudgesMaster);
+        document.getElementById('nudge-test').addEventListener('click', sendTestNudge);
+        const map = { 'nudge-morning': 'morning', 'nudge-midday': 'midday', 'nudge-evening': 'evening', 'nudge-timer': 'timer', 'nudge-comeback': 'comeback', 'nudge-showtask': 'show_task' };
+        Object.entries(map).forEach(([id, key]) => document.getElementById(id).addEventListener('click', () => {
+          nudgePrefs[key] = !nudgePrefs[key];
+          renderNudgeSheet();
+          saveNudgePrefsSoon();
+        }));
+        const times = { 'nudge-morning-at': 'morning_at', 'nudge-midday-at': 'midday_at', 'nudge-evening-at': 'evening_at', 'nudge-quiet-from': 'quiet_from', 'nudge-quiet-to': 'quiet_to' };
+        Object.entries(times).forEach(([id, key]) => document.getElementById(id).addEventListener('change', (e) => {
+          if (!e.target.value) return;
+          nudgePrefs[key] = e.target.value;
+          renderNudgeSettingsRow();
+          saveNudgePrefsSoon();
+        }));
+        // know whether timer nudges are on, without opening the sheet
+        if (signedIn()) Promise.all([loadNudgePrefs(), checkDeviceSubscribed()]).then(renderNudgeSettingsRow).catch(() => {});
+      }
+
       /* Settings sheet */
       function renderSettings() {
         const sw = (id, on) => {
@@ -6990,6 +7312,7 @@
         timerRunning = true;
         timerEndsAt = Date.now() + timerRemainingSeconds * 1000;
         persistTimer();
+        scheduleNudge('timer', timerEndsAt, 'Focus block done', 'Nice work. Stretch, sip some water, then decide what’s next.');
         document.getElementById('timer-status-text').textContent = 'Focusing...';
         setStartButton('running', 'PAUSE');
         timerInterval = setInterval(() => {
@@ -6999,6 +7322,7 @@
           if (document.getElementById('tab-priorities').classList.contains('active')) renderNowCard();
           if (timerRemainingSeconds <= 0) {
             stopTimer();
+            if (!document.hidden) cancelNudge('timer'); // you're here to see it; no need for a notification
             document.getElementById('timer-status-text').textContent = 'Block complete!';
             setStartButton('ready', 'AGAIN!');
             const banked = creditFocus({ complete: true });
@@ -7016,6 +7340,7 @@
       }
 
       function stopTimer() {
+        if (timerRunning && timerRemainingSeconds > 0) cancelNudge('timer'); // paused or reset early
         timerRunning = false;
         clearInterval(timerInterval);
         timerInterval = null;
@@ -8636,7 +8961,8 @@ Reply with JSON only, no other text:
         // Escape closes whatever is open on top
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
-          if (!document.getElementById('dump-modal').classList.contains('hidden')) closeDump();
+          if (!document.getElementById('nudge-modal').classList.contains('hidden')) closeNudges();
+          else if (!document.getElementById('dump-modal').classList.contains('hidden')) closeDump();
           else if (!document.getElementById('stuck-modal').classList.contains('hidden')) closeStuck();
           else if (!document.getElementById('settings-modal').classList.contains('hidden')) closeSettings();
           else if (!document.getElementById('account-modal').classList.contains('hidden')) closeAccount();
@@ -8728,6 +9054,7 @@ Reply with JSON only, no other text:
         bindStuck();
         bindMotivator();
         initMotivator();
+        bindNudges();
         renderGreeting();
         renderNowCard();
         renderTodayStats();
