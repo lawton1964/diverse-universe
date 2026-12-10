@@ -110,47 +110,47 @@
       color-scheme: light;
     }
 
-    /* ======================= MIST NIGHT (dark) ======================= */
+    /* ======================= MIDNIGHT NAVY (dark) ======================= */
     [data-theme="dark"] {
-      --bg-base: #0F1A1E;
-      --bg-card: #16252A;
-      --bg-card-elevated: #1D2F35;
-      --bg-input: #132126;
-      --border-subtle: #22353B;
-      --border-strong: #31484F;
-      --text-primary: #E6EEF0;
-      --text-secondary: #B5C6CB;
-      --text-muted: #8FA4AA;
-      --nebula-1: rgba(111, 179, 191, 0.08);
-      --nebula-2: rgba(111, 179, 191, 0.05);
-      --accent-primary: #8CCAD4;
-      --accent-primary-soft: rgba(140, 202, 212, 0.12);
-      --accent-primary-border: rgba(140, 202, 212, 0.35);
-      --accent-text: #0F1A1E;
-      --do-bg: rgba(140, 202, 212, 0.12);
-      --do-border: rgba(140, 202, 212, 0.32);
-      --do-text: #9ED3DB;
-      --delegate-bg: rgba(230, 180, 110, 0.12);
-      --delegate-border: rgba(230, 180, 110, 0.32);
-      --delegate-text: #E9BE80;
-      --coach-bg: rgba(190, 160, 230, 0.12);
-      --coach-border: rgba(190, 160, 230, 0.32);
-      --coach-text: #C9B3EC;
-      --nav-bg: rgba(22, 37, 42, 0.94);
+      --bg-base: #0E1424;
+      --bg-card: #151D31;
+      --bg-card-elevated: #1C263D;
+      --bg-input: #111829;
+      --border-subtle: #24304A;
+      --border-strong: #33405C;
+      --text-primary: #E8EDF6;
+      --text-secondary: #B3BED2;
+      --text-muted: #8995AD;
+      --nebula-1: rgba(127, 168, 216, 0.08);
+      --nebula-2: rgba(158, 211, 219, 0.05);
+      --accent-primary: #9ED3DB;
+      --accent-primary-soft: rgba(158, 211, 219, 0.13);
+      --accent-primary-border: rgba(158, 211, 219, 0.35);
+      --accent-text: #0E1424;
+      --do-bg: rgba(158, 211, 219, 0.13);
+      --do-border: rgba(158, 211, 219, 0.32);
+      --do-text: #A9DAE1;
+      --delegate-bg: rgba(233, 190, 128, 0.12);
+      --delegate-border: rgba(233, 190, 128, 0.32);
+      --delegate-text: #EBC38A;
+      --coach-bg: rgba(201, 179, 236, 0.12);
+      --coach-border: rgba(201, 179, 236, 0.32);
+      --coach-text: #CDB9EE;
+      --nav-bg: rgba(21, 29, 49, 0.94);
       --ring-track: rgba(255, 255, 255, 0.08);
-      --ring-progress: #8CCAD4;
-      --modal-backdrop: rgba(5, 10, 12, 0.7);
-      --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.4);
-      --glow: 0 12px 28px rgba(140, 202, 212, 0.18);
-      --grad: linear-gradient(160deg, #A3D6DE 0%, #7FC0CB 100%);
-      --grad-text: #0F1A1E;
-      --orb-1: rgba(140, 202, 212, 0.22);
-      --orb-2: rgba(80, 140, 152, 0.16);
-      --orb-3: rgba(60, 110, 120, 0.06);
-      --orb-edge: rgba(140, 202, 212, 0.25);
-      --mist-glow: rgba(111, 179, 191, 0.16);
-      --scene-a: #172A30; --scene-b: #0F1A1E; --scene-ground: #132126; --scene-line: #2A4148; --scene-hole: #05090B; --scene-star: #8CCAD4; --scene-fill: #16252A;
-      --neon-a: #A3D6DE; --neon-b: #4F9AA7;
+      --ring-progress: #9ED3DB;
+      --modal-backdrop: rgba(4, 7, 15, 0.72);
+      --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.45);
+      --glow: 0 12px 28px rgba(127, 168, 216, 0.18);
+      --grad: linear-gradient(160deg, #B5E0E6 0%, #8CCAD4 100%);
+      --grad-text: #0E1424;
+      --orb-1: rgba(127, 168, 216, 0.24);
+      --orb-2: rgba(127, 168, 216, 0.12);
+      --orb-3: rgba(127, 168, 216, 0.04);
+      --orb-edge: rgba(127, 168, 216, 0.28);
+      --mist-glow: rgba(127, 168, 216, 0.14);
+      --scene-a: #1C263D; --scene-b: #0E1424; --scene-ground: #151D31; --scene-line: #2B3854; --scene-hole: #05080F; --scene-star: #9ED3DB; --scene-fill: #151D31;
+      --neon-a: #B5E0E6; --neon-b: #7FA8D8;
       color-scheme: dark;
     }
 
@@ -649,11 +649,11 @@
     #climb-rabbit.leap { animation: rabbitLeap 0.9s cubic-bezier(0.3, 0, 0.4, 1) forwards; transition: none; }
     @keyframes rabbitLeap {
       0% { transform: translate(0px, 48px); }
-      45% { transform: translate(40px, -46px) rotate(8deg); }
-      80% { transform: translate(84px, 4px) rotate(-3deg); }
-      100% { transform: translate(84px, 0px); }
+      45% { transform: translate(46px, -52px) rotate(8deg); }
+      80% { transform: translate(100px, -2px) rotate(-3deg); }
+      100% { transform: translate(100px, -6px); }
     }
-    #climb-rabbit.happy { transform: translate(84px, 0px); transition: none; }
+    #climb-rabbit.happy { transform: translate(100px, -6px); transition: none; }
     #climb-rabbit.happy #rabbit-body { animation: happyHop 0.55s ease-in-out 3; transform-box: fill-box; transform-origin: 50% 100%; }
     @keyframes happyHop {
       0%, 100% { transform: translateY(0) scale(1, 1); }
@@ -674,7 +674,7 @@
     @keyframes freePop { 0% { opacity: 1; transform: scale(0) rotate(-15deg); } 30% { opacity: 1; transform: scale(1.15) rotate(-6deg); } 80% { opacity: 1; transform: scale(1) rotate(-8deg); } 100% { opacity: 0; transform: scale(1) rotate(-8deg); } }
     #climb-rabbit.dive { animation: rabbitDive 1.1s cubic-bezier(0.4, 0, 0.6, 1) forwards; transition: none; }
     @keyframes rabbitDive {
-      0% { transform: translate(84px, 0px); }
+      0% { transform: translate(100px, -6px); }
       40% { transform: translate(42px, -50px) rotate(-10deg); }
       70% { transform: translate(0px, 30px) rotate(0deg); }
       100% { transform: translate(0px, 118px); }
@@ -964,11 +964,11 @@
       0%, 10% { transform: translate(0px, 108px); }
       28% { transform: translate(0px, 48px); }
       40% { transform: translate(42px, -48px) rotate(8deg); }
-      50% { transform: translate(84px, 0px); }
-      56% { transform: translate(84px, -22px); }
-      62% { transform: translate(84px, 0px); }
-      68% { transform: translate(84px, -22px); }
-      74%, 80% { transform: translate(84px, 0px); }
+      50% { transform: translate(100px, -6px); }
+      56% { transform: translate(100px, -28px); }
+      62% { transform: translate(100px, -6px); }
+      68% { transform: translate(100px, -28px); }
+      74%, 80% { transform: translate(100px, -6px); }
       90% { transform: translate(40px, -46px) rotate(-8deg); }
       100% { transform: translate(0px, 108px); }
     }
@@ -1136,6 +1136,7 @@
 
     /* Neon scenes */
     .climb-scene, .rv-scene { border: 1px solid var(--border-subtle) !important; border-radius: 18px; }
+    .rv-scene { width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; aspect-ratio: 300 / 210; display: block; margin: 0 auto; }
 
     /* ======================= AI HELPERS: brain dump + I'm stuck ======================= */
     .dump-btn {
@@ -3067,7 +3068,7 @@
     <path d="M137 89.6 C 126.6 63.6, 129.2 42.8, 138.3 42.8 C 147.4 42.8, 147.4 66.2, 144.8 89.6" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
     <path d="M155.2 89.6 C 157.8 66.2, 164.3 45.4, 173.4 48 C 182.5 50.6, 176 71.4, 165.6 92.2" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
   </g>
-  <path d="M116.2 178 C 116.2 146.8, 130.5 131.2, 150 131.2 C 169.5 131.2, 183.8 146.8, 183.8 178" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
+  <circle cx="186" cy="170" r="8" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/><path d="M136 124 C 118 136, 112 162, 115 178 C 118 189, 131 192, 150 192 C 169 192, 182 189, 185 178 C 188 162, 182 136, 164 124 Z" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/><ellipse cx="140" cy="191" rx="9" ry="5.5" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/><ellipse cx="160" cy="191" rx="9" ry="5.5" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/><path d="M127 172 q-7 7 -2 14 M173 172 q7 7 2 14" fill="none" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
   <circle cx="150" cy="107.8" r="22.1" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
   <g id="rabbit-eyes">
     <circle cx="142.2" cy="106.5" r="2.6" fill="var(--text-primary)"/>
@@ -3563,12 +3564,12 @@
         </section>
 
         <section class="reel-slide" aria-roledescription="slide" aria-label="4 of 8">
-          <div class="reel-art"><svg class="rv-scene" viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <div class="reel-art"><svg class="rv-scene" viewBox="0 0 300 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <defs>
             <linearGradient id="rv-scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--scene-a)"/><stop offset="1" style="stop-color: var(--scene-b)"/></linearGradient>
             <linearGradient id="rv-neon-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--neon-a)"/><stop offset="1" style="stop-color: var(--neon-b)"/></linearGradient>
             <filter id="rv-neon-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <clipPath id="rv-hole-clip"><rect x="0" y="0" width="300" height="182"/><ellipse cx="150" cy="172" rx="58" ry="14"/></clipPath>
+            <clipPath id="rv-hole-clip"><rect x="0" y="0" width="300" height="172"/><ellipse cx="150" cy="172" rx="58" ry="14"/><rect x="212" y="0" width="88" height="210"/></clipPath>
           </defs>
           <rect width="300" height="210" fill="url(#rv-scene-sky)"/>
           <g fill="var(--scene-star)">
@@ -3584,7 +3585,7 @@
     <path d="M137 89.6 C 126.6 63.6, 129.2 42.8, 138.3 42.8 C 147.4 42.8, 147.4 66.2, 144.8 89.6" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
     <path d="M155.2 89.6 C 157.8 66.2, 164.3 45.4, 173.4 48 C 182.5 50.6, 176 71.4, 165.6 92.2" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
   </g>
-  <path d="M116.2 178 C 116.2 146.8, 130.5 131.2, 150 131.2 C 169.5 131.2, 183.8 146.8, 183.8 178" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
+  <circle cx="186" cy="170" r="8" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/><path d="M136 124 C 118 136, 112 162, 115 178 C 118 189, 131 192, 150 192 C 169 192, 182 189, 185 178 C 188 162, 182 136, 164 124 Z" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/><ellipse cx="140" cy="191" rx="9" ry="5.5" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/><ellipse cx="160" cy="191" rx="9" ry="5.5" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/><path d="M127 172 q-7 7 -2 14 M173 172 q7 7 2 14" fill="none" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
   <circle cx="150" cy="107.8" r="22.1" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
   <g class="rv-r-eyes">
     <circle cx="142.2" cy="106.5" r="2.6" fill="var(--text-primary)"/>
@@ -3676,7 +3677,7 @@
       const STORAGE_KEY = 'diverse_universe_worksafe_v3';
       const THEMES = {
         auto: { label: 'Match device', note: 'Dark at night, light by day', base: null },
-        dark: { label: 'Dark', note: 'Mist Night', base: '#0F1A1E', card: '#16252A', acc: '#8CCAD4', text: '#E6EEF0' },
+        dark: { label: 'Dark', note: 'Midnight Navy', base: '#0E1424', card: '#151D31', acc: '#9ED3DB', text: '#E8EDF6' },
         light: { label: 'Light', note: 'Morning Mist', base: '#F2F5F6', card: '#FFFFFF', acc: '#1F5662', text: '#17303A' }
       };
       // Older themes from before the redesign all move to the new dark look
