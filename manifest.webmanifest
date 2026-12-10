@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Diverse Universe — Calm Focus Coach",
   "short_name": "Diverse Universe",
-  "description": "Calm focus, priorities and an AI coach for ADHD and dyslexic leaders. Works offline.",
+  "description": "Calm focus for busy, brilliant brains: priorities, a cartoon focus timer, wins, goals, habits, feelings check-ins and a rabbit that helps you climb out of rabbit holes.",
   "lang": "en-AU",
   "start_url": "./?source=app",
   "scope": "./",
@@ -83,6 +83,51 @@
           "type": "image/png"
         }
       ]
+    }
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "store/screenshot-1-priorities.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Morning lock-in with wins and the rabbit hole"
+    },
+    {
+      "src": "store/screenshot-2-timer.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "The FOCUS-O-MATIC focus timer"
+    },
+    {
+      "src": "store/screenshot-3-feelings.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Feelings check-in with faces"
+    },
+    {
+      "src": "store/screenshot-4-goals.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Weekly goals and habits"
+    },
+    {
+      "src": "store/screenshot-5-wins.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Today's wins and your week"
+    },
+    {
+      "src": "store/screenshot-6-rabbit.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Climbing out of a rabbit hole"
     }
   ]
 }

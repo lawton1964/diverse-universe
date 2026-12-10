@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Diverse Universe" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="Calm focus, priorities and an AI coach for ADHD and dyslexic leaders. Works offline." />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://*.supabase.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -712,6 +712,26 @@
     .mood-day.today { color: var(--text-primary); }
     .mood-empty { width: 34px; height: 34px; border-radius: 50%; border: 2px dashed var(--border-strong); }
     .energy-btn svg rect[fill] { transition: fill 0.15s ease; }
+
+    /* ---------- Account & cloud sync ---------- */
+    .account-avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; font-weight: 700;
+      background-color: var(--accent-primary-soft); color: var(--accent-primary);
+      border: 2px solid var(--accent-primary-border); flex-shrink: 0;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background-color: var(--text-muted); }
+    .sync-dot.synced { background-color: var(--coach-text); }
+    .sync-dot.syncing { background-color: var(--accent-primary); animation: syncPulse 1s ease-in-out infinite; }
+    .sync-dot.offline, .sync-dot.paused { background-color: var(--delegate-text); }
+    .sync-dot.error { background-color: #C0392B; }
+    @keyframes syncPulse { 50% { opacity: 0.3; } }
+    .link-btn { color: var(--accent-primary); font-weight: 600; font-size: 0.86rem; text-decoration: underline; text-underline-offset: 3px; }
+    .danger-btn { color: #B3261E; font-weight: 600; font-size: 0.84rem; min-height: 40px; }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; font-size: 0.86rem; color: var(--text-secondary); cursor: pointer; }
+    .check-row input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--accent-primary); flex-shrink: 0; }
+    .error-line { font-size: 0.84rem; color: #B3261E; }
 
     /* Theme picker */
     .theme-grid {
@@ -1638,12 +1658,17 @@
 
       <!-- Work-Safe Offline Mode Toggle + Install App & Quick Backup Buttons -->
       <div class="header-sub-row">
-        <button id="work-safe-toggle" type="button" class="mode-pill-btn pill-coach" aria-pressed="true" title="Toggle Work-Safe Offline Mode (zero outbound network calls) vs Online AI">
+        <button id="work-safe-toggle" type="button" class="mode-pill-btn pill-coach" aria-pressed="true" title="Work-Safe keeps the AI coach offline. Cloud sync only runs if you sign in (you can pause it in your account).">
           <span id="work-safe-dot" aria-hidden="true"></span>
           <span id="work-safe-label">Offline / Work-Safe</span>
         </button>
 
         <div class="row-wrap" style="gap: 6px;">
+          <button id="account-btn" type="button" class="mode-pill-btn pill-neutral hidden" title="Your account and cloud sync">
+            <span id="account-dot" class="sync-dot" aria-hidden="true"></span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 9.5a3.5 3.5 0 0 1 .5 9.5z"></path></svg>
+            <span id="account-label">Sign in</span>
+          </button>
           <button id="open-install-btn" type="button" class="mode-pill-btn pill-primary" title="Install Diverse Universe as a standalone app">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
@@ -1681,6 +1706,16 @@
               <path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path>
               <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
             </svg>
+          </div>
+        </div>
+
+        <!-- Welcome: invite new people to create an account -->
+        <div id="welcome-banner" class="banner pill-primary hidden" role="status" style="flex-direction: column; align-items: stretch;">
+          <p><strong>Welcome to Diverse Universe!</strong> Create a free account to keep your data safe and pick up where you left off on your phone or PC.</p>
+          <div class="row-wrap">
+            <button id="welcome-signup" type="button" class="chip-sm pill-primary" style="border-width: 2px;">Create account</button>
+            <button id="welcome-signin" type="button" class="chip-sm pill-neutral">I have one</button>
+            <button id="welcome-later" type="button" class="chip-sm" style="color: var(--text-muted);">Not now</button>
           </div>
         </div>
 
@@ -2426,6 +2461,11 @@
         It works fully offline like this. To install it with its own icon, open it from its web address (see the README).
       </p>
 
+      <button id="share-app-btn" type="button" class="btn-secondary" style="width: 100%;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line></svg>
+        Share with a friend
+      </button>
+
       <!-- Native 1-Tap Install Button (Shown when supported by Chrome/Edge) -->
       <button id="native-install-btn" type="button" class="btn-primary hidden" style="width: 100%;">
         Install Now (1-Tap)
@@ -2654,6 +2694,92 @@
         <button type="submit" class="btn-primary">Save reflection</button>
       </div>
     </form>
+  </div>
+
+  <!-- ========================================================================
+       ACCOUNT & CLOUD SYNC
+       ======================================================================== -->
+  <div id="account-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="account-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <div>
+          <p style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Cloud sync</p>
+          <h2 id="account-title" style="font-size: 1.3rem; font-weight: 600;">Your account</h2>
+        </div>
+        <button id="account-close" type="button" class="icon-sm-btn" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- Signed out: sign in / create account -->
+      <form id="auth-form" class="stack-md hidden" autocomplete="on" novalidate>
+        <p id="auth-intro" style="font-size: 0.88rem; color: var(--text-secondary);">Sign in to keep your data safe and use the app on your phone and PC.</p>
+        <div>
+          <label for="auth-email" class="field-label">Email</label>
+          <input id="auth-email" type="email" class="input-field" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required />
+        </div>
+        <div>
+          <label for="auth-password" class="field-label">Password</label>
+          <div style="display: flex; gap: 8px;">
+            <input id="auth-password" type="password" class="input-field" autocomplete="current-password" minlength="8" required style="flex: 1;" />
+            <button id="auth-show-pw" type="button" class="btn-secondary" style="min-height: 46px; padding: 0 12px;" aria-pressed="false">Show</button>
+          </div>
+          <p id="auth-pw-help" class="help-text hidden">At least 8 characters. Your browser can save it for you.</p>
+        </div>
+        <p id="auth-error" class="error-line hidden" role="alert"></p>
+        <button id="auth-submit" type="submit" class="btn-primary" style="width: 100%;">Sign in</button>
+        <div class="row-between">
+          <button id="auth-switch" type="button" class="link-btn">New here? Create an account</button>
+          <button id="auth-forgot" type="button" class="link-btn">Forgot password?</button>
+        </div>
+        <p id="auth-forgot-note" class="status-line pill-delegate hidden"></p>
+      </form>
+
+      <!-- Forgot password (only when email codes are switched on) -->
+      <form id="reset-form" class="stack-md hidden" novalidate>
+        <p id="reset-intro" style="font-size: 0.88rem; color: var(--text-secondary);">We'll email you a 6-digit code to reset your password.</p>
+        <div id="reset-step-code" class="stack-md hidden">
+          <div>
+            <label for="reset-code" class="field-label">6-digit code from your email</label>
+            <input id="reset-code" type="text" class="input-field" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
+          </div>
+          <div>
+            <label for="reset-new-pw" class="field-label">New password</label>
+            <input id="reset-new-pw" type="password" class="input-field" autocomplete="new-password" minlength="8" />
+          </div>
+        </div>
+        <p id="reset-error" class="error-line hidden" role="alert"></p>
+        <button id="reset-submit" type="submit" class="btn-primary" style="width: 100%;">Email me a code</button>
+        <button id="reset-back" type="button" class="link-btn">Back to sign in</button>
+      </form>
+
+      <!-- Signed in -->
+      <div id="account-signed-in" class="stack-md hidden">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span id="account-avatar" class="account-avatar" aria-hidden="true">?</span>
+          <div style="min-width: 0;">
+            <p id="account-email" style="font-weight: 600; word-break: break-all;"></p>
+            <p style="font-size: 0.82rem; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;"><span id="account-dot-2" class="sync-dot" aria-hidden="true"></span><span id="account-status"></span></p>
+          </div>
+        </div>
+        <p style="font-size: 0.84rem; color: var(--text-secondary);">Your tasks, goals, wins and check-ins are saved to your private account and kept in step on every device you sign in on. Your AI key never leaves this device.</p>
+        <button id="sync-now-btn" type="button" class="btn-primary" style="width: 100%;">Sync now</button>
+        <label class="check-row"><input id="sync-worksafe" type="checkbox" checked /> <span>Keep syncing while Work-Safe is on. Turn this off on a work computer if your workplace doesn't allow cloud apps. The AI coach stays offline either way.</span></label>
+        <div class="grid-2">
+          <button id="sign-out-btn" type="button" class="btn-secondary">Sign out</button>
+          <button id="sign-out-clear-btn" type="button" class="btn-secondary">Sign out &amp; clear</button>
+        </div>
+        <p class="help-text" style="margin-top: -6px;">"Sign out &amp; clear" removes your data from this device only (handy on a shared computer). It stays safe in your account.</p>
+        <div class="divider-top" style="margin-top: 0;">
+          <button id="delete-account-btn" type="button" class="danger-btn">Delete my account and all cloud data</button>
+        </div>
+      </div>
+
+      <!-- Not configured yet -->
+      <p id="account-not-ready" class="status-line pill-delegate hidden">Cloud accounts aren't switched on yet. Your data is saved on this device.</p>
+
+      <p style="font-size: 0.76rem; color: var(--text-muted);"><a href="privacy.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Privacy policy</a> · <a href="delete-account.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Deleting your data</a></p>
+    </div>
   </div>
 
   <!-- ========================================================================
@@ -2921,12 +3047,15 @@
       }
 
       function saveState() {
-        if (!storageAvailable) return;
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          storageAvailable = false;
+        state.__savedAt = Date.now();
+        if (storageAvailable) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (err) {
+            storageAvailable = false;
+          }
         }
+        if (typeof onLocalChange === 'function') onLocalChange();
       }
 
       /* ----------------------------------------------------------------------
@@ -4194,6 +4323,545 @@
         });
         document.addEventListener('focusout', () => setTimeout(update, 150));
         update();
+      }
+
+
+      /* ----------------------------------------------------------------------
+         ACCOUNTS & CLOUD SYNC (Supabase, called directly — no extra libraries)
+         Each person gets one private row; row-level security means nobody else
+         (including other users) can read it through the app.
+         ---------------------------------------------------------------------- */
+      const CLOUD = {
+        url: '',          // e.g. https://xxxx.supabase.co
+        anonKey: '',      // public "anon" key (safe to ship; security comes from row-level security)
+        emailCodes: false // switch on once a custom email sender is set up (password reset codes)
+      };
+      const cloudReady = () => !!(CLOUD.url && CLOUD.anonKey);
+      const SESSION_KEY = 'du_cloud_session_v1';
+      const SYNC_META_KEY = 'du_cloud_sync_v1';
+      const DEVICE_PREFS_KEY = 'du_device_prefs_v1';
+      const WELCOME_KEY = 'du_welcome_dismissed_v1';
+      // Settings that belong to this device, not the person
+      const DEVICE_ONLY = ['timerState', 'workSafeMode', 'soundEnabled', 'voiceReplyEnabled', 'textSize', '__savedAt'];
+
+      const readJSON = (k, fallback) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } };
+      const writeJSON = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+      let session = readJSON(SESSION_KEY, null);
+      let syncMeta = readJSON(SYNC_META_KEY, { lastSyncedAt: '', dirty: false, userId: '', lastSyncAt: 0 });
+      let devicePrefs = readJSON(DEVICE_PREFS_KEY, { syncInWorkSafe: true });
+      let syncStatus = 'idle';
+      let syncing = false;
+      let pushTimer = null;
+      let applyingRemote = false;
+      let authMode = 'signin';
+
+      const saveSyncMeta = () => writeJSON(SYNC_META_KEY, syncMeta);
+      const signedIn = () => !!(cloudReady() && session && session.access_token);
+
+      class CloudError extends Error {
+        constructor(message, status, offline) { super(message); this.status = status; this.offline = !!offline; }
+      }
+
+      function friendlyAuthError(msg, status) {
+        const m = String(msg || '').toLowerCase();
+        if (m.includes('invalid login')) return "That email and password don't match. Check for typos and try again.";
+        if (m.includes('already registered') || m.includes('already been registered')) return 'There is already an account with that email. Try signing in instead.';
+        if (m.includes('password') && m.includes('6')) return 'Please use a password with at least 8 characters.';
+        if (m.includes('not authorized') || m.includes('email address')) return "Email sending isn't set up for this app yet.";
+        if (m.includes('email') && m.includes('confirm')) return 'This account still needs email confirmation, which is not switched on. Ask the person who shared the app.';
+        if (m.includes('rate limit') || status === 429) return 'Too many tries for now. Wait a minute and try again.';
+        if (m.includes('invalid') && m.includes('token')) return "That code didn't work. Check it, or ask for a new one.";
+        return msg || 'Something went wrong. Please try again.';
+      }
+
+      async function cloudFetch(path, { method = 'GET', body, auth = false, headers = {} } = {}) {
+        if (!navigator.onLine) throw new CloudError('You are offline', 0, true);
+        const h = { apikey: CLOUD.anonKey, 'content-type': 'application/json', ...headers };
+        if (auth) h.Authorization = `Bearer ${session.access_token}`;
+        let res;
+        try {
+          res = await fetchWithTimeout(CLOUD.url + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) }, 20000);
+        } catch (e) {
+          throw new CloudError("Can't reach the cloud right now", 0, true);
+        }
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+        if (!res.ok) {
+          const msg = (data && (data.msg || data.error_description || data.message || data.error)) || `HTTP ${res.status}`;
+          throw new CloudError(msg, res.status);
+        }
+        return data;
+      }
+
+      function setSession(data) {
+        if (!data || !data.access_token) throw new CloudError('No session returned', 0);
+        session = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+          user: { id: data.user.id, email: data.user.email }
+        };
+        writeJSON(SESSION_KEY, session);
+      }
+
+      async function ensureFreshSession() {
+        if (!session) throw new CloudError('Not signed in', 401);
+        if (session.expires_at * 1000 - 90000 > Date.now()) return;
+        try {
+          const data = await cloudFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: session.refresh_token } });
+          setSession(data);
+        } catch (e) {
+          if (e.offline) throw e;
+          // refresh token no longer valid: sign out softly, keep data on this device
+          session = null;
+          writeJSON(SESSION_KEY, null);
+          renderAccount();
+          showToast('Please sign in again to keep syncing');
+          throw e;
+        }
+      }
+
+      async function restFetch(path, opts = {}) {
+        await ensureFreshSession();
+        try {
+          return await cloudFetch('/rest/v1/' + path, { ...opts, auth: true });
+        } catch (e) {
+          if (e.status === 401) {
+            session.expires_at = 0; // force a refresh and retry once
+            await ensureFreshSession();
+            return cloudFetch('/rest/v1/' + path, { ...opts, auth: true });
+          }
+          throw e;
+        }
+      }
+
+      /* ---------- what gets synced ---------- */
+      function syncableState() {
+        const copy = JSON.parse(JSON.stringify(state));
+        DEVICE_ONLY.forEach((k) => { if (k !== '__savedAt') delete copy[k]; });
+        return copy;
+      }
+
+      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections']
+        .some((k) => Array.isArray(st[k]) && st[k].length);
+
+      const idTime = (id) => { const n = parseInt(String(id || '').split('_')[1], 10); return Number.isFinite(n) ? n : 0; };
+
+      function unionBy(newer = [], older = [], keyFn) {
+        const seen = new Map();
+        newer.forEach((x) => seen.set(keyFn(x), x));
+        const out = [...newer];
+        older.forEach((x) => { const k = keyFn(x); if (!seen.has(k)) { seen.set(k, x); out.push(x); } });
+        return out;
+      }
+
+      /* Combine two copies (e.g. phone was offline while PC was used). Newest settings win; lists keep everything. */
+      function mergeStates(a, b) {
+        const aNewer = (a.__savedAt || 0) >= (b.__savedAt || 0);
+        const newer = aNewer ? a : b;
+        const older = aNewer ? b : a;
+        const out = { ...older, ...newer };
+        const byId = (x) => x && x.id;
+        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections'].forEach((k) => {
+          out[k] = unionBy(newer[k] || [], older[k] || [], byId);
+        });
+        out.checkins = unionBy(newer.checkins || [], older.checkins || [], (c) => `${c.date}|${c.time}|${c.result}`);
+        out.pulseLogs = unionBy(newer.pulseLogs || [], older.pulseLogs || [], (l) => l.date).sort((x, y) => (x.date < y.date ? 1 : -1));
+        const oldHabits = new Map((older.habits || []).map((h) => [h.id, h]));
+        out.habits = unionBy(newer.habits || [], older.habits || [], byId).map((h) => {
+          const o = oldHabits.get(h.id);
+          return o && o !== h ? { ...h, log: { ...(o.log || {}), ...(h.log || {}) } } : h;
+        });
+        out.milestones = { ...(older.milestones || {}) };
+        Object.entries(newer.milestones || {}).forEach(([d, ids]) => { out.milestones[d] = [...new Set([...(out.milestones[d] || []), ...ids])]; });
+        out.feelingsLogs.sort((x, y) => idTime(y.id) - idTime(x.id));
+        out.parkItems.sort((x, y) => (y.createdAt || idTime(y.id)) - (x.createdAt || idTime(x.id)));
+        out.wins.sort((x, y) => idTime(x.id) - idTime(y.id));
+        out.reflections.sort((x, y) => idTime(x.id) - idTime(y.id));
+        out.__savedAt = Math.max(a.__savedAt || 0, b.__savedAt || 0);
+        return out;
+      }
+
+      function applyRemoteState(data) {
+        applyingRemote = true;
+        try {
+          const keep = {};
+          DEVICE_ONLY.forEach((k) => { if (k in state) keep[k] = state[k]; });
+          const next = { ...data, ...keep };
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+            state = loadState();
+          } catch (e) {
+            state = { ...defaultState, ...next };
+          }
+          renderAll();
+          renderTimerAnchorOptions();
+        } finally {
+          applyingRemote = false;
+        }
+      }
+
+      async function pullRemote() {
+        const rows = await restFetch(`user_state?select=data,updated_at&user_id=eq.${session.user.id}`);
+        return Array.isArray(rows) && rows.length ? rows[0] : null;
+      }
+
+      async function pushRemote() {
+        const stamp = new Date().toISOString();
+        await restFetch('user_state?on_conflict=user_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: { user_id: session.user.id, data: syncableState(), updated_at: stamp }
+        });
+        syncMeta.lastSyncedAt = stamp;
+        syncMeta.dirty = false;
+        saveSyncMeta();
+      }
+
+      function syncAllowed() {
+        return signedIn() && !(state.workSafeMode && !devicePrefs.syncInWorkSafe);
+      }
+
+      async function syncNow(reason = '') {
+        if (!signedIn() || syncing) return;
+        if (!syncAllowed()) { setSyncStatus('paused'); return; }
+        if (!navigator.onLine) { setSyncStatus('offline'); return; }
+        syncing = true;
+        clearTimeout(pushTimer);
+        setSyncStatus('syncing');
+        try {
+          const remote = await pullRemote();
+          if (!remote) {
+            await pushRemote();
+          } else if (remote.updated_at === syncMeta.lastSyncedAt) {
+            if (syncMeta.dirty) await pushRemote();
+          } else if (!syncMeta.dirty) {
+            applyRemoteState(remote.data || {});
+            syncMeta.lastSyncedAt = remote.updated_at;
+            saveSyncMeta();
+          } else {
+            applyRemoteState(mergeStates(syncableState(), remote.data || {}));
+            await pushRemote();
+          }
+          syncMeta.lastSyncAt = Date.now();
+          syncMeta.userId = session ? session.user.id : syncMeta.userId;
+          saveSyncMeta();
+          setSyncStatus('synced');
+          if (reason === 'manual') showToast('All synced');
+        } catch (e) {
+          setSyncStatus(e.offline ? 'offline' : 'error');
+          if (reason === 'manual') showToast(e.offline ? "You're offline — it will sync when you're back" : `Sync problem: ${e.message}`);
+        } finally {
+          syncing = false;
+          if (syncMeta.dirty && syncStatus === 'synced') schedulePush();
+        }
+      }
+
+      function schedulePush(delay = 2500) {
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => syncNow('change'), delay);
+      }
+
+      // Called by saveState() after every local change
+      function onLocalChange() {
+        if (applyingRemote || !signedIn()) return;
+        if (!syncMeta.dirty) { syncMeta.dirty = true; saveSyncMeta(); }
+        if (syncAllowed()) schedulePush();
+      }
+
+      function timeAgo(ms) {
+        if (!ms) return 'not yet';
+        const s = Math.round((Date.now() - ms) / 1000);
+        if (s < 45) return 'just now';
+        if (s < 3600) return `${Math.round(s / 60)} min ago`;
+        if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+        return new Date(ms).toLocaleDateString();
+      }
+
+      function setSyncStatus(status) {
+        syncStatus = status;
+        renderAccountPill();
+        if (!document.getElementById('account-modal').classList.contains('hidden')) renderAccount();
+      }
+
+      function statusText() {
+        return {
+          synced: `Synced ${timeAgo(syncMeta.lastSyncAt)}`,
+          syncing: 'Syncing…',
+          offline: 'Offline — will sync when you reconnect',
+          paused: 'Paused while Work-Safe is on',
+          error: 'Sync problem — tap Sync now to retry',
+          idle: syncMeta.lastSyncAt ? `Synced ${timeAgo(syncMeta.lastSyncAt)}` : 'Ready to sync'
+        }[syncStatus] || '';
+      }
+
+      function renderAccountPill() {
+        const btn = document.getElementById('account-btn');
+        if (!btn) return;
+        btn.classList.toggle('hidden', !cloudReady());
+        const label = document.getElementById('account-label');
+        const dot = document.getElementById('account-dot');
+        if (!signedIn()) {
+          label.textContent = 'Sign in';
+          dot.className = 'sync-dot hidden';
+          btn.className = 'mode-pill-btn pill-primary' + (cloudReady() ? '' : ' hidden');
+          return;
+        }
+        btn.className = 'mode-pill-btn pill-neutral';
+        dot.className = `sync-dot ${syncStatus}`;
+        label.textContent = { synced: 'Synced', syncing: 'Syncing', offline: 'Offline', paused: 'Paused', error: 'Sync issue' }[syncStatus] || 'Account';
+      }
+
+      function renderWelcome() {
+        const banner = document.getElementById('welcome-banner');
+        if (!banner) return;
+        const show = cloudReady() && !signedIn() && !readJSON(WELCOME_KEY, false);
+        banner.classList.toggle('hidden', !show);
+      }
+
+      function renderAccount() {
+        const ready = cloudReady();
+        document.getElementById('account-not-ready').classList.toggle('hidden', ready);
+        document.getElementById('auth-form').classList.toggle('hidden', !ready || signedIn() || authMode === 'reset');
+        document.getElementById('reset-form').classList.toggle('hidden', !ready || signedIn() || authMode !== 'reset');
+        document.getElementById('account-signed-in').classList.toggle('hidden', !signedIn());
+        if (signedIn()) {
+          const email = session.user.email || '';
+          document.getElementById('account-email').textContent = email;
+          document.getElementById('account-avatar').textContent = (email[0] || '?').toUpperCase();
+          document.getElementById('account-status').textContent = statusText();
+          document.getElementById('account-dot-2').className = `sync-dot ${syncStatus}`;
+          document.getElementById('sync-worksafe').checked = devicePrefs.syncInWorkSafe !== false;
+        } else {
+          const creating = authMode === 'signup';
+          document.getElementById('account-title').textContent = creating ? 'Create your account' : 'Your account';
+          document.getElementById('auth-intro').textContent = creating
+            ? "Free and private. Your data is saved to your own account so you can switch between phone and PC."
+            : 'Sign in to keep your data safe and use the app on your phone and PC.';
+          document.getElementById('auth-submit').textContent = creating ? 'Create account' : 'Sign in';
+          document.getElementById('auth-switch').textContent = creating ? 'Have an account? Sign in' : 'New here? Create an account';
+          document.getElementById('auth-password').setAttribute('autocomplete', creating ? 'new-password' : 'current-password');
+          document.getElementById('auth-pw-help').classList.toggle('hidden', !creating);
+          document.getElementById('auth-forgot').classList.toggle('hidden', creating);
+        }
+        if (signedIn()) document.getElementById('account-title').textContent = 'Your account';
+      }
+
+      function openAccount(mode) {
+        if (mode) authMode = mode;
+        if (authMode === 'reset' && !CLOUD.emailCodes) authMode = 'signin';
+        document.getElementById('auth-error').classList.add('hidden');
+        document.getElementById('auth-forgot-note').classList.add('hidden');
+        renderAccount();
+        document.getElementById('account-modal').classList.remove('hidden');
+        if (!signedIn() && cloudReady()) setTimeout(() => document.getElementById('auth-email').focus({ preventScroll: true }), 60);
+      }
+      const closeAccount = () => document.getElementById('account-modal').classList.add('hidden');
+
+      function showAuthError(id, msg) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      async function afterSignIn(isNew) {
+        const uid = session.user.id;
+        if (syncMeta.userId && syncMeta.userId !== uid) {
+          // This device held someone else's data: don't mix it into this account
+          applyRemoteState({ ...defaultState, theme: state.theme });
+          syncMeta = { lastSyncedAt: '', dirty: false, userId: uid, lastSyncAt: 0 };
+        } else {
+          syncMeta = { lastSyncedAt: '', dirty: hasMeaningfulData(state), userId: uid, lastSyncAt: 0 };
+        }
+        saveSyncMeta();
+        writeJSON(WELCOME_KEY, true);
+        renderAccountPill();
+        renderWelcome();
+        closeAccount();
+        sfx('badge');
+        showToast(isNew ? 'Account created — your data is now backed up' : 'Signed in — syncing your data');
+        await syncNow('signin');
+        renderAccount();
+      }
+
+      async function submitAuth() {
+        const email = document.getElementById('auth-email').value.trim().toLowerCase();
+        const password = document.getElementById('auth-password').value;
+        document.getElementById('auth-error').classList.add('hidden');
+        if (!/^\S+@\S+\.\S+$/.test(email)) { showAuthError('auth-error', 'Please enter a valid email address.'); return; }
+        if (password.length < 8) { showAuthError('auth-error', 'Passwords need at least 8 characters.'); return; }
+        const btn = document.getElementById('auth-submit');
+        const label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = authMode === 'signup' ? 'Creating…' : 'Signing in…';
+        try {
+          if (authMode === 'signup') {
+            const data = await cloudFetch('/auth/v1/signup', { method: 'POST', body: { email, password } });
+            if (!data || !data.access_token) throw new CloudError('Email confirmation is switched on', 400);
+            setSession(data);
+            await afterSignIn(true);
+          } else {
+            const data = await cloudFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+            setSession(data);
+            await afterSignIn(false);
+          }
+          document.getElementById('auth-password').value = '';
+        } catch (e) {
+          showAuthError('auth-error', e.offline ? "You're offline. Connect to the internet to sign in." : friendlyAuthError(e.message, e.status));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+      }
+
+      let resetStage = 'email';
+      async function submitReset() {
+        const email = document.getElementById('auth-email').value.trim().toLowerCase();
+        const btn = document.getElementById('reset-submit');
+        document.getElementById('reset-error').classList.add('hidden');
+        btn.disabled = true;
+        try {
+          if (resetStage === 'email') {
+            if (!/^\S+@\S+\.\S+$/.test(email)) throw new CloudError('Enter your email on the sign-in screen first.', 400);
+            await cloudFetch('/auth/v1/recover', { method: 'POST', body: { email } });
+            resetStage = 'code';
+            document.getElementById('reset-step-code').classList.remove('hidden');
+            document.getElementById('reset-intro').textContent = `Check ${email} for a 6-digit code.`;
+            btn.textContent = 'Set new password';
+          } else {
+            const token = document.getElementById('reset-code').value.trim();
+            const pw = document.getElementById('reset-new-pw').value;
+            if (pw.length < 8) throw new CloudError('Passwords need at least 8 characters.', 400);
+            const data = await cloudFetch('/auth/v1/verify', { method: 'POST', body: { type: 'recovery', email, token } });
+            setSession(data);
+            await cloudFetch('/auth/v1/user', { method: 'PUT', auth: true, body: { password: pw } });
+            resetStage = 'email';
+            authMode = 'signin';
+            await afterSignIn(false);
+          }
+        } catch (e) {
+          showAuthError('reset-error', friendlyAuthError(e.message, e.status));
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function signOut(clearDevice) {
+        if (syncMeta.dirty && syncAllowed()) { try { await syncNow('signout'); } catch (e) {} }
+        try { await cloudFetch('/auth/v1/logout', { method: 'POST', auth: true }); } catch (e) {}
+        session = null;
+        writeJSON(SESSION_KEY, null);
+        if (clearDevice) {
+          stopTimer();
+          state.timerState = null;
+          applyRemoteState({ ...defaultState, theme: state.theme });
+          syncMeta = { lastSyncedAt: '', dirty: false, userId: '', lastSyncAt: 0 };
+          saveSyncMeta();
+        }
+        setSyncStatus('idle');
+        renderWelcome();
+        closeAccount();
+        showToast(clearDevice ? 'Signed out and cleared from this device' : 'Signed out. Your data stays on this device too.');
+      }
+
+      let deleteArmed = false;
+      async function deleteAccount() {
+        const btn = document.getElementById('delete-account-btn');
+        if (!deleteArmed) {
+          deleteArmed = true;
+          btn.textContent = 'Tap again to permanently delete everything';
+          setTimeout(() => { deleteArmed = false; btn.textContent = 'Delete my account and all cloud data'; }, 6000);
+          return;
+        }
+        deleteArmed = false;
+        btn.disabled = true;
+        try {
+          await restFetch('rpc/delete_my_account', { method: 'POST', body: {} });
+          session = null;
+          writeJSON(SESSION_KEY, null);
+          stopTimer();
+          state.timerState = null;
+          applyRemoteState({ ...defaultState, theme: state.theme });
+          syncMeta = { lastSyncedAt: '', dirty: false, userId: '', lastSyncAt: 0 };
+          saveSyncMeta();
+          setSyncStatus('idle');
+          closeAccount();
+          showToast('Your account and cloud data have been deleted');
+        } catch (e) {
+          showToast(e.offline ? 'Connect to the internet to delete your account' : `Couldn't delete: ${e.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Delete my account and all cloud data';
+        }
+      }
+
+      async function shareApp() {
+        const url = location.origin + location.pathname;
+        const data = { title: 'Diverse Universe', text: 'A calm focus app with a coach, wins tracker and a rabbit that climbs out of rabbit holes. Free to use:', url };
+        try {
+          if (navigator.share) { await navigator.share(data); return; }
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+        try {
+          await navigator.clipboard.writeText(`${data.text} ${url}`);
+          showToast('Link copied — paste it to a friend');
+        } catch (e) {
+          showToast(url);
+        }
+      }
+
+      function bindCloud() {
+        document.getElementById('account-btn').addEventListener('click', () => openAccount(signedIn() ? null : 'signin'));
+        document.getElementById('account-close').addEventListener('click', closeAccount);
+        document.getElementById('account-modal').addEventListener('click', (e) => { if (e.target.id === 'account-modal') closeAccount(); });
+        document.getElementById('auth-form').addEventListener('submit', (e) => { e.preventDefault(); submitAuth(); });
+        document.getElementById('auth-switch').addEventListener('click', () => {
+          authMode = authMode === 'signup' ? 'signin' : 'signup';
+          document.getElementById('auth-error').classList.add('hidden');
+          renderAccount();
+        });
+        document.getElementById('auth-show-pw').addEventListener('click', (e) => {
+          const pw = document.getElementById('auth-password');
+          const show = pw.type === 'password';
+          pw.type = show ? 'text' : 'password';
+          e.currentTarget.textContent = show ? 'Hide' : 'Show';
+          e.currentTarget.setAttribute('aria-pressed', String(show));
+        });
+        document.getElementById('auth-forgot').addEventListener('click', () => {
+          if (CLOUD.emailCodes) {
+            authMode = 'reset';
+            resetStage = 'email';
+            document.getElementById('reset-step-code').classList.add('hidden');
+            document.getElementById('reset-submit').textContent = 'Email me a code';
+            document.getElementById('reset-intro').textContent = "We'll email you a 6-digit code to reset your password.";
+            renderAccount();
+          } else {
+            const note = document.getElementById('auth-forgot-note');
+            note.textContent = "Password reset emails aren't switched on yet. Ask the person who shared the app to reset it for you. Your data on this device is still safe.";
+            note.classList.remove('hidden');
+          }
+        });
+        document.getElementById('reset-form').addEventListener('submit', (e) => { e.preventDefault(); submitReset(); });
+        document.getElementById('reset-back').addEventListener('click', () => { authMode = 'signin'; renderAccount(); });
+        document.getElementById('sync-now-btn').addEventListener('click', () => syncNow('manual'));
+        document.getElementById('sync-worksafe').addEventListener('change', (e) => {
+          devicePrefs.syncInWorkSafe = e.target.checked;
+          writeJSON(DEVICE_PREFS_KEY, devicePrefs);
+          if (syncAllowed()) syncNow('pref'); else setSyncStatus('paused');
+        });
+        document.getElementById('sign-out-btn').addEventListener('click', () => signOut(false));
+        document.getElementById('sign-out-clear-btn').addEventListener('click', () => signOut(true));
+        document.getElementById('delete-account-btn').addEventListener('click', deleteAccount);
+        document.getElementById('share-app-btn').addEventListener('click', shareApp);
+        document.getElementById('welcome-signup').addEventListener('click', () => openAccount('signup'));
+        document.getElementById('welcome-signin').addEventListener('click', () => openAccount('signin'));
+        document.getElementById('welcome-later').addEventListener('click', () => { writeJSON(WELCOME_KEY, true); renderWelcome(); });
+
+        window.addEventListener('online', () => syncNow('online'));
+        window.addEventListener('offline', () => { if (signedIn()) setSyncStatus('offline'); });
+        setInterval(() => { if (document.visibilityState === 'visible') syncNow('poll'); }, 120000);
+        setInterval(() => { if (signedIn() && syncStatus === 'synced') renderAccountPill(); }, 60000);
       }
 
       /* Focus-block crediting */
@@ -5583,7 +6251,10 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
           applyThemeAndPrefs();
           renderCoachMessages();
           if (state.workSafeMode) {
-            showToast('Work-Safe Offline Mode ON (zero network calls)');
+            showToast(signedIn()
+              ? (devicePrefs.syncInWorkSafe ? 'Work-Safe ON: AI coach offline. Cloud sync still on.' : 'Work-Safe ON: AI offline and cloud sync paused.')
+              : 'Work-Safe ON: zero network calls');
+            if (signedIn()) syncNow('worksafe');
           } else if (!getApiKey()) {
             showToast('Online AI Mode ON — add your API key');
             openAiSettings();
@@ -6134,7 +6805,8 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         // Escape closes whatever is open on top
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
-          if (!document.getElementById('reflect-modal').classList.contains('hidden')) closeReflection();
+          if (!document.getElementById('account-modal').classList.contains('hidden')) closeAccount();
+          else if (!document.getElementById('reflect-modal').classList.contains('hidden')) closeReflection();
           else if (!document.getElementById('climb-modal').classList.contains('hidden')) closeClimbOut();
           else if (!document.getElementById('theme-modal').classList.contains('hidden')) closeThemeModal();
           else if (!document.getElementById('ai-settings-modal').classList.contains('hidden')) closeAiSettings();
@@ -6203,6 +6875,7 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         renderWins();
         renderRabbitCard();
         renderGoals();
+        if (typeof renderAccountPill === 'function') { renderAccountPill(); renderWelcome(); }
         renderVoiceReplyToggle();
         renderCoachMessages();
       }
@@ -6214,9 +6887,13 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         renderAll();
         bindEvents();
         bindGoals();
+        bindCloud();
         restoreTimer();
         renderTimerAnchorOptions();
         if (state.approvedDive) startDiveTicker();
+        renderAccountPill();
+        renderWelcome();
+        if (signedIn()) syncNow('open');
 
         // App shortcuts from the installed icon (long-press / right-click)
         const params = new URLSearchParams(window.location.search);
@@ -6228,6 +6905,7 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
           if (document.visibilityState !== 'visible') return;
           if (state.approvedDive) tickDive();
           renderGoals();
+          syncNow('focus');
           document.getElementById('header-date').textContent = formatFriendlyDate();
           renderCarryOverBanner();
           if (timerRunning) {

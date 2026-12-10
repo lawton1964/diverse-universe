@@ -54,13 +54,24 @@ You can still double-click `index.html` to use it straight from the folder. Ever
 
 ---
 
+## Accounts & syncing between phone and PC
+
+- Tap **Sign in** at the top (or **Create account** on the welcome card). It's email and password, free.
+- Everything syncs automatically: tasks, goals, habits, wins, feelings and more. Open the app on another device, sign in, and it's all there.
+- Edits made offline sync when you reconnect. Edits made on two devices at once are combined, so nothing is lost.
+- Some settings stay on each device: Work-Safe mode, sound, text size and the timer.
+- **Shared or work computer?** Use **Sign out & clear** when you're done. You can also untick *Keep syncing while Work-Safe is on* for that device.
+- **Delete my account** removes your account and all cloud data straight away.
+
+Data is stored with Supabase (Sydney). Each person can only ever read their own data. See `privacy.html`.
+
 ## The AI Coach
 
 The coach has two modes. You switch with the pill under the app name.
 
 **Offline / Work-Safe (default)**
 - The built-in coach answers using your tasks, burrow and feelings.
-- **Nothing is sent anywhere.** The app makes no network calls at all.
+- The AI coach never runs. If you're not signed in, the app makes no network calls at all. If you are signed in, cloud sync keeps running unless you turn it off for that device in your account.
 
 **Online AI**
 - Uses Claude (Anthropic) or Gemini (Google) for smarter, more personal replies.
