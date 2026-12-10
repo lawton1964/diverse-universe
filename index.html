@@ -562,6 +562,41 @@
     }
     .climb-free.pop { animation: freePop 1.4s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; transform-box: fill-box; transform-origin: 50% 50%; }
     @keyframes freePop { 0% { opacity: 1; transform: scale(0) rotate(-15deg); } 30% { opacity: 1; transform: scale(1.15) rotate(-6deg); } 80% { opacity: 1; transform: scale(1) rotate(-8deg); } 100% { opacity: 0; transform: scale(1) rotate(-8deg); } }
+    #climb-rabbit.dive { animation: rabbitDive 1.1s cubic-bezier(0.4, 0, 0.6, 1) forwards; transition: none; }
+    @keyframes rabbitDive {
+      0% { transform: translate(84px, 0px); }
+      40% { transform: translate(42px, -50px) rotate(-10deg); }
+      70% { transform: translate(0px, 30px) rotate(0deg); }
+      100% { transform: translate(0px, 118px); }
+    }
+
+    .rabbit-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-lg);
+      background-color: var(--do-bg);
+      border: 1px solid var(--do-border);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .rabbit-card.diving { background-color: var(--coach-bg); border-color: var(--coach-border); }
+    .rabbit-card.time-up { background-color: var(--delegate-bg); border-color: var(--delegate-border); animation: cardPulse 1.8s ease-in-out infinite; }
+    @keyframes cardPulse { 0%, 100% { box-shadow: 0 0 0 0 var(--delegate-border); } 50% { box-shadow: 0 0 0 6px transparent; } }
+    .rabbit-card-top { display: flex; align-items: center; gap: 12px; }
+    .rabbit-card-top strong { display: block; font-size: 0.94rem; }
+    .rabbit-card-sub { font-size: 0.84rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .mini-hole { width: 60px; height: 44px; flex-shrink: 0; }
+    .mini-ears { animation: miniPeek 4s ease-in-out infinite; }
+    @keyframes miniPeek { 0%, 20% { transform: translateY(14px); } 35%, 75% { transform: translateY(0); } 90%, 100% { transform: translateY(14px); } }
+    .mini-rope { display: none; }
+    .rabbit-card.diving .mini-ears, .rabbit-card.time-up .mini-rope { display: none; }
+    .rabbit-card.diving .mini-rope { display: inline; animation: ropeSway 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+    @keyframes ropeSway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+    .rabbit-card.time-up .mini-ears { animation: miniWiggle 0.5s ease-in-out infinite; }
+    @keyframes miniWiggle { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-2px) rotate(4deg); } }
+
     .climb-steps { display: flex; gap: 6px; justify-content: center; }
     .climb-step-dot { width: 28px; height: 6px; border-radius: 3px; background-color: var(--border-strong); transition: background-color 0.3s ease; }
     .climb-step-dot.on { background-color: var(--delegate-text); }
@@ -580,6 +615,69 @@
       font-size: 0.88rem;
     }
     .rabbit-hole-btn strong { display: block; font-size: 0.94rem; }
+
+    /* ---------- Goals, habits & reflections ---------- */
+    .period-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .period-title { font-size: 1rem; font-weight: 600; }
+    .period-range { font-size: 0.76rem; color: var(--text-muted); }
+    .goal-item {
+      padding: 10px 0;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .goal-item:first-child { border-top: none; padding-top: 2px; }
+    .goal-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .icon-sm-btn {
+      min-width: 38px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      color: var(--text-muted);
+    }
+    .icon-sm-btn:active { transform: scale(0.94); }
+    .progress-row { display: flex; align-items: center; gap: 10px; padding-left: 36px; }
+    .progress-track { flex: 1; height: 8px; border-radius: 4px; background-color: var(--bg-card-elevated); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 4px; background-color: var(--accent-primary); transition: width 0.4s cubic-bezier(0.3, 1.4, 0.5, 1); }
+    .progress-count { font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 42px; text-align: center; }
+    .step-btn {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background-color: var(--bg-card-elevated); border: 1px solid var(--border-subtle);
+      font-size: 1.05rem; font-weight: 700; color: var(--text-primary);
+    }
+    .reflect-note { padding-left: 36px; font-size: 0.78rem; color: var(--text-muted); }
+    .add-row { display: flex; gap: 8px; margin-top: 10px; }
+    .add-row .input-field { min-height: 42px; padding: 9px 12px; font-size: 0.88rem; }
+    .target-input { width: 74px !important; flex: none; text-align: center; }
+
+    .habit-item { padding: 10px 0; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px; }
+    .habit-item:first-child { border-top: none; padding-top: 2px; }
+    .habit-meta { font-size: 0.76rem; color: var(--text-muted); }
+    .habit-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .habit-day {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.66rem; font-weight: 600; color: var(--text-muted);
+    }
+    .habit-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--accent-text);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .habit-dot.on { background-color: var(--coach-text); border-color: var(--coach-text); }
+    .habit-dot.today { box-shadow: 0 0 0 3px var(--accent-primary-soft); }
+    .habit-dot:disabled { opacity: 0.35; cursor: default; }
+    .habit-dot:active:not(:disabled) { transform: scale(0.9); }
+    .habit-day.today { color: var(--text-primary); }
+
+    .chip-multi[aria-pressed="true"] { background-color: var(--accent-primary-soft); border-color: var(--accent-primary-border); color: var(--accent-primary); }
+    .reflection-row { padding: 10px 0; border-top: 1px solid var(--border-subtle); font-size: 0.84rem; }
+    .reflection-row:first-child { border-top: none; }
 
     /* Theme picker */
     .theme-grid {
@@ -1105,7 +1203,7 @@
       max-width: 560px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       padding: 4px 6px;
     }
 
@@ -1118,8 +1216,11 @@
       justify-content: center;
       gap: 4px;
       border-radius: 12px;
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       font-weight: 600;
+      letter-spacing: 0;
+      word-spacing: 0;
+      white-space: nowrap;
       transition: color 0.2s ease;
     }
 
@@ -1549,6 +1650,31 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-muted); flex-shrink: 0;"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
 
+        <!-- Rabbit hole: climb out, or take an approved dive -->
+        <div id="rabbit-card" class="rabbit-card">
+          <div class="rabbit-card-top">
+          <svg class="mini-hole" viewBox="0 0 60 44" aria-hidden="true">
+            <defs><clipPath id="mini-clip"><rect x="0" y="0" width="60" height="33"></rect></clipPath></defs>
+            <g clip-path="url(#mini-clip)">
+              <g class="mini-ears">
+                <ellipse cx="25" cy="22" rx="4" ry="12" fill="#B9A58E" stroke="#2B2118" stroke-width="1.6" transform="rotate(-10 25 22)"></ellipse>
+                <ellipse cx="25" cy="23" rx="1.8" ry="8" fill="#F0B9B3" transform="rotate(-10 25 23)"></ellipse>
+                <ellipse cx="35" cy="22" rx="4" ry="12" fill="#B9A58E" stroke="#2B2118" stroke-width="1.6" transform="rotate(10 35 22)"></ellipse>
+                <ellipse cx="35" cy="23" rx="1.8" ry="8" fill="#F0B9B3" transform="rotate(10 35 23)"></ellipse>
+              </g>
+            </g>
+            <ellipse cx="30" cy="34" rx="26" ry="7.5" fill="#7A5A3C" stroke="#2B2118" stroke-width="1.6"></ellipse>
+            <ellipse cx="30" cy="34.5" rx="20" ry="4.8" fill="#2B2118"></ellipse>
+            <path class="mini-rope" d="M30 2 q-3 8 0 16 q3 8 0 16" fill="none" stroke="#C98B3F" stroke-width="2.4" stroke-linecap="round"></path>
+          </svg>
+            <div style="flex: 1; min-width: 0;">
+              <strong id="rabbit-card-title">Rabbit hole?</strong>
+              <span id="rabbit-card-sub" class="rabbit-card-sub">Fell in? Climb out. Or take an approved dive.</span>
+            </div>
+          </div>
+          <div id="rabbit-card-actions" class="grid-2"></div>
+        </div>
+
         <!-- Gentle Lantern Nudge if 3+ Top Priorities are all set to Do -->
         <div id="all-do-nudge" class="banner pill-delegate hidden" role="status">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;" aria-hidden="true">
@@ -1697,6 +1823,78 @@
             <span style="color: var(--text-secondary);">Today's drift check-ins</span>
             <span id="checkin-count-badge" class="badge" style="background-color: var(--bg-card-elevated);">0</span>
           </div>
+        </div>
+      </section>
+
+      <!-- TAB: GOALS, HABITS & REFLECTIONS -->
+      <section id="tab-goals" class="tab-panel" aria-labelledby="goals-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="goals-heading" class="section-title">Goals &amp; Habits</h2>
+            <p class="section-sub">A few things that matter this week and month. If something gets in the way, reflect, don't judge.</p>
+          </div>
+          <div class="emblem-box" style="color: var(--accent-primary);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg></div>
+        </div>
+
+        <div id="goals-review-banner" class="banner pill-delegate hidden" role="status" style="flex-direction: column; align-items: stretch;">
+          <p id="goals-review-text"></p>
+          <div class="row-wrap"><button id="goals-review-btn" type="button" class="chip-sm pill-delegate" style="border-width: 2px;">Reflect &amp; decide</button></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="period-head">
+            <span class="period-title">This week</span>
+            <span id="week-range" class="period-range"></span>
+          </div>
+          <div id="week-goals"></div>
+          <form class="goal-add-form add-row" data-period="week">
+            <label class="sr-only" for="week-goal-input">New weekly goal</label>
+            <input id="week-goal-input" type="text" maxlength="120" class="input-field goal-text-input" placeholder="Add a weekly goal..." autocomplete="off" />
+            <input type="number" min="2" max="99" inputmode="numeric" class="input-field target-input" placeholder="×" aria-label="Times this week (optional)" title="Times this week (optional)" />
+            <button type="submit" class="btn-primary" style="min-height: 42px; padding: 0 14px;">Add</button>
+          </form>
+          <p class="goal-limit help-text hidden" data-period="week">3 weekly goals is the sweet spot. Finish or let one go to add another.</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="period-head">
+            <span class="period-title">This month</span>
+            <span id="month-range" class="period-range"></span>
+          </div>
+          <div id="month-goals"></div>
+          <form class="goal-add-form add-row" data-period="month">
+            <label class="sr-only" for="month-goal-input">New monthly goal</label>
+            <input id="month-goal-input" type="text" maxlength="120" class="input-field goal-text-input" placeholder="Add a monthly goal..." autocomplete="off" />
+            <input type="number" min="2" max="999" inputmode="numeric" class="input-field target-input" placeholder="×" aria-label="Times this month (optional)" title="Times this month (optional)" />
+            <button type="submit" class="btn-primary" style="min-height: 42px; padding: 0 14px;">Add</button>
+          </form>
+          <p class="goal-limit help-text hidden" data-period="month">3 monthly goals keeps it doable. Finish or let one go to add another.</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="period-head">
+            <span class="period-title">Habits</span>
+            <span class="period-range">Tap a day to tick it</span>
+          </div>
+          <div id="habit-list"></div>
+          <form id="habit-form" class="add-row">
+            <label class="sr-only" for="habit-input">New habit</label>
+            <input id="habit-input" type="text" maxlength="80" class="input-field" placeholder="Add a habit, e.g. lunchtime walk" autocomplete="off" />
+            <select id="habit-target" class="input-field" style="width: 92px; flex: none; padding: 9px 8px;" aria-label="Days per week">
+              <option value="7">7/wk</option><option value="6">6/wk</option><option value="5" selected>5/wk</option><option value="4">4/wk</option><option value="3">3/wk</option><option value="2">2/wk</option><option value="1">1/wk</option>
+            </select>
+            <button type="submit" class="btn-primary" style="min-height: 42px; padding: 0 14px;">Add</button>
+          </form>
+          <p id="habit-limit" class="help-text hidden">6 habits max. Pause one to start another.</p>
+        </div>
+
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="period-head">
+            <span class="period-title">Reflections</span>
+            <span id="reflection-count" class="period-range"></span>
+          </div>
+          <p id="reflection-insight" class="status-line pill-primary hidden" style="margin-bottom: 8px;"></p>
+          <div id="reflection-list"></div>
         </div>
       </section>
 
@@ -2012,6 +2210,11 @@
         <span>Timer</span>
       </button>
 
+      <button type="button" data-tab="goals" class="nav-btn">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg>
+        <span>Goals</span>
+      </button>
+
       <button type="button" data-tab="park" class="nav-btn">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9.5 11.5C8.5 8 8 4.5 10 4s2 3.5 2 6.5"></path>
@@ -2295,8 +2498,8 @@
       <!-- Stage 2: re-anchor -->
       <div id="climb-stage-1" class="stack-md hidden">
         <div>
-          <h2 style="font-size: 1.25rem; font-weight: 600;">Halfway up!</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">One breath out. Now pick the one thing you're climbing back to.</p>
+          <h2 id="climb-mid-title" style="font-size: 1.25rem; font-weight: 600;">Halfway up!</h2>
+          <p id="climb-mid-sub" style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">One breath out. Now pick the one thing you're climbing back to.</p>
         </div>
         <div>
           <label for="climb-anchor" class="field-label">Back to</label>
@@ -2317,8 +2520,84 @@
         </div>
       </div>
 
+      <!-- Approved rabbit hole: dive in on purpose -->
+      <div id="climb-stage-dive" class="stack-md hidden">
+        <div>
+          <h2 style="font-size: 1.25rem; font-weight: 600;">Approved rabbit hole</h2>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">Curiosity is fuel. Go explore, guilt-free. The rope pulls you back up when time's up.</p>
+        </div>
+        <div>
+          <label for="dive-topic" class="field-label">What are you exploring?</label>
+          <input id="dive-topic" type="text" maxlength="120" class="input-field" autocomplete="off" placeholder="e.g., that AI article everyone's sharing" />
+        </div>
+        <div>
+          <span class="field-label">For how long?</span>
+          <div class="grid-3" role="group" aria-label="Approved rabbit hole length">
+            <button type="button" data-dive-min="10" class="dive-min-btn chip-btn pill-neutral">10 min</button>
+            <button type="button" data-dive-min="15" class="dive-min-btn chip-btn pill-neutral">15 min</button>
+            <button type="button" data-dive-min="30" class="dive-min-btn chip-btn pill-neutral">30 min</button>
+          </div>
+        </div>
+        <p id="dive-warning" class="status-line pill-delegate hidden"></p>
+        <button id="dive-go" type="button" class="btn-primary" style="width: 100%;">Dive in!</button>
+      </div>
+
       <button id="climb-cancel" type="button" class="chip-sm" style="width: 100%; color: var(--text-muted);">Not now</button>
     </div>
+  </div>
+
+  <!-- ========================================================================
+       REFLECTION: WHAT GOT IN THE WAY?
+       ======================================================================== -->
+  <div id="reflect-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reflect-title">
+    <form id="reflect-form" class="card card-lg modal-card stack-md">
+      <div>
+        <p id="reflect-eyebrow" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Reflection</p>
+        <h2 id="reflect-title" style="font-size: 1.25rem; font-weight: 600;">What got in the way?</h2>
+        <p id="reflect-item" style="font-size: 0.9rem; font-weight: 600; margin-top: 6px;"></p>
+        <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 4px;">Not getting it done isn't failure. It's data you can use.</p>
+      </div>
+      <div>
+        <span class="field-label">What got in the way? <span style="text-transform: none; font-weight: 400;">(pick any)</span></span>
+        <div class="row-wrap" id="reflect-blockers">
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Time">Time</button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Energy">Energy</button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Unclear next step">Unclear next step</button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Too big">Too big</button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Interruptions">Interruptions</button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Rabbit holes">Rabbit holes</button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Waiting on others">Waiting on others</button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Lost interest">Lost interest</button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Forgot">Forgot</button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Other priorities">Other priorities</button>
+        </div>
+      </div>
+      <div>
+        <label for="reflect-note" class="field-label">What happened? <span style="text-transform: none; font-weight: 400;">(optional)</span></label>
+        <input id="reflect-note" type="text" maxlength="200" class="input-field" autocomplete="off" placeholder="e.g., back-to-back meetings ate Wednesday" />
+      </div>
+      <div>
+        <span class="field-label">What would help next time?</span>
+        <div class="row-wrap" id="reflect-helps">
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Smaller first step">Smaller first step</button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Schedule a focus block">Schedule a focus block</button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Delegate it">Delegate it</button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Ask for help">Ask for help</button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Body double">Body double</button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="A reminder cue">A reminder cue</button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Lower the bar">Lower the bar</button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Drop it">Drop it</button>
+        </div>
+      </div>
+      <div>
+        <span class="field-label">So, what now?</span>
+        <div id="reflect-decisions" class="stack-sm" role="radiogroup" aria-label="Decision"></div>
+      </div>
+      <div class="grid-2">
+        <button id="reflect-cancel" type="button" class="btn-secondary">Not now</button>
+        <button type="submit" class="btn-primary">Save reflection</button>
+      </div>
+    </form>
   </div>
 
   <!-- ========================================================================
@@ -2507,7 +2786,11 @@
         aiProvider: 'claude',
         aiModels: {},
         wins: [],
-        milestones: {}
+        milestones: {},
+        approvedDive: null,
+        goals: [],
+        habits: [],
+        reflections: []
       };
 
       let storageAvailable = true;
@@ -2569,7 +2852,11 @@
             checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
             chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],
             wins: Array.isArray(parsed.wins) ? parsed.wins : [],
-            milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {}
+            milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {},
+            approvedDive: parsed.approvedDive && typeof parsed.approvedDive === 'object' && parsed.approvedDive.endsAt ? parsed.approvedDive : null,
+            goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+            habits: Array.isArray(parsed.habits) ? parsed.habits : [],
+            reflections: Array.isArray(parsed.reflections) ? parsed.reflections : []
           };
         } catch (err) {
           storageAvailable = false;
@@ -2870,6 +3157,9 @@
         return {
           tasks: list.filter((w) => w.type === 'task').length,
           escapes: list.filter((w) => w.type === 'escape').length,
+          explores: list.filter((w) => w.type === 'explore').length,
+          goals: list.filter((w) => w.type === 'goal').length,
+          habits: list.filter((w) => w.type === 'habit').length,
           focusMin: focus.reduce((sum, w) => sum + (Number(w.minutes) || 0), 0),
           blocks: focus.filter((w) => !w.partial).length
         };
@@ -2972,9 +3262,12 @@
           ? `${streak}-day winning streak — keep it rolling!`
           : streak === 1 ? 'Day 1 of a new streak. Come back tomorrow to make it 2!' : 'Tick a task or finish a focus block to start a streak.';
 
-        document.getElementById('wins-escapes').textContent = t.escapes
-          ? `Rabbit holes climbed out of today: ${t.escapes}`
-          : '';
+        document.getElementById('wins-escapes').textContent = [
+          t.escapes ? `Rabbit holes climbed out of: ${t.escapes}` : '',
+          t.explores ? `Approved dives: ${t.explores}` : '',
+          t.goals ? `Goals achieved: ${t.goals}` : '',
+          t.habits ? `Habits ticked: ${t.habits}` : ''
+        ].filter(Boolean).join(' · ');
 
         // Week chart
         const days = [];
@@ -3008,9 +3301,15 @@
           ? todays.slice(0, 12).map((w) => `
             <div class="win-log-row">
               <span class="win-log-time">${escapeHtml(w.time || '')}</span>
-              <span class="win-log-icon">${(w.type === 'task' ? BADGE_ICONS.check : w.type === 'escape' ? BADGE_ICONS.rabbit : BADGE_ICONS.clock).replace('width="22" height="22"', 'width="15" height="15"')}</span>
+              <span class="win-log-icon">${(w.type === 'task' ? BADGE_ICONS.check : (w.type === 'escape' || w.type === 'explore') ? BADGE_ICONS.rabbit : w.type === 'goal' ? BADGE_ICONS.star : BADGE_ICONS.clock).replace('width="22" height="22"', 'width="15" height="15"')}</span>
               <span style="flex: 1; word-break: break-word;">${w.type === 'task'
                 ? `Done: ${escapeHtml(w.text || 'Task')}`
+                : w.type === 'goal'
+                  ? `${w.period === 'month' ? 'Monthly' : 'Weekly'} goal achieved: ${escapeHtml(w.text || '')}`
+                : w.type === 'habit'
+                  ? `Habit done: ${escapeHtml(w.text || '')}`
+                : w.type === 'explore'
+                  ? `Approved rabbit hole: ${escapeHtml(w.topic || 'exploring')} (${w.actualMinutes} min)${w.onTime ? ' — back on time' : ''}`
                 : w.type === 'escape'
                   ? `Climbed out of a rabbit hole${w.driftMinutes ? ` (~${w.driftMinutes} min)` : ''}${w.tangent ? ` — parked "${escapeHtml(w.tangent)}"` : ''}${w.text ? `, back to ${escapeHtml(w.text)}` : ''}`
                   : `${w.partial ? 'Focused' : 'Focus block'} ${w.minutes} min${w.text ? ` on ${escapeHtml(w.text)}` : ''}`}</span>
@@ -3024,19 +3323,23 @@
          ---------------------------------------------------------------------- */
       let climbStage = 0;
       let climbDriftMin = 0;
+      let climbMode = 'fell';
+      let diveMinutes = 15;
       const RABBIT_POS = ['translate(0px, 104px)', 'translate(0px, 48px)'];
 
       function setClimbStage(stage) {
         climbStage = stage;
         [0, 1, 2].forEach((i) => document.getElementById(`climb-stage-${i}`).classList.toggle('hidden', i !== stage));
-        document.querySelectorAll('.climb-step-dot').forEach((d, i) => d.classList.toggle('on', i <= stage));
+        document.getElementById('climb-stage-dive').classList.toggle('hidden', stage !== 'dive');
+        document.querySelector('.climb-steps').classList.toggle('hidden', stage === 'dive');
+        document.querySelectorAll('.climb-step-dot').forEach((d, i) => d.classList.toggle('on', typeof stage === 'number' && i <= stage));
         document.getElementById('climb-cancel').classList.toggle('hidden', stage === 2);
       }
 
       function placeRabbit(stage, animate) {
         const rabbit = document.getElementById('climb-rabbit');
         const clip = document.getElementById('climb-rabbit-clip');
-        rabbit.classList.remove('leap', 'happy', 'scrabble');
+        rabbit.classList.remove('leap', 'happy', 'scrabble', 'dive');
         if (stage < 2) {
           clip.setAttribute('clip-path', 'url(#climb-hole-clip)');
           if (!animate) rabbit.style.transition = 'none';
@@ -3057,25 +3360,163 @@
         select.innerHTML = sorted.map((p) => `<option value="${p.id}" ${p.id === current ? 'selected' : ''}>${p.isPriority ? '★ ' : ''}[${p.role}] ${escapeHtml(p.text)}</option>`).join('');
       }
 
-      function openClimbOut() {
-        if (timerRunning) stopTimer();
+      function openClimbOut(mode) {
+        climbMode = (mode === 'approved' || state.approvedDive) ? 'approved' : 'fell';
         climbDriftMin = 0;
         document.getElementById('climb-tangent').value = '';
         document.querySelectorAll('.climb-min-btn').forEach((b) => { b.className = 'climb-min-btn chip-sm pill-neutral'; });
         document.getElementById('climb-free').classList.remove('pop');
-        setClimbStage(0);
         placeRabbit(0, false);
         document.getElementById('climb-modal').classList.remove('hidden');
+
+        if (climbMode === 'approved') {
+          const d = state.approvedDive;
+          const late = d && Date.now() > d.endsAt;
+          document.getElementById('climb-mid-title').textContent = late ? "Rope's pulling — time to climb back up!" : 'Climbing out early. Nice.';
+          document.getElementById('climb-mid-sub').textContent = `Hope "${d ? d.topic : 'that'}" was worth the dive. Pick what you're climbing back to.`;
+          document.getElementById('climb-next-2').textContent = 'Climb out';
+          setTimeout(() => climbToMiddle(true), 300);
+          return;
+        }
+
+        if (timerRunning) stopTimer();
+        document.getElementById('climb-mid-title').textContent = 'Halfway up!';
+        document.getElementById('climb-mid-sub').textContent = "One breath out. Now pick the one thing you're climbing back to.";
+        document.getElementById('climb-next-2').textContent = 'Climb out & reset';
+        setClimbStage(0);
         sfx('fall');
         setTimeout(() => document.getElementById('climb-tangent').focus({ preventScroll: true }), 50);
+      }
+
+      function openApprovedDive() {
+        if (state.approvedDive) { openClimbOut('approved'); return; }
+        climbMode = 'dive';
+        document.getElementById('climb-free').classList.remove('pop');
+        document.getElementById('dive-topic').value = '';
+        diveMinutes = 15;
+        renderDiveMinutes();
+        const done = statsFor(todayKey()).explores;
+        const warn = document.getElementById('dive-warning');
+        warn.classList.toggle('hidden', done < 3);
+        warn.textContent = `This would be approved dive #${done + 1} today. Still worth it? Totally your call.`;
+        // rabbit waits beside the hole
+        const rabbit = document.getElementById('climb-rabbit');
+        rabbit.classList.remove('leap', 'scrabble', 'dive');
+        rabbit.style.transform = '';
+        document.getElementById('climb-rabbit-clip').removeAttribute('clip-path');
+        rabbit.classList.add('happy');
+        setClimbStage('dive');
+        document.getElementById('climb-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('dive-topic').focus({ preventScroll: true }), 50);
+      }
+
+      function renderDiveMinutes() {
+        document.querySelectorAll('.dive-min-btn').forEach((b) => {
+          b.className = `dive-min-btn chip-btn ${Number(b.dataset.diveMin) === diveMinutes ? 'pill-coach' : 'pill-neutral'}`;
+        });
+      }
+
+      function startDive() {
+        const topic = document.getElementById('dive-topic').value.trim() || 'something interesting';
+        if (timerRunning) stopTimer(); // pauses the focus block; resume after
+        const now = Date.now();
+        state.approvedDive = { topic, minutes: diveMinutes, startedAt: now, endsAt: now + diveMinutes * 60000, alerted: false };
+        saveState();
+
+        const rabbit = document.getElementById('climb-rabbit');
+        const clip = document.getElementById('climb-rabbit-clip');
+        rabbit.classList.remove('happy');
+        void rabbit.getBoundingClientRect();
+        rabbit.classList.add('dive');
+        sfx('fall');
+        setTimeout(() => clip.setAttribute('clip-path', 'url(#climb-hole-clip)'), 560);
+        setTimeout(() => {
+          closeClimbOut();
+          rabbit.classList.remove('dive');
+          showToast(`Enjoy the dive. The rope pulls you back in ${diveMinutes} min.`);
+        }, 1350);
+        startDiveTicker();
+      }
+
+      /* Countdown for an approved dive (works across tabs and app restarts) */
+      let diveTicker = null;
+      let rabbitCardMode = '';
+
+      function startDiveTicker() {
+        clearInterval(diveTicker);
+        diveTicker = setInterval(tickDive, 1000);
+        tickDive();
+      }
+
+      function tickDive() {
+        const d = state.approvedDive;
+        if (!d) {
+          clearInterval(diveTicker);
+          diveTicker = null;
+          if (!timerRunning) document.title = BASE_TITLE;
+          renderRabbitCard();
+          return;
+        }
+        const left = d.endsAt - Date.now();
+        if (left <= 0 && !d.alerted) {
+          d.alerted = true;
+          saveState();
+          sfx('resume');
+          showToast(`Time's up on "${d.topic}". Climb on out!`);
+          if (document.visibilityState === 'visible' && document.getElementById('climb-modal').classList.contains('hidden')) {
+            openClimbOut('approved');
+          }
+        }
+        if (!timerRunning) {
+          document.title = left > 0 ? `${formatClock(left)} · Approved rabbit hole` : "Time's up! · Diverse Universe";
+        }
+        renderRabbitCard();
+      }
+
+      const formatClock = (ms) => {
+        const total = Math.max(0, Math.ceil(ms / 1000));
+        return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+      };
+
+      function renderRabbitCard() {
+        const card = document.getElementById('rabbit-card');
+        if (!card) return;
+        const d = state.approvedDive;
+        const mode = !d ? 'idle' : Date.now() < d.endsAt ? 'diving' : 'time-up';
+        card.classList.toggle('diving', mode === 'diving');
+        card.classList.toggle('time-up', mode === 'time-up');
+        const title = document.getElementById('rabbit-card-title');
+        const sub = document.getElementById('rabbit-card-sub');
+        if (mode === 'idle') {
+          title.textContent = 'Rabbit hole?';
+          sub.textContent = 'Fell in? Climb out. Or take an approved dive.';
+        } else if (mode === 'diving') {
+          title.textContent = 'Approved rabbit hole';
+          sub.textContent = `Exploring ${d.topic} · ${formatClock(d.endsAt - Date.now())} left`;
+        } else {
+          title.textContent = "Time's up!";
+          sub.textContent = `The rope's pulling. Climb out of "${d.topic}".`;
+        }
+        if (mode === rabbitCardMode) return; // don't rebuild buttons every second
+        rabbitCardMode = mode;
+        const actions = document.getElementById('rabbit-card-actions');
+        if (mode === 'idle') {
+          actions.className = 'grid-2';
+          actions.innerHTML = `
+            <button type="button" data-rabbit-action="climb" class="chip-btn pill-do">${MINI_ICONS.rabbit}<span>I fell in</span></button>
+            <button type="button" data-rabbit-action="dive" class="chip-btn pill-coach"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Approved dive</span></button>`;
+        } else {
+          actions.className = '';
+          actions.innerHTML = `<button type="button" data-rabbit-action="return" class="chip-btn ${mode === 'time-up' ? 'pill-delegate' : 'pill-coach'}" style="width: 100%;">${MINI_ICONS.rabbit}<span>${mode === 'time-up' ? 'Climb out now' : 'Climb out early'}</span></button>`;
+        }
       }
 
       function closeClimbOut() {
         document.getElementById('climb-modal').classList.add('hidden');
       }
 
-      function climbToMiddle() {
-        const tangent = document.getElementById('climb-tangent').value.trim();
+      function climbToMiddle(skipPark) {
+        const tangent = skipPark === true ? '' : document.getElementById('climb-tangent').value.trim();
         if (tangent) {
           state.parkItems.unshift({ id: 'k_' + Date.now(), text: tangent, category: 'Later', done: false, createdAt: Date.now() });
           saveState();
@@ -3095,19 +3536,35 @@
         if (anchorId) anchoredPriorityId = anchorId;
         const anchor = state.priorities.find((p) => p.id === anchorId);
         const tangent = document.getElementById('climb-tangent').value.trim();
+        const approved = climbMode === 'approved' && state.approvedDive;
+        let banked = 0;
+        let approvedSummary = '';
 
-        // Reset the focus timer (bank any real focus first)
-        stopTimer();
-        const banked = creditFocus({ complete: false });
-        timerRemainingSeconds = timerTotalSeconds;
-        focusBlockLogged = false;
-        document.getElementById('timer-status-text').textContent = 'Ready';
-        setStartButton('ready', 'START!');
-        updateTimerDisplay();
-
-        // Log the escape as a win (noticing counts!)
-        addWin({ type: 'escape', text: anchor ? anchor.text : '', tangent, driftMinutes: climbDriftMin });
-        saveState();
+        if (approved) {
+          // Approved dive: log it, keep any paused focus block ready to resume
+          const d = state.approvedDive;
+          const actualMinutes = Math.max(1, Math.round((Date.now() - d.startedAt) / 60000));
+          const onTime = Date.now() <= d.endsAt + 2 * 60000;
+          addWin({ type: 'explore', topic: d.topic, plannedMinutes: d.minutes, actualMinutes, onTime, text: anchor ? anchor.text : '' });
+          state.approvedDive = null;
+          saveState();
+          tickDive();
+          approvedSummary = onTime
+            ? `Back on time from "${d.topic}" — that's real self-control. Logged as a win.`
+            : `Back from "${d.topic}" (${actualMinutes - d.minutes} min over). Climbing out is what counts — logged as a win.`;
+        } else {
+          // Fell in: reset the focus timer (bank any real focus first)
+          stopTimer();
+          banked = creditFocus({ complete: false });
+          timerRemainingSeconds = timerTotalSeconds;
+          focusBlockLogged = false;
+          document.getElementById('timer-status-text').textContent = 'Ready';
+          setStartButton('ready', 'START!');
+          updateTimerDisplay();
+          // Log the escape as a win (noticing counts!)
+          addWin({ type: 'escape', text: anchor ? anchor.text : '', tangent, driftMinutes: climbDriftMin });
+          saveState();
+        }
 
         // Animate: leap out, then happy hops
         const rabbit = document.getElementById('climb-rabbit');
@@ -3128,17 +3585,510 @@
           sfx('task');
         }, 900);
 
-        const n = statsFor(todayKey()).escapes;
-        const bits = [`Escape #${n} today, logged as a win.`];
-        if (tangent) bits.push('Your tangent is safe in the Burrow.');
-        bits.push(anchor ? `Timer reset and anchored to "${anchor.text}".` : 'Timer reset and ready.');
-        if (banked) bits.push(`${banked} focus minutes banked before the drift.`);
-        document.getElementById('climb-summary').textContent = bits.join(' ');
+        const resumable = timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds;
+        if (approved) {
+          document.getElementById('climb-summary').textContent = approvedSummary + (anchor ? ` Next up: "${anchor.text}".` : '');
+          document.getElementById('climb-restart').textContent = resumable ? 'Resume Focus' : 'Start Focus';
+        } else {
+          const n = statsFor(todayKey()).escapes;
+          const bits = [`Escape #${n} today, logged as a win.`];
+          if (tangent) bits.push('Your tangent is safe in the Burrow.');
+          bits.push(anchor ? `Timer reset and anchored to "${anchor.text}".` : 'Timer reset and ready.');
+          if (banked) bits.push(`${banked} focus minutes banked before the drift.`);
+          document.getElementById('climb-summary').textContent = bits.join(' ');
+          document.getElementById('climb-restart').textContent = 'Restart Focus';
+        }
         setClimbStage(2);
 
         renderTimerAnchorOptions();
         renderWins();
         setTimeout(checkMilestones, 1200);
+      }
+
+
+      /* ----------------------------------------------------------------------
+         GOALS (weekly & monthly), HABITS and REFLECTIONS
+         ---------------------------------------------------------------------- */
+      const MAX_GOALS = 3;
+      const MAX_HABITS = 6;
+      const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+      function mondayOf(date = new Date()) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const offset = (d.getDay() + 6) % 7; // Monday = 0
+        d.setDate(d.getDate() - offset);
+        return d;
+      }
+      const weekKey = (date) => isoDate(mondayOf(date));
+      const monthKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const currentKey = (period) => (period === 'week' ? weekKey() : monthKey());
+      function nextKey(period, key) {
+        if (period === 'week') {
+          const d = new Date(key + 'T12:00:00');
+          d.setDate(d.getDate() + 7);
+          return isoDate(d);
+        }
+        const [y, m] = key.split('-').map(Number);
+        return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+      }
+      function weekRangeLabel() {
+        const mon = mondayOf();
+        const sun = new Date(mon);
+        sun.setDate(sun.getDate() + 6);
+        const wd = (d) => d.toLocaleDateString(undefined, { weekday: 'short' });
+        const mo = (d) => d.toLocaleDateString(undefined, { month: 'short' });
+        return mon.getMonth() === sun.getMonth()
+          ? `${wd(mon)} ${mon.getDate()} – ${wd(sun)} ${sun.getDate()} ${mo(sun)}`
+          : `${wd(mon)} ${mon.getDate()} ${mo(mon)} – ${wd(sun)} ${sun.getDate()} ${mo(sun)}`;
+      }
+      const periodWord = (period) => (period === 'week' ? 'week' : 'month');
+
+      const activeGoals = (period, key = currentKey(period)) =>
+        state.goals.filter((g) => g.period === period && g.periodKey === key && g.status === 'active');
+
+      function pendingReviews() {
+        return state.goals.filter((g) => g.status === 'active' && !g.done && g.periodKey < currentKey(g.period));
+      }
+
+      const ICON_REFLECT = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"></path><path d="M12 8v4"></path><circle cx="12" cy="15.5" r="0.6" fill="currentColor"></circle></svg>';
+      const ICON_X = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+      const ICON_TICK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+      function lastReflectionFor(type, id) {
+        for (let i = state.reflections.length - 1; i >= 0; i--) {
+          const r = state.reflections[i];
+          if (r.itemType === type && r.itemId === id) return r;
+        }
+        return null;
+      }
+
+      function renderGoalList(period) {
+        const list = activeGoals(period);
+        const el = document.getElementById(`${period}-goals`);
+        if (!list.length) {
+          el.innerHTML = `<p style="font-size: 0.86rem; color: var(--text-muted); padding: 4px 0;">No ${periodWord(period)}ly goals yet. Pick 1–3 that would make this ${periodWord(period)} feel like a win.</p>`;
+        } else {
+          el.innerHTML = list.map((g) => {
+            const r = lastReflectionFor('goal', g.id);
+            const pct = g.target ? Math.min(100, Math.round((g.progress / g.target) * 100)) : 0;
+            return `
+            <div class="goal-item" data-goal-id="${g.id}">
+              <div class="item-row">
+                <button type="button" class="goal-toggle check-btn" aria-label="${g.done ? 'Mark not done' : 'Mark done'}">
+                  <span class="check-box ${g.done ? 'checked' : ''}">${g.done ? ICON_TICK : ''}</span>
+                </button>
+                <p class="item-text ${g.done ? 'done' : ''}">${escapeHtml(g.text)}${g.rolledFrom ? ' <span class="badge pill-neutral" style="font-size: 0.66rem; padding: 1px 6px;">rolled over</span>' : ''}</p>
+                <div class="goal-actions">
+                  ${g.done ? '' : `<button type="button" class="goal-reflect icon-sm-btn" aria-label="Something got in the way — reflect" title="Something got in the way?">${ICON_REFLECT}</button>`}
+                  <button type="button" class="goal-delete icon-sm-btn" aria-label="Remove goal">${ICON_X}</button>
+                </div>
+              </div>
+              ${g.target ? `
+              <div class="progress-row">
+                <button type="button" class="goal-minus step-btn" aria-label="One less">−</button>
+                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${g.target}" aria-valuenow="${g.progress}"><div class="progress-fill" style="width: ${pct}%;"></div></div>
+                <span class="progress-count">${g.progress} / ${g.target}</span>
+                <button type="button" class="goal-plus step-btn" aria-label="One more">+</button>
+              </div>` : ''}
+              ${r && !g.done ? `<p class="reflect-note">Reflected: ${escapeHtml(r.blockers.join(', ') || 'noted')}${r.helps.length ? ` → trying: ${escapeHtml(r.helps.join(', '))}` : ''}</p>` : ''}
+            </div>`;
+          }).join('');
+        }
+        const full = list.length >= MAX_GOALS;
+        document.querySelector(`.goal-add-form[data-period="${period}"]`).classList.toggle('hidden', full);
+        document.querySelector(`.goal-limit[data-period="${period}"]`).classList.toggle('hidden', !full);
+      }
+
+      function habitStreak(h) {
+        let d = new Date();
+        if (!h.log[isoDate(d)]) d.setDate(d.getDate() - 1);
+        let n = 0;
+        while (h.log[isoDate(d)] && n < 3650) { n += 1; d.setDate(d.getDate() - 1); }
+        return n;
+      }
+
+      function renderHabits() {
+        const el = document.getElementById('habit-list');
+        const habits = state.habits.filter((h) => !h.paused);
+        const mon = mondayOf();
+        const today = todayKey();
+        if (!habits.length) {
+          el.innerHTML = '<p style="font-size: 0.86rem; color: var(--text-muted); padding: 4px 0;">No habits yet. Start with one small thing you want to do most days.</p>';
+        } else {
+          el.innerHTML = habits.map((h) => {
+            const days = [];
+            let count = 0;
+            for (let i = 0; i < 7; i++) {
+              const d = new Date(mon);
+              d.setDate(d.getDate() + i);
+              const key = isoDate(d);
+              const on = !!h.log[key];
+              if (on) count += 1;
+              days.push({ key, on, label: d.toLocaleDateString(undefined, { weekday: 'narrow' }), future: key > today, today: key === today });
+            }
+            const streak = habitStreak(h);
+            const met = count >= h.target;
+            return `
+            <div class="habit-item" data-habit-id="${h.id}">
+              <div class="row-between" style="flex-wrap: nowrap;">
+                <div style="min-width: 0;">
+                  <p style="font-weight: 600; word-break: break-word;">${escapeHtml(h.text)}</p>
+                  <p class="habit-meta">${count} / ${h.target} this week${met ? ' · target hit!' : ''}${streak >= 2 ? ` · ${streak}-day streak` : ''}</p>
+                </div>
+                <div class="goal-actions">
+                  <button type="button" class="habit-reflect icon-sm-btn" aria-label="Something got in the way — reflect" title="Something got in the way?">${ICON_REFLECT}</button>
+                  <button type="button" class="habit-delete icon-sm-btn" aria-label="Remove habit">${ICON_X}</button>
+                </div>
+              </div>
+              <div class="habit-days">
+                ${days.map((d) => `
+                  <span class="habit-day ${d.today ? 'today' : ''}">
+                    <button type="button" class="habit-dot ${d.on ? 'on' : ''} ${d.today ? 'today' : ''}" data-day="${d.key}" aria-pressed="${d.on}" aria-label="${escapeHtml(h.text)} on ${d.key}" ${d.future ? 'disabled' : ''}>${d.on ? ICON_TICK : ''}</button>
+                    ${d.label}
+                  </span>`).join('')}
+              </div>
+              ${(() => { const r = lastReflectionFor('habit', h.id); return r && r.date >= isoDate(mon) ? `<p class="reflect-note" style="padding-left: 0;">Reflected: ${escapeHtml(r.blockers.join(', ') || 'noted')}${r.helps.length ? ` → trying: ${escapeHtml(r.helps.join(', '))}` : ''}</p>` : ''; })()}
+            </div>`;
+          }).join('');
+        }
+        const full = habits.length >= MAX_HABITS;
+        document.getElementById('habit-form').classList.toggle('hidden', full);
+        document.getElementById('habit-limit').classList.toggle('hidden', !full);
+      }
+
+      function renderReflections() {
+        const list = state.reflections.slice().reverse();
+        document.getElementById('reflection-count').textContent = list.length ? `${list.length} logged` : '';
+        // Patterns over the last 30 days
+        const since = isoDate(new Date(Date.now() - 30 * 86400000));
+        const recent = state.reflections.filter((r) => r.date >= since);
+        const tally = (key) => {
+          const counts = {};
+          recent.forEach((r) => (r[key] || []).forEach((v) => { counts[v] = (counts[v] || 0) + 1; }));
+          return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        };
+        const blockers = tally('blockers');
+        const helps = tally('helps');
+        const insight = document.getElementById('reflection-insight');
+        if (blockers.length && blockers[0][1] >= 2) {
+          insight.textContent = `Pattern: "${blockers[0][0]}" got in the way ${blockers[0][1]} times this month.${helps.length ? ` You've said "${helps[0][0]}" would help — try building that in.` : ''}`;
+          insight.classList.remove('hidden');
+        } else {
+          insight.classList.add('hidden');
+        }
+        document.getElementById('reflection-list').innerHTML = list.length
+          ? list.slice(0, 8).map((r) => `
+            <div class="reflection-row">
+              <div class="row-between" style="flex-wrap: nowrap; align-items: flex-start;">
+                <span style="font-weight: 600; word-break: break-word;">${escapeHtml(r.itemText)}</span>
+                <span style="font-size: 0.72rem; color: var(--text-muted); white-space: nowrap;">${formatFriendlyDate(r.date)}</span>
+              </div>
+              ${r.blockers.length ? `<p style="color: var(--text-secondary);">In the way: ${escapeHtml(r.blockers.join(', '))}</p>` : ''}
+              ${r.note ? `<p style="color: var(--text-secondary);">"${escapeHtml(r.note)}"</p>` : ''}
+              ${r.helps.length ? `<p style="color: var(--text-secondary);">Next time: ${escapeHtml(r.helps.join(', '))}</p>` : ''}
+              <p style="font-size: 0.76rem; color: var(--text-muted);">Decision: ${escapeHtml(r.decisionLabel || r.decision)}</p>
+            </div>`).join('')
+          : '<p style="font-size: 0.86rem; color: var(--text-muted); padding: 4px 0;">When a goal or habit stalls, tap the speech-bubble icon to note what got in the way. Patterns show up here.</p>';
+      }
+
+      function renderGoals() {
+        if (!document.getElementById('tab-goals')) return;
+        document.getElementById('week-range').textContent = weekRangeLabel();
+        document.getElementById('month-range').textContent = new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        renderGoalList('week');
+        renderGoalList('month');
+        renderHabits();
+        renderReflections();
+        const pending = pendingReviews();
+        const banner = document.getElementById('goals-review-banner');
+        banner.classList.toggle('hidden', !pending.length);
+        if (pending.length) {
+          const weeks = pending.filter((g) => g.period === 'week').length;
+          const months = pending.length - weeks;
+          const parts = [];
+          if (weeks) parts.push(`${weeks} weekly`);
+          if (months) parts.push(`${months} monthly`);
+          document.getElementById('goals-review-text').textContent =
+            `Fresh start! ${parts.join(' and ')} goal${pending.length === 1 ? '' : 's'} from last time didn't get done. Take a minute to reflect, then roll ${pending.length === 1 ? 'it' : 'them'} over or let ${pending.length === 1 ? 'it' : 'them'} go.`;
+        }
+      }
+
+      /* Goal actions */
+      function addGoal(period, text, target) {
+        if (activeGoals(period).length >= MAX_GOALS) {
+          showToast(`3 ${periodWord(period)}ly goals max — finish or let one go first`);
+          return false;
+        }
+        state.goals.push({
+          id: 'g_' + Date.now(), text, period, periodKey: currentKey(period),
+          target: target >= 2 ? target : null, progress: 0, done: false, status: 'active', createdAt: Date.now()
+        });
+        saveState();
+        renderGoals();
+        return true;
+      }
+
+      function setGoalDone(g, done, sourceEl) {
+        g.done = done;
+        if (done) {
+          g.doneAt = Date.now();
+          addWin({ type: 'goal', text: g.text, goalId: g.id, period: g.period });
+          sfx('fanfare');
+          confettiFrom(sourceEl, { count: 110, power: 1 });
+          showToast(`${g.period === 'week' ? 'Weekly' : 'Monthly'} goal smashed: ${g.text}`);
+        } else {
+          const idx = state.wins.map((w) => w.type === 'goal' && w.goalId === g.id).lastIndexOf(true);
+          if (idx >= 0) state.wins.splice(idx, 1);
+        }
+        saveState();
+        renderGoals();
+        renderWins();
+      }
+
+      /* Habit actions */
+      function toggleHabitDay(h, day, sourceEl) {
+        const on = !h.log[day];
+        if (on) h.log[day] = true;
+        else delete h.log[day];
+        if (day === todayKey()) {
+          if (on) {
+            addWin({ type: 'habit', text: h.text, habitId: h.id });
+            sfx('task');
+            confettiFrom(sourceEl, { count: 30, power: 0.6 });
+          } else {
+            const idx = state.wins.map((w) => w.type === 'habit' && w.habitId === h.id && w.date === day).lastIndexOf(true);
+            if (idx >= 0) state.wins.splice(idx, 1);
+          }
+        } else if (on) {
+          sfx('task');
+        }
+        // Celebrate hitting the weekly target
+        if (on) {
+          const mon = mondayOf();
+          let count = 0;
+          for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(d.getDate() + i); if (h.log[isoDate(d)]) count += 1; }
+          if (count === h.target) setTimeout(() => { sfx('badge'); confetti({ count: 90 }); showToast(`Weekly target hit: ${h.text} (${count}/${h.target})!`); }, 350);
+        }
+        saveState();
+        renderGoals();
+        renderWins();
+      }
+
+      /* Reflection modal */
+      let reflectTarget = null; // { type: 'goal'|'habit', id, past: bool }
+      let reflectDecision = '';
+
+      function decisionsFor(target) {
+        if (target.type === 'habit') {
+          return [
+            ['keep', 'Keep going as is'],
+            ['lower', 'Make it easier (lower the weekly target)'],
+            ['pause', 'Pause this habit for now']
+          ];
+        }
+        const g = state.goals.find((x) => x.id === target.id);
+        const w = periodWord(g.period);
+        return target.past
+          ? [['roll', `Roll it into this ${w}`], ['drop', 'Let it go — it was the right call']]
+          : [['keep', `Keep going this ${w}`], ['roll', `Move it to next ${w}`], ['drop', 'Let it go']];
+      }
+
+      function openReflection(target) {
+        reflectTarget = target;
+        const item = target.type === 'goal'
+          ? state.goals.find((g) => g.id === target.id)
+          : state.habits.find((h) => h.id === target.id);
+        if (!item) return;
+        document.getElementById('reflect-eyebrow').textContent = target.past
+          ? `Review · last ${periodWord(item.period)}`
+          : target.type === 'goal' ? `${item.period === 'week' ? 'Weekly' : 'Monthly'} goal` : 'Habit';
+        document.getElementById('reflect-item').textContent = item.text;
+        document.querySelectorAll('.chip-multi').forEach((c) => {
+          c.setAttribute('aria-pressed', 'false');
+          c.className = c.className.replace(/pill-\w+/, 'pill-neutral');
+        });
+        document.getElementById('reflect-note').value = '';
+        const options = decisionsFor(target);
+        reflectDecision = options[0][0];
+        document.getElementById('reflect-decisions').innerHTML = options.map(([val, label]) => `
+          <button type="button" role="radio" class="reflect-decision chip-btn ${val === reflectDecision ? 'pill-primary' : 'pill-neutral'}" data-decision="${val}" aria-checked="${val === reflectDecision}" style="justify-content: flex-start;">${label}</button>`).join('');
+        document.getElementById('reflect-modal').classList.remove('hidden');
+      }
+
+      const closeReflection = () => document.getElementById('reflect-modal').classList.add('hidden');
+
+      function saveReflection() {
+        const t = reflectTarget;
+        if (!t) return;
+        const picked = (sel) => [...document.querySelectorAll(sel)].filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.value);
+        const blockers = picked('.reflect-blocker');
+        const helps = picked('.reflect-help');
+        const note = document.getElementById('reflect-note').value.trim();
+        const decisionLabel = (decisionsFor(t).find(([v]) => v === reflectDecision) || [])[1] || reflectDecision;
+        let toast = 'Reflection saved. That\'s how patterns change.';
+
+        if (t.type === 'goal') {
+          const g = state.goals.find((x) => x.id === t.id);
+          state.reflections.push({ id: 'r_' + Date.now(), date: todayKey(), time: nowTime(), itemType: 'goal', itemId: g.id, itemText: g.text, period: g.period, blockers, helps, note, decision: reflectDecision, decisionLabel });
+          if (reflectDecision === 'drop') {
+            g.status = 'dropped';
+            toast = 'Let go. Clearing space is a decision, not a failure.';
+          } else if (reflectDecision === 'roll') {
+            if (t.past) {
+              g.status = 'rolled';
+              if (activeGoals(g.period).length < MAX_GOALS) {
+                state.goals.push({ ...g, id: 'g_' + Date.now(), periodKey: currentKey(g.period), progress: 0, done: false, status: 'active', rolledFrom: g.id, createdAt: Date.now() });
+                toast = `Rolled into this ${periodWord(g.period)}${helps.length ? ` — with "${helps[0]}" this time` : ''}.`;
+              } else {
+                toast = `This ${periodWord(g.period)} already has 3 goals, so it's parked as rolled.`;
+              }
+            } else {
+              g.periodKey = nextKey(g.period, g.periodKey);
+              toast = `Moved to next ${periodWord(g.period)}. One less thing for now.`;
+            }
+          } else if (helps.length) {
+            toast = `Keep going — try "${helps[0]}".`;
+          }
+        } else {
+          const h = state.habits.find((x) => x.id === t.id);
+          state.reflections.push({ id: 'r_' + Date.now(), date: todayKey(), time: nowTime(), itemType: 'habit', itemId: h.id, itemText: h.text, blockers, helps, note, decision: reflectDecision, decisionLabel });
+          if (reflectDecision === 'lower' && h.target > 1) {
+            h.target -= 1;
+            toast = `Target eased to ${h.target}/week. Small and steady wins.`;
+          } else if (reflectDecision === 'pause') {
+            h.paused = true;
+            toast = 'Habit paused. You can add it back any time.';
+          }
+        }
+        if (state.reflections.length > 300) state.reflections = state.reflections.slice(-300);
+        saveState();
+        closeReflection();
+        sfx('reset');
+        showToast(toast);
+        renderGoals();
+        // keep the review going if more are waiting
+        if (t.past) {
+          const next = pendingReviews()[0];
+          if (next) setTimeout(() => openReflection({ type: 'goal', id: next.id, past: true }), 450);
+        }
+      }
+
+      function bindGoals() {
+        document.querySelectorAll('.goal-add-form').forEach((form) => {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const textEl = form.querySelector('.goal-text-input');
+            const targetEl = form.querySelector('.target-input');
+            const text = textEl.value.trim();
+            if (!text) return;
+            if (addGoal(form.dataset.period, text, Number(targetEl.value) || 0)) {
+              textEl.value = '';
+              targetEl.value = '';
+              showToast(`${form.dataset.period === 'week' ? 'Weekly' : 'Monthly'} goal set`);
+            }
+          });
+        });
+
+        ['week-goals', 'month-goals'].forEach((id) => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            const card = e.target.closest('[data-goal-id]');
+            if (!card) return;
+            const g = state.goals.find((x) => x.id === card.dataset.goalId);
+            if (!g) return;
+            if (e.target.closest('.goal-toggle')) {
+              setGoalDone(g, !g.done, e.target.closest('.goal-toggle'));
+            } else if (e.target.closest('.goal-plus')) {
+              g.progress = Math.min(g.target, g.progress + 1);
+              if (g.progress >= g.target && !g.done) setGoalDone(g, true, e.target.closest('.goal-plus'));
+              else { sfx('task'); saveState(); renderGoals(); }
+            } else if (e.target.closest('.goal-minus')) {
+              g.progress = Math.max(0, g.progress - 1);
+              if (g.done && g.progress < g.target) setGoalDone(g, false);
+              else { saveState(); renderGoals(); }
+            } else if (e.target.closest('.goal-reflect')) {
+              openReflection({ type: 'goal', id: g.id, past: false });
+            } else if (e.target.closest('.goal-delete')) {
+              g.status = 'dropped';
+              saveState();
+              renderGoals();
+              showToast('Goal removed');
+            }
+          });
+        });
+
+        document.getElementById('habit-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('habit-input');
+          const text = input.value.trim();
+          if (!text) return;
+          if (state.habits.filter((h) => !h.paused).length >= MAX_HABITS) { showToast('6 habits max — pause one first'); return; }
+          state.habits.push({ id: 'h_' + Date.now(), text, target: Number(document.getElementById('habit-target').value) || 5, log: {}, createdAt: Date.now(), paused: false });
+          input.value = '';
+          saveState();
+          renderGoals();
+          showToast('Habit added — tap today when you do it');
+        });
+
+        document.getElementById('habit-list').addEventListener('click', (e) => {
+          const card = e.target.closest('[data-habit-id]');
+          if (!card) return;
+          const h = state.habits.find((x) => x.id === card.dataset.habitId);
+          if (!h) return;
+          const dot = e.target.closest('.habit-dot');
+          if (dot && !dot.disabled) toggleHabitDay(h, dot.dataset.day, dot);
+          else if (e.target.closest('.habit-reflect')) openReflection({ type: 'habit', id: h.id });
+          else if (e.target.closest('.habit-delete')) {
+            state.habits = state.habits.filter((x) => x.id !== h.id);
+            saveState();
+            renderGoals();
+            showToast('Habit removed');
+          }
+        });
+
+        document.getElementById('goals-review-btn').addEventListener('click', () => {
+          const next = pendingReviews()[0];
+          if (next) openReflection({ type: 'goal', id: next.id, past: true });
+        });
+
+        document.getElementById('reflect-form').addEventListener('click', (e) => {
+          const chip = e.target.closest('.chip-multi');
+          if (chip) {
+            const on = chip.getAttribute('aria-pressed') !== 'true';
+            chip.setAttribute('aria-pressed', String(on));
+            return;
+          }
+          const dec = e.target.closest('.reflect-decision');
+          if (dec) {
+            reflectDecision = dec.dataset.decision;
+            document.querySelectorAll('.reflect-decision').forEach((b) => {
+              const sel = b.dataset.decision === reflectDecision;
+              b.className = `reflect-decision chip-btn ${sel ? 'pill-primary' : 'pill-neutral'}`;
+              b.setAttribute('aria-checked', String(sel));
+            });
+          }
+        });
+        document.getElementById('reflect-form').addEventListener('submit', (e) => { e.preventDefault(); saveReflection(); });
+        document.getElementById('reflect-cancel').addEventListener('click', closeReflection);
+        document.getElementById('reflect-modal').addEventListener('click', (e) => { if (e.target.id === 'reflect-modal') closeReflection(); });
+      }
+
+      function goalsSummaryForCoach() {
+        const fmt = (g) => `- ${g.text}${g.target ? ` (${g.progress}/${g.target})` : ''}${g.done ? ' [done]' : ''}`;
+        const w = activeGoals('week');
+        const m = activeGoals('month');
+        const habits = state.habits.filter((h) => !h.paused).map((h) => {
+          const mon = mondayOf();
+          let c = 0;
+          for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(d.getDate() + i); if (h.log[isoDate(d)]) c += 1; }
+          return `- ${h.text}: ${c}/${h.target} this week`;
+        });
+        const recent = state.reflections.slice(-3).map((r) => `- ${r.itemText}: blocked by ${r.blockers.join(', ') || 'unspecified'}; would help: ${r.helps.join(', ') || 'unspecified'}`);
+        return [
+          `Weekly goals:\n${w.length ? w.map(fmt).join('\n') : '- none set'}`,
+          `Monthly goals:\n${m.length ? m.map(fmt).join('\n') : '- none set'}`,
+          `Habits:\n${habits.length ? habits.join('\n') : '- none'}`,
+          `Recent reflections on what got in the way:\n${recent.length ? recent.join('\n') : '- none'}`
+        ].join('\n');
       }
 
       /* Focus-block crediting */
@@ -3254,6 +4204,7 @@
           renderCheckinCount();
         }
         if (tabName === 'pulse' || tabName === 'priorities' || tabName === 'timer') renderWins();
+        if (tabName === 'goals') renderGoals();
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (tabName === 'timer') {
           // Bring the FOCUS-O-MATIC fully into view above the bottom bar
@@ -3426,12 +4377,62 @@
         }
       }
 
+      /* Save the focus timer so a paused or running block survives the app being closed */
+      let timerRestored = false;
+      function persistTimer() {
+        if (!timerRestored) return;
+        state.timerState = {
+          total: timerTotalSeconds,
+          remaining: timerRemainingSeconds,
+          running: timerRunning,
+          endsAt: timerRunning ? timerEndsAt : 0,
+          anchorId: anchoredPriorityId,
+          logged: focusBlockLogged
+        };
+        saveState();
+      }
+
+      function restoreTimer() {
+        timerRestored = true;
+        const t = state.timerState;
+        if (!t || !t.total) return;
+        timerTotalSeconds = t.total;
+        anchoredPriorityId = t.anchorId || '';
+        focusBlockLogged = !!t.logged;
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.className = `preset-btn chip-btn ${Number(btn.dataset.minutes) * 60 === t.total ? 'pill-primary' : 'pill-neutral'}`;
+        });
+        if (t.running && t.endsAt) {
+          const left = Math.round((t.endsAt - Date.now()) / 1000);
+          if (left > 0) {
+            timerRemainingSeconds = left;
+            startTimer();
+          } else {
+            // Finished while the app was closed
+            timerRemainingSeconds = 0;
+            const banked = creditFocus({ complete: true });
+            document.getElementById('timer-status-text').textContent = 'Block complete!';
+            setStartButton('ready', 'AGAIN!');
+            persistTimer();
+            if (banked) setTimeout(() => showToast(`Your focus block finished while you were away — ${banked} minutes banked!`), 600);
+          }
+        } else {
+          timerRemainingSeconds = Math.min(Math.max(0, t.remaining), t.total);
+          if (timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds) {
+            document.getElementById('timer-status-text').textContent = 'Paused';
+            setStartButton('paused', 'RESUME');
+          }
+        }
+        updateTimerDisplay();
+      }
+
       function updateTimerDisplay() {
         const mins = Math.floor(timerRemainingSeconds / 60);
         const secs = timerRemainingSeconds % 60;
         const clock = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         document.getElementById('timer-display').textContent = clock;
         document.title = timerRunning ? `${clock} · Focus — Diverse Universe` : BASE_TITLE;
+        if (!timerRunning && timerRestored && (!state.timerState || state.timerState.remaining !== timerRemainingSeconds || state.timerState.total !== timerTotalSeconds)) persistTimer();
         const progress = timerTotalSeconds > 0 ? 1 - (timerRemainingSeconds / timerTotalSeconds) : 0;
         const circle = document.getElementById('timer-progress-circle');
         circle.style.strokeDasharray = RING_CIRCUMFERENCE;
@@ -3468,6 +4469,7 @@
         }
         timerRunning = true;
         timerEndsAt = Date.now() + timerRemainingSeconds * 1000;
+        persistTimer();
         document.getElementById('timer-status-text').textContent = 'Focusing...';
         setStartButton('running', 'PAUSE');
         timerInterval = setInterval(() => {
@@ -3501,6 +4503,7 @@
           document.getElementById('timer-status-text').textContent = 'Paused';
           setStartButton('paused', 'RESUME');
         }
+        persistTimer();
       }
 
       const openDriftModal = () => {
@@ -3706,9 +4709,26 @@
         for (let i = -6; i <= 0; i++) {
           const key = dayKeyOffset(i);
           const t = statsFor(key);
-          lines.push(`${key} (${formatFriendlyDate(key)}): ${t.tasks} tasks done · ${formatMinutes(t.focusMin)} focused · ${t.blocks} blocks · ${t.escapes} rabbit-hole escapes`);
+          lines.push(`${key} (${formatFriendlyDate(key)}): ${t.tasks} tasks done · ${formatMinutes(t.focusMin)} focused · ${t.blocks} blocks · ${t.escapes} rabbit-hole escapes · ${t.explores} approved dives`);
         }
         lines.push(`Current streak: ${getStreak()} day(s)`);
+        lines.push('', '--------------------------------------------------', '', 'GOALS & HABITS:');
+        ['week', 'month'].forEach((per) => {
+          lines.push(`This ${per}:`);
+          const gl = activeGoals(per);
+          if (!gl.length) lines.push('  (none)');
+          gl.forEach((g) => lines.push(`  [${g.done ? 'x' : ' '}] ${g.text}${g.target ? ` (${g.progress}/${g.target})` : ''}`));
+        });
+        state.habits.filter((h) => !h.paused).forEach((h) => lines.push(`  Habit: ${h.text} — target ${h.target}/week, streak ${habitStreak(h)} days`));
+        lines.push('', 'REFLECTIONS (latest 10):');
+        if (!state.reflections.length) lines.push('  (none yet)');
+        state.reflections.slice(-10).reverse().forEach((r) => {
+          lines.push(`  ${r.date} — ${r.itemText}`);
+          if (r.blockers.length) lines.push(`    In the way: ${r.blockers.join(', ')}`);
+          if (r.note) lines.push(`    Note: ${r.note}`);
+          if (r.helps.length) lines.push(`    Next time: ${r.helps.join(', ')}`);
+          lines.push(`    Decision: ${r.decisionLabel || r.decision}`);
+        });
         lines.push('', '--------------------------------------------------', '', 'END-OF-DAY PULSE LOGS:');
         if (state.pulseLogs.length === 0) {
           lines.push('No daily pulse logs recorded yet.');
@@ -3807,7 +4827,11 @@
               checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
               chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],
               wins: Array.isArray(parsed.wins) ? parsed.wins : [],
-              milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {}
+              milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {},
+            approvedDive: parsed.approvedDive && typeof parsed.approvedDive === 'object' && parsed.approvedDive.endsAt ? parsed.approvedDive : null,
+            goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+            habits: Array.isArray(parsed.habits) ? parsed.habits : [],
+            reflections: Array.isArray(parsed.reflections) ? parsed.reflections : []
             };
             saveState();
             renderAll();
@@ -3897,6 +4921,24 @@
           return {
             text: `Here is your open runway:\n${listStr}\n\nPick "${topPriority.text}" first and give it one calm 25- or 45-minute block.`,
             actions: [{ label: 'Start Timer', tab: 'timer' }]
+          };
+        }
+
+        if (q.includes('goal') || q.includes('habit') || q.includes('stuck') || q.includes('behind') || q.includes('procrastinat')) {
+          const since = isoDate(new Date(Date.now() - 30 * 86400000));
+          const counts = {};
+          state.reflections.filter((r) => r.date >= since).forEach((r) => r.blockers.forEach((b) => { counts[b] = (counts[b] || 0) + 1; }));
+          const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+          const open = activeGoals('week').filter((g) => !g.done);
+          const lead = open.length
+            ? `This week you've still got "${open[0].text}" open.`
+            : `No weekly goals open right now.`;
+          const pattern = top ? ` Your reflections show "${top[0]}" gets in the way most.` : '';
+          return {
+            text: `${lead}${pattern}
+
+What's the smallest next step, something you could do in 10 minutes? If it keeps stalling, tap the speech-bubble on the goal to reflect on what's in the way.`,
+            actions: [{ label: 'Goals', tab: 'goals' }, { label: 'Open Timer', tab: 'timer' }]
           };
         }
 
@@ -4064,7 +5106,7 @@
           '- If they drifted down a rabbit hole, normalise it without judgement, suggest parking the tangent, and point back to their anchor.',
           '- Ask at most one question.',
           '- You are a focus coach, not a therapist or doctor. If they mention serious distress or not being safe, reply kindly and encourage them to reach someone they trust or Lifeline on 13 11 14 (Australia).',
-          '- If an app screen would help, add a final separate line exactly like "ACTIONS: timer, park" using up to 2 of: priorities, timer, park, feelings, pulse, climb (climb = the animated climb-out-of-the-rabbit-hole reset, best when they say they drifted). Otherwise leave that line out.',
+          '- If an app screen would help, add a final separate line exactly like "ACTIONS: timer, park" using up to 2 of: priorities, timer, goals, park, feelings, pulse, climb (climb = the animated climb-out-of-the-rabbit-hole reset, best when they say they drifted). Otherwise leave that line out.',
           '',
           `Right now: ${now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`,
           timerLine,
@@ -4074,6 +5116,8 @@
           `Also today:\n${others.length ? others.map(fmt).join('\n') : '- nothing else'}`,
           `Parked tangents:\n${parked.length ? parked.join('\n') : '- empty'}`,
           `Recent feelings:\n${feelings.length ? feelings.join('\n') : '- no check-ins yet'}`,
+          goalsSummaryForCoach(),
+          state.approvedDive ? `They are on an approved (planned, time-boxed) rabbit hole exploring "${state.approvedDive.topic}" until ${new Date(state.approvedDive.endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. That's allowed; support climbing out on time.` : '',
           `Drift check-ins today: ${todaysCheckins.length ? todaysCheckins.join('; ') : 'none'}.`,
           (() => { const w = statsFor(todayKey()); return `Today's wins so far: ${w.tasks} tasks done, ${w.focusMin} focus minutes in ${w.blocks} full blocks, ${w.escapes} rabbit holes climbed out of, ${getStreak()}-day streak. Celebrate real progress briefly when it helps.`; })(),
           lastPulse ? `Last end-of-day pulse (${lastPulse.date}): focus ${lastPulse.focus}, leadership ${lastPulse.roleMix}${lastPulse.note ? `, note "${lastPulse.note}"` : ''}.` : ''
@@ -4100,6 +5144,7 @@
         park: 'Park Tangent',
         feelings: 'Log Feelings',
         pulse: 'Wins',
+        goals: 'Goals',
         climb: 'Climb Out'
       };
 
@@ -4478,7 +5523,23 @@
         document.getElementById('wins-strip').addEventListener('click', () => switchTab('pulse'));
 
         // Climb out of the rabbit hole
-        document.querySelectorAll('.open-climb-btn').forEach((btn) => btn.addEventListener('click', openClimbOut));
+        document.querySelectorAll('.open-climb-btn').forEach((btn) => btn.addEventListener('click', () => openClimbOut()));
+        document.getElementById('rabbit-card').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-rabbit-action]');
+          if (!btn) return;
+          const action = btn.dataset.rabbitAction;
+          if (action === 'dive') openApprovedDive();
+          else if (action === 'return') openClimbOut('approved');
+          else openClimbOut();
+        });
+        document.querySelectorAll('.dive-min-btn').forEach((btn) => btn.addEventListener('click', () => {
+          diveMinutes = Number(btn.dataset.diveMin);
+          renderDiveMinutes();
+        }));
+        document.getElementById('dive-go').addEventListener('click', startDive);
+        document.getElementById('dive-topic').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); startDive(); }
+        });
         document.querySelectorAll('.climb-min-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const val = Number(btn.dataset.driftMin);
@@ -4501,9 +5562,10 @@
         document.getElementById('climb-restart').addEventListener('click', () => {
           closeClimbOut();
           switchTab('timer');
+          const resuming = timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds;
           startTimer();
-          sfx('start');
-          setTimeout(() => wordBurst(pick(START_WORDS)), 350);
+          sfx(resuming ? 'resume' : 'start');
+          setTimeout(() => wordBurst(resuming ? 'BACK IN!' : pick(START_WORDS)), 350);
         });
 
         // Install App Modal
@@ -4665,6 +5727,7 @@
         document.getElementById('timer-anchor-select').addEventListener('change', (e) => {
           anchoredPriorityId = e.target.value;
           renderTimerAnchorOptions();
+          if (!timerRunning) persistTimer();
         });
 
         document.getElementById('sound-toggle').addEventListener('click', () => {
@@ -4935,7 +5998,8 @@
         // Escape closes whatever is open on top
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
-          if (!document.getElementById('climb-modal').classList.contains('hidden')) closeClimbOut();
+          if (!document.getElementById('reflect-modal').classList.contains('hidden')) closeReflection();
+          else if (!document.getElementById('climb-modal').classList.contains('hidden')) closeClimbOut();
           else if (!document.getElementById('theme-modal').classList.contains('hidden')) closeThemeModal();
           else if (!document.getElementById('ai-settings-modal').classList.contains('hidden')) closeAiSettings();
           else if (!document.getElementById('drift-modal').classList.contains('hidden')) closeDriftModal();
@@ -5001,6 +6065,8 @@
         renderPulseButtons();
         renderPulseHistory();
         renderWins();
+        renderRabbitCard();
+        renderGoals();
         renderVoiceReplyToggle();
         renderCoachMessages();
       }
@@ -5010,15 +6076,21 @@
         initAppInstallSupport();
         renderAll();
         bindEvents();
+        bindGoals();
+        restoreTimer();
+        renderTimerAnchorOptions();
+        if (state.approvedDive) startDiveTicker();
 
         // App shortcuts from the installed icon (long-press / right-click)
         const params = new URLSearchParams(window.location.search);
         const startTab = params.get('tab');
-        if (['priorities', 'timer', 'park', 'feelings', 'pulse'].includes(startTab)) switchTab(startTab);
+        if (['priorities', 'timer', 'goals', 'park', 'feelings', 'pulse'].includes(startTab)) switchTab(startTab);
         if (params.get('coach') === '1') openCoachOverlay();
 
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState !== 'visible') return;
+          if (state.approvedDive) tickDive();
+          renderGoals();
           document.getElementById('header-date').textContent = formatFriendlyDate();
           renderCarryOverBanner();
           if (timerRunning) {

@@ -49,6 +49,18 @@
       ]
     },
     {
+      "name": "Goals & Habits",
+      "short_name": "Goals",
+      "url": "./?tab=goals",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Talk to Coach",
       "short_name": "Coach",
       "url": "./?coach=1",
