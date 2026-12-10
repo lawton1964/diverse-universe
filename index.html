@@ -520,6 +520,67 @@
     .win-log-time { font-size: 0.74rem; color: var(--text-muted); min-width: 44px; padding-top: 2px; font-variant-numeric: tabular-nums; }
     .win-log-icon { color: var(--coach-text); flex-shrink: 0; padding-top: 2px; }
 
+    /* ---------- Climb Out of the Rabbit Hole ---------- */
+    .climb-scene {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: var(--radius-md);
+      border: 3px solid #2B2118;
+      overflow: hidden;
+    }
+    #climb-rabbit {
+      transform-box: view-box;
+      transform-origin: 150px 140px;
+      transition: transform 1.1s cubic-bezier(0.45, 0, 0.3, 1.25);
+    }
+    #climb-rabbit.scrabble #rabbit-body { animation: scrabble 0.14s linear infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes scrabble { 0% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } 100% { transform: rotate(-4deg); } }
+    #climb-rabbit.leap { animation: rabbitLeap 0.9s cubic-bezier(0.3, 0, 0.4, 1) forwards; transition: none; }
+    @keyframes rabbitLeap {
+      0% { transform: translate(0px, 48px); }
+      45% { transform: translate(40px, -46px) rotate(8deg); }
+      80% { transform: translate(84px, 4px) rotate(-3deg); }
+      100% { transform: translate(84px, 0px); }
+    }
+    #climb-rabbit.happy { transform: translate(84px, 0px); transition: none; }
+    #climb-rabbit.happy #rabbit-body { animation: happyHop 0.55s ease-in-out 3; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes happyHop {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      15% { transform: translateY(0) scale(1.08, 0.9); }
+      50% { transform: translateY(-26px) scale(0.95, 1.06); }
+      85% { transform: translateY(0) scale(1.06, 0.94); }
+    }
+    #rabbit-ears { animation: earTwitch 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes earTwitch { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-6deg); } 96% { transform: rotate(4deg); } }
+    #rabbit-eyes { animation: blink 4.5s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+    .climb-free {
+      font-family: 'Arial Black', 'Impact', 'Trebuchet MS', sans-serif;
+      font-weight: 900;
+      opacity: 0;
+    }
+    .climb-free.pop { animation: freePop 1.4s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; transform-box: fill-box; transform-origin: 50% 50%; }
+    @keyframes freePop { 0% { opacity: 1; transform: scale(0) rotate(-15deg); } 30% { opacity: 1; transform: scale(1.15) rotate(-6deg); } 80% { opacity: 1; transform: scale(1) rotate(-8deg); } 100% { opacity: 0; transform: scale(1) rotate(-8deg); } }
+    .climb-steps { display: flex; gap: 6px; justify-content: center; }
+    .climb-step-dot { width: 28px; height: 6px; border-radius: 3px; background-color: var(--border-strong); transition: background-color 0.3s ease; }
+    .climb-step-dot.on { background-color: var(--delegate-text); }
+    .rabbit-hole-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-lg);
+      background-color: var(--do-bg);
+      border: 1px solid var(--do-border);
+      color: var(--text-primary);
+      text-align: left;
+      font-size: 0.88rem;
+    }
+    .rabbit-hole-btn strong { display: block; font-size: 0.94rem; }
+
     /* Theme picker */
     .theme-grid {
       display: grid;
@@ -1619,6 +1680,10 @@
           <!-- Check-In Now + 10s Demo -->
           <div class="row-between divider-top">
             <button id="open-checkin-now" type="button" class="chip-sm" style="color: var(--accent-primary);">Check In Now</button>
+            <button type="button" class="open-climb-btn chip-sm pill-do" title="Climb out of a rabbit hole">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 11.5C8.5 8 8 4.5 10 4s2 3.5 2 6.5"></path><path d="M14.5 11.5C15.5 8 16 4.5 14 4s-2 3.5-2 6.5"></path><path d="M7.5 17c0-3 2-5.5 4.5-5.5s4.5 2.5 4.5 5.5"></path><ellipse cx="12" cy="19" rx="6.5" ry="1.8"></ellipse></svg>
+              Rabbit hole?
+            </button>
             <button id="timer-demo-btn" type="button" class="chip-sm" style="color: var(--text-muted);">10s Demo</button>
           </div>
         </div>
@@ -1653,6 +1718,12 @@
             </svg>
           </div>
         </div>
+
+        <button type="button" class="open-climb-btn rabbit-hole-btn">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--do-text); flex-shrink: 0;"><path d="M9.5 11.5C8.5 8 8 4.5 10 4s2 3.5 2 6.5"></path><path d="M14.5 11.5C15.5 8 16 4.5 14 4s-2 3.5-2 6.5"></path><path d="M7.5 17c0-3 2-5.5 4.5-5.5s4.5 2.5 4.5 5.5"></path><ellipse cx="12" cy="19" rx="6.5" ry="1.8"></ellipse></svg>
+          <span style="flex: 1;"><strong>Down a rabbit hole right now?</strong><span style="color: var(--text-secondary);">Climb out, park it, and reset in under a minute.</span></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-muted);"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
 
         <form id="park-form" class="card stack-sm" style="margin-bottom: 16px;">
           <label for="park-input" class="sr-only">Park a tangent or idea</label>
@@ -1841,6 +1912,7 @@
             <div class="stat-tile"><span id="stat-blocks" class="stat-value">0</span><span class="stat-label">Blocks</span></div>
           </div>
           <p id="wins-streak" style="font-size: 0.88rem; font-weight: 600; text-align: center; color: var(--delegate-text);"></p>
+          <p id="wins-escapes" style="font-size: 0.84rem; text-align: center; color: var(--do-text);"></p>
         </div>
 
         <div class="card stack-sm" style="margin-bottom: 14px;">
@@ -2124,6 +2196,128 @@
       </div>
 
       <button id="close-install-modal" type="button" class="btn-secondary" style="width: 100%;">Close</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CLIMB OUT OF THE RABBIT HOLE
+       ======================================================================== -->
+  <div id="climb-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="climb-title">
+    <div class="card card-lg modal-card stack-md">
+
+        <svg class="climb-scene" viewBox="0 0 300 210" role="img" aria-label="A rabbit climbing out of a rabbit hole">
+          <defs>
+            <linearGradient id="climb-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FDF4E3"></stop>
+              <stop offset="1" stop-color="#F3E2C4"></stop>
+            </linearGradient>
+            <clipPath id="climb-hole-clip">
+              <rect x="0" y="0" width="300" height="172"></rect>
+              <ellipse cx="150" cy="172" rx="58" ry="14"></ellipse>
+            </clipPath>
+          </defs>
+          <!-- sky, sun, hills -->
+          <rect width="300" height="210" fill="url(#climb-sky)"></rect>
+          <circle cx="252" cy="40" r="18" fill="#F7D774" stroke="#2B2118" stroke-width="2.5"></circle>
+          <path d="M0 132 Q 60 96 120 124 T 240 116 T 300 120 V 210 H 0 Z" fill="#C9DDB0"></path>
+          <!-- grass -->
+          <path d="M0 150 Q 150 138 300 150 V 210 H 0 Z" fill="#9CC58A" stroke="#2B2118" stroke-width="2.5"></path>
+          <path d="M28 160 l4 -8 l3 8 M262 166 l4 -9 l3 9 M58 186 l3 -7 l3 7 M232 192 l3 -7 l3 7" fill="none" stroke="#5E8A4E" stroke-width="2" stroke-linecap="round"></path>
+          <!-- hole (back) -->
+          <ellipse cx="150" cy="172" rx="62" ry="16" fill="#7A5A3C" stroke="#2B2118" stroke-width="2.5"></ellipse>
+          <ellipse cx="150" cy="173" rx="52" ry="11" fill="#2B2118"></ellipse>
+
+          <!-- rabbit (clipped to the hole while inside it) -->
+          <g id="climb-rabbit-clip" clip-path="url(#climb-hole-clip)">
+            <g id="climb-rabbit" style="transform: translate(0px, 104px);">
+              <g id="rabbit-body">
+                <g id="rabbit-ears">
+                  <ellipse cx="139" cy="70" rx="9" ry="29" fill="#B9A58E" stroke="#2B2118" stroke-width="2.5" transform="rotate(-10 139 70)"></ellipse>
+                  <ellipse cx="139" cy="72" rx="4" ry="20" fill="#F0B9B3" transform="rotate(-10 139 72)"></ellipse>
+                  <ellipse cx="161" cy="70" rx="9" ry="29" fill="#B9A58E" stroke="#2B2118" stroke-width="2.5" transform="rotate(10 161 70)"></ellipse>
+                  <ellipse cx="161" cy="72" rx="4" ry="20" fill="#F0B9B3" transform="rotate(10 161 72)"></ellipse>
+                </g>
+                <ellipse cx="150" cy="147" rx="27" ry="27" fill="#B9A58E" stroke="#2B2118" stroke-width="2.5"></ellipse>
+                <ellipse cx="150" cy="152" rx="15" ry="16" fill="#EFE3D2"></ellipse>
+                <circle cx="150" cy="108" r="24" fill="#B9A58E" stroke="#2B2118" stroke-width="2.5"></circle>
+                <g id="rabbit-eyes">
+                  <circle cx="141" cy="104" r="3.4" fill="#2B2118"></circle>
+                  <circle cx="159" cy="104" r="3.4" fill="#2B2118"></circle>
+                  <circle cx="142.2" cy="102.8" r="1.1" fill="#FFF6E3"></circle>
+                  <circle cx="160.2" cy="102.8" r="1.1" fill="#FFF6E3"></circle>
+                </g>
+                <circle cx="134" cy="113" r="4" fill="#F0B9B3" opacity="0.7"></circle>
+                <circle cx="166" cy="113" r="4" fill="#F0B9B3" opacity="0.7"></circle>
+                <path d="M147.5 111.5 h5 l-2.5 3 z" fill="#E07A7A" stroke="#2B2118" stroke-width="1.2" stroke-linejoin="round"></path>
+                <path d="M150 114.5 v2.5 M150 117 q-3 3 -6 0 M150 117 q3 3 6 0" fill="none" stroke="#2B2118" stroke-width="1.5" stroke-linecap="round"></path>
+                <path d="M131 112 h-11 M131 116 l-10 3 M169 112 h11 M169 116 l10 3" stroke="#2B2118" stroke-width="1.1" stroke-linecap="round"></path>
+                <ellipse cx="138" cy="172" rx="9" ry="5.5" fill="#EFE3D2" stroke="#2B2118" stroke-width="2"></ellipse>
+                <ellipse cx="162" cy="172" rx="9" ry="5.5" fill="#EFE3D2" stroke="#2B2118" stroke-width="2"></ellipse>
+              </g>
+            </g>
+          </g>
+
+          <!-- hole front lip (in front of the rabbit) -->
+          <path d="M88 172 A 62 16 0 0 0 212 172 A 62 10 0 0 1 88 172 Z" fill="#7A5A3C" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"></path>
+
+          <!-- celebration word -->
+          <g id="climb-free" class="climb-free">
+            <path d="M50 52 l12 -14 l6 12 l14 -10 l-2 15 l16 -2 l-10 11 l13 8 l-16 3 l6 14 l-15 -6 l-4 15 l-8 -13 l-11 11 l-1 -16 l-16 4 l9 -12 l-13 -8 l16 -3 z" fill="#FFD84A" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"></path>
+            <text x="74" y="76" text-anchor="middle" font-size="15" fill="#2B2118" font-family="Arial Black, Impact, sans-serif" font-weight="900">FREE!</text>
+          </g>
+        </svg>
+      <div class="climb-steps" aria-hidden="true">
+        <span class="climb-step-dot on"></span><span class="climb-step-dot"></span><span class="climb-step-dot"></span>
+      </div>
+
+      <!-- Stage 1: notice + park -->
+      <div id="climb-stage-0" class="stack-md">
+        <div>
+          <h2 id="climb-title" style="font-size: 1.25rem; font-weight: 600;">Down the rabbit hole?</h2>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">No drama. Noticing is the hardest part, and you just did it.</p>
+        </div>
+        <div>
+          <label for="climb-tangent" class="field-label">What pulled you in? <span style="text-transform: none; font-weight: 400;">(optional — we'll park it)</span></label>
+          <input id="climb-tangent" type="text" maxlength="160" class="input-field" autocomplete="off" placeholder="e.g., researching new project tools" />
+        </div>
+        <div>
+          <span class="field-label">How long were you down there?</span>
+          <div class="row-wrap" role="group" aria-label="Time spent down the rabbit hole">
+            <button type="button" data-drift-min="5" class="climb-min-btn chip-sm pill-neutral">~5m</button>
+            <button type="button" data-drift-min="15" class="climb-min-btn chip-sm pill-neutral">~15m</button>
+            <button type="button" data-drift-min="30" class="climb-min-btn chip-sm pill-neutral">~30m</button>
+            <button type="button" data-drift-min="60" class="climb-min-btn chip-sm pill-neutral">1h+</button>
+          </div>
+        </div>
+        <button id="climb-next-1" type="button" class="btn-primary" style="width: 100%;">Park it &amp; start climbing</button>
+      </div>
+
+      <!-- Stage 2: re-anchor -->
+      <div id="climb-stage-1" class="stack-md hidden">
+        <div>
+          <h2 style="font-size: 1.25rem; font-weight: 600;">Halfway up!</h2>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">One breath out. Now pick the one thing you're climbing back to.</p>
+        </div>
+        <div>
+          <label for="climb-anchor" class="field-label">Back to</label>
+          <select id="climb-anchor" class="input-field" style="cursor: pointer;"></select>
+        </div>
+        <button id="climb-next-2" type="button" class="btn-primary" style="width: 100%;">Climb out &amp; reset</button>
+      </div>
+
+      <!-- Stage 3: out! -->
+      <div id="climb-stage-2" class="stack-md hidden">
+        <div>
+          <h2 style="font-size: 1.25rem; font-weight: 600;">You're out!</h2>
+          <p id="climb-summary" style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;"></p>
+        </div>
+        <div class="grid-2">
+          <button id="climb-close" type="button" class="btn-secondary">Done</button>
+          <button id="climb-restart" type="button" class="btn-primary">Restart Focus</button>
+        </div>
+      </div>
+
+      <button id="climb-cancel" type="button" class="chip-sm" style="width: 100%; color: var(--text-muted);">Not now</button>
     </div>
   </div>
 
@@ -2551,6 +2745,21 @@
             tone(ctx, { type: 'triangle', from: 1046.5, start: 0.34, dur: 0.75, vol: 0.13, vibrato: 6, vibratoDepth: 8 });
             tone(ctx, { type: 'sine', from: 1318.5, start: 0.34, dur: 0.75, vol: 0.06 });
             whoosh(ctx, { start: 0.3, dur: 0.5, vol: 0.05, from: 2000, to: 6000 });
+          } else if (name === 'fall') {
+            // Falling down the hole: long slide-whistle down + soft thud
+            tone(ctx, { type: 'sine', from: 1400, to: 180, dur: 0.9, vol: 0.1, vibrato: 7, vibratoDepth: 30 });
+            tone(ctx, { type: 'sine', from: 120, to: 50, start: 0.88, dur: 0.25, vol: 0.2 });
+          } else if (name === 'scrabble') {
+            // Little paws scrabbling up the dirt
+            for (let i = 0; i < 9; i++) {
+              whoosh(ctx, { start: i * 0.11, dur: 0.07, vol: 0.07, from: 900 + (i % 3) * 300, to: 2600 });
+              tone(ctx, { type: 'triangle', from: 300 + i * 40, start: i * 0.11, dur: 0.05, vol: 0.04 });
+            }
+          } else if (name === 'leap') {
+            // Boing out of the hole + pop
+            tone(ctx, { type: 'sine', from: 300, to: 1600, dur: 0.35, vol: 0.11, vibrato: 11, vibratoDepth: 25 });
+            tone(ctx, { type: 'triangle', from: 240, to: 180, start: 0.35, dur: 0.6, vol: 0.15, vibrato: 15, vibratoDepth: 60 });
+            tone(ctx, { type: 'sine', from: 600, to: 1300, start: 0.9, dur: 0.08, vol: 0.12 });
           } else if (name === 'badge') {
             [[783.99, 0], [987.77, 0.09], [1174.66, 0.18], [1567.98, 0.27]].forEach(([f, t]) =>
               tone(ctx, { type: 'sine', from: f, start: t, dur: 0.35, vol: 0.08 }));
@@ -2660,6 +2869,7 @@
         const focus = list.filter((w) => w.type === 'focus');
         return {
           tasks: list.filter((w) => w.type === 'task').length,
+          escapes: list.filter((w) => w.type === 'escape').length,
           focusMin: focus.reduce((sum, w) => sum + (Number(w.minutes) || 0), 0),
           blocks: focus.filter((w) => !w.partial).length
         };
@@ -2694,6 +2904,7 @@
         flame: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.3 1.5 1.3 2.8 2.5 2.8z"></path></svg>',
         check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"></path><polyline points="22 4 12 14 9 11"></polyline></svg>',
         hand: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0"></path><path d="M14 10V4a2 2 0 0 0-4 0v2"></path><path d="M10 10.5V6a2 2 0 0 0-4 0v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"></path></svg>',
+        rabbit: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 11.5C8.5 8 8 4.5 10 4s2 3.5 2 6.5"></path><path d="M14.5 11.5C15.5 8 16 4.5 14 4s-2 3.5-2 6.5"></path><path d="M7.5 17c0-3 2-5.5 4.5-5.5s4.5 2.5 4.5 5.5"></path><ellipse cx="12" cy="19" rx="6.5" ry="1.8"></ellipse></svg>',
         star: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon></svg>'
       };
 
@@ -2703,6 +2914,7 @@
         { id: 'deep-work', name: 'Deep Diver', note: '2 hours focused', icon: 'flame', test: (t) => t.focusMin >= 120 },
         { id: 'hat-trick', name: 'Hat-Trick', note: '3 tasks done', icon: 'check', test: (t) => t.tasks >= 3 },
         { id: 'high-five', name: 'High Five', note: '5 tasks done', icon: 'hand', test: (t) => t.tasks >= 5 },
+        { id: 'escape-artist', name: 'Escape Artist', note: 'Climbed out of a rabbit hole', icon: 'rabbit', test: (t) => t.escapes >= 1 },
         { id: 'all-top', name: 'Top Gun', note: 'All Top Priorities done', icon: 'star', test: () => {
           const top = state.priorities.filter((p) => p.isPriority && (!p.date || p.date === todayKey()));
           return top.length >= 1 && top.every((p) => p.done);
@@ -2760,6 +2972,10 @@
           ? `${streak}-day winning streak — keep it rolling!`
           : streak === 1 ? 'Day 1 of a new streak. Come back tomorrow to make it 2!' : 'Tick a task or finish a focus block to start a streak.';
 
+        document.getElementById('wins-escapes').textContent = t.escapes
+          ? `Rabbit holes climbed out of today: ${t.escapes}`
+          : '';
+
         // Week chart
         const days = [];
         for (let i = -6; i <= 0; i++) {
@@ -2792,12 +3008,137 @@
           ? todays.slice(0, 12).map((w) => `
             <div class="win-log-row">
               <span class="win-log-time">${escapeHtml(w.time || '')}</span>
-              <span class="win-log-icon">${(w.type === 'task' ? BADGE_ICONS.check : BADGE_ICONS.clock).replace('width="22" height="22"', 'width="15" height="15"')}</span>
+              <span class="win-log-icon">${(w.type === 'task' ? BADGE_ICONS.check : w.type === 'escape' ? BADGE_ICONS.rabbit : BADGE_ICONS.clock).replace('width="22" height="22"', 'width="15" height="15"')}</span>
               <span style="flex: 1; word-break: break-word;">${w.type === 'task'
                 ? `Done: ${escapeHtml(w.text || 'Task')}`
-                : `${w.partial ? 'Focused' : 'Focus block'} ${w.minutes} min${w.text ? ` on ${escapeHtml(w.text)}` : ''}`}</span>
+                : w.type === 'escape'
+                  ? `Climbed out of a rabbit hole${w.driftMinutes ? ` (~${w.driftMinutes} min)` : ''}${w.tangent ? ` — parked "${escapeHtml(w.tangent)}"` : ''}${w.text ? `, back to ${escapeHtml(w.text)}` : ''}`
+                  : `${w.partial ? 'Focused' : 'Focus block'} ${w.minutes} min${w.text ? ` on ${escapeHtml(w.text)}` : ''}`}</span>
             </div>`).join('')
           : `<p style="font-size: 0.86rem; color: var(--text-muted); padding: 6px 0;">Nothing yet — tick a task or hit the FOCUS-O-MATIC to bank your first win.</p>`;
+      }
+
+
+      /* ----------------------------------------------------------------------
+         CLIMB OUT OF THE RABBIT HOLE (animated reset)
+         ---------------------------------------------------------------------- */
+      let climbStage = 0;
+      let climbDriftMin = 0;
+      const RABBIT_POS = ['translate(0px, 104px)', 'translate(0px, 48px)'];
+
+      function setClimbStage(stage) {
+        climbStage = stage;
+        [0, 1, 2].forEach((i) => document.getElementById(`climb-stage-${i}`).classList.toggle('hidden', i !== stage));
+        document.querySelectorAll('.climb-step-dot').forEach((d, i) => d.classList.toggle('on', i <= stage));
+        document.getElementById('climb-cancel').classList.toggle('hidden', stage === 2);
+      }
+
+      function placeRabbit(stage, animate) {
+        const rabbit = document.getElementById('climb-rabbit');
+        const clip = document.getElementById('climb-rabbit-clip');
+        rabbit.classList.remove('leap', 'happy', 'scrabble');
+        if (stage < 2) {
+          clip.setAttribute('clip-path', 'url(#climb-hole-clip)');
+          if (!animate) rabbit.style.transition = 'none';
+          rabbit.style.transform = RABBIT_POS[stage];
+          if (!animate) { void rabbit.getBoundingClientRect(); rabbit.style.transition = ''; }
+        }
+      }
+
+      function renderClimbAnchorOptions() {
+        const select = document.getElementById('climb-anchor');
+        const open = state.priorities.filter((p) => !p.done);
+        const sorted = [...open.filter((p) => p.isPriority), ...open.filter((p) => !p.isPriority)];
+        if (!sorted.length) {
+          select.innerHTML = '<option value="">Just breathe and pick one thing next</option>';
+          return;
+        }
+        const current = sorted.some((p) => p.id === anchoredPriorityId) ? anchoredPriorityId : sorted[0].id;
+        select.innerHTML = sorted.map((p) => `<option value="${p.id}" ${p.id === current ? 'selected' : ''}>${p.isPriority ? '★ ' : ''}[${p.role}] ${escapeHtml(p.text)}</option>`).join('');
+      }
+
+      function openClimbOut() {
+        if (timerRunning) stopTimer();
+        climbDriftMin = 0;
+        document.getElementById('climb-tangent').value = '';
+        document.querySelectorAll('.climb-min-btn').forEach((b) => { b.className = 'climb-min-btn chip-sm pill-neutral'; });
+        document.getElementById('climb-free').classList.remove('pop');
+        setClimbStage(0);
+        placeRabbit(0, false);
+        document.getElementById('climb-modal').classList.remove('hidden');
+        sfx('fall');
+        setTimeout(() => document.getElementById('climb-tangent').focus({ preventScroll: true }), 50);
+      }
+
+      function closeClimbOut() {
+        document.getElementById('climb-modal').classList.add('hidden');
+      }
+
+      function climbToMiddle() {
+        const tangent = document.getElementById('climb-tangent').value.trim();
+        if (tangent) {
+          state.parkItems.unshift({ id: 'k_' + Date.now(), text: tangent, category: 'Later', done: false, createdAt: Date.now() });
+          saveState();
+          renderParkList();
+        }
+        renderClimbAnchorOptions();
+        setClimbStage(1);
+        const rabbit = document.getElementById('climb-rabbit');
+        rabbit.classList.add('scrabble');
+        placeRabbit(1, true);
+        sfx('scrabble');
+        setTimeout(() => rabbit.classList.remove('scrabble'), 1100);
+      }
+
+      function climbOutAndReset() {
+        const anchorId = document.getElementById('climb-anchor').value;
+        if (anchorId) anchoredPriorityId = anchorId;
+        const anchor = state.priorities.find((p) => p.id === anchorId);
+        const tangent = document.getElementById('climb-tangent').value.trim();
+
+        // Reset the focus timer (bank any real focus first)
+        stopTimer();
+        const banked = creditFocus({ complete: false });
+        timerRemainingSeconds = timerTotalSeconds;
+        focusBlockLogged = false;
+        document.getElementById('timer-status-text').textContent = 'Ready';
+        setStartButton('ready', 'START!');
+        updateTimerDisplay();
+
+        // Log the escape as a win (noticing counts!)
+        addWin({ type: 'escape', text: anchor ? anchor.text : '', tangent, driftMinutes: climbDriftMin });
+        saveState();
+
+        // Animate: leap out, then happy hops
+        const rabbit = document.getElementById('climb-rabbit');
+        const clip = document.getElementById('climb-rabbit-clip');
+        rabbit.classList.remove('scrabble');
+        rabbit.style.transform = '';
+        rabbit.classList.add('leap');
+        sfx('leap');
+        setTimeout(() => clip.removeAttribute('clip-path'), 180);
+        setTimeout(() => {
+          rabbit.classList.remove('leap');
+          rabbit.classList.add('happy');
+          const free = document.getElementById('climb-free');
+          free.classList.remove('pop');
+          void free.getBoundingClientRect();
+          free.classList.add('pop');
+          confettiFrom(document.querySelector('.climb-scene'), { count: 70, power: 0.8 });
+          sfx('task');
+        }, 900);
+
+        const n = statsFor(todayKey()).escapes;
+        const bits = [`Escape #${n} today, logged as a win.`];
+        if (tangent) bits.push('Your tangent is safe in the Burrow.');
+        bits.push(anchor ? `Timer reset and anchored to "${anchor.text}".` : 'Timer reset and ready.');
+        if (banked) bits.push(`${banked} focus minutes banked before the drift.`);
+        document.getElementById('climb-summary').textContent = bits.join(' ');
+        setClimbStage(2);
+
+        renderTimerAnchorOptions();
+        renderWins();
+        setTimeout(checkMilestones, 1200);
       }
 
       /* Focus-block crediting */
@@ -3365,7 +3706,7 @@
         for (let i = -6; i <= 0; i++) {
           const key = dayKeyOffset(i);
           const t = statsFor(key);
-          lines.push(`${key} (${formatFriendlyDate(key)}): ${t.tasks} tasks done · ${formatMinutes(t.focusMin)} focused · ${t.blocks} blocks`);
+          lines.push(`${key} (${formatFriendlyDate(key)}): ${t.tasks} tasks done · ${formatMinutes(t.focusMin)} focused · ${t.blocks} blocks · ${t.escapes} rabbit-hole escapes`);
         }
         lines.push(`Current streak: ${getStreak()} day(s)`);
         lines.push('', '--------------------------------------------------', '', 'END-OF-DAY PULSE LOGS:');
@@ -3527,7 +3868,7 @@
           return {
             text: `Good catch noticing the drift — that's the hardest part. Tuck that tangent into your Rabbit-Hole Burrow so your brain doesn't fear losing it, then take one breath.\n\n${anchorLine} Want to set a short 25-minute Calm Orbit timer?`,
             actions: [
-              { label: 'Park Tangent', tab: 'park' },
+              { label: 'Climb Out', tab: 'climb' },
               { label: 'Open Timer', tab: 'timer' }
             ]
           };
@@ -3723,7 +4064,7 @@
           '- If they drifted down a rabbit hole, normalise it without judgement, suggest parking the tangent, and point back to their anchor.',
           '- Ask at most one question.',
           '- You are a focus coach, not a therapist or doctor. If they mention serious distress or not being safe, reply kindly and encourage them to reach someone they trust or Lifeline on 13 11 14 (Australia).',
-          '- If an app screen would help, add a final separate line exactly like "ACTIONS: timer, park" using up to 2 of: priorities, timer, park, feelings, pulse. Otherwise leave that line out.',
+          '- If an app screen would help, add a final separate line exactly like "ACTIONS: timer, park" using up to 2 of: priorities, timer, park, feelings, pulse, climb (climb = the animated climb-out-of-the-rabbit-hole reset, best when they say they drifted). Otherwise leave that line out.',
           '',
           `Right now: ${now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`,
           timerLine,
@@ -3734,7 +4075,7 @@
           `Parked tangents:\n${parked.length ? parked.join('\n') : '- empty'}`,
           `Recent feelings:\n${feelings.length ? feelings.join('\n') : '- no check-ins yet'}`,
           `Drift check-ins today: ${todaysCheckins.length ? todaysCheckins.join('; ') : 'none'}.`,
-          (() => { const w = statsFor(todayKey()); return `Today's wins so far: ${w.tasks} tasks done, ${w.focusMin} focus minutes in ${w.blocks} full blocks, ${getStreak()}-day streak. Celebrate real progress briefly when it helps.`; })(),
+          (() => { const w = statsFor(todayKey()); return `Today's wins so far: ${w.tasks} tasks done, ${w.focusMin} focus minutes in ${w.blocks} full blocks, ${w.escapes} rabbit holes climbed out of, ${getStreak()}-day streak. Celebrate real progress briefly when it helps.`; })(),
           lastPulse ? `Last end-of-day pulse (${lastPulse.date}): focus ${lastPulse.focus}, leadership ${lastPulse.roleMix}${lastPulse.note ? `, note "${lastPulse.note}"` : ''}.` : ''
         ].filter((line) => line !== undefined).join('\n');
       }
@@ -3758,7 +4099,8 @@
         timer: 'Open Timer',
         park: 'Park Tangent',
         feelings: 'Log Feelings',
-        pulse: 'Pulse'
+        pulse: 'Wins',
+        climb: 'Climb Out'
       };
 
       function parseCoachReply(raw) {
@@ -4135,6 +4477,35 @@
         document.getElementById('header-backup-btn').addEventListener('click', saveJsonBackup);
         document.getElementById('wins-strip').addEventListener('click', () => switchTab('pulse'));
 
+        // Climb out of the rabbit hole
+        document.querySelectorAll('.open-climb-btn').forEach((btn) => btn.addEventListener('click', openClimbOut));
+        document.querySelectorAll('.climb-min-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = Number(btn.dataset.driftMin);
+            climbDriftMin = climbDriftMin === val ? 0 : val;
+            document.querySelectorAll('.climb-min-btn').forEach((b) => {
+              b.className = `climb-min-btn chip-sm ${Number(b.dataset.driftMin) === climbDriftMin ? 'pill-do' : 'pill-neutral'}`;
+            });
+          });
+        });
+        document.getElementById('climb-tangent').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); climbToMiddle(); }
+        });
+        document.getElementById('climb-next-1').addEventListener('click', climbToMiddle);
+        document.getElementById('climb-next-2').addEventListener('click', climbOutAndReset);
+        document.getElementById('climb-cancel').addEventListener('click', closeClimbOut);
+        document.getElementById('climb-close').addEventListener('click', () => {
+          closeClimbOut();
+          showToast('Back on track — nice climbing');
+        });
+        document.getElementById('climb-restart').addEventListener('click', () => {
+          closeClimbOut();
+          switchTab('timer');
+          startTimer();
+          sfx('start');
+          setTimeout(() => wordBurst(pick(START_WORDS)), 350);
+        });
+
         // Install App Modal
         const installModal = document.getElementById('install-modal');
         document.getElementById('open-install-btn').addEventListener('click', () => {
@@ -4199,7 +4570,8 @@
           const jump = e.target.closest('.coach-jump-btn');
           if (!jump) return;
           closeCoachOverlay();
-          switchTab(jump.dataset.jumpTab);
+          if (jump.dataset.jumpTab === 'climb') openClimbOut();
+          else switchTab(jump.dataset.jumpTab);
         });
 
         // Priorities
@@ -4361,8 +4733,7 @@
             closeDriftModal();
             showToast(`Logged: ${result}`);
             if (action === 'park') {
-              switchTab('park');
-              document.getElementById('park-input').focus();
+              setTimeout(openClimbOut, 250);
             } else if (action === 'shift') {
               switchTab('priorities');
               showToast('Pick who could own this — tap Delegate or Coach on the task');
@@ -4564,7 +4935,8 @@
         // Escape closes whatever is open on top
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
-          if (!document.getElementById('theme-modal').classList.contains('hidden')) closeThemeModal();
+          if (!document.getElementById('climb-modal').classList.contains('hidden')) closeClimbOut();
+          else if (!document.getElementById('theme-modal').classList.contains('hidden')) closeThemeModal();
           else if (!document.getElementById('ai-settings-modal').classList.contains('hidden')) closeAiSettings();
           else if (!document.getElementById('drift-modal').classList.contains('hidden')) closeDriftModal();
           else if (!installModal.classList.contains('hidden')) installModal.classList.add('hidden');
