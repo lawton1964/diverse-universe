@@ -39,12 +39,14 @@ Reply with JSON only, no other text:
 {"tasks":[{"text":"","role":"Do","top":false}],"park":[""],"one_thing":"","note":""}`,
   },
   photo: {
-    maxTokens: 1400,
+    maxTokens: 1600,
     system: `The user has sent a photo of their own handwritten notes (a to-do list, notebook page, sticky notes or whiteboard).
 Read the handwriting carefully, then turn it into a short, clear task list.
 Rules:
 - transcript: what you can read, one line per line of writing, in the user's words. Write [unclear] for words you can't read. Leave out anything crossed out.
 - Items that are ticked, crossed out or marked done are finished: leave them out of tasks.
+- The photo may be a printed "Diverse Universe · Today" sheet (it says DU-SHEET at the bottom). Its printed items are already on the user's list (see "Already on today's list"). Put printed items whose box is ticked, crossed or filled into "done", copying the text exactly as it appears in that list. Never put printed items into tasks. Only handwritten additions become tasks or park items. Faces circled under "How did today feel?" go in "feelings" (use the printed names).
+- Also put any handwritten note that clearly says an item from "Already on today's list" is done into "done".
 - Split into separate tasks. Each task: start with a verb, max 8 words, keep the user's meaning. If they also typed notes, include those too.
 - role is "Do" (they do it), "Delegate" (someone else could do it) or "Coach" (helping or talking with a person).
 - top: true for at most 3 tasks that matter most today, using stars, underlines, circles or "!" in the notes as hints. Everything else false.
@@ -52,7 +54,7 @@ Rules:
 - one_thing: the single task to start with, copied exactly from tasks.
 - note: one short, kind sentence. If the photo has no readable handwriting or isn't notes, say so kindly, ask for a flatter, closer photo in good light, and return empty lists.
 Reply with JSON only, no other text:
-{"transcript":"","tasks":[{"text":"","role":"Do","top":false}],"park":[""],"one_thing":"","note":""}`,
+{"transcript":"","tasks":[{"text":"","role":"Do","top":false}],"park":[""],"done":[""],"feelings":[""],"one_thing":"","note":""}`,
   },
   stuck: {
     maxTokens: 500,
