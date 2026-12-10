@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v30';
+const CACHE = 'diverse-universe-v31';
 const APP_FILES = [
   './',
   './index.html',
