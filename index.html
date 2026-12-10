@@ -1115,6 +1115,40 @@
     /* Neon scenes */
     .climb-scene, .rv-scene { border: 1px solid var(--border-subtle) !important; border-radius: 18px; }
 
+    /* ======================= AI HELPERS: brain dump + I'm stuck ======================= */
+    .dump-btn {
+      order: 4; width: 100%; min-height: 52px; margin-bottom: 12px; border-radius: 16px;
+      display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left;
+      background: var(--bg-card); border: 1px dashed var(--accent-primary-border); color: var(--text-primary);
+    }
+    .dump-btn b { display: block; font-size: 0.95rem; }
+    .dump-btn small { display: block; font-size: 0.78rem; color: var(--text-muted); }
+    .ai-spark { width: 34px; height: 34px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: var(--grad); color: var(--grad-text); flex-shrink: 0; }
+    .dump-area { min-height: 140px; resize: vertical; line-height: 1.5; }
+    .dump-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border-subtle); }
+    .dump-row:first-child { border-top: none; }
+    .dump-row .dump-text { flex: 1; min-width: 0; font-size: 0.92rem; word-break: break-word; }
+    .dump-row.off .dump-text { color: var(--text-muted); text-decoration: line-through; }
+    .dump-pick { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .dump-row:not(.off) .dump-pick { background: var(--grad); border-color: transparent; color: var(--grad-text); }
+    .dump-star { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); flex-shrink: 0; }
+    .dump-star.on { color: #F2C17A; background: var(--delegate-bg); }
+    .dump-role { min-height: 30px; padding: 0 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; flex-shrink: 0; }
+    .ai-note { font-size: 0.86rem; color: var(--text-secondary); background: var(--accent-primary-soft); border-radius: 12px; padding: 10px 12px; }
+    .ai-loading { display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: 0.9rem; padding: 18px 0; }
+    .ai-dots i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--accent-primary); animation: aiDot 1.1s ease-in-out infinite; }
+    .ai-dots i:nth-child(2) { animation-delay: 0.15s; } .ai-dots i:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes aiDot { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+    .step-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border-subtle); font-size: 0.93rem; }
+    .step-row:first-child { border-top: none; }
+    .step-row.done span:last-child { color: var(--text-muted); text-decoration: line-through; }
+    .step-num { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; background: var(--accent-primary-soft); color: var(--accent-primary); flex-shrink: 0; }
+    .step-row.done .step-num { background: var(--grad); color: var(--grad-text); }
+    .now-step { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--accent-primary-soft); width: 100%; text-align: left; }
+    .now-step .step-num { background: var(--bg-card); }
+    .now-step b { display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+    .now-step span.t { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+
     /* Theme picker */
     .theme-grid {
       display: grid;
@@ -2126,6 +2160,12 @@
 
         <!-- Progress at a glance (tap for Wins) -->
         <button id="today-stats" type="button" class="today-stats" aria-label="Today's progress — open Wins" style="text-align: center; width: 100%;"></button>
+
+        <!-- AI brain dump -->
+        <button id="dump-open" type="button" class="dump-btn">
+          <span class="ai-spark"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1L16 18l2.1-.9z"></path></svg></span>
+          <span><b>Brain dump</b><small>Empty your head — I'll sort it into today's list</small></span>
+        </button>
 
         <!-- Rabbit hole: climb out, or take an approved dive -->
         <div id="rabbit-card" class="rabbit-card">
@@ -3148,6 +3188,64 @@
   </div>
 
   <!-- ========================================================================
+       BRAIN DUMP (AI sorts a messy list into tasks)
+       ======================================================================== -->
+  <div id="dump-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dump-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="dump-title" style="font-size: 1.25rem; font-weight: 700;">Brain dump</h2>
+        <button id="dump-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div id="dump-input-stage" class="stack-md">
+        <p style="font-size: 0.88rem; color: var(--text-secondary);">Type everything on your mind. Messy is fine — no order, no full sentences.</p>
+        <label for="dump-text" class="sr-only">Everything on your mind</label>
+        <textarea id="dump-text" class="input-field dump-area" maxlength="3000" placeholder="e.g. reply to emails, book dentist, finish the project proposal by Friday, worried about the budget, buy milk"></textarea>
+        <button id="dump-sort" type="button" class="btn-primary" style="width: 100%;">Sort it for me</button>
+      </div>
+      <div id="dump-loading" class="ai-loading hidden"><span class="ai-dots"><i></i><i></i><i></i></span><span>Sorting calmly…</span></div>
+      <div id="dump-result-stage" class="stack-md hidden">
+        <p id="dump-note" class="ai-note"></p>
+        <div>
+          <span class="field-label">Tasks for today <span style="text-transform: none; font-weight: 400;">— tap to skip, ★ for Top Priority, tap the role to change it</span></span>
+          <div id="dump-tasks"></div>
+        </div>
+        <div id="dump-park-wrap">
+          <span class="field-label">Park for later</span>
+          <div id="dump-park"></div>
+        </div>
+        <div class="grid-2">
+          <button id="dump-back" type="button" class="btn-secondary">Edit</button>
+          <button id="dump-add" type="button" class="btn-primary">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       I'M STUCK (AI breaks a task into tiny first steps)
+       ======================================================================== -->
+  <div id="stuck-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stuck-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <div style="min-width: 0;">
+          <span class="eyebrow">Tiny first steps</span>
+          <h2 id="stuck-title" style="font-size: 1.15rem; font-weight: 700; word-break: break-word;"></h2>
+        </div>
+        <button id="stuck-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div id="stuck-loading" class="ai-loading hidden"><span class="ai-dots"><i></i><i></i><i></i></span><span>Making it smaller…</span></div>
+      <div id="stuck-result" class="stack-md hidden">
+        <p id="stuck-note" class="ai-note"></p>
+        <div id="stuck-steps"></div>
+        <div class="grid-2">
+          <button id="stuck-again" type="button" class="btn-secondary">Smaller still</button>
+          <button id="stuck-start" type="button" class="btn-primary">Start step 1</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        SETTINGS SHEET (one tidy place for everything that isn't today's work)
        ======================================================================== -->
   <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
@@ -3195,7 +3293,7 @@
         </button>
         <button id="set-coach" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"></path></svg></span>
-          <span class="set-text"><b>AI coach settings</b><span>Add your own Claude or Gemini key</span></span>
+          <span class="set-text"><b>AI coach settings</b><span>Included when signed in · or use your own key</span></span>
           <span class="chev-r">›</span>
         </button>
         <button id="set-install" type="button" class="set-row">
@@ -5658,9 +5756,11 @@
             <span class="go-ico">${running ? ICON_PAUSE : ICON_PLAY}</span>
             <span><b>${running ? `${left} left` : paused ? 'Resume focus' : 'Start focus'}</b><small>${running ? 'Tap to open the timer' : paused ? `${left} left in this block` : `${mins} min block`}</small></span>
           </button>
+          ${nextStepHtml(item)}
           <div class="now-links">
             <button type="button" class="now-link" data-now="done">Mark done</button>
-            <button type="button" class="now-link" data-now="next">Not this — next one</button>
+            <button type="button" class="now-link" data-now="stuck">I'm stuck</button>
+            <button type="button" class="now-link" data-now="next">Next one</button>
           </div>`;
       }
 
@@ -5700,6 +5800,18 @@
             const toggle = document.querySelector(`[data-priority-id="${item.id}"] .toggle-priority-done`);
             if (toggle) toggle.click();
             renderNowCard();
+          } else if (action === 'stuck') {
+            openStuck(item.id);
+          } else if (action === 'step') {
+            const st = (item.steps || []).find((x) => !x.done);
+            if (st) {
+              st.done = true;
+              saveState();
+              sfx('task');
+              const left = item.steps.filter((x) => !x.done).length;
+              showToast(left ? `Step done — ${left} to go` : 'All steps done. Tick the task when you are ready.');
+              renderNowCard();
+            }
           } else if (action === 'next') {
             const open = state.priorities.filter((p) => !p.done);
             const idx = open.findIndex((p) => p.id === item.id);
@@ -5710,6 +5822,256 @@
           }
         });
         document.getElementById('today-stats').addEventListener('click', () => switchTab('pulse'));
+      }
+
+
+      /* ----------------------------------------------------------------------
+         AI HELPERS: Brain dump + I'm stuck (with offline fallbacks)
+         ---------------------------------------------------------------------- */
+      const ROLE_ORDER = ['Do', 'Delegate', 'Coach'];
+      let dumpResult = null;
+
+      function nextStepHtml(item) {
+        const steps = item.steps || [];
+        const idx = steps.findIndex((x) => !x.done);
+        if (idx < 0) return '';
+        return `<button type="button" class="now-step" data-now="step" aria-label="Mark tiny step done: ${escapeHtml(steps[idx].text)}">
+          <span class="step-num">${idx + 1}</span>
+          <span style="flex: 1; min-width: 0;"><b>Next tiny step · tap when done</b><span class="t">${escapeHtml(steps[idx].text)}</span></span>
+        </button>`;
+      }
+
+      function briefDayContext() {
+        const open = state.priorities.filter((p) => !p.done).slice(0, 10).map((p) => `- [${p.role}${p.isPriority ? ', top' : ''}] ${p.text}`);
+        const mood = state.feelingsLogs[0];
+        return [
+          `Today is ${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}.`,
+          open.length ? `Already on today's list:\n${open.join('\n')}` : 'Nothing on the list yet.',
+          mood && mood.date === todayKey() ? `Latest check-in: ${mood.feelings.join(', ')}${mood.energy ? `, energy ${mood.energy}` : ''}.` : ''
+        ].filter(Boolean).join('\n');
+      }
+
+      /* Offline: split lines / commas into Do tasks */
+      function offlineDump(text) {
+        const parts = text.split(/\n|;|,|\.(?=\s)|•|- /).map((t) => t.trim()).filter((t) => t.length > 1).slice(0, 15);
+        const tasks = parts.map((t, i) => ({ text: t.charAt(0).toUpperCase() + t.slice(1), role: 'Do', top: i < 3 }));
+        return { tasks, park: [], one_thing: tasks[0] ? tasks[0].text : '', note: 'Sorted offline — check the roles and stars, then add.' };
+      }
+
+      function cleanDump(r) {
+        const tasks = (Array.isArray(r.tasks) ? r.tasks : [])
+          .filter((t) => t && typeof t.text === 'string' && t.text.trim())
+          .slice(0, 15)
+          .map((t) => ({ text: t.text.trim().slice(0, 140), role: ROLE_ORDER.includes(t.role) ? t.role : 'Do', top: !!t.top, keep: true }));
+        let tops = 0;
+        tasks.forEach((t) => { if (t.top && tops < 3) tops += 1; else t.top = false; });
+        const park = (Array.isArray(r.park) ? r.park : []).filter((x) => typeof x === 'string' && x.trim()).slice(0, 8).map((x) => ({ text: x.trim().slice(0, 140), keep: true }));
+        return { tasks, park, one_thing: typeof r.one_thing === 'string' ? r.one_thing : '', note: typeof r.note === 'string' ? r.note : '' };
+      }
+
+      const showDumpStage = (stage) => {
+        document.getElementById('dump-input-stage').classList.toggle('hidden', stage !== 'input');
+        document.getElementById('dump-loading').classList.toggle('hidden', stage !== 'loading');
+        document.getElementById('dump-result-stage').classList.toggle('hidden', stage !== 'result');
+      };
+
+      function openDump() {
+        showDumpStage('input');
+        document.getElementById('dump-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('dump-text').focus(), 60);
+      }
+      const closeDump = () => document.getElementById('dump-modal').classList.add('hidden');
+
+      function renderDump() {
+        const r = dumpResult;
+        document.getElementById('dump-note').textContent = r.note || 'Here is your list. Tweak anything, then add.';
+        const STAR = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"></path></svg>';
+        const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
+        document.getElementById('dump-tasks').innerHTML = r.tasks.map((t, i) => `
+          <div class="dump-row ${t.keep ? '' : 'off'}">
+            <button type="button" class="dump-pick" data-dump-keep="${i}" aria-pressed="${t.keep}" aria-label="Keep ${escapeHtml(t.text)}">${t.keep ? TICK : ''}</button>
+            <span class="dump-text">${escapeHtml(t.text)}${r.one_thing === t.text ? ' <span class="badge pill-primary" style="margin-left: 4px;">start here</span>' : ''}</span>
+            <button type="button" class="dump-role ${getRolePillClass(t.role)}" data-dump-role="${i}" aria-label="Role: ${t.role}. Tap to change">${t.role}</button>
+            <button type="button" class="dump-star ${t.top ? 'on' : ''}" data-dump-star="${i}" aria-pressed="${t.top}" aria-label="Top Priority">${STAR}</button>
+          </div>`).join('') || '<p style="font-size: 0.88rem; color: var(--text-muted);">No tasks found — try adding a few more words.</p>';
+        document.getElementById('dump-park-wrap').classList.toggle('hidden', !r.park.length);
+        document.getElementById('dump-park').innerHTML = r.park.map((k, i) => `
+          <div class="dump-row ${k.keep ? '' : 'off'}">
+            <button type="button" class="dump-pick" data-dump-park="${i}" aria-pressed="${k.keep}" aria-label="Park ${escapeHtml(k.text)}">${k.keep ? TICK : ''}</button>
+            <span class="dump-text">${escapeHtml(k.text)}</span>
+          </div>`).join('');
+        const n = r.tasks.filter((t) => t.keep).length + r.park.filter((k) => k.keep).length;
+        const addBtn = document.getElementById('dump-add');
+        addBtn.textContent = n ? `Add ${n} item${n === 1 ? '' : 's'}` : 'Nothing selected';
+        addBtn.disabled = !n;
+      }
+
+      async function sortDump() {
+        const text = document.getElementById('dump-text').value.trim();
+        if (!text) { showToast('Type a few things first'); return; }
+        if (!aiReady()) {
+          dumpResult = cleanDump(offlineDump(text));
+          if (state.workSafeMode) dumpResult.note = 'Work-Safe is on, so I sorted this offline. Check the roles and stars.';
+          else if (!navigator.onLine) dumpResult.note = "You're offline, so I sorted this simply. Check the roles and stars.";
+          renderDump();
+          showDumpStage('result');
+          return;
+        }
+        showDumpStage('loading');
+        try {
+          dumpResult = cleanDump(await aiJson('dump', text, briefDayContext()));
+          if (!dumpResult.tasks.length && !dumpResult.park.length) dumpResult = cleanDump(offlineDump(text));
+        } catch (err) {
+          dumpResult = cleanDump(offlineDump(text));
+          showToast(describeAiError(err));
+        }
+        renderDump();
+        showDumpStage('result');
+      }
+
+      function addDump() {
+        const r = dumpResult;
+        if (!r) return;
+        let flagged = getFlaggedPriorityCount();
+        let added = 0;
+        let parked = 0;
+        const base = Date.now();
+        r.tasks.filter((t) => t.keep).forEach((t, i) => {
+          const top = t.top && flagged < MAX_PRIORITY_FLAGS;
+          if (top) flagged += 1;
+          state.priorities.push({ id: `p_${base}_${i}`, text: t.text, role: t.role, isPriority: top, done: false, date: todayKey() });
+          added += 1;
+        });
+        r.park.filter((k) => k.keep).forEach((k, i) => {
+          state.parkItems.unshift({ id: `k_${base}_${i}`, text: k.text, category: 'Later', done: false, createdAt: base + i });
+          parked += 1;
+        });
+        const first = state.priorities.find((p) => p.text === r.one_thing && !p.done && String(p.id).startsWith(`p_${base}`));
+        if (first) { anchoredPriorityId = first.id; }
+        saveState();
+        renderPriorities();
+        renderTimerAnchorOptions();
+        renderParkList();
+        document.getElementById('dump-text').value = '';
+        dumpResult = null;
+        closeDump();
+        sfx('task');
+        confetti({ count: 60 });
+        showToast(`Added ${added} task${added === 1 ? '' : 's'}${parked ? ` · parked ${parked}` : ''}. Your head is lighter.`);
+      }
+
+      function bindDump() {
+        document.getElementById('dump-open').addEventListener('click', openDump);
+        document.getElementById('dump-close').addEventListener('click', closeDump);
+        document.getElementById('dump-modal').addEventListener('click', (e) => { if (e.target.id === 'dump-modal') closeDump(); });
+        document.getElementById('dump-sort').addEventListener('click', sortDump);
+        document.getElementById('dump-back').addEventListener('click', () => showDumpStage('input'));
+        document.getElementById('dump-add').addEventListener('click', addDump);
+        document.getElementById('dump-result-stage').addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b || !dumpResult) return;
+          if (b.dataset.dumpKeep) { const t = dumpResult.tasks[+b.dataset.dumpKeep]; t.keep = !t.keep; }
+          else if (b.dataset.dumpPark) { const k = dumpResult.park[+b.dataset.dumpPark]; k.keep = !k.keep; }
+          else if (b.dataset.dumpRole) { const t = dumpResult.tasks[+b.dataset.dumpRole]; t.role = ROLE_ORDER[(ROLE_ORDER.indexOf(t.role) + 1) % 3]; }
+          else if (b.dataset.dumpStar) {
+            const t = dumpResult.tasks[+b.dataset.dumpStar];
+            if (!t.top && dumpResult.tasks.filter((x) => x.top).length >= 3) { showToast('Keep it to 3 stars — less is more'); return; }
+            t.top = !t.top;
+          } else return;
+          renderDump();
+        });
+      }
+
+      /* ---------- I'm stuck ---------- */
+      let stuckId = null;
+      let stuckRound = 0;
+
+      function offlineSteps(text) {
+        return {
+          steps: [
+            `Open whatever you need for "${text.length > 40 ? text.slice(0, 40) + '…' : text}"`,
+            'Write one rough line or note — messy is fine',
+            'Set a 10-minute timer and do just the next bit',
+            'Decide the very next step and write it down'
+          ],
+          encouragement: 'Starting tiny still counts as starting.'
+        };
+      }
+
+      function renderStuck(item) {
+        const steps = item.steps || [];
+        document.getElementById('stuck-steps').innerHTML = steps.map((st, i) => `
+          <div class="step-row ${st.done ? 'done' : ''}"><span class="step-num">${st.done ? '✓' : i + 1}</span><span>${escapeHtml(st.text)}</span></div>`).join('');
+        const next = steps.findIndex((x) => !x.done);
+        document.getElementById('stuck-start').textContent = next < 0 ? 'Start focus' : `Start step ${next + 1}`;
+      }
+
+      async function openStuck(id, smaller = false) {
+        const item = state.priorities.find((p) => p.id === id);
+        if (!item) return;
+        stuckId = id;
+        document.getElementById('stuck-title').textContent = item.text;
+        document.getElementById('stuck-modal').classList.remove('hidden');
+        const loading = document.getElementById('stuck-loading');
+        const result = document.getElementById('stuck-result');
+        if (item.steps && item.steps.length && !smaller) {
+          document.getElementById('stuck-note').textContent = 'Here are your steps. Just do the next one.';
+          renderStuck(item);
+          loading.classList.add('hidden');
+          result.classList.remove('hidden');
+          return;
+        }
+        loading.classList.remove('hidden');
+        result.classList.add('hidden');
+        let r;
+        if (!aiReady()) {
+          r = offlineSteps(item.text);
+        } else {
+          const prompt = smaller
+            ? `Task: ${item.text}\nThe user said these steps still feel too big:\n${(item.steps || []).map((x) => '- ' + x.text).join('\n')}\nMake them even smaller and simpler.`
+            : `Task: ${item.text}\nRole: ${item.role}`;
+          try {
+            r = await aiJson('stuck', prompt, briefDayContext());
+          } catch (err) {
+            r = offlineSteps(item.text);
+            showToast(describeAiError(err));
+          }
+        }
+        const steps = (Array.isArray(r.steps) ? r.steps : []).filter((x) => typeof x === 'string' && x.trim()).slice(0, 5);
+        item.steps = (steps.length ? steps : offlineSteps(item.text).steps).map((t) => ({ text: t.trim().slice(0, 120), done: false }));
+        saveState();
+        if (stuckId !== id) return;
+        document.getElementById('stuck-note').textContent = (typeof r.encouragement === 'string' && r.encouragement) || 'Just the first one. That is the whole job right now.';
+        renderStuck(item);
+        loading.classList.add('hidden');
+        result.classList.remove('hidden');
+        renderNowCard();
+      }
+
+      const closeStuck = () => { document.getElementById('stuck-modal').classList.add('hidden'); stuckId = null; };
+
+      function bindStuck() {
+        document.getElementById('stuck-close').addEventListener('click', closeStuck);
+        document.getElementById('stuck-modal').addEventListener('click', (e) => { if (e.target.id === 'stuck-modal') closeStuck(); });
+        document.getElementById('stuck-again').addEventListener('click', () => {
+          stuckRound += 1;
+          if (stuckId) openStuck(stuckId, true);
+        });
+        document.getElementById('stuck-start').addEventListener('click', () => {
+          const item = state.priorities.find((p) => p.id === stuckId);
+          closeStuck();
+          if (!item) return;
+          anchoredPriorityId = item.id;
+          renderTimerAnchorOptions();
+          renderNowCard();
+          if (!timerRunning) {
+            switchTab('timer');
+            startTimer();
+            sfx('start');
+          }
+          const next = (item.steps || []).find((x) => !x.done);
+          if (next) showToast(`Just this: ${next.text}`);
+        });
       }
 
       /* Settings sheet */
@@ -5737,6 +6099,8 @@
       function renderAvatar() {
         const btn = document.getElementById('settings-btn');
         if (!btn) return;
+        const coachSub = document.getElementById('coach-mode-sub');
+        if (coachSub && !state.workSafeMode && !getApiKey()) coachSub.textContent = signedIn() ? 'Online · Diverse Universe AI' : 'Sign in to use the AI coach';
         const initial = btn.querySelector('.nh-initial');
         if (signedIn() && session.user.email) {
           initial.textContent = session.user.email[0].toUpperCase();
@@ -5859,7 +6223,7 @@
           wsDot.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"></path></svg>`;
           coachSub.textContent = getApiKey()
             ? `Online · ${AI_PROVIDERS[state.aiProvider].label}`
-            : 'Online · add key in ⚙';
+            : signedIn() ? 'Online · Diverse Universe AI' : 'Sign in to use the AI coach';
         }
       }
 
@@ -6799,8 +7163,77 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         throw new CoachApiError('Unavailable', 0);
       }
 
+      /* ---------- Cloud AI: the app's own coach for signed-in people (no key needed) ---------- */
+      const usingCloudAi = () => !getApiKey() && signedIn();
+      const aiReady = () => !state.workSafeMode && navigator.onLine && (!!getApiKey() || signedIn());
+
+      async function callCloudAi({ mode, context = '', history, input }) {
+        try { await ensureFreshSession(); } catch (e) { throw new CoachApiError('Not signed in', 401); }
+        let res;
+        try {
+          res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ mode, context, history, input })
+          }, 30000);
+        } catch (e) {
+          throw new CoachApiError(e && e.name === 'AbortError' ? 'Timed out' : 'Network error', 0);
+        }
+        let data = null;
+        try { data = await res.json(); } catch (e) {}
+        if (!res.ok) {
+          const err = new CoachApiError((data && data.error) || `HTTP ${res.status}`, res.status);
+          err.code = data && data.error;
+          throw err;
+        }
+        if (!data || !data.text) throw new CoachApiError('Empty reply', res.status);
+        return data.text;
+      }
+
+      /* Same instructions the cloud uses, for people who added their own key */
+      const AI_TASK_PROMPTS = {
+        dump: `You are the AI inside Diverse Universe, a calm focus app for adults with ADHD and dyslexia. The user has typed a messy brain dump. Turn it into a short, clear task list.
+Rules:
+- Split it into separate tasks. Each task: start with a verb, max 8 words, keep the user's meaning.
+- role is "Do" (they do it), "Delegate" (someone else could do it) or "Coach" (helping or talking with a person).
+- top: true for at most 3 tasks that matter most today. Everything else false.
+- Ideas, worries or "someday" things that are not tasks for today go in "park" (short phrases).
+- one_thing: the single task to start with, copied exactly from tasks.
+- note: one short, kind sentence.
+Reply with JSON only, no other text:
+{"tasks":[{"text":"","role":"Do","top":false}],"park":[""],"one_thing":"","note":""}`,
+        stuck: `You are the AI inside Diverse Universe, a calm focus app for adults with ADHD and dyslexia. The user is stuck starting a task. Break it into tiny, concrete first steps.
+Rules:
+- 3 to 5 steps. Each step: starts with a verb, max 10 words, doable in 2 to 10 minutes.
+- Step 1 must be so small it takes under 2 minutes (e.g. open the file, write one rough line).
+- encouragement: one short, kind sentence, no exclamation marks.
+Reply with JSON only, no other text:
+{"steps":[""],"encouragement":""}`
+      };
+
+      /* Ask the AI for a JSON answer (cloud or own key) */
+      async function aiJson(mode, input, context = '') {
+        let raw;
+        if (usingCloudAi()) {
+          raw = await callCloudAi({ mode, input, context });
+        } else {
+          raw = await callAi({
+            provider: state.aiProvider, key: getApiKey(), model: getAiModel(), maxTokens: 900,
+            system: AI_TASK_PROMPTS[mode] + (context ? `\n\nAbout the user's day:\n${context}` : ''),
+            history: [{ role: 'user', text: input }]
+          });
+        }
+        const start = raw.indexOf('{');
+        const end = raw.lastIndexOf('}');
+        if (start < 0 || end < start) throw new CoachApiError('Bad reply', 200);
+        return JSON.parse(raw.slice(start, end + 1));
+      }
+
       function describeAiError(err) {
         const status = err && err.status;
+        if (err && err.code === 'daily_limit') return "You've used today's AI help — it resets tomorrow";
+        if (err && err.code === 'not_configured') return "The app's AI isn't switched on yet — using the built-in coach";
+        if (err && err.code === 'not_signed_in') return 'Sign in again to use the AI coach';
         if (status === 401 || status === 403) return 'API key was rejected — check Coach Settings';
         if (status === 400 || status === 404) return 'Model or request not accepted — check the model in Coach Settings';
         if (status === 429) return 'AI is busy or out of credit — using offline coach';
@@ -6971,9 +7404,9 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         }
 
         const key = getApiKey();
-        if (!key) {
+        if (!key && !signedIn()) {
           pushCoachReply(generateOfflineCoachReply(cleanText));
-          showToast('Add an API key in Coach Settings to use Online AI');
+          showToast('Sign in to use the AI coach');
           return;
         }
 
@@ -6981,13 +7414,15 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         isCoachThinking = true;
         renderCoachMessages();
         try {
-          const raw = await callAi({
-            provider: state.aiProvider,
-            key,
-            model: getAiModel(),
-            system: buildCoachSystemPrompt(),
-            history: buildChatHistory()
-          });
+          const raw = key
+            ? await callAi({
+                provider: state.aiProvider,
+                key,
+                model: getAiModel(),
+                system: buildCoachSystemPrompt(),
+                history: buildChatHistory()
+              })
+            : await callCloudAi({ mode: 'chat', context: buildCoachSystemPrompt(), history: buildChatHistory() });
           isCoachThinking = false;
           pushCoachReply(parseCoachReply(raw));
         } catch (err) {
@@ -7733,7 +8168,9 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         // Escape closes whatever is open on top
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
-          if (!document.getElementById('settings-modal').classList.contains('hidden')) closeSettings();
+          if (!document.getElementById('dump-modal').classList.contains('hidden')) closeDump();
+          else if (!document.getElementById('stuck-modal').classList.contains('hidden')) closeStuck();
+          else if (!document.getElementById('settings-modal').classList.contains('hidden')) closeSettings();
           else if (!document.getElementById('account-modal').classList.contains('hidden')) closeAccount();
           else if (!document.getElementById('reflect-modal').classList.contains('hidden')) closeReflection();
           else if (!document.getElementById('climb-modal').classList.contains('hidden')) closeClimbOut();
@@ -7819,6 +8256,8 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         bindCloud();
         bindToday();
         bindSettings();
+        bindDump();
+        bindStuck();
         renderGreeting();
         renderNowCard();
         renderTodayStats();

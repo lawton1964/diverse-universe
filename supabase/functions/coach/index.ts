@@ -1,0 +1,114 @@
+// Diverse Universe — cloud AI coach.
+// Holds the app owner's Anthropic key (secret ANTHROPIC_API_KEY) so signed-in
+// users get the coach without their own key. Each user gets a daily limit.
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const DAILY_LIMIT = Number(Deno.env.get("AI_DAILY_LIMIT") || 40);
+const MODEL = Deno.env.get("AI_MODEL") || "claude-haiku-5-5";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "content-type": "application/json" } });
+
+const GUARD = [
+  "You are the AI inside Diverse Universe, a calm focus app for adults with ADHD and dyslexia.",
+  "Stay on productivity, focus, planning, wellbeing and the user's own tasks.",
+  "Use plain, short sentences and everyday words. Be warm, never preachy.",
+  "If someone seems in crisis or at risk of harm, gently encourage them to contact Lifeline (13 11 14 in Australia) or local emergency services.",
+].join("\n");
+
+const MODES: Record<string, { system: string; maxTokens: number }> = {
+  chat: { system: "", maxTokens: 700 },
+  dump: {
+    maxTokens: 900,
+    system: `The user has typed a messy brain dump. Turn it into a short, clear task list.
+Rules:
+- Split it into separate tasks. Each task: start with a verb, max 8 words, keep the user's meaning.
+- role is "Do" (they do it), "Delegate" (someone else could do it) or "Coach" (helping or talking with a person).
+- top: true for at most 3 tasks that matter most today. Everything else false.
+- Ideas, worries or "someday" things that are not tasks for today go in "park" (short phrases).
+- one_thing: the single task to start with, copied exactly from tasks.
+- note: one short, kind sentence.
+Reply with JSON only, no other text:
+{"tasks":[{"text":"","role":"Do","top":false}],"park":[""],"one_thing":"","note":""}`,
+  },
+  stuck: {
+    maxTokens: 500,
+    system: `The user is stuck starting a task. Break it into tiny, concrete first steps.
+Rules:
+- 3 to 5 steps. Each step: starts with a verb, max 10 words, doable in 2 to 10 minutes.
+- Step 1 must be so small it takes under 2 minutes (e.g. open the file, write one rough line).
+- encouragement: one short, kind sentence, no exclamation marks.
+Reply with JSON only, no other text:
+{"steps":[""],"encouragement":""}`,
+  },
+};
+
+const clip = (s: unknown, n: number) => String(s ?? "").slice(0, n);
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+
+  const auth = req.headers.get("authorization") || "";
+  if (!auth.startsWith("Bearer ")) return json({ error: "not_signed_in" }, 401);
+
+  const key = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!key) return json({ error: "not_configured" }, 503);
+
+  let body: any;
+  try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
+  const mode = MODES[body?.mode] ? body.mode : null;
+  if (!mode) return json({ error: "bad_mode" }, 400);
+
+  // Count this call against the user's daily limit (runs as the user, so auth.uid() is theirs)
+  const usageRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/bump_ai_usage`, {
+    method: "POST",
+    headers: { apikey: ANON, authorization: auth, "content-type": "application/json" },
+    body: "{}",
+  });
+  // An invalid or expired token is rejected here, so this doubles as the sign-in check
+  if (!usageRes.ok) return json({ error: "not_signed_in" }, 401);
+  const used = Number(await usageRes.json());
+  if (used > DAILY_LIMIT) return json({ error: "daily_limit", limit: DAILY_LIMIT }, 429);
+
+  const cfg = MODES[mode];
+  const context = clip(body.context, 8000);
+  const system = mode === "chat" ? `${GUARD}\n\n${context}` : `${GUARD}\n\n${cfg.system}${context ? `\n\nAbout the user's day:\n${context}` : ""}`;
+
+  let messages: { role: string; content: string }[];
+  if (mode === "chat") {
+    const hist = Array.isArray(body.history) ? body.history.slice(-12) : [];
+    messages = hist
+      .map((m: any) => ({ role: m?.role === "user" ? "user" : "assistant", content: clip(m?.text, 2000) }))
+      .filter((m: any) => m.content.trim());
+    while (messages.length && messages[0].role !== "user") messages.shift();
+  } else {
+    messages = [{ role: "user", content: clip(body.input, 4000) }];
+  }
+  if (!messages.length || !messages[0].content.trim()) return json({ error: "empty" }, 400);
+
+  let res: Response | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: MODEL, max_tokens: cfg.maxTokens, system, messages }),
+    });
+    if (res.ok || (res.status !== 429 && res.status < 500)) break;
+    await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+  }
+  if (!res || !res.ok) {
+    console.error("anthropic error", res?.status, await res?.text());
+    return json({ error: "ai_unavailable" }, 502);
+  }
+  const data = await res.json();
+  const text = (data.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n").trim();
+  return json({ text, used, limit: DAILY_LIMIT });
+});
