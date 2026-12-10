@@ -18,6 +18,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
 
+  <script>try { if (!localStorage.getItem('du_cloud_session_v1')) document.documentElement.classList.add('gated'); } catch (e) {}</script>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & COLOUR SCHEME (ADHD + Dyslexia Friendly)
@@ -750,6 +751,142 @@
     .google-btn:active { transform: scale(0.98); }
     .or-divider { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--text-muted); }
     .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background-color: var(--border-subtle); }
+
+    /* ---------- Highlights reel & sign-in gate ---------- */
+    html.gated .app-shell, html.gated .bottom-nav { visibility: hidden; }
+    html.gated body { overflow: hidden; }
+    .reel {
+      position: fixed;
+      left: 0; right: 0;
+      top: var(--vv-top, 0px);
+      height: var(--vvh, 100dvh);
+      z-index: 48;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 15% 10%, var(--nebula-1) 0%, transparent 50%),
+        radial-gradient(circle at 85% 90%, var(--nebula-2) 0%, transparent 52%),
+        var(--bg-base);
+      padding: max(12px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom));
+    }
+    .reel-top { display: flex; align-items: center; justify-content: space-between; padding: 0 18px 6px; max-width: 560px; width: 100%; margin: 0 auto; }
+    .reel-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.98rem; }
+    .reel-viewport { flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y; position: relative; }
+    .reel-track { display: flex; height: 100%; transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.3, 1); will-change: transform; }
+    .reel-slide {
+      flex: 0 0 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 4px 26px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .reel-art {
+      width: 100%;
+      max-width: 340px;
+      height: min(42vh, 270px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .reel-slide h2 { font-size: 1.5rem; line-height: 1.25; font-weight: 700; max-width: 420px; }
+    .reel-slide p { font-size: 1rem; color: var(--text-secondary); max-width: 380px; }
+    .reel-bottom { padding: 8px 22px 0; max-width: 480px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .reel-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 4px; }
+    .reel-dot { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; }
+    .reel-dot::after { content: ''; width: 8px; height: 8px; border-radius: 4px; background-color: var(--border-strong); transition: width 0.3s ease, background-color 0.3s ease; }
+    .reel-dot.on::after { width: 20px; background-color: var(--accent-primary); }
+    .reel-cta { width: 100%; min-height: 52px; font-size: 1rem; }
+    .reel-offline { font-size: 0.84rem; text-align: center; color: var(--delegate-text); }
+
+    /* slide art: only animates while its slide is showing */
+    .reel-slide:not(.active) * { animation-play-state: paused !important; }
+    .rv-planet { width: 210px; height: 210px; }
+    .rv-planet .ring { transform-origin: 100px 100px; animation: rvSpin 14s linear infinite; }
+    .rv-planet .moon { transform-origin: 100px 100px; animation: rvSpin 5s linear infinite; }
+    .rv-planet .twinkle { animation: rvTwinkle 2.4s ease-in-out infinite; }
+    .rv-planet .twinkle:nth-of-type(2n) { animation-delay: 1.1s; }
+    @keyframes rvSpin { to { transform: rotate(360deg); } }
+    @keyframes rvTwinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+
+    .rv-cards { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .rv-card { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--accent-primary-border); box-shadow: inset 3px 0 0 var(--accent-primary); text-align: left; font-weight: 600; font-size: 0.92rem; opacity: 0; animation: rvSlideIn 4.5s ease-out infinite; }
+    .rv-card:nth-child(2) { animation-delay: 0.25s; }
+    .rv-card:nth-child(3) { animation-delay: 0.5s; }
+    .rv-card .grow { flex: 1; }
+    .rv-card .star { color: var(--accent-primary); }
+    @keyframes rvSlideIn { 0% { opacity: 0; transform: translateX(40px); } 12%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+    .rv-plunger { position: relative; transform: scale(0.95); }
+    .rv-plunger .det-handle { animation: rvPress 2.6s ease-in-out infinite; transition: none; }
+    .rv-plunger .det-box { animation: rvBox 2.6s ease-in-out infinite; transition: none; }
+    .rv-plunger .det-bar { animation: rvBar 2.6s steps(1) infinite; }
+    @keyframes rvPress { 0%, 30% { transform: none; } 42%, 78% { transform: translateY(36px); } 92%, 100% { transform: none; } }
+    @keyframes rvBox { 0%, 36% { transform: none; box-shadow: 0 7px 0 #2B2118; } 42%, 78% { transform: translateY(5px); box-shadow: 0 2px 0 #2B2118; } 90% { transform: none; box-shadow: 0 7px 0 #2B2118; } }
+    @keyframes rvBar { 0%, 41% { background: #D9443B; } 42%, 78% { background: #F2C94C; } 79% { background: #D9443B; } }
+    .rv-burst {
+      position: absolute; top: -18px; right: -54px; width: 104px; height: 104px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Arial Black', Impact, sans-serif; font-weight: 900; font-size: 0.95rem; word-spacing: 0; letter-spacing: 0.02em;
+      color: #2B2118; background: #FFD84A; clip-path: polygon(50.0% 0.0%, 61.1% 15.8%, 79.4% 9.5%, 79.1% 28.8%, 97.6% 34.5%, 86.0% 50.0%, 97.6% 65.5%, 79.1% 71.2%, 79.4% 90.5%, 61.1% 84.2%, 50.0% 100.0%, 38.9% 84.2%, 20.6% 90.5%, 20.9% 71.2%, 2.4% 65.5%, 14.0% 50.0%, 2.4% 34.5%, 20.9% 28.8%, 20.6% 9.5%, 38.9% 15.8%);
+      opacity: 0; animation: rvBurst 2.6s ease-out infinite;
+    }
+    @keyframes rvBurst { 0%, 40% { opacity: 0; transform: scale(0) rotate(-20deg); } 50% { opacity: 1; transform: scale(1.15) rotate(-8deg); } 75% { opacity: 1; transform: scale(1) rotate(-10deg); } 88%, 100% { opacity: 0; transform: scale(0.9) rotate(-10deg); } }
+
+    .rv-scene { width: 100%; height: 100%; border-radius: 18px; border: 3px solid #2B2118; overflow: hidden; }
+    .rv-rabbit { transform-box: view-box; transform-origin: 150px 140px; animation: rvRabbit 6s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+    .rv-rabbit .rv-r-ears { transform-box: fill-box; transform-origin: 50% 100%; animation: earTwitch 3.2s ease-in-out infinite; }
+    @keyframes rvRabbit {
+      0%, 10% { transform: translate(0px, 108px); }
+      28% { transform: translate(0px, 48px); }
+      40% { transform: translate(42px, -48px) rotate(8deg); }
+      50% { transform: translate(84px, 0px); }
+      56% { transform: translate(84px, -22px); }
+      62% { transform: translate(84px, 0px); }
+      68% { transform: translate(84px, -22px); }
+      74%, 80% { transform: translate(84px, 0px); }
+      90% { transform: translate(40px, -46px) rotate(-8deg); }
+      100% { transform: translate(0px, 108px); }
+    }
+    .rv-free { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: rvFree 6s ease-out infinite; }
+    @keyframes rvFree { 0%, 48% { opacity: 0; transform: scale(0); } 54% { opacity: 1; transform: scale(1.15) rotate(-8deg); } 76% { opacity: 1; transform: scale(1) rotate(-8deg); } 82%, 100% { opacity: 0; } }
+
+    .rv-wins { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+    .rv-wins .grid-3 .stat-tile { background: var(--bg-card); border: 1px solid var(--border-subtle); }
+    .rv-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 110px; align-items: end; padding: 0 6px; }
+    .rv-bars span { display: block; border-radius: 8px 8px 0 0; background: var(--accent-primary); transform-origin: bottom; animation: rvGrow 4.5s ease-out infinite; }
+    .rv-bars span:last-child { background: var(--delegate-text); }
+    @keyframes rvGrow { 0% { transform: scaleY(0); } 25%, 90% { transform: scaleY(1); } 100% { transform: scaleY(0.98); } }
+    .rv-confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: rvFall 3.2s linear infinite; }
+    @keyframes rvFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(260px) rotate(540deg); opacity: 0; } }
+
+    .rv-habits { width: 100%; display: flex; flex-direction: column; gap: 14px; text-align: left; }
+    .rv-habit { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px 14px; }
+    .rv-dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+    .rv-dots b { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--border-strong); animation: rvTick 5s ease-out infinite; }
+    @keyframes rvTick { 0%, 8% { background: transparent; border-color: var(--border-strong); transform: scale(1); } 12% { transform: scale(1.25); } 16%, 92% { background: var(--coach-text); border-color: var(--coach-text); transform: scale(1); } 100% { background: transparent; } }
+    .rv-progress { height: 10px; border-radius: 5px; background: var(--bg-card-elevated); overflow: hidden; margin-top: 8px; }
+    .rv-progress span { display: block; height: 100%; width: 67%; border-radius: 5px; background: var(--accent-primary); transform-origin: left; animation: rvFill 5s ease-out infinite; }
+    @keyframes rvFill { 0% { transform: scaleX(0); } 30%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+
+    .rv-faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .rv-faces span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); animation: rvBob 3s ease-in-out infinite; }
+    .rv-faces span:nth-child(2) { animation-delay: 0.3s; } .rv-faces span:nth-child(3) { animation-delay: 0.6s; }
+    .rv-faces span:nth-child(4) { animation-delay: 0.9s; } .rv-faces span:nth-child(5) { animation-delay: 1.2s; } .rv-faces span:nth-child(6) { animation-delay: 1.5s; }
+    @keyframes rvBob { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-10px) scale(1.08); } 90% { transform: translateY(0) scale(0.97); } }
+
+    .rv-sync { width: 280px; height: 200px; }
+    .rv-sync .flow { stroke-dasharray: 6 8; animation: rvFlow 1.2s linear infinite; }
+    .rv-sync .flow.back { animation-direction: reverse; }
+    @keyframes rvFlow { to { stroke-dashoffset: -28; } }
+    .rv-sync .cloud { animation: rvFloat 3s ease-in-out infinite; }
+    @keyframes rvFloat { 50% { transform: translateY(-6px); } }
+    .rv-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 
     /* Theme picker */
     .theme-grid {
@@ -2873,6 +3010,163 @@
   <!-- ========================================================================
        CALM TOAST NOTIFICATION (Replaces alert())
        ======================================================================== -->
+  <!-- ========================================================================
+       HIGHLIGHTS REEL + SIGN-IN GATE (shown until someone signs in)
+       ======================================================================== -->
+  <div id="reel" class="reel hidden" role="region" aria-roledescription="carousel" aria-label="What Diverse Universe can do">
+    <div class="reel-top">
+      <span class="reel-brand"><span class="brand-icon" style="width: 32px; height: 32px; border-radius: 10px;" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"></ellipse></svg></span>Diverse Universe</span>
+      <button id="reel-signin-top" type="button" class="chip-sm pill-neutral">Sign in</button>
+    </div>
+
+    <div id="reel-viewport" class="reel-viewport">
+      <div id="reel-track" class="reel-track">
+
+        <section class="reel-slide" aria-roledescription="slide" aria-label="1 of 8">
+          <div class="reel-art"><svg class="rv-planet" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="twinkle" cx="30" cy="40" r="3" fill="var(--accent-primary)"/>
+            <circle class="twinkle" cx="170" cy="30" r="2.5" fill="var(--delegate-text)"/>
+            <circle class="twinkle" cx="160" cy="170" r="3" fill="var(--coach-text)"/>
+            <circle class="twinkle" cx="25" cy="160" r="2" fill="var(--do-text)"/>
+            <circle cx="100" cy="100" r="42" fill="var(--accent-primary-soft)" stroke="var(--accent-primary)" stroke-width="6"/>
+            <g class="ring"><ellipse cx="100" cy="100" rx="86" ry="32" fill="none" stroke="var(--accent-primary)" stroke-width="6" transform="rotate(-24 100 100)"/></g>
+            <g class="moon"><circle cx="100" cy="18" r="9" fill="#E7AE62" stroke="#2B2118" stroke-width="2.5"/></g>
+          </svg></div>
+          <h2>Calm focus for busy, brilliant brains</h2>
+          <p>A colourful, kind companion for days with too many tabs open in your head.</p>
+        </section>
+
+        <section class="reel-slide" aria-roledescription="slide" aria-label="2 of 8">
+          <div class="reel-art"><div class="rv-cards">
+            <div class="rv-card"><span class="star">★</span><span class="grow">Prep the big presentation</span><span class="badge pill-do">Do</span></div>
+            <div class="rv-card"><span class="star">★</span><span class="grow">Approve the team plan</span><span class="badge pill-delegate">Delegate</span></div>
+            <div class="rv-card"><span class="star">★</span><span class="grow">Help Sam with the report</span><span class="badge pill-coach">Coach</span></div>
+          </div></div>
+          <h2>Lock in what matters</h2>
+          <p>Pick 3–5 Top Priorities each morning. Decide: do it, delegate it, or coach someone through it.</p>
+        </section>
+
+        <section class="reel-slide" aria-roledescription="slide" aria-label="3 of 8">
+          <div class="reel-art"><div class="rv-plunger">
+            <div class="detonator" style="pointer-events: none;">
+              <span class="det-handle"><span class="det-bar"></span><span class="det-rod"></span></span>
+              <span class="det-box"><span class="det-label">START!</span><span class="det-sub">FOCUS-O-MATIC</span></span>
+            </div>
+            <span class="rv-burst">KA-POW!</span>
+          </div></div>
+          <h2>Hit the FOCUS-O-MATIC</h2>
+          <p>A cartoon focus timer with slide-whistles, boings and a TA-DA when you finish.</p>
+        </section>
+
+        <section class="reel-slide" aria-roledescription="slide" aria-label="4 of 8">
+          <div class="reel-art"><svg class="rv-scene" viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="rv-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF4E3"/><stop offset="1" stop-color="#F3E2C4"/></linearGradient>
+              <clipPath id="rv-hole-clip"><rect x="0" y="0" width="300" height="182"/><ellipse cx="150" cy="172" rx="58" ry="14"/></clipPath>
+            </defs>
+            <rect width="300" height="210" fill="url(#rv-sky)"/>
+            <circle cx="252" cy="40" r="18" fill="#F7D774" stroke="#2B2118" stroke-width="2.5"/>
+            <path d="M0 132 Q 60 96 120 124 T 240 116 T 300 120 V 210 H 0 Z" fill="#C9DDB0"/>
+            <path d="M0 150 Q 150 138 300 150 V 210 H 0 Z" fill="#9CC58A" stroke="#2B2118" stroke-width="2.5"/>
+            <ellipse cx="150" cy="172" rx="62" ry="16" fill="#7A5A3C" stroke="#2B2118" stroke-width="2.5"/>
+            <ellipse cx="150" cy="173" rx="52" ry="11" fill="#2B2118"/>
+            <g clip-path="url(#rv-hole-clip)"><g class="rv-rabbit">
+<g class="rv-r-body">
+  <g class="rv-r-ears">
+    <path d="M134 90 C 126 64, 128 36, 137 34 C 146 33, 148 62, 145 88 Z" fill="#D9A066" stroke="#2B2118" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M136 84 C 132 66, 133 44, 137 42 C 141 42, 142 64, 141 82 Z" fill="#F4B8A8"/>
+    <path d="M155 88 C 152 62, 156 34, 165 35 C 174 37, 172 64, 164 90 Z" fill="#D9A066" stroke="#2B2118" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M158 82 C 157 66, 160 44, 164 43 C 168 44, 166 64, 162 84 Z" fill="#F4B8A8"/>
+  </g>
+  <ellipse cx="150" cy="150" rx="26" ry="25" fill="#D9A066" stroke="#2B2118" stroke-width="3"/>
+  <ellipse cx="150" cy="155" rx="14" ry="15" fill="#FCEBD2" stroke="#2B2118" stroke-width="2"/>
+  <circle cx="150" cy="108" r="25" fill="#D9A066" stroke="#2B2118" stroke-width="3"/>
+  <!-- explorer helmet with headlamp + beam -->
+  <path d="M96 76 L 130 88 L 128 96 Z" fill="#FFE27A" opacity="0.55"/>
+  <path d="M125 98 C 125 80, 137 72, 150 72 C 163 72, 175 80, 175 98 Z" fill="#F2C94C" stroke="#2B2118" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M121 98 h58" stroke="#2B2118" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="132" cy="88" r="6" fill="#FFF6D0" stroke="#2B2118" stroke-width="2.5"/>
+  <path d="M150 74 v-5" stroke="#2B2118" stroke-width="3" stroke-linecap="round"/>
+  <g class="rv-r-eyes">
+    <ellipse cx="141" cy="108" rx="6" ry="7.5" fill="#FFFFFF" stroke="#2B2118" stroke-width="2.2"/>
+    <ellipse cx="159" cy="108" rx="6" ry="7.5" fill="#FFFFFF" stroke="#2B2118" stroke-width="2.2"/>
+    <circle cx="142.5" cy="106" r="3" fill="#2B2118"/><circle cx="160.5" cy="106" r="3" fill="#2B2118"/>
+    <circle cx="143.4" cy="104.8" r="1" fill="#FFFFFF"/><circle cx="161.4" cy="104.8" r="1" fill="#FFFFFF"/>
+  </g>
+  <ellipse cx="150" cy="118" rx="3.6" ry="2.6" fill="#E06C6C" stroke="#2B2118" stroke-width="1.5"/>
+  <path d="M150 120.6 v2.4 M143 122 q7 6 14 0" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round"/>
+  <rect x="147" y="123.3" width="6" height="4.5" rx="1" fill="#FFFFFF" stroke="#2B2118" stroke-width="1.4"/>
+  <path d="M150 123.3 v4.5" stroke="#2B2118" stroke-width="1"/>
+  <!-- red scarf -->
+  <path d="M128 128 C 140 135, 160 135, 172 128 L 172 136 C 160 142, 140 142, 128 136 Z" fill="#D9443B" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M164 136 L 176 152 L 166 154 L 160 139 Z" fill="#D9443B" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="136" cy="174" rx="12" ry="6" fill="#FCEBD2" stroke="#2B2118" stroke-width="2.5"/>
+  <ellipse cx="164" cy="174" rx="12" ry="6" fill="#FCEBD2" stroke="#2B2118" stroke-width="2.5"/>
+</g></g></g>
+            <path d="M88 172 A 62 16 0 0 0 212 172 A 62 10 0 0 1 88 172 Z" fill="#7A5A3C" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/>
+            <g class="rv-free"><path d="M50 52 l12 -14 l6 12 l14 -10 l-2 15 l16 -2 l-10 11 l13 8 l-16 3 l6 14 l-15 -6 l-4 15 l-8 -13 l-11 11 l-1 -16 l-16 4 l9 -12 l-13 -8 l16 -3 z" fill="#FFD84A" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/><text x="74" y="76" text-anchor="middle" font-size="15" fill="#2B2118" font-family="Arial Black, Impact, sans-serif" font-weight="900">FREE!</text></g>
+          </svg></div>
+          <h2>Fell down a rabbit hole?</h2>
+          <p>Our explorer rabbit helps you climb out, park the tangent and reset. Or take an approved dive, guilt-free.</p>
+        </section>
+
+        <section class="reel-slide" aria-roledescription="slide" aria-label="5 of 8">
+          <div class="reel-art rv-confetti"><div class="rv-wins">
+            <div class="grid-3">
+              <div class="stat-tile"><span class="stat-value">5</span><span class="stat-label">Tasks done</span></div>
+              <div class="stat-tile"><span class="stat-value">1h 30m</span><span class="stat-label">Focus time</span></div>
+              <div class="stat-tile"><span class="stat-value">7</span><span class="stat-label">Day streak</span></div>
+            </div>
+            <div class="rv-bars"><span style="height: 45%;"></span><span style="height: 80%;"></span><span style="height: 25%;"></span><span style="height: 95%;"></span><span style="height: 40%;"></span><span style="height: 65%;"></span><span style="height: 75%;"></span></div>
+          </div><i style="left:8%;background:#D9443B;animation-delay:0.00s"></i><i style="left:19%;background:#E7AE62;animation-delay:0.37s"></i><i style="left:30%;background:#F2C94C;animation-delay:0.74s"></i><i style="left:41%;background:#3F62C8;animation-delay:1.11s"></i><i style="left:52%;background:#2A7D66;animation-delay:1.48s"></i><i style="left:63%;background:#7456A0;animation-delay:1.85s"></i><i style="left:74%;background:#D9443B;animation-delay:2.22s"></i><i style="left:85%;background:#3F62C8;animation-delay:2.59s"></i></div>
+          <h2>Celebrate every win</h2>
+          <p>Ticks, focus time, streaks and badges. Your brain gets the credit it deserves.</p>
+        </section>
+
+        <section class="reel-slide" aria-roledescription="slide" aria-label="6 of 8">
+          <div class="reel-art"><div class="rv-habits">
+            <div class="rv-habit"><strong>Lunchtime walk</strong><div class="rv-dots"><b style="animation-delay: 0s"></b><b style="animation-delay: 0.4s"></b><b style="animation-delay: 0.8s"></b><b style="animation-delay: 1.2s"></b><b style="animation-delay: 1.6s"></b><b style="animation-delay: 99s"></b><b style="animation-delay: 99s"></b></div></div>
+            <div class="rv-habit"><strong>Weekly goal: run 3 times</strong><div class="rv-progress"><span></span></div></div>
+            <div class="rv-habit" style="font-size: 0.86rem; color: var(--text-secondary);">Got stuck? <strong style="color: var(--text-primary);">Waiting on others</strong> → next time: <strong style="color: var(--text-primary);">smaller first step</strong></div>
+          </div></div>
+          <h2>Goals, habits and kind reflections</h2>
+          <p>Set a few weekly and monthly goals. When something gets in the way, reflect instead of judging.</p>
+        </section>
+
+        <section class="reel-slide" aria-roledescription="slide" aria-label="7 of 8">
+          <div class="reel-art"><div id="rv-faces" class="rv-faces"></div></div>
+          <h2>How are you, really?</h2>
+          <p>A 10-second feelings check-in with faces, energy batteries and a gentle nudge to match.</p>
+        </section>
+
+        <section class="reel-slide" aria-roledescription="slide" aria-label="8 of 8">
+          <div class="reel-art"><svg class="rv-sync" viewBox="0 0 280 200" aria-hidden="true">
+            <g class="cloud"><path d="M118 62 a22 22 0 0 1 42 -6 a16 16 0 0 1 10 30 h-50 a14 14 0 0 1 -2 -24 z" fill="var(--accent-primary-soft)" stroke="var(--accent-primary)" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M132 74 l6 6 l12 -12" fill="none" stroke="var(--coach-text)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <rect x="24" y="96" width="58" height="96" rx="10" fill="var(--bg-card)" stroke="var(--text-primary)" stroke-width="3"/>
+            <rect x="33" y="108" width="40" height="8" rx="3" fill="var(--do-bg)"/><rect x="33" y="122" width="40" height="8" rx="3" fill="var(--coach-bg)"/><rect x="33" y="136" width="30" height="8" rx="3" fill="var(--delegate-bg)"/>
+            <rect x="160" y="110" width="100" height="66" rx="6" fill="var(--bg-card)" stroke="var(--text-primary)" stroke-width="3"/>
+            <path d="M148 182 h124" stroke="var(--text-primary)" stroke-width="5" stroke-linecap="round"/>
+            <rect x="170" y="120" width="60" height="8" rx="3" fill="var(--do-bg)"/><rect x="170" y="134" width="70" height="8" rx="3" fill="var(--coach-bg)"/><rect x="170" y="148" width="44" height="8" rx="3" fill="var(--delegate-bg)"/>
+            <path class="flow" d="M66 92 C 80 60, 100 56, 116 64" fill="none" stroke="var(--accent-primary)" stroke-width="3" stroke-linecap="round"/>
+            <path class="flow back" d="M172 64 C 196 60, 210 80, 212 104" fill="none" stroke="var(--accent-primary)" stroke-width="3" stroke-linecap="round"/>
+          </svg></div>
+          <h2>Your phone and PC, in sync</h2>
+          <div class="rv-chips"><span class="badge pill-coach">Free</span><span class="badge pill-primary">Private to you</span><span class="badge pill-delegate">Works offline</span><span class="badge pill-do">Built-in coach</span></div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="reel-bottom">
+      <div id="reel-dots" class="reel-dots" role="tablist" aria-label="Choose a highlight"></div>
+      <p id="reel-offline" class="reel-offline hidden">You're offline. Connect to the internet to create your account.</p>
+      <button id="reel-google" type="button" class="google-btn hidden"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+      <button id="reel-signup" type="button" class="btn-primary reel-cta">Create your free account</button>
+      <button id="reel-signin" type="button" class="link-btn" style="align-self: center; min-height: 40px;">I already have an account</button>
+    </div>
+  </div>
+
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -4439,6 +4733,7 @@
           session = null;
           writeJSON(SESSION_KEY, null);
           renderAccount();
+          renderWelcome();
           showToast('Please sign in again to keep syncing');
           throw e;
         }
@@ -4635,7 +4930,99 @@
         label.textContent = { synced: 'Synced', syncing: 'Syncing', offline: 'Offline', paused: 'Paused', error: 'Sync issue' }[syncStatus] || 'Account';
       }
 
+
+      /* ---------- Highlights reel + sign-in gate ---------- */
+      let reelIndex = 0;
+      let reelTimer = null;
+      let reelPausedUntil = 0;
+      let reelBuilt = false;
+      const REEL_INTERVAL = 5200;
+
+      const gateActive = () => cloudReady() && !signedIn();
+
+      function buildReel() {
+        if (reelBuilt) return;
+        reelBuilt = true;
+        document.getElementById('rv-faces').innerHTML = ['Focused', 'Calm', 'Energised', 'Curious', 'Scattered', 'Flat']
+          .map((f) => `<span>${faceSvg(f, 58)}${f}</span>`).join('');
+        const slides = document.querySelectorAll('.reel-slide');
+        document.getElementById('reel-dots').innerHTML = [...slides]
+          .map((_, i) => `<button type="button" class="reel-dot" role="tab" aria-label="Highlight ${i + 1}" data-reel="${i}"></button>`).join('');
+
+        document.getElementById('reel-dots').addEventListener('click', (e) => {
+          const dot = e.target.closest('[data-reel]');
+          if (dot) { goReel(Number(dot.dataset.reel)); pauseReel(); }
+        });
+        // swipe
+        const vp = document.getElementById('reel-viewport');
+        let startX = null;
+        let startY = null;
+        vp.addEventListener('pointerdown', (e) => { startX = e.clientX; startY = e.clientY; });
+        vp.addEventListener('pointerup', (e) => {
+          if (startX === null) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          startX = null;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { goReel(reelIndex + (dx < 0 ? 1 : -1)); pauseReel(); }
+          else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { goReel(reelIndex + 1); pauseReel(); }
+        });
+        document.getElementById('reel-signup').addEventListener('click', () => openAccount('signup'));
+        document.getElementById('reel-signin').addEventListener('click', () => openAccount('signin'));
+        document.getElementById('reel-signin-top').addEventListener('click', () => openAccount('signin'));
+        document.getElementById('reel-google').addEventListener('click', startGoogleSignIn);
+        window.addEventListener('online', renderReelExtras);
+        window.addEventListener('offline', renderReelExtras);
+      }
+
+      function goReel(i) {
+        const slides = document.querySelectorAll('.reel-slide');
+        reelIndex = (i + slides.length) % slides.length;
+        document.getElementById('reel-track').style.transform = `translateX(-${reelIndex * 100}%)`;
+        slides.forEach((sl, n) => {
+          sl.classList.toggle('active', n === reelIndex);
+          sl.setAttribute('aria-hidden', String(n !== reelIndex));
+        });
+        document.querySelectorAll('.reel-dot').forEach((d, n) => {
+          d.classList.toggle('on', n === reelIndex);
+          d.setAttribute('aria-selected', String(n === reelIndex));
+        });
+      }
+
+      const pauseReel = () => { reelPausedUntil = Date.now() + 12000; };
+
+      function renderReelExtras() {
+        document.getElementById('reel-offline').classList.toggle('hidden', navigator.onLine);
+        document.getElementById('reel-google').classList.toggle('hidden', !providers.google);
+      }
+
+      function startReel() {
+        buildReel();
+        renderReelExtras();
+        goReel(reelIndex);
+        clearInterval(reelTimer);
+        if (reducedMotion()) return; // no auto-advance for reduced motion
+        reelTimer = setInterval(() => {
+          if (document.visibilityState !== 'visible') return;
+          if (!document.getElementById('account-modal').classList.contains('hidden')) return;
+          if (Date.now() < reelPausedUntil) return;
+          goReel(reelIndex + 1);
+        }, REEL_INTERVAL);
+      }
+
+      function renderGate() {
+        const gated = gateActive();
+        document.documentElement.classList.toggle('gated', gated);
+        document.getElementById('reel').classList.toggle('hidden', !gated);
+        if (gated) {
+          startReel();
+        } else {
+          clearInterval(reelTimer);
+          reelTimer = null;
+        }
+      }
+
       function renderWelcome() {
+        renderGate();
         const banner = document.getElementById('welcome-banner');
         if (!banner) return;
         const show = cloudReady() && !signedIn() && !readJSON(WELCOME_KEY, false);
@@ -4775,6 +5162,7 @@
       }
 
       async function signOut(clearDevice) {
+        reelIndex = 0;
         if (syncMeta.dirty && syncAllowed()) { try { await syncNow('signout'); } catch (e) {} }
         try { await cloudFetch('/auth/v1/logout', { method: 'POST', auth: true }); } catch (e) {}
         session = null;
@@ -4851,6 +5239,7 @@
           providers = { google: !!(st && st.external && st.external.google), checkedAt: Date.now() };
           writeJSON(PROVIDERS_KEY, providers);
           if (!document.getElementById('account-modal').classList.contains('hidden')) renderAccount();
+          if (reelBuilt) renderReelExtras();
         } catch (e) {}
       }
 
