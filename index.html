@@ -1157,6 +1157,36 @@
     .climb-scene, .rv-scene { border: 1px solid var(--border-subtle) !important; border-radius: 18px; }
     .rv-scene { width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; aspect-ratio: 300 / 210; display: block; margin: 0 auto; }
 
+    /* ======================= SLEEP ======================= */
+    .sl-score-in { display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .sl-step { width: 52px; height: 52px; border-radius: 16px; font-size: 1.6rem; font-weight: 600; background: var(--bg-card-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle); }
+    .sl-num { width: 118px !important; text-align: center; font-size: 2.4rem !important; font-weight: 700; min-height: 72px; border-radius: 18px !important; padding: 4px !important; }
+    .sl-num::placeholder { color: var(--text-muted); opacity: 0.5; font-weight: 500; }
+    .sl-hint { text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+    .sl-feel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sl-feel button { min-height: 50px; border-radius: 14px; font-weight: 600; font-size: 0.92rem; background: var(--bg-card-elevated); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+    .sl-feel button.on { background: var(--grad); color: var(--grad-text); border-color: transparent; }
+    .sl-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sl-today { display: flex; align-items: center; gap: 16px; }
+    .sl-big { width: 92px; height: 92px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--grad); color: var(--grad-text); flex-shrink: 0; }
+    .sl-big b { font-size: 2.1rem; line-height: 1; }
+    .sl-big small { font-size: 0.7rem; opacity: 0.85; margin-top: 2px; }
+    .sl-today-text { flex: 1; min-width: 0; }
+    .sl-today-text b { display: block; font-size: 1.05rem; }
+    .sl-today-text span { display: block; font-size: 0.86rem; color: var(--text-secondary); margin-top: 2px; }
+    .sl-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sl-stat { background: var(--bg-card-elevated); border-radius: 14px; padding: 10px; text-align: center; }
+    .sl-stat b { display: block; font-size: 1.3rem; }
+    .sl-stat small { font-size: 0.74rem; color: var(--text-muted); }
+    .sl-chart { width: 100%; height: auto; display: block; }
+    .sl-insight { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.45; color: var(--text-secondary); }
+    .sl-insight svg { flex-shrink: 0; color: var(--accent-primary); margin-top: 2px; }
+    .sl-hist { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--border-subtle); font-size: 0.9rem; }
+    .sl-hist:first-child { border-top: none; }
+    .sl-hist .sl-d { width: 88px; color: var(--text-muted); font-size: 0.82rem; flex-shrink: 0; }
+    .sl-hist .sl-s { font-weight: 700; width: 40px; }
+    .sl-hist .sl-m { flex: 1; min-width: 0; color: var(--text-secondary); }
+
     /* ======================= DIVERSE UNIVERSE PLUS ======================= */
     .plus-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; background: var(--grad); color: var(--grad-text); }
     .plus-hero { text-align: center; }
@@ -1971,8 +2001,8 @@
       max-width: 560px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      padding: 4px 6px;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 4px 4px;
     }
 
     .nav-btn {
@@ -2945,6 +2975,69 @@
         </div>
       </section>
 
+      <!-- SLEEP -->
+      <section id="tab-sleep" class="tab-panel" aria-labelledby="sleep-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="sleep-heading" class="section-title">Sleep</h2>
+            <p class="section-sub">Notice how rest shapes your focus.</p>
+          </div>
+        </div>
+
+        <div id="sl-done" class="card card-lg stack-md hidden" style="margin-bottom: 16px;">
+          <div class="sl-today">
+            <div class="sl-big"><b id="sl-done-score">–</b><small>last night</small></div>
+            <div class="sl-today-text"><b id="sl-done-title"></b><span id="sl-done-sub"></span></div>
+          </div>
+          <button id="sl-edit" type="button" class="btn-secondary" style="width: 100%;">Edit last night</button>
+        </div>
+
+        <form id="sl-form" class="card card-lg stack-md" style="margin-bottom: 16px;" autocomplete="off">
+          <div>
+            <p style="font-size: 0.95rem; font-weight: 700;">How did you sleep last night?</p>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Add your sleep score from your watch or health app, a quick feeling, or both.</p>
+          </div>
+          <div>
+            <span class="field-label">Sleep score</span>
+            <div class="sl-score-in">
+              <button type="button" class="sl-step" data-sl-step="-1" aria-label="Lower score">−</button>
+              <input id="sl-score" type="number" inputmode="numeric" min="0" max="100" class="input-field sl-num" placeholder="--" aria-label="Sleep score out of 100" />
+              <button type="button" class="sl-step" data-sl-step="1" aria-label="Higher score">+</button>
+            </div>
+            <p class="sl-hint">Out of 100. Leave blank if you don't track it.</p>
+          </div>
+          <div>
+            <span class="field-label">How do you feel?</span>
+            <div class="sl-feel" role="group" aria-label="How rested do you feel">
+              <button type="button" data-sl-feel="rough" aria-pressed="false">Rough</button>
+              <button type="button" data-sl-feel="okay" aria-pressed="false">Okay</button>
+              <button type="button" data-sl-feel="good" aria-pressed="false">Rested</button>
+            </div>
+          </div>
+          <div class="sl-row2">
+            <label><span class="field-label">Hours slept</span><input id="sl-hours" type="number" inputmode="decimal" min="0" max="16" step="0.25" class="input-field" placeholder="e.g. 7.5" /></label>
+            <label><span class="field-label">Note</span><input id="sl-note" type="text" maxlength="80" class="input-field" placeholder="Optional" /></label>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%;">Save last night</button>
+        </form>
+
+        <div id="sl-trend" class="card card-lg stack-md hidden" style="margin-bottom: 16px;">
+          <div class="row-between"><p style="font-size: 0.95rem; font-weight: 700;">Last 14 nights</p><span id="sl-trend-note" style="font-size: 0.78rem; color: var(--text-muted);"></span></div>
+          <div class="sl-stats">
+            <div class="sl-stat"><b id="sl-avg">–</b><small>7-night average</small></div>
+            <div class="sl-stat"><b id="sl-best">–</b><small>best this fortnight</small></div>
+            <div class="sl-stat"><b id="sl-hrs">–</b><small>avg hours</small></div>
+          </div>
+          <svg id="sl-chart" class="sl-chart" viewBox="0 0 340 130" role="img" aria-label="Sleep scores for the last 14 nights"></svg>
+          <div id="sl-insight" class="sl-insight"></div>
+        </div>
+
+        <div id="sl-list-card" class="card hidden">
+          <p style="font-size: 0.95rem; font-weight: 700; margin-bottom: 4px;">Recent nights</p>
+          <div id="sl-list"></div>
+        </div>
+      </section>
+
       <!-- TAB 5: PULSE & BACKUP -->
       <section id="tab-pulse" class="tab-panel" aria-labelledby="wins-heading">
         <div class="section-head">
@@ -3076,6 +3169,11 @@
       <button type="button" data-tab="feelings" class="nav-btn">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 14.5q3.5 3 7 0"></path><path d="M9 10h.01M15 10h.01" stroke-width="2.6"></path></svg>
         <span>Mood</span>
+      </button>
+
+      <button type="button" data-tab="sleep" class="nav-btn">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path><path d="M16 3.5h3l-3 3.5h3" stroke-width="1.6"></path></svg>
+        <span>Sleep</span>
       </button>
 
       <button type="button" data-tab="pulse" class="nav-btn">
@@ -4286,6 +4384,7 @@
         priorities: [],
         parkItems: [],
         feelingsLogs: [],
+        sleepLogs: [],
         pulseLogs: [],
         checkins: [],
         chatMessages: [],
@@ -5815,7 +5914,7 @@
         return copy;
       }
 
-      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections']
+      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'sleepLogs', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections']
         .some((k) => Array.isArray(st[k]) && st[k].length);
 
       const idTime = (id) => { const n = parseInt(String(id || '').split('_')[1], 10); return Number.isFinite(n) ? n : 0; };
@@ -5839,6 +5938,7 @@
           out[k] = unionBy(newer[k] || [], older[k] || [], byId);
         });
         out.checkins = unionBy(newer.checkins || [], older.checkins || [], (c) => `${c.date}|${c.time}|${c.result}`);
+        out.sleepLogs = unionBy(newer.sleepLogs || [], older.sleepLogs || [], (l) => l && l.date).sort((x, y) => (x.date < y.date ? 1 : -1));
         out.pulseLogs = unionBy(newer.pulseLogs || [], older.pulseLogs || [], (l) => l.date).sort((x, y) => (x.date < y.date ? 1 : -1));
         const oldHabits = new Map((older.habits || []).map((h) => [h.id, h]));
         out.habits = unionBy(newer.habits || [], older.habits || [], byId).map((h) => {
@@ -6567,7 +6667,8 @@
         return [
           `Today is ${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}.`,
           open.length ? `Already on today's list:\n${open.join('\n')}` : 'Nothing on the list yet.',
-          mood && mood.date === todayKey() ? `Latest check-in: ${mood.feelings.join(', ')}${mood.energy ? `, energy ${mood.energy}` : ''}.` : ''
+          mood && mood.date === todayKey() ? `Latest check-in: ${mood.feelings.join(', ')}${mood.energy ? `, energy ${mood.energy}` : ''}.` : '',
+          sleepContextLine()
         ].filter(Boolean).join('\n');
       }
 
@@ -7859,6 +7960,172 @@
         if (signedIn()) { await loadPlusStatus(); renderPlusSheet(); }
       }
       const closePlus = () => document.getElementById('plus-modal').classList.add('hidden');
+      /* ----------------------------------------------------------------------
+         SLEEP: last night's score / feeling / hours, trend, and link to focus
+         ---------------------------------------------------------------------- */
+      const SL_FEEL = { rough: 'Rough', okay: 'Okay', good: 'Rested' };
+      let slFeel = '';
+      let slEditing = false;
+      const slLogs = () => (Array.isArray(state.sleepLogs) ? state.sleepLogs : (state.sleepLogs = []));
+      const slFor = (d) => slLogs().find((l) => l.date === d) || null;
+      function slDayAgo(n) {
+        const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function sleepContextLine() {
+        const l = slFor(todayKey());
+        if (!l) return '';
+        return `Sleep last night: ${[l.score != null ? `score ${l.score}/100` : '', l.feel ? SL_FEEL[l.feel].toLowerCase() : '', l.hours ? `${l.hours} hours` : ''].filter(Boolean).join(', ')}.`;
+      }
+      const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+      function focusMinutesOn(d) {
+        return (state.wins || []).filter((w) => w && w.type === 'focus' && w.date === d).reduce((t, w) => t + (Number(w.minutes) || 0), 0);
+      }
+      function sleepInsight() {
+        // Compare focus on days after your better nights vs your harder nights (your own median, not a fixed bar)
+        const today = todayKey();
+        const past = slLogs().filter((l) => l.date < today || (l.date === today && new Date().getHours() >= 20));
+        const scored = past.filter((l) => l.score != null);
+        let better, harder, label;
+        if (scored.length >= 6) {
+          const sorted = scored.map((l) => l.score).sort((a, b) => a - b);
+          const mid = sorted[Math.floor(sorted.length / 2)];
+          better = scored.filter((l) => l.score >= mid);
+          harder = scored.filter((l) => l.score < mid);
+          label = `a score of ${mid}+`;
+        } else {
+          better = past.filter((l) => l.feel === 'good');
+          harder = past.filter((l) => l.feel === 'rough');
+          label = 'a rested night';
+        }
+        if (better.length < 3 || harder.length < 3) {
+          const need = Math.max(0, 6 - slLogs().length);
+          return need ? `Log ${need} more night${need === 1 ? '' : 's'} and I'll show how sleep links to your focus.` : 'Keep logging. Once there are a few good and rough nights, I’ll compare your focus.';
+        }
+        const fb = Math.round(avg(better.map((l) => focusMinutesOn(l.date))));
+        const fh = Math.round(avg(harder.map((l) => focusMinutesOn(l.date))));
+        if (fb === 0 && fh === 0) return 'Start a few focus blocks and I’ll show how your sleep links to your focus.';
+        if (fb > fh) return `After ${label} you focus about ${fb} minutes a day, compared with ${fh} after harder nights. Sleep is part of the work.`;
+        if (fh > fb) return `You still focus about ${fh} minutes after harder nights (${fb} after ${label}). Nice resilience. Be gentle on those days anyway.`;
+        return `Your focus is steady at about ${fb} minutes a day, whatever the night was like.`;
+      }
+      function renderSleepChart() {
+        const svg = document.getElementById('sl-chart');
+        const W = 340, H = 130, top = 10, base = 104, n = 14, gap = 4, L = 18;
+        const bw = (W - L - gap * (n - 1)) / n;
+        const css = getComputedStyle(document.documentElement);
+        const acc = css.getPropertyValue('--accent-primary').trim() || '#1F5662';
+        const muted = css.getPropertyValue('--text-muted').trim() || '#888';
+        const line = css.getPropertyValue('--border-subtle').trim() || '#ddd';
+        const feelH = { rough: 40, okay: 65, good: 85 };
+        let out = `<line x1="${L}" y1="${base}" x2="${W}" y2="${base}" stroke="${line}" stroke-width="1"/>`;
+        out += `<line x1="${L}" y1="${base - (base - top) * 0.8}" x2="${W}" y2="${base - (base - top) * 0.8}" stroke="${line}" stroke-width="1" stroke-dasharray="3 4"/><text x="0" y="${base - (base - top) * 0.8 + 3}" font-size="8.5" fill="${muted}">80</text>`;
+        for (let i = 0; i < n; i++) {
+          const d = slDayAgo(n - 1 - i);
+          const l = slFor(d);
+          const x = L + i * (bw + gap);
+          const dow = new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'narrow' });
+          out += `<text x="${x + bw / 2}" y="${H - 12}" text-anchor="middle" font-size="9" fill="${muted}">${dow}</text>`;
+          if (!l) { out += `<circle cx="${x + bw / 2}" cy="${base - 3}" r="1.6" fill="${muted}" opacity="0.5"/>`; continue; }
+          const v = l.score != null ? l.score : feelH[l.feel] || 0;
+          const h = Math.max(3, (base - top) * (v / 100));
+          const est = l.score == null;
+          out += `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="4" fill="${acc}" opacity="${est ? 0.35 : (d === todayKey() ? 1 : 0.75)}"><title>${escapeHtml(d)}: ${l.score != null ? l.score : SL_FEEL[l.feel]}</title></rect>`;
+          if (l.score != null) out += `<text x="${x + bw / 2}" y="${base - h - 3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${muted}">${l.score}</text>`;
+        }
+        svg.innerHTML = out;
+      }
+      function renderSleepForm(l) {
+        document.getElementById('sl-score').value = l && l.score != null ? l.score : '';
+        document.getElementById('sl-hours').value = l && l.hours ? l.hours : '';
+        document.getElementById('sl-note').value = l && l.note ? l.note : '';
+        slFeel = l && l.feel ? l.feel : '';
+        document.querySelectorAll('[data-sl-feel]').forEach((b) => { b.classList.toggle('on', b.dataset.slFeel === slFeel); b.setAttribute('aria-pressed', String(b.dataset.slFeel === slFeel)); });
+      }
+      function renderSleep() {
+        const t = slFor(todayKey());
+        const showForm = !t || slEditing;
+        document.getElementById('sl-form').classList.toggle('hidden', !showForm);
+        document.getElementById('sl-done').classList.toggle('hidden', showForm);
+        if (t && !slEditing) {
+          document.getElementById('sl-done-score').textContent = t.score != null ? t.score : (t.feel === 'good' ? '☾' : t.feel === 'rough' ? '~' : '·');
+          const last7 = slLogs().filter((l) => l.score != null && l.date !== todayKey() && l.date >= slDayAgo(7)).map((l) => l.score);
+          const a7 = avg(last7);
+          document.getElementById('sl-done-title').textContent = t.feel ? `${SL_FEEL[t.feel]}${t.hours ? ` · ${t.hours} hours` : ''}` : (t.hours ? `${t.hours} hours` : 'Logged');
+          let sub = 'Saved. Plan today around how you slept.';
+          if (t.score != null && a7 != null) {
+            const diff = Math.round(t.score - a7);
+            sub = diff > 2 ? `${diff} above your usual. Good day for the harder thing.` : diff < -2 ? `${-diff} below your usual. Go gently: shorter blocks, one thing.` : 'About your usual.';
+          } else if (t.feel === 'rough') sub = 'Rough night. Try 25-minute blocks and one thing today.';
+          document.getElementById('sl-done-sub').textContent = sub;
+        } else if (showForm) {
+          renderSleepForm(t);
+        }
+        const logs = slLogs();
+        const recent = logs.filter((l) => l.date >= slDayAgo(13));
+        document.getElementById('sl-trend').classList.toggle('hidden', !recent.length);
+        if (recent.length) {
+          const sc7 = logs.filter((l) => l.score != null && l.date >= slDayAgo(6)).map((l) => l.score);
+          const sc14 = recent.filter((l) => l.score != null).map((l) => l.score);
+          const hrs = recent.filter((l) => l.hours).map((l) => Number(l.hours));
+          document.getElementById('sl-avg').textContent = sc7.length ? Math.round(avg(sc7)) : '–';
+          document.getElementById('sl-best').textContent = sc14.length ? Math.max(...sc14) : '–';
+          document.getElementById('sl-hrs').textContent = hrs.length ? (Math.round(avg(hrs) * 10) / 10) : '–';
+          document.getElementById('sl-trend-note').textContent = `${recent.length} logged`;
+          renderSleepChart();
+          document.getElementById('sl-insight').innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg><span>${escapeHtml(sleepInsight())}</span>`;
+        }
+        const list = logs.slice(0, 14);
+        document.getElementById('sl-list-card').classList.toggle('hidden', !list.length);
+        document.getElementById('sl-list').innerHTML = list.map((l) => `
+          <div class="sl-hist">
+            <span class="sl-d">${escapeHtml(new Date(l.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}</span>
+            <span class="sl-s">${l.score != null ? l.score : '–'}</span>
+            <span class="sl-m">${escapeHtml([l.feel ? SL_FEEL[l.feel] : '', l.hours ? `${l.hours}h` : '', l.note || ''].filter(Boolean).join(' · '))}</span>
+            <button type="button" class="icon-sm-btn" data-sl-del="${escapeHtml(l.date)}" aria-label="Delete this night"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+          </div>`).join('');
+      }
+      function saveSleep(e) {
+        e.preventDefault();
+        const raw = document.getElementById('sl-score').value.trim();
+        const score = raw === '' ? null : Math.max(0, Math.min(100, Math.round(Number(raw))));
+        const hrsRaw = document.getElementById('sl-hours').value.trim();
+        const hours = hrsRaw === '' ? null : Math.max(0, Math.min(16, Math.round(Number(hrsRaw) * 4) / 4));
+        const note = document.getElementById('sl-note').value.trim().slice(0, 80);
+        if (score == null && !slFeel && !hours) { showToast('Add a score, a feeling or hours first'); return; }
+        if (raw !== '' && Number.isNaN(score)) { showToast('Sleep score is a number from 0 to 100'); return; }
+        const d = todayKey();
+        state.sleepLogs = slLogs().filter((l) => l.date !== d);
+        state.sleepLogs.unshift({ id: 's_' + Date.now(), date: d, score, feel: slFeel || '', hours: hours || null, note });
+        state.sleepLogs.sort((x, y) => (x.date < y.date ? 1 : -1));
+        saveState();
+        slEditing = false;
+        sfx('task');
+        renderSleep();
+        showToast('Sleep saved');
+      }
+      function bindSleep() {
+        document.getElementById('sl-form').addEventListener('submit', saveSleep);
+        document.querySelectorAll('[data-sl-step]').forEach((b) => b.addEventListener('click', () => {
+          const inp = document.getElementById('sl-score');
+          const cur = inp.value === '' ? 75 : Number(inp.value);
+          inp.value = Math.max(0, Math.min(100, cur + Number(b.dataset.slStep)));
+        }));
+        document.querySelectorAll('[data-sl-feel]').forEach((b) => b.addEventListener('click', () => {
+          slFeel = slFeel === b.dataset.slFeel ? '' : b.dataset.slFeel;
+          document.querySelectorAll('[data-sl-feel]').forEach((x) => { x.classList.toggle('on', x.dataset.slFeel === slFeel); x.setAttribute('aria-pressed', String(x.dataset.slFeel === slFeel)); });
+        }));
+        document.getElementById('sl-edit').addEventListener('click', () => { slEditing = true; renderSleep(); });
+        document.getElementById('sl-list').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-sl-del]');
+          if (!b) return;
+          state.sleepLogs = slLogs().filter((l) => l.date !== b.dataset.slDel);
+          saveState();
+          renderSleep();
+          showToast('Night removed');
+        });
+      }
+
       function bindPlus() {
         document.getElementById('set-plus').addEventListener('click', openPlus);
         document.getElementById('plus-close').addEventListener('click', closePlus);
@@ -8237,6 +8504,7 @@
         }
         if (tabName === 'pulse' || tabName === 'priorities' || tabName === 'timer') renderWins();
         if (tabName === 'goals') renderGoals();
+        if (tabName === 'sleep') renderSleep();
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (tabName === 'timer') {
           // Bring the FOCUS-O-MATIC fully into view above the bottom bar
@@ -10226,6 +10494,7 @@ Reply with JSON only, no other text:
         renderParkList();
         renderFeelingsControls();
         renderFeelingsList();
+        if (typeof renderSleep === 'function') renderSleep();
         renderPulseButtons();
         renderPulseHistory();
         renderWins();
@@ -10255,6 +10524,7 @@ Reply with JSON only, no other text:
         bindSetup();
         bindPaper();
         bindPlus();
+        bindSleep();
         renderGreeting();
         renderNowCard();
         renderTodayStats();
@@ -10269,7 +10539,7 @@ Reply with JSON only, no other text:
         // App shortcuts from the installed icon (long-press / right-click)
         const params = new URLSearchParams(window.location.search);
         const startTab = params.get('tab');
-        if (['priorities', 'timer', 'goals', 'park', 'feelings', 'pulse'].includes(startTab)) switchTab(startTab);
+        if (['priorities', 'timer', 'goals', 'park', 'feelings', 'sleep', 'pulse'].includes(startTab)) switchTab(startTab);
         if (params.get('coach') === '1') openCoachOverlay();
         if (location.hash === '#mood') { history.replaceState(null, '', location.pathname + location.search); setTimeout(goToMoodCheckin, 300); }
 
