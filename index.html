@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="twilight" data-text-size="normal">
+<html lang="en" data-theme="paper" data-text-size="normal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Diverse Universe</title>
 
   <!-- Standalone App / PWA Metadata (iOS, Android, Windows & Mac) -->
-  <meta name="theme-color" content="#131722" id="meta-theme-color" />
+  <meta name="theme-color" content="#F6F1E7" id="meta-theme-color" />
   <meta name="application-name" content="Diverse Universe" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -262,6 +262,263 @@
       --modal-backdrop: rgba(16, 20, 28, 0.80);
       --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.26);
     }
+
+    /* ---------- Cartoon plunger focus button (FOCUS-O-MATIC) ---------- */
+    .detonator-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      padding-top: 4px;
+    }
+    .detonator {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 210px;
+      background: none;
+      touch-action: manipulation;
+    }
+    .det-handle {
+      position: relative;
+      z-index: 1;
+      height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.22s cubic-bezier(0.3, 1.7, 0.5, 1);
+    }
+    .det-bar {
+      width: 126px;
+      height: 20px;
+      border-radius: 10px;
+      background: #D9443B;
+      border: 3px solid #2B2118;
+      box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2), inset 0 4px 0 rgba(255, 255, 255, 0.35);
+    }
+    .det-rod {
+      width: 16px;
+      flex: 1;
+      margin-top: -2px;
+      background: linear-gradient(90deg, #8E949B, #ECEEF0 45%, #8E949B);
+      border-left: 3px solid #2B2118;
+      border-right: 3px solid #2B2118;
+    }
+    .det-box {
+      position: relative;
+      z-index: 2;
+      width: 196px;
+      padding: 12px 10px 10px;
+      border: 3px solid #2B2118;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(180deg, transparent 0 25px, rgba(43, 33, 24, 0.35) 25px 27px),
+        linear-gradient(180deg, #E7AE62, #D0913F);
+      box-shadow: 0 7px 0 #2B2118;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .det-box::before, .det-box::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      margin-top: -4px;
+      border-radius: 50%;
+      background: #2B2118;
+      box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .det-box::before { left: 9px; }
+    .det-box::after { right: 9px; }
+    .det-label {
+      font-family: 'Arial Black', 'Impact', 'Trebuchet MS', sans-serif;
+      font-weight: 900;
+      font-size: 1.7rem;
+      line-height: 1;
+      letter-spacing: 0.05em;
+      word-spacing: 0;
+      color: #FFF6E3;
+      -webkit-text-stroke: 2px #2B2118;
+      paint-order: stroke fill;
+      text-shadow: 3px 3px 0 #2B2118;
+    }
+    .det-sub {
+      font-family: 'Arial Black', 'Impact', 'Trebuchet MS', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      color: #2B2118;
+      background: #FFF6E3;
+      padding: 2px 9px;
+      border-radius: 5px;
+      border: 2px solid #2B2118;
+    }
+    .detonator:active .det-box,
+    .detonator[data-state="running"] .det-box {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #2B2118;
+    }
+    .detonator[data-state="running"] .det-handle { transform: translateY(36px); }
+    .detonator[data-state="running"] .det-bar { background: #F2C94C; }
+    .detonator:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 6px; border-radius: 14px; }
+
+    .det-burst {
+      position: absolute;
+      top: -6px;
+      right: max(0px, calc(50% - 168px));
+      z-index: 5;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Arial Black', 'Impact', 'Trebuchet MS', sans-serif;
+      font-weight: 900;
+      font-size: 1.02rem;
+      letter-spacing: 0.02em;
+      word-spacing: 0;
+      color: #2B2118;
+      background: #FFD84A;
+      clip-path: polygon(50.0% 0.0%, 59.6% 14.3%, 75.0% 6.7%, 76.2% 23.8%, 93.3% 25.0%, 85.7% 40.4%, 100.0% 50.0%, 85.7% 59.6%, 93.3% 75.0%, 76.2% 76.2%, 75.0% 93.3%, 59.6% 85.7%, 50.0% 100.0%, 40.4% 85.7%, 25.0% 93.3%, 23.8% 76.2%, 6.7% 75.0%, 14.3% 59.6%, 0.0% 50.0%, 14.3% 40.4%, 6.7% 25.0%, 23.8% 23.8%, 25.0% 6.7%, 40.4% 14.3%);
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0);
+    }
+    .det-burst.pop { animation: burstPop 1s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
+    .det-burst.pop-left { right: auto; left: max(0px, calc(50% - 168px)); }
+    @keyframes burstPop {
+      0% { opacity: 1; transform: scale(0) rotate(-25deg); }
+      25% { opacity: 1; transform: scale(1.18) rotate(-8deg); }
+      70% { opacity: 1; transform: scale(1) rotate(-11deg); }
+      100% { opacity: 0; transform: scale(0.85) rotate(-11deg); }
+    }
+    .cartoon-shake { animation: cartoonShake 0.4s ease; }
+    @keyframes cartoonShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 2px) rotate(-0.6deg); }
+      40% { transform: translate(4px, -2px) rotate(0.6deg); }
+      60% { transform: translate(-3px, 1px); }
+      80% { transform: translate(2px, -1px); }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    /* ---------- Wins tracker ---------- */
+    .wins-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      text-align: left;
+      background-color: var(--delegate-bg);
+      border: 1px solid var(--delegate-border);
+      border-radius: var(--radius-lg);
+      color: var(--text-primary);
+    }
+    .wins-strip-items {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .wins-strip-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .wins-strip-item svg { color: var(--delegate-text); flex-shrink: 0; }
+
+    .stat-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 12px 6px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-card-elevated);
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+    .stat-label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+    .stat-bump { animation: statBump 0.5s cubic-bezier(0.3, 1.8, 0.5, 1); }
+    @keyframes statBump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+    .week-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+    }
+    .week-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .week-bar-track {
+      width: 100%;
+      max-width: 30px;
+      height: 84px;
+      display: flex;
+      align-items: flex-end;
+      border-radius: 8px;
+      background-color: var(--bg-card-elevated);
+      overflow: hidden;
+    }
+    .week-bar { width: 100%; border-radius: 8px 8px 0 0; background-color: var(--accent-primary); min-height: 0; }
+    .week-col.today .week-bar { background-color: var(--delegate-text); }
+    .week-day { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
+    .week-col.today .week-day { color: var(--text-primary); }
+    .week-tasks { font-size: 0.66rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+    .badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .win-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .win-badge.earned {
+      border-style: solid;
+      border-color: var(--delegate-border);
+      background-color: var(--delegate-bg);
+      color: var(--delegate-text);
+    }
+    .win-badge svg { opacity: 0.55; }
+    .win-badge.earned svg { opacity: 1; }
+
+    .win-log-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.86rem;
+      padding: 8px 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .win-log-row:first-child { border-top: none; }
+    .win-log-time { font-size: 0.74rem; color: var(--text-muted); min-width: 44px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+    .win-log-icon { color: var(--coach-text); flex-shrink: 0; padding-top: 2px; }
 
     /* Theme picker */
     .theme-grid {
@@ -871,9 +1128,9 @@
     /* Timer Ring */
     .timer-ring-wrap {
       position: relative;
-      width: 220px;
-      height: 220px;
-      margin: 4px auto 20px;
+      width: 196px;
+      height: 196px;
+      margin: 0 auto 14px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1108,6 +1365,10 @@
     }
 
     #coach-title, #coach-mode-sub { white-space: nowrap; }
+    @media (max-height: 820px) {
+      .timer-ring-wrap { width: 172px; height: 172px; margin-bottom: 10px; }
+      .timer-digits { font-size: 2.3rem; }
+    }
     @media (max-width: 420px) {
       .coach-header .emblem-box { display: none; }
       .coach-header { padding-left: 10px; padding-right: 10px; }
@@ -1221,6 +1482,12 @@
           </div>
         </div>
 
+        <!-- Today's Wins strip (tap for the full tracker) -->
+        <button id="wins-strip" type="button" class="wins-strip" aria-label="Open today's wins">
+          <span id="wins-strip-items" class="wins-strip-items"></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-muted); flex-shrink: 0;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+
         <!-- Gentle Lantern Nudge if 3+ Top Priorities are all set to Do -->
         <div id="all-do-nudge" class="banner pill-delegate hidden" role="status">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;" aria-hidden="true">
@@ -1297,23 +1564,25 @@
           </div>
           <button id="sound-toggle" type="button" class="icon-btn" aria-pressed="true">
             <span id="sound-icon" aria-hidden="true"></span>
-            <span id="sound-label">Chime On</span>
+            <span id="sound-label">Sounds On</span>
           </button>
         </div>
 
         <!-- Anchored Priority Selector -->
         <div class="card" style="margin-bottom: 16px;">
-          <label for="timer-anchor-select" style="display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">
-            Current Anchor
-          </label>
+          <div class="row-between" style="margin-bottom: 8px; min-height: 28px;">
+            <label for="timer-anchor-select" style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">
+              Current Anchor
+            </label>
+            <div id="timer-anchor-badge" class="hidden"></div>
+          </div>
           <select id="timer-anchor-select" class="input-field" style="cursor: pointer;">
             <option value="">No priority locked yet</option>
           </select>
-          <div id="timer-anchor-badge" class="hidden" style="margin-top: 10px;"></div>
         </div>
 
         <!-- Circular Progress Ring with Orbiting Planet Dot -->
-        <div class="card card-lg" style="margin-bottom: 16px;">
+        <div id="timer-card" class="card card-lg" style="margin-bottom: 16px;">
           <div class="timer-ring-wrap">
             <svg class="timer-svg" viewBox="0 0 220 220" aria-hidden="true">
               <circle class="timer-ring-track" cx="110" cy="110" r="96" fill="none" stroke-width="10"></circle>
@@ -1328,17 +1597,23 @@
           </div>
 
           <!-- Presets -->
-          <div class="row-wrap" style="justify-content: center; margin-bottom: 16px;">
+          <div class="row-wrap" style="justify-content: center; margin-bottom: 10px;">
             <button type="button" data-minutes="25" class="preset-btn chip-btn pill-neutral">25m</button>
             <button type="button" data-minutes="45" class="preset-btn chip-btn pill-primary">45m</button>
             <button type="button" data-minutes="60" class="preset-btn chip-btn pill-neutral">60m</button>
             <button type="button" data-minutes="90" class="preset-btn chip-btn pill-neutral">90m</button>
           </div>
 
-          <!-- Start/Pause + Reset -->
-          <div style="display: flex; gap: 10px;">
-            <button id="timer-start-pause" type="button" class="btn-primary" style="flex: 1;">Start Focus</button>
-            <button id="timer-reset" type="button" class="btn-secondary" style="padding: 0 20px;">Reset</button>
+          <!-- FOCUS-O-MATIC plunger (Start / Pause) + Reset -->
+          <div class="detonator-wrap">
+            <button id="timer-start-pause" type="button" class="detonator" data-state="ready" aria-label="Start focus block">
+              <span class="det-handle" aria-hidden="true"><span class="det-bar"></span><span class="det-rod"></span></span>
+              <span class="det-box"><span id="timer-start-label" class="det-label">START!</span><span class="det-sub">FOCUS-O-MATIC</span></span>
+            </button>
+            <span id="det-burst" class="det-burst" aria-hidden="true"></span>
+          </div>
+          <div style="display: flex; justify-content: center; margin-top: 18px;">
+            <button id="timer-reset" type="button" class="btn-secondary" style="padding: 0 22px;">Reset</button>
           </div>
 
           <!-- Check-In Now + 10s Demo -->
@@ -1348,9 +1623,15 @@
           </div>
         </div>
 
-        <div class="card row-between" style="font-size: 0.88rem;">
-          <span style="color: var(--text-secondary);">Today's drift check-ins</span>
-          <span id="checkin-count-badge" class="badge" style="background-color: var(--bg-card-elevated);">0</span>
+        <div class="card stack-sm" style="font-size: 0.88rem;">
+          <div class="row-between">
+            <span style="color: var(--text-secondary);">Focus time banked today</span>
+            <span id="timer-today-focus" class="badge pill-delegate">0m</span>
+          </div>
+          <div class="row-between">
+            <span style="color: var(--text-secondary);">Today's drift check-ins</span>
+            <span id="checkin-count-badge" class="badge" style="background-color: var(--bg-card-elevated);">0</span>
+          </div>
         </div>
       </section>
 
@@ -1542,7 +1823,44 @@
       </section>
 
       <!-- TAB 5: PULSE & BACKUP -->
-      <section id="tab-pulse" class="tab-panel" aria-labelledby="pulse-heading">
+      <section id="tab-pulse" class="tab-panel" aria-labelledby="wins-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="wins-heading" class="section-title">Today's Wins</h2>
+            <p class="section-sub">Every tick and every focus block counts.</p>
+          </div>
+          <div class="emblem-box" style="color: var(--delegate-text);" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M17 6h2a2 2 0 0 1 0 4h-2"></path><path d="M7 6H5a2 2 0 0 0 0 4h2"></path></svg>
+          </div>
+        </div>
+
+        <div class="card card-lg stack-md" style="margin-bottom: 14px;">
+          <div class="grid-3">
+            <div class="stat-tile"><span id="stat-tasks" class="stat-value">0</span><span class="stat-label">Tasks done</span></div>
+            <div class="stat-tile"><span id="stat-focus" class="stat-value">0m</span><span class="stat-label">Focus time</span></div>
+            <div class="stat-tile"><span id="stat-blocks" class="stat-value">0</span><span class="stat-label">Blocks</span></div>
+          </div>
+          <p id="wins-streak" style="font-size: 0.88rem; font-weight: 600; text-align: center; color: var(--delegate-text);"></p>
+        </div>
+
+        <div class="card stack-sm" style="margin-bottom: 14px;">
+          <div class="row-between">
+            <p style="font-size: 0.9rem; font-weight: 600;">This week</p>
+            <span id="week-total" style="font-size: 0.78rem; color: var(--text-muted);"></span>
+          </div>
+          <div id="week-chart" class="week-chart" role="img" aria-label="Focus minutes for the last 7 days"></div>
+        </div>
+
+        <div class="card stack-sm" style="margin-bottom: 14px;">
+          <p style="font-size: 0.9rem; font-weight: 600;">Today's badges</p>
+          <div id="badge-grid" class="badge-grid"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 28px;">
+          <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: 4px;">Wins log</p>
+          <div id="wins-log"></div>
+        </div>
+
         <div class="section-head">
           <div>
             <h2 id="pulse-heading" class="section-title">End-of-Day Pulse</h2>
@@ -1640,14 +1958,8 @@
       </button>
 
       <button type="button" data-tab="pulse" class="nav-btn">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 17h18"></path>
-          <path d="M7 17a5 5 0 0 1 10 0"></path>
-          <circle cx="6" cy="9" r="1" fill="currentColor" stroke="none"></circle>
-          <circle cx="12" cy="6" r="1.2" fill="currentColor" stroke="none"></circle>
-          <circle cx="18" cy="9" r="1" fill="currentColor" stroke="none"></circle>
-        </svg>
-        <span>Pulse</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M17 6h2a2 2 0 0 1 0 4h-2"></path><path d="M7 6H5a2 2 0 0 0 0 4h2"></path></svg>
+        <span>Wins</span>
       </button>
     </div>
   </nav>
@@ -1886,6 +2198,7 @@
   <!-- ========================================================================
        CALM TOAST NOTIFICATION (Replaces alert())
        ======================================================================== -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- ========================================================================
@@ -1954,7 +2267,7 @@
                       "text": "#25212D"
               }
       };
-      const validTheme = (t) => (Object.prototype.hasOwnProperty.call(THEMES, t) ? t : 'twilight');
+      const validTheme = (t) => (Object.prototype.hasOwnProperty.call(THEMES, t) ? t : 'paper');
       const prefersDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
       const resolveTheme = (t) => (t === 'auto' ? (prefersDark && prefersDark.matches ? 'twilight' : 'paper') : t);
       const RING_CIRCUMFERENCE = 2 * Math.PI * 96; // 603.19
@@ -1986,7 +2299,7 @@
       };
 
       const defaultState = {
-        theme: 'twilight',
+        theme: 'paper',
         textSize: 'normal',
         workSafeMode: defaultWorkSafe,
         soundEnabled: true,
@@ -1998,7 +2311,9 @@
         checkins: [],
         chatMessages: [],
         aiProvider: 'claude',
-        aiModels: {}
+        aiModels: {},
+        wins: [],
+        milestones: {}
       };
 
       let storageAvailable = true;
@@ -2058,7 +2373,9 @@
             feelingsLogs: Array.isArray(parsed.feelingsLogs) ? parsed.feelingsLogs : [],
             pulseLogs: Array.isArray(parsed.pulseLogs) ? parsed.pulseLogs : [],
             checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
-            chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : []
+            chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],
+            wins: Array.isArray(parsed.wins) ? parsed.wins : [],
+            milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {}
           };
         } catch (err) {
           storageAvailable = false;
@@ -2130,6 +2447,393 @@
             osc.stop(now + idx * 0.14 + 1.9);
           });
         } catch (err) {}
+      }
+
+
+      /* ----------------------------------------------------------------------
+         CARTOON SOUND EFFECTS (Web Audio, synthesised — no sound files)
+         ---------------------------------------------------------------------- */
+      let audioCtx = null;
+      function getAudio() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function tone(ctx, { type = 'sine', from, to, start = 0, dur = 0.2, vol = 0.12, vibrato = 0, vibratoDepth = 0, curve = 'exp' }) {
+        const t0 = ctx.currentTime + start;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(from, t0);
+        if (to && to !== from) {
+          if (curve === 'exp') osc.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+          else osc.frequency.linearRampToValueAtTime(to, t0 + dur);
+        }
+        if (vibrato) {
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.value = vibrato;
+          lfoGain.gain.setValueAtTime(vibratoDepth, t0);
+          lfoGain.gain.exponentialRampToValueAtTime(0.01, t0 + dur);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          lfo.start(t0);
+          lfo.stop(t0 + dur + 0.05);
+        }
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(vol, t0 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.05);
+      }
+
+      function whoosh(ctx, { start = 0, dur = 0.35, vol = 0.12, from = 300, to = 2400 }) {
+        const t0 = ctx.currentTime + start;
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 1.4;
+        filter.frequency.setValueAtTime(from, t0);
+        filter.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(vol, t0 + dur * 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(t0);
+        src.stop(t0 + dur + 0.05);
+      }
+
+      function sfx(name) {
+        if (!state.soundEnabled) return;
+        const ctx = getAudio();
+        if (!ctx) return;
+        try {
+          if (name === 'start') {
+            // Slide whistle up + whoosh + boing
+            tone(ctx, { type: 'sine', from: 320, to: 1500, dur: 0.42, vol: 0.11, vibrato: 9, vibratoDepth: 30 });
+            whoosh(ctx, { start: 0.05, dur: 0.4, vol: 0.09 });
+            tone(ctx, { type: 'triangle', from: 210, to: 160, start: 0.42, dur: 0.55, vol: 0.16, vibrato: 16, vibratoDepth: 70 });
+          } else if (name === 'resume') {
+            tone(ctx, { type: 'sine', from: 500, to: 1300, dur: 0.25, vol: 0.1, vibrato: 10, vibratoDepth: 20 });
+            tone(ctx, { type: 'triangle', from: 260, to: 200, start: 0.24, dur: 0.4, vol: 0.13, vibrato: 18, vibratoDepth: 50 });
+          } else if (name === 'pause') {
+            // Cartoon "bonk" + slide down
+            tone(ctx, { type: 'square', from: 560, to: 170, dur: 0.16, vol: 0.06 });
+            tone(ctx, { type: 'sine', from: 900, to: 300, start: 0.12, dur: 0.35, vol: 0.08, vibrato: 7, vibratoDepth: 25 });
+          } else if (name === 'reset') {
+            tone(ctx, { type: 'triangle', from: 700, to: 350, dur: 0.12, vol: 0.08 });
+          } else if (name === 'task') {
+            // Pop + sparkle
+            tone(ctx, { type: 'sine', from: 520, to: 1250, dur: 0.09, vol: 0.13 });
+            tone(ctx, { type: 'sine', from: 1568, start: 0.09, dur: 0.22, vol: 0.07 });
+            tone(ctx, { type: 'sine', from: 2093, start: 0.16, dur: 0.3, vol: 0.06 });
+          } else if (name === 'fanfare') {
+            // Ta-da!
+            [[523.25, 0], [659.25, 0.11], [783.99, 0.22]].forEach(([f, t]) =>
+              tone(ctx, { type: 'triangle', from: f, start: t, dur: 0.16, vol: 0.12 }));
+            tone(ctx, { type: 'triangle', from: 1046.5, start: 0.34, dur: 0.75, vol: 0.13, vibrato: 6, vibratoDepth: 8 });
+            tone(ctx, { type: 'sine', from: 1318.5, start: 0.34, dur: 0.75, vol: 0.06 });
+            whoosh(ctx, { start: 0.3, dur: 0.5, vol: 0.05, from: 2000, to: 6000 });
+          } else if (name === 'badge') {
+            [[783.99, 0], [987.77, 0.09], [1174.66, 0.18], [1567.98, 0.27]].forEach(([f, t]) =>
+              tone(ctx, { type: 'sine', from: f, start: t, dur: 0.35, vol: 0.08 }));
+          }
+        } catch (err) {}
+      }
+
+      /* ----------------------------------------------------------------------
+         CONFETTI, WORD BURSTS & SHAKE
+         ---------------------------------------------------------------------- */
+      const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let confettiPieces = [];
+      let confettiRunning = false;
+
+      function confetti({ x = window.innerWidth / 2, y = window.innerHeight / 3, count = 90, power = 1 } = {}) {
+        if (reducedMotion()) return;
+        const canvas = document.getElementById('confetti-canvas');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        const colours = ['#D9443B', '#E7AE62', '#F2C94C', '#3F62C8', '#2A7D66', '#7456A0'];
+        for (let i = 0; i < count; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.9;
+          const speed = (6 + Math.random() * 8) * power;
+          confettiPieces.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            w: 6 + Math.random() * 5,
+            h: 9 + Math.random() * 6,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.3,
+            colour: colours[i % colours.length],
+            life: 0
+          });
+        }
+        if (confettiRunning) return;
+        confettiRunning = true;
+        const ctx = canvas.getContext('2d');
+        const step = () => {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiPieces = confettiPieces.filter((p) => p.y < window.innerHeight + 30 && p.life < 220);
+          confettiPieces.forEach((p) => {
+            p.life += 1;
+            p.vy += 0.32;
+            p.vx *= 0.985;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.colour;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.life / 6)));
+            ctx.restore();
+          });
+          if (confettiPieces.length) requestAnimationFrame(step);
+          else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiRunning = false;
+          }
+        };
+        requestAnimationFrame(step);
+      }
+
+      function confettiFrom(el, opts = {}) {
+        if (!el) return confetti(opts);
+        const r = el.getBoundingClientRect();
+        confetti({ x: r.left + r.width / 2, y: r.top + r.height / 2, ...opts });
+      }
+
+      function wordBurst(text, side = 'right') {
+        const el = document.getElementById('det-burst');
+        if (!el) return;
+        el.textContent = text;
+        el.classList.remove('pop', 'pop-left');
+        void el.offsetWidth;
+        el.classList.add('pop');
+        if (side === 'left') el.classList.add('pop-left');
+      }
+
+      function shake(el) {
+        if (!el || reducedMotion()) return;
+        el.classList.remove('cartoon-shake');
+        void el.offsetWidth;
+        el.classList.add('cartoon-shake');
+      }
+
+      const pick = (list) => list[Math.floor(Math.random() * list.length)];
+      const START_WORDS = ['ZOOM!', 'KA-POW!', 'WHOOSH!', "LET'S GO!", 'BLAST OFF!'];
+      const TASK_CHEERS = ['Nailed it!', 'Done and dusted!', 'Boom — ticked off!', 'Look at you go!', 'One less thing!', 'Crushed it!'];
+
+      /* ----------------------------------------------------------------------
+         WINS TRACKER (tasks done + focus time, streaks, badges)
+         ---------------------------------------------------------------------- */
+      const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const dayKeyOffset = (offset) => {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+
+      function statsFor(date) {
+        const list = state.wins.filter((w) => w.date === date);
+        const focus = list.filter((w) => w.type === 'focus');
+        return {
+          tasks: list.filter((w) => w.type === 'task').length,
+          focusMin: focus.reduce((sum, w) => sum + (Number(w.minutes) || 0), 0),
+          blocks: focus.filter((w) => !w.partial).length
+        };
+      }
+
+      function getStreak() {
+        const hasWin = (date) => state.wins.some((w) => w.date === date);
+        let offset = hasWin(todayKey()) ? 0 : -1;
+        let streak = 0;
+        while (hasWin(dayKeyOffset(offset)) && streak < 3650) {
+          streak += 1;
+          offset -= 1;
+        }
+        return streak;
+      }
+
+      const formatMinutes = (m) => {
+        if (m < 60) return `${m}m`;
+        const h = Math.floor(m / 60);
+        const r = m % 60;
+        return r ? `${h}h ${r}m` : `${h}h`;
+      };
+
+      function addWin(win) {
+        state.wins.push({ id: 'w_' + Date.now() + Math.random().toString(36).slice(2, 6), date: todayKey(), time: nowTime(), ...win });
+        if (state.wins.length > 1500) state.wins = state.wins.slice(-1500);
+      }
+
+      const BADGE_ICONS = {
+        rocket: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"></path><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"></path><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"></path><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"></path></svg>',
+        clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>',
+        flame: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.3 1.5 1.3 2.8 2.5 2.8z"></path></svg>',
+        check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"></path><polyline points="22 4 12 14 9 11"></polyline></svg>',
+        hand: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0"></path><path d="M14 10V4a2 2 0 0 0-4 0v2"></path><path d="M10 10.5V6a2 2 0 0 0-4 0v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"></path></svg>',
+        star: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon></svg>'
+      };
+
+      const MILESTONES = [
+        { id: 'first-block', name: 'Lift Off', note: 'First focus block', icon: 'rocket', test: (t) => t.blocks >= 1 },
+        { id: 'power-hour', name: 'Power Hour', note: '60 min focused', icon: 'clock', test: (t) => t.focusMin >= 60 },
+        { id: 'deep-work', name: 'Deep Diver', note: '2 hours focused', icon: 'flame', test: (t) => t.focusMin >= 120 },
+        { id: 'hat-trick', name: 'Hat-Trick', note: '3 tasks done', icon: 'check', test: (t) => t.tasks >= 3 },
+        { id: 'high-five', name: 'High Five', note: '5 tasks done', icon: 'hand', test: (t) => t.tasks >= 5 },
+        { id: 'all-top', name: 'Top Gun', note: 'All Top Priorities done', icon: 'star', test: () => {
+          const top = state.priorities.filter((p) => p.isPriority && (!p.date || p.date === todayKey()));
+          return top.length >= 1 && top.every((p) => p.done);
+        } }
+      ];
+
+      function checkMilestones() {
+        const today = todayKey();
+        const stats = statsFor(today);
+        const earned = new Set(state.milestones[today] || []);
+        const fresh = MILESTONES.filter((m) => !earned.has(m.id) && m.test(stats));
+        if (!fresh.length) return;
+        fresh.forEach((m) => earned.add(m.id));
+        state.milestones[today] = [...earned];
+        // keep 60 days of badge history
+        Object.keys(state.milestones).sort().slice(0, -60).forEach((k) => delete state.milestones[k]);
+        saveState();
+        const top = fresh[fresh.length - 1];
+        setTimeout(() => {
+          sfx('badge');
+          confetti({ count: 140, power: 1.2 });
+          showToast(`Badge unlocked: ${top.name} — ${top.note}!`);
+        }, 650);
+      }
+
+      function bump(id) {
+        const el = document.getElementById(id);
+        if (!el || reducedMotion()) return;
+        el.classList.remove('stat-bump');
+        void el.offsetWidth;
+        el.classList.add('stat-bump');
+      }
+
+      function renderWins() {
+        const today = todayKey();
+        const t = statsFor(today);
+        const streak = getStreak();
+
+        // Priorities strip
+        const icon = (k) => BADGE_ICONS[k].replace('width="22" height="22"', 'width="16" height="16"');
+        document.getElementById('wins-strip-items').innerHTML = `
+          <span class="wins-strip-item">${icon('check')}${t.tasks} done</span>
+          <span class="wins-strip-item">${icon('clock')}${formatMinutes(t.focusMin)} focused</span>
+          <span class="wins-strip-item">${icon('flame')}${streak}-day streak</span>`;
+
+        // Timer badge
+        const tf = document.getElementById('timer-today-focus');
+        if (tf) tf.textContent = `${formatMinutes(t.focusMin)} · ${t.blocks} block${t.blocks === 1 ? '' : 's'}`;
+
+        // Stat tiles
+        document.getElementById('stat-tasks').textContent = String(t.tasks);
+        document.getElementById('stat-focus').textContent = formatMinutes(t.focusMin);
+        document.getElementById('stat-blocks').textContent = String(t.blocks);
+        document.getElementById('wins-streak').textContent = streak >= 2
+          ? `${streak}-day winning streak — keep it rolling!`
+          : streak === 1 ? 'Day 1 of a new streak. Come back tomorrow to make it 2!' : 'Tick a task or finish a focus block to start a streak.';
+
+        // Week chart
+        const days = [];
+        for (let i = -6; i <= 0; i++) {
+          const key = dayKeyOffset(i);
+          days.push({ key, label: new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'narrow' }), ...statsFor(key), today: i === 0 });
+        }
+        const maxMin = Math.max(60, ...days.map((d) => d.focusMin));
+        document.getElementById('week-chart').innerHTML = days.map((d) => `
+          <div class="week-col ${d.today ? 'today' : ''}" title="${formatFriendlyDate(d.key)}: ${formatMinutes(d.focusMin)}, ${d.tasks} tasks">
+            <div class="week-bar-track"><div class="week-bar" style="height: ${Math.round((d.focusMin / maxMin) * 100)}%;"></div></div>
+            <span class="week-day">${d.label}</span>
+            <span class="week-tasks">${d.tasks} ✓</span>
+          </div>`).join('');
+        const weekMin = days.reduce((s, d) => s + d.focusMin, 0);
+        const weekTasks = days.reduce((s, d) => s + d.tasks, 0);
+        document.getElementById('week-total').textContent = `${formatMinutes(weekMin)} focused · ${weekTasks} tasks`;
+
+        // Badges
+        const earned = new Set(state.milestones[today] || []);
+        document.getElementById('badge-grid').innerHTML = MILESTONES.map((m) => `
+          <div class="win-badge ${earned.has(m.id) ? 'earned' : ''}" title="${m.note}">
+            ${BADGE_ICONS[m.icon]}
+            <span>${m.name}</span>
+            <span style="font-weight: 400; font-size: 0.66rem;">${m.note}</span>
+          </div>`).join('');
+
+        // Log
+        const todays = state.wins.filter((w) => w.date === today).slice().reverse();
+        document.getElementById('wins-log').innerHTML = todays.length
+          ? todays.slice(0, 12).map((w) => `
+            <div class="win-log-row">
+              <span class="win-log-time">${escapeHtml(w.time || '')}</span>
+              <span class="win-log-icon">${(w.type === 'task' ? BADGE_ICONS.check : BADGE_ICONS.clock).replace('width="22" height="22"', 'width="15" height="15"')}</span>
+              <span style="flex: 1; word-break: break-word;">${w.type === 'task'
+                ? `Done: ${escapeHtml(w.text || 'Task')}`
+                : `${w.partial ? 'Focused' : 'Focus block'} ${w.minutes} min${w.text ? ` on ${escapeHtml(w.text)}` : ''}`}</span>
+            </div>`).join('')
+          : `<p style="font-size: 0.86rem; color: var(--text-muted); padding: 6px 0;">Nothing yet — tick a task or hit the FOCUS-O-MATIC to bank your first win.</p>`;
+      }
+
+      /* Focus-block crediting */
+      let focusBlockLogged = false;
+
+      function currentAnchorText() {
+        const a = state.priorities.find((p) => p.id === anchoredPriorityId);
+        return a ? a.text : '';
+      }
+
+      function creditFocus({ complete }) {
+        if (focusBlockLogged) return 0;
+        const elapsed = timerTotalSeconds - timerRemainingSeconds;
+        if (complete) {
+          focusBlockLogged = true;
+          const minutes = Math.round(timerTotalSeconds / 60);
+          if (minutes < 1) return 0; // 10s demo isn't real focus time
+          addWin({ type: 'focus', minutes, text: currentAnchorText(), partial: false });
+          saveState();
+          return minutes;
+        }
+        if (elapsed >= 300) {
+          focusBlockLogged = true;
+          const minutes = Math.round(elapsed / 60);
+          addWin({ type: 'focus', minutes, text: currentAnchorText(), partial: true });
+          saveState();
+          return minutes;
+        }
+        return 0;
+      }
+
+      function setStartButton(mode, label) {
+        const btn = document.getElementById('timer-start-pause');
+        btn.dataset.state = mode;
+        document.getElementById('timer-start-label').textContent = label;
+        btn.setAttribute('aria-label', mode === 'running' ? 'Pause focus block' : mode === 'paused' ? 'Resume focus block' : 'Start focus block');
       }
 
       /* ----------------------------------------------------------------------
@@ -2208,7 +2912,18 @@
           renderTimerAnchorOptions();
           renderCheckinCount();
         }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (tabName === 'pulse' || tabName === 'priorities' || tabName === 'timer') renderWins();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        if (tabName === 'timer') {
+          // Bring the FOCUS-O-MATIC fully into view above the bottom bar
+          requestAnimationFrame(() => {
+            const box = document.querySelector('#timer-start-pause .det-box');
+            const nav = document.querySelector('.bottom-nav');
+            if (!box || !nav) return;
+            const overlap = box.getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 14;
+            if (overlap > 0) window.scrollTo({ top: window.scrollY + overlap, behavior: reducedMotion() ? 'auto' : 'smooth' });
+          });
+        }
       }
 
       /* ----------------------------------------------------------------------
@@ -2332,7 +3047,7 @@
         const icon = document.getElementById('sound-icon');
         document.getElementById('sound-toggle').setAttribute('aria-pressed', String(state.soundEnabled));
         if (state.soundEnabled) {
-          label.textContent = 'Chime On';
+          label.textContent = 'Sounds On';
           icon.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
         } else {
           label.textContent = 'Muted';
@@ -2391,10 +3106,13 @@
 
       function setTimerDuration(seconds, activePresetMins) {
         stopTimer();
+        const banked = creditFocus({ complete: false });
+        if (banked) { showToast(`${banked} focus minutes banked`); renderWins(); checkMilestones(); }
         timerTotalSeconds = seconds;
         timerRemainingSeconds = seconds;
+        focusBlockLogged = false;
         document.getElementById('timer-status-text').textContent = 'Ready';
-        document.getElementById('timer-start-pause').textContent = 'Start Focus';
+        setStartButton('ready', 'START!');
         document.querySelectorAll('.preset-btn').forEach((btn) => {
           btn.className = `preset-btn chip-btn ${Number(btn.dataset.minutes) === activePresetMins ? 'pill-primary' : 'pill-neutral'}`;
         });
@@ -2403,21 +3121,32 @@
 
       function startTimer() {
         if (timerRunning) return;
-        if (timerRemainingSeconds <= 0) timerRemainingSeconds = timerTotalSeconds;
+        if (timerRemainingSeconds <= 0 || timerRemainingSeconds >= timerTotalSeconds) {
+          timerRemainingSeconds = timerTotalSeconds;
+          focusBlockLogged = false; // a fresh block
+        }
         timerRunning = true;
         timerEndsAt = Date.now() + timerRemainingSeconds * 1000;
         document.getElementById('timer-status-text').textContent = 'Focusing...';
-        document.getElementById('timer-start-pause').textContent = 'Pause';
+        setStartButton('running', 'PAUSE');
         timerInterval = setInterval(() => {
           // Based on the real clock, so it stays accurate when the tab is in the background
           timerRemainingSeconds = Math.max(0, Math.round((timerEndsAt - Date.now()) / 1000));
           updateTimerDisplay();
           if (timerRemainingSeconds <= 0) {
             stopTimer();
-            document.getElementById('timer-status-text').textContent = 'Check-in time';
-            document.getElementById('timer-start-pause').textContent = 'Start Again';
-            playGentleChime();
-            openDriftModal();
+            document.getElementById('timer-status-text').textContent = 'Block complete!';
+            setStartButton('ready', 'AGAIN!');
+            const banked = creditFocus({ complete: true });
+            sfx('fanfare');
+            wordBurst('TA-DA!', 'left');
+            confetti({ count: 150, power: 1.25 });
+            shake(document.getElementById('timer-card'));
+            showToast(banked ? `Focus block done — ${banked} minutes banked!` : 'Demo complete — that\'s the celebration!');
+            renderWins();
+            bump('stat-focus');
+            checkMilestones();
+            setTimeout(openDriftModal, 1400);
           }
         }, 1000);
       }
@@ -2429,7 +3158,7 @@
         document.title = BASE_TITLE;
         if (timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds) {
           document.getElementById('timer-status-text').textContent = 'Paused';
-          document.getElementById('timer-start-pause').textContent = 'Resume';
+          setStartButton('paused', 'RESUME');
         }
       }
 
@@ -2631,8 +3360,15 @@
           `Generated: ${new Date().toLocaleDateString()}`,
           '--------------------------------------------------',
           '',
-          'END-OF-DAY PULSE LOGS:'
+          'WINS — LAST 7 DAYS:'
         ];
+        for (let i = -6; i <= 0; i++) {
+          const key = dayKeyOffset(i);
+          const t = statsFor(key);
+          lines.push(`${key} (${formatFriendlyDate(key)}): ${t.tasks} tasks done · ${formatMinutes(t.focusMin)} focused · ${t.blocks} blocks`);
+        }
+        lines.push(`Current streak: ${getStreak()} day(s)`);
+        lines.push('', '--------------------------------------------------', '', 'END-OF-DAY PULSE LOGS:');
         if (state.pulseLogs.length === 0) {
           lines.push('No daily pulse logs recorded yet.');
         } else {
@@ -2728,7 +3464,9 @@
               feelingsLogs: Array.isArray(parsed.feelingsLogs) ? parsed.feelingsLogs : [],
               pulseLogs: Array.isArray(parsed.pulseLogs) ? parsed.pulseLogs : [],
               checkins: Array.isArray(parsed.checkins) ? parsed.checkins : [],
-              chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : []
+              chatMessages: Array.isArray(parsed.chatMessages) ? parsed.chatMessages : [],
+              wins: Array.isArray(parsed.wins) ? parsed.wins : [],
+              milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {}
             };
             saveState();
             renderAll();
@@ -2996,6 +3734,7 @@
           `Parked tangents:\n${parked.length ? parked.join('\n') : '- empty'}`,
           `Recent feelings:\n${feelings.length ? feelings.join('\n') : '- no check-ins yet'}`,
           `Drift check-ins today: ${todaysCheckins.length ? todaysCheckins.join('; ') : 'none'}.`,
+          (() => { const w = statsFor(todayKey()); return `Today's wins so far: ${w.tasks} tasks done, ${w.focusMin} focus minutes in ${w.blocks} full blocks, ${getStreak()}-day streak. Celebrate real progress briefly when it helps.`; })(),
           lastPulse ? `Last end-of-day pulse (${lastPulse.date}): focus ${lastPulse.focus}, leadership ${lastPulse.roleMix}${lastPulse.note ? `, note "${lastPulse.note}"` : ''}.` : ''
         ].filter((line) => line !== undefined).join('\n');
       }
@@ -3394,6 +4133,7 @@
         });
 
         document.getElementById('header-backup-btn').addEventListener('click', saveJsonBackup);
+        document.getElementById('wins-strip').addEventListener('click', () => switchTab('pulse'));
 
         // Install App Modal
         const installModal = document.getElementById('install-modal');
@@ -3509,8 +4249,19 @@
 
           if (e.target.closest('.toggle-priority-done')) {
             item.done = !item.done;
+            if (item.done) {
+              addWin({ type: 'task', text: item.text, taskId: item.id, top: !!item.isPriority });
+              sfx('task');
+              confettiFrom(e.target.closest('.toggle-priority-done'), { count: item.isPriority ? 60 : 35, power: 0.7 });
+              showToast(pick(TASK_CHEERS));
+            } else {
+              const idx = state.wins.map((w) => w.taskId === item.id && w.date === todayKey()).lastIndexOf(true);
+              if (idx >= 0) state.wins.splice(idx, 1);
+            }
             saveState();
             renderPriorities();
+            renderWins();
+            if (item.done) { bump('stat-tasks'); checkMilestones(); }
           } else if (e.target.closest('.toggle-priority-flag')) {
             if (!item.isPriority && getFlaggedPriorityCount() >= MAX_PRIORITY_FLAGS) {
               showToast(`Max ${MAX_PRIORITY_FLAGS} Top Priorities per day — unflag one first`);
@@ -3564,16 +4315,33 @@
         });
 
         document.getElementById('timer-start-pause').addEventListener('click', () => {
-          if (timerRunning) stopTimer();
-          else startTimer();
+          if (timerRunning) {
+            stopTimer();
+            sfx('pause');
+            wordBurst('PHEW!', 'left');
+            return;
+          }
+          const resuming = timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds;
+          startTimer();
+          sfx(resuming ? 'resume' : 'start');
+          wordBurst(resuming ? 'BACK IN!' : pick(START_WORDS));
+          shake(document.getElementById('timer-card'));
         });
 
         document.getElementById('timer-reset').addEventListener('click', () => {
           stopTimer();
+          const banked = creditFocus({ complete: false });
           timerRemainingSeconds = timerTotalSeconds;
+          focusBlockLogged = false;
           document.getElementById('timer-status-text').textContent = 'Ready';
-          document.getElementById('timer-start-pause').textContent = 'Start Focus';
+          setStartButton('ready', 'START!');
           updateTimerDisplay();
+          sfx('reset');
+          if (banked) {
+            showToast(`${banked} focus minutes banked — nice work`);
+            renderWins();
+            checkMilestones();
+          }
         });
 
         document.getElementById('open-checkin-now').addEventListener('click', openDriftModal);
@@ -3860,6 +4628,7 @@
         renderFeelingsList();
         renderPulseButtons();
         renderPulseHistory();
+        renderWins();
         renderVoiceReplyToggle();
         renderCoachMessages();
       }
