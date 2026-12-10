@@ -3,7 +3,7 @@
 // users get the coach without their own key. Each user gets a daily limit.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const DAILY_LIMIT = Number(Deno.env.get("AI_DAILY_LIMIT") || 40);
+const DAILY_LIMIT = Number(Deno.env.get("AI_DAILY_LIMIT") || 20);
 const MODEL = Deno.env.get("AI_MODEL") || "claude-haiku-5-5";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -84,6 +84,16 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
   const mode = MODES[body?.mode] ? body.mode : null;
   if (!mode) return json({ error: "bad_mode" }, 400);
+
+  // Plus check (only enforced once the server switch 'plus_gate' is on)
+  const plusRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_plus_status`, {
+    method: "POST",
+    headers: { apikey: ANON, authorization: auth, "content-type": "application/json" },
+    body: "{}",
+  });
+  if (!plusRes.ok) return json({ error: "not_signed_in" }, 401);
+  const plus = await plusRes.json();
+  if (plus?.gate && !plus?.active) return json({ error: "plus_required", trial_ends: plus.trial_ends }, 402);
 
   // Count this call against the user's daily limit (runs as the user, so auth.uid() is theirs)
   const usageRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/bump_ai_usage`, {
