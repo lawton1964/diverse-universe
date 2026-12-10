@@ -142,8 +142,17 @@
       margin: 0;
       padding: 0;
       width: 100%;
+    }
+
+    /* Only the page itself scrolls. (overflow on both html and body made body a
+       separate scroll box that swallowed touch scrolling on Android.) */
+    html {
       overflow-x: hidden;
       overscroll-behavior-y: none;
+    }
+
+    body {
+      overflow-x: clip;
     }
 
     body {
@@ -759,7 +768,10 @@
 
     .coach-messages {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       padding: 16px;
       display: flex;
       flex-direction: column;
@@ -847,6 +859,7 @@
       box-shadow: var(--shadow-soft);
       max-height: 88vh;
       overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .install-step {
