@@ -38,6 +38,22 @@ Rules:
 Reply with JSON only, no other text:
 {"tasks":[{"text":"","role":"Do","top":false}],"park":[""],"one_thing":"","note":""}`,
   },
+  photo: {
+    maxTokens: 1400,
+    system: `The user has sent a photo of their own handwritten notes (a to-do list, notebook page, sticky notes or whiteboard).
+Read the handwriting carefully, then turn it into a short, clear task list.
+Rules:
+- transcript: what you can read, one line per line of writing, in the user's words. Write [unclear] for words you can't read. Leave out anything crossed out.
+- Items that are ticked, crossed out or marked done are finished: leave them out of tasks.
+- Split into separate tasks. Each task: start with a verb, max 8 words, keep the user's meaning. If they also typed notes, include those too.
+- role is "Do" (they do it), "Delegate" (someone else could do it) or "Coach" (helping or talking with a person).
+- top: true for at most 3 tasks that matter most today, using stars, underlines, circles or "!" in the notes as hints. Everything else false.
+- Ideas, worries, doodled thoughts or "someday" things go in "park" (short phrases).
+- one_thing: the single task to start with, copied exactly from tasks.
+- note: one short, kind sentence. If the photo has no readable handwriting or isn't notes, say so kindly, ask for a flatter, closer photo in good light, and return empty lists.
+Reply with JSON only, no other text:
+{"transcript":"","tasks":[{"text":"","role":"Do","top":false}],"park":[""],"one_thing":"","note":""}`,
+  },
   stuck: {
     maxTokens: 500,
     system: `The user is stuck starting a task. Break it into tiny, concrete first steps.
@@ -82,17 +98,31 @@ Deno.serve(async (req) => {
   const context = clip(body.context, 8000);
   const system = mode === "chat" ? `${GUARD}\n\n${context}` : `${GUARD}\n\n${cfg.system}${context ? `\n\nAbout the user's day:\n${context}` : ""}`;
 
-  let messages: { role: string; content: string }[];
+  let messages: { role: string; content: unknown }[];
   if (mode === "chat") {
     const hist = Array.isArray(body.history) ? body.history.slice(-12) : [];
     messages = hist
       .map((m: any) => ({ role: m?.role === "user" ? "user" : "assistant", content: clip(m?.text, 2000) }))
       .filter((m: any) => m.content.trim());
     while (messages.length && messages[0].role !== "user") messages.shift();
+  } else if (mode === "photo") {
+    const img = body.image || {};
+    const type = ["image/jpeg", "image/png", "image/webp"].includes(img.media_type) ? img.media_type : null;
+    const data = typeof img.data === "string" ? img.data : "";
+    if (!type || !data || !/^[A-Za-z0-9+/=]+$/.test(data.slice(0, 200))) return json({ error: "empty" }, 400);
+    if (data.length > 6_000_000) return json({ error: "image_too_big" }, 413);
+    const typed = clip(body.input, 3000).trim();
+    messages = [{
+      role: "user",
+      content: [
+        { type: "image", source: { type: "base64", media_type: type, data } },
+        { type: "text", text: typed ? `Here are my handwritten notes. I also typed this:\n${typed}` : "Here are my handwritten notes." },
+      ],
+    }];
   } else {
     messages = [{ role: "user", content: clip(body.input, 4000) }];
   }
-  if (!messages.length || !messages[0].content.trim()) return json({ error: "empty" }, 400);
+  if (!messages.length || (typeof messages[0].content === "string" && !messages[0].content.trim())) return json({ error: "empty" }, 400);
 
   let res: Response | null = null;
   for (let attempt = 0; attempt < 3; attempt++) {
