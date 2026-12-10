@@ -732,6 +732,24 @@
     .check-row { display: flex; align-items: flex-start; gap: 10px; font-size: 0.86rem; color: var(--text-secondary); cursor: pointer; }
     .check-row input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--accent-primary); flex-shrink: 0; }
     .error-line { font-size: 0.84rem; color: #B3261E; }
+    .google-btn {
+      width: 100%;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.12s ease;
+    }
+    .google-btn:active { transform: scale(0.98); }
+    .or-divider { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--text-muted); }
+    .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background-color: var(--border-subtle); }
 
     /* Theme picker */
     .theme-grid {
@@ -2714,6 +2732,8 @@
       <!-- Signed out: sign in / create account -->
       <form id="auth-form" class="stack-md hidden" autocomplete="on" novalidate>
         <p id="auth-intro" style="font-size: 0.88rem; color: var(--text-secondary);">Sign in to keep your data safe and use the app on your phone and PC.</p>
+        <button id="google-btn" type="button" class="google-btn hidden"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+        <div id="auth-or" class="or-divider hidden">or use your email</div>
         <div>
           <label for="auth-email" class="field-label">Email</label>
           <input id="auth-email" type="email" class="input-field" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required />
@@ -4365,6 +4385,7 @@
 
       function friendlyAuthError(msg, status) {
         const m = String(msg || '').toLowerCase();
+        if (m.includes('cancel') || m.includes('access_denied')) return 'Google sign-in was cancelled. Tap the button to try again.';
         if (m.includes('invalid login')) return "That email and password don't match. Check for typos and try again.";
         if (m.includes('already registered') || m.includes('already been registered')) return 'There is already an account with that email. Try signing in instead.';
         if (m.includes('password') && m.includes('6')) return 'Please use a password with at least 8 characters.';
@@ -4645,11 +4666,16 @@
           document.getElementById('auth-password').setAttribute('autocomplete', creating ? 'new-password' : 'current-password');
           document.getElementById('auth-pw-help').classList.toggle('hidden', !creating);
           document.getElementById('auth-forgot').classList.toggle('hidden', creating);
+          const google = !!providers.google;
+          document.getElementById('google-btn').classList.toggle('hidden', !google);
+          document.getElementById('auth-or').classList.toggle('hidden', !google);
+          document.getElementById('google-btn').querySelector('span').textContent = creating ? 'Sign up with Google' : 'Continue with Google';
         }
         if (signedIn()) document.getElementById('account-title').textContent = 'Your account';
       }
 
       function openAccount(mode) {
+        refreshProviders();
         if (mode) authMode = mode;
         if (authMode === 'reset' && !CLOUD.emailCodes) authMode = 'signin';
         document.getElementById('auth-error').classList.add('hidden');
@@ -4811,7 +4837,80 @@
         }
       }
 
+
+      /* ---------- Continue with Google (shown only once switched on in Supabase) ---------- */
+      const PROVIDERS_KEY = 'du_auth_providers_v1';
+      const OAUTH_PENDING_KEY = 'du_oauth_pending_v1';
+      let providers = readJSON(PROVIDERS_KEY, { google: false, checkedAt: 0 });
+
+      async function refreshProviders(force) {
+        if (!cloudReady() || !navigator.onLine) return;
+        if (!force && Date.now() - (providers.checkedAt || 0) < 10 * 60000) return;
+        try {
+          const st = await cloudFetch('/auth/v1/settings');
+          providers = { google: !!(st && st.external && st.external.google), checkedAt: Date.now() };
+          writeJSON(PROVIDERS_KEY, providers);
+          if (!document.getElementById('account-modal').classList.contains('hidden')) renderAccount();
+        } catch (e) {}
+      }
+
+      function startGoogleSignIn() {
+        if (!navigator.onLine) { showAuthError('auth-error', "You're offline. Connect to the internet to sign in."); return; }
+        writeJSON(OAUTH_PENDING_KEY, { at: Date.now() });
+        const redirect = location.origin + location.pathname;
+        location.href = `${CLOUD.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirect)}`;
+      }
+
+      function decodeJwt(token) {
+        try {
+          const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          return JSON.parse(decodeURIComponent(escape(atob(part + '==='.slice((part.length + 3) % 4)))));
+        } catch (e) { return {}; }
+      }
+
+      // Google sends people back to the app with their sign-in details after the # in the address
+      async function handleOAuthReturn() {
+        const hash = location.hash && location.hash.length > 1 ? new URLSearchParams(location.hash.slice(1)) : null;
+        const query = new URLSearchParams(location.search);
+        const err = (hash && (hash.get('error_description') || hash.get('error'))) || query.get('error_description') || query.get('error');
+        const token = hash && hash.get('access_token');
+        if (!token && !err) return false;
+        history.replaceState(null, '', location.pathname);
+        writeJSON(OAUTH_PENDING_KEY, null);
+        if (err) {
+          showToast("Google sign-in didn't finish. You can try again.");
+          openAccount('signin');
+          showAuthError('auth-error', friendlyAuthError(String(err).replace(/\+/g, ' ')));
+          return true;
+        }
+        const expiresIn = Number(hash.get('expires_in')) || 3600;
+        session = {
+          access_token: token,
+          refresh_token: hash.get('refresh_token'),
+          expires_at: Number(hash.get('expires_at')) || Math.floor(Date.now() / 1000) + expiresIn,
+          user: { id: '', email: '' }
+        };
+        let isNew = false;
+        try {
+          const u = await cloudFetch('/auth/v1/user', { auth: true });
+          session.user = { id: u.id, email: u.email };
+          isNew = !!(u.created_at && Date.now() - Date.parse(u.created_at) < 5 * 60000);
+        } catch (e) {
+          const claims = decodeJwt(token);
+          session.user = { id: claims.sub, email: claims.email || '' };
+        }
+        if (!session.user.id) {
+          session = null;
+          showToast("Google sign-in didn't finish. Please try again.");
+          return true;
+        }
+        writeJSON(SESSION_KEY, session);
+        await afterSignIn(isNew);
+        return true;
+      }
+
       function bindCloud() {
+        document.getElementById('google-btn').addEventListener('click', startGoogleSignIn);
         document.getElementById('account-btn').addEventListener('click', () => openAccount(signedIn() ? null : 'signin'));
         document.getElementById('account-close').addEventListener('click', closeAccount);
         document.getElementById('account-modal').addEventListener('click', (e) => { if (e.target.id === 'account-modal') closeAccount(); });
@@ -6893,7 +6992,8 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         if (state.approvedDive) startDiveTicker();
         renderAccountPill();
         renderWelcome();
-        if (signedIn()) syncNow('open');
+        handleOAuthReturn().then((handled) => { if (!handled && signedIn()) syncNow('open'); });
+        refreshProviders();
 
         // App shortcuts from the installed icon (long-press / right-click)
         const params = new URLSearchParams(window.location.search);
