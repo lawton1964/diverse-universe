@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper" data-text-size="normal">
+<html lang="en" data-theme="dark" data-text-size="normal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Diverse Universe</title>
 
   <!-- Standalone App / PWA Metadata (iOS, Android, Windows & Mac) -->
-  <meta name="theme-color" content="#F6F1E7" id="meta-theme-color" />
+  <meta name="theme-color" content="#0E1117" id="meta-theme-color" />
   <meta name="application-name" content="Diverse Universe" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -18,7 +18,18 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
 
-  <script>try { if (!localStorage.getItem('du_cloud_session_v1')) document.documentElement.classList.add('gated'); } catch (e) {}</script>
+  <script>
+    try {
+      var de = document.documentElement;
+      if (!localStorage.getItem('du_cloud_session_v1')) de.classList.add('gated');
+      var st = JSON.parse(localStorage.getItem('diverse_universe_worksafe_v3') || '{}');
+      var t = st.theme;
+      if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      de.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      if (st.funMode) de.classList.add('fun');
+      if (st.textSize === 'large') de.setAttribute('data-text-size', 'large');
+    } catch (e) {}
+  </script>
   <style>
     /* ==========================================================================
        1. DESIGN TOKENS & COLOUR SCHEME (ADHD + Dyslexia Friendly)
@@ -26,7 +37,9 @@
        No pure #000000 or #FFFFFF to prevent visual halation and eye strain.
        ========================================================================== */
     :root {
-      --font-main: 'Verdana', 'Segoe UI', 'Trebuchet MS', sans-serif;
+      --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --grad: linear-gradient(100deg, #7C6CFF 0%, #3FD0C9 100%);
+      --grad-text: #0E1117;
       --font-size-base: 15.5px;
       --letter-spacing: 0.025em;
       --word-spacing: 0.06em;
@@ -43,6 +56,79 @@
       --letter-spacing: 0.04em;
       --word-spacing: 0.12em;
       --line-height: 1.75;
+    }
+
+
+    /* ======================= MIDNIGHT FOCUS (dark) ======================= */
+    [data-theme="dark"] {
+      --bg-base: #0E1117;
+      --bg-card: #161B24;
+      --bg-card-elevated: #1D2330;
+      --bg-input: #121722;
+      --border-subtle: #252C38;
+      --border-strong: #343D4D;
+      --text-primary: #EAEDF3;
+      --text-secondary: #B3BBCB;
+      --text-muted: #8C95A6;
+      --nebula-1: rgba(124, 108, 255, 0.10);
+      --nebula-2: rgba(63, 208, 201, 0.07);
+      --accent-primary: #9C90FF;
+      --accent-primary-soft: rgba(124, 108, 255, 0.16);
+      --accent-primary-border: rgba(124, 108, 255, 0.45);
+      --accent-text: #0E1117;
+      --do-bg: rgba(124, 108, 255, 0.16);
+      --do-border: rgba(124, 108, 255, 0.42);
+      --do-text: #B8ACFF;
+      --delegate-bg: rgba(242, 193, 122, 0.13);
+      --delegate-border: rgba(242, 193, 122, 0.38);
+      --delegate-text: #F2C17A;
+      --coach-bg: rgba(63, 208, 201, 0.13);
+      --coach-border: rgba(63, 208, 201, 0.38);
+      --coach-text: #6FE0C9;
+      --nav-bg: rgba(14, 17, 23, 0.94);
+      --ring-track: rgba(255, 255, 255, 0.08);
+      --ring-progress: #7C6CFF;
+      --modal-backdrop: rgba(5, 7, 11, 0.78);
+      --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --glow: 0 10px 28px rgba(124, 108, 255, 0.38);
+      --scene-a: #1A2030; --scene-b: #0E1117; --scene-ground: #121722; --scene-line: #2A3244; --scene-hole: #05070B; --scene-star: #B8ACFF; --scene-fill: #161B24;
+      color-scheme: dark;
+    }
+
+    /* ======================= DAYLIGHT FOCUS (light) ======================= */
+    [data-theme="light"] {
+      --bg-base: #F3F5FA;
+      --bg-card: #FCFDFF;
+      --bg-card-elevated: #ECEFF6;
+      --bg-input: #FBFCFE;
+      --border-subtle: #E1E5EE;
+      --border-strong: #C9D0DD;
+      --text-primary: #141823;
+      --text-secondary: #3C4558;
+      --text-muted: #5A6376;
+      --nebula-1: rgba(124, 108, 255, 0.08);
+      --nebula-2: rgba(63, 208, 201, 0.08);
+      --accent-primary: #5B4BE0;
+      --accent-primary-soft: rgba(91, 75, 224, 0.10);
+      --accent-primary-border: rgba(91, 75, 224, 0.35);
+      --accent-text: #FCFDFF;
+      --do-bg: rgba(124, 108, 255, 0.12);
+      --do-border: rgba(91, 75, 224, 0.35);
+      --do-text: #5A46C9;
+      --delegate-bg: rgba(242, 175, 80, 0.16);
+      --delegate-border: rgba(173, 118, 40, 0.38);
+      --delegate-text: #83540E;
+      --coach-bg: rgba(63, 208, 201, 0.16);
+      --coach-border: rgba(11, 116, 100, 0.35);
+      --coach-text: #0B7464;
+      --nav-bg: rgba(243, 245, 250, 0.94);
+      --ring-track: rgba(20, 24, 35, 0.08);
+      --ring-progress: #5B4BE0;
+      --modal-backdrop: rgba(20, 24, 35, 0.45);
+      --shadow-soft: 0 10px 28px rgba(20, 24, 35, 0.10);
+      --glow: 0 10px 26px rgba(91, 75, 224, 0.28);
+      --scene-a: #EEF1F8; --scene-b: #E2E7F2; --scene-ground: #E9EDF5; --scene-line: #CBD3E2; --scene-hole: #1B2030; --scene-star: #7C6CFF; --scene-fill: #FCFDFF;
+      color-scheme: light;
     }
 
     /* Deep Twilight (Default Night Theme) */
@@ -600,7 +686,7 @@
 
     .climb-steps { display: flex; gap: 6px; justify-content: center; }
     .climb-step-dot { width: 28px; height: 6px; border-radius: 3px; background-color: var(--border-strong); transition: background-color 0.3s ease; }
-    .climb-step-dot.on { background-color: var(--delegate-text); }
+    .climb-step-dot.on { background: var(--grad); }
     .rabbit-hole-btn {
       width: 100%;
       display: flex;
@@ -838,7 +924,13 @@
     }
     @keyframes rvBurst { 0%, 40% { opacity: 0; transform: scale(0) rotate(-20deg); } 50% { opacity: 1; transform: scale(1.15) rotate(-8deg); } 75% { opacity: 1; transform: scale(1) rotate(-10deg); } 88%, 100% { opacity: 0; transform: scale(0.9) rotate(-10deg); } }
 
-    .rv-scene { width: 100%; height: 100%; border-radius: 18px; border: 3px solid #2B2118; overflow: hidden; }
+    .rv-scene { width: 100%; height: 100%; border-radius: 18px; border: 1px solid var(--border-subtle); overflow: hidden; }
+    .rv-focus { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .rv-ring { animation: rvRing 5s ease-in-out infinite; }
+    @keyframes rvRing { 0% { stroke-dashoffset: 527.8; } 70%, 100% { stroke-dashoffset: 132; } }
+    .rv-go { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px 10px 10px; border-radius: 16px; background: var(--grad); color: var(--grad-text); font-weight: 700; box-shadow: var(--glow); animation: rvPulse 2.5s ease-in-out infinite; }
+    @keyframes rvPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    @media (prefers-reduced-motion: reduce) { .rv-ring, .rv-go { animation: none; stroke-dashoffset: 200; } }
     .rv-rabbit { transform-box: view-box; transform-origin: 150px 140px; animation: rvRabbit 6s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
     .rv-rabbit .rv-r-ears { transform-box: fill-box; transform-origin: 50% 100%; animation: earTwitch 3.2s ease-in-out infinite; }
     @keyframes rvRabbit {
@@ -859,10 +951,10 @@
     .rv-wins { width: 100%; display: flex; flex-direction: column; gap: 14px; }
     .rv-wins .grid-3 .stat-tile { background: var(--bg-card); border: 1px solid var(--border-subtle); }
     .rv-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 110px; align-items: end; padding: 0 6px; }
-    .rv-bars span { display: block; border-radius: 8px 8px 0 0; background: var(--accent-primary); transform-origin: bottom; animation: rvGrow 4.5s ease-out infinite; }
+    .rv-bars span { display: block; border-radius: 8px 8px 0 0; background: var(--grad); transform-origin: bottom; animation: rvGrow 4.5s ease-out infinite; }
     .rv-bars span:last-child { background: var(--delegate-text); }
     @keyframes rvGrow { 0% { transform: scaleY(0); } 25%, 90% { transform: scaleY(1); } 100% { transform: scaleY(0.98); } }
-    .rv-confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: rvFall 3.2s linear infinite; }
+    .rv-confetti i { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 8px currentColor; animation: rvFall 3.2s linear infinite; }
     @keyframes rvFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(260px) rotate(540deg); opacity: 0; } }
 
     .rv-habits { width: 100%; display: flex; flex-direction: column; gap: 14px; text-align: left; }
@@ -871,7 +963,7 @@
     .rv-dots b { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--border-strong); animation: rvTick 5s ease-out infinite; }
     @keyframes rvTick { 0%, 8% { background: transparent; border-color: var(--border-strong); transform: scale(1); } 12% { transform: scale(1.25); } 16%, 92% { background: var(--coach-text); border-color: var(--coach-text); transform: scale(1); } 100% { background: transparent; } }
     .rv-progress { height: 10px; border-radius: 5px; background: var(--bg-card-elevated); overflow: hidden; margin-top: 8px; }
-    .rv-progress span { display: block; height: 100%; width: 67%; border-radius: 5px; background: var(--accent-primary); transform-origin: left; animation: rvFill 5s ease-out infinite; }
+    .rv-progress span { display: block; height: 100%; width: 67%; border-radius: 5px; background: var(--grad); transform-origin: left; animation: rvFill 5s ease-out infinite; }
     @keyframes rvFill { 0% { transform: scaleX(0); } 30%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
 
     .rv-faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -887,6 +979,134 @@
     .rv-sync .cloud { animation: rvFloat 3s ease-in-out infinite; }
     @keyframes rvFloat { 50% { transform: translateY(-6px); } }
     .rv-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+
+    /* ======================= MIDNIGHT FOCUS COMPONENTS ======================= */
+    body { -webkit-font-smoothing: antialiased; }
+    .card { border-radius: 18px; }
+    .btn-primary {
+      background: var(--grad);
+      color: var(--grad-text);
+      border-radius: 14px;
+      box-shadow: var(--glow);
+      font-weight: 700;
+    }
+    .btn-primary:hover { opacity: 1; filter: brightness(1.05); }
+    .btn-secondary { border-radius: 14px; }
+    .section-title { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
+    .check-box.checked { background: var(--grad); border-color: transparent; color: var(--grad-text); }
+    .card-flagged { box-shadow: inset 3px 0 0 #7C6CFF; border-color: var(--border-subtle); }
+    .nav-btn.active { color: var(--accent-primary); }
+    .nav-btn.active svg { filter: drop-shadow(0 0 6px rgba(124, 108, 255, 0.55)); }
+    .timer-svg .timer-ring-progress { stroke: url(#ring-grad); }
+    .week-bar { background: var(--grad); }
+    .progress-fill { background: var(--grad); }
+    .stat-tile { background-color: var(--bg-card-elevated); }
+
+    /* Header: greeting + two buttons (everything else lives in Settings) */
+    .legacy-controls { display: none !important; }
+    .nh-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .nh-greet { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; margin-top: 2px; }
+    .nh-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .nh-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);
+      position: relative;
+    }
+    .nh-btn:active { transform: scale(0.95); }
+    .nh-avatar { font-weight: 700; font-size: 1rem; }
+    .nh-avatar::after {
+      content: ''; position: absolute; right: 1px; bottom: 1px; width: 11px; height: 11px; border-radius: 50%;
+      border: 2px solid var(--bg-base); background: var(--text-muted); display: none;
+    }
+    .nh-avatar[data-sync="synced"]::after { display: block; background: #3FD0C9; }
+    .nh-avatar[data-sync="syncing"]::after { display: block; background: #7C6CFF; }
+    .nh-avatar[data-sync="offline"]::after, .nh-avatar[data-sync="paused"]::after { display: block; background: #F2C17A; }
+    .nh-avatar[data-sync="error"]::after { display: block; background: #E5534B; }
+
+    /* Today: one thing now, progress, then the rest */
+    #tab-priorities.active { display: flex; flex-direction: column; }
+    #tab-priorities > .section-head { display: none; }
+    #now-card { order: 1; }
+    #today-stats { order: 2; }
+    #carryover-banner, #all-do-nudge, #welcome-banner { order: 3; }
+    #wins-strip { display: none !important; }
+    #priority-form { order: 5; }
+    #priority-counter-bar { order: 6; }
+    #priorities-list { order: 7; }
+    #priorities-empty { order: 7; }
+    #rabbit-card { order: 8; margin-top: 16px; }
+    .now-card {
+      position: relative; overflow: hidden;
+      padding: 18px; margin-bottom: 12px; border-radius: 20px;
+      background: linear-gradient(160deg, var(--bg-card-elevated), var(--bg-card));
+      border: 1px solid var(--border-subtle);
+    }
+    .now-card::before {
+      content: ''; position: absolute; inset: -40% -20% auto auto; width: 220px; height: 220px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 108, 255, 0.22), transparent 65%); pointer-events: none;
+    }
+    .eyebrow { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .now-title { font-size: 1.35rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; margin-bottom: 8px; word-break: break-word; }
+    .go-btn {
+      width: 100%; margin-top: 14px; min-height: 58px; border-radius: 16px;
+      display: flex; align-items: center; gap: 12px; padding: 0 16px;
+      background: var(--grad); color: var(--grad-text); box-shadow: var(--glow); text-align: left;
+    }
+    .go-btn:active { transform: scale(0.985); }
+    .go-ico { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(14, 17, 23, 0.16); flex-shrink: 0; }
+    .go-btn b { display: block; font-size: 1.05rem; }
+    .go-btn small { display: block; font-size: 0.8rem; opacity: 0.8; }
+    .now-links { display: flex; gap: 16px; margin-top: 10px; }
+    .now-link { font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); min-height: 36px; }
+    .today-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .today-stat { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 10px 6px; text-align: center; }
+    .today-stat b { display: block; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .today-stat b i { font-style: normal; font-size: 0.9rem; color: var(--text-muted); }
+    .today-stat span { font-size: 0.74rem; color: var(--text-muted); }
+
+    /* Sleek focus button (default) — the FOCUS-O-MATIC appears in Fun mode */
+    .detonator .sleek { display: none; }
+    html:not(.fun) .detonator { width: 100%; max-width: 360px; }
+    html:not(.fun) .detonator .det-handle, html:not(.fun) .detonator .det-box { display: none; }
+    html:not(.fun) .detonator .sleek {
+      display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 60px;
+      border-radius: 18px; background: var(--grad); color: var(--grad-text); font-weight: 700; font-size: 1.08rem; box-shadow: var(--glow);
+    }
+    html:not(.fun) .detonator:active .sleek { transform: scale(0.985); }
+    html:not(.fun) .detonator[data-state="running"] .sleek { background: var(--bg-card-elevated); color: var(--text-primary); box-shadow: inset 0 0 0 2px var(--accent-primary-border); }
+    html:not(.fun) .det-burst { display: none; }
+    .sleek-ico { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(14, 17, 23, 0.16); }
+    html:not(.fun) .detonator[data-state="running"] .sleek-ico { background: var(--accent-primary-soft); color: var(--accent-primary); }
+
+    /* Faces: grown-up line style that follows the theme */
+    .face-svg [stroke="#2B2118"] { stroke: var(--text-primary); }
+    .face-svg [fill="#2B2118"] { fill: var(--text-primary); }
+    .face-svg > circle:first-of-type { fill-opacity: 0.28; stroke: var(--text-muted); stroke-width: 1.8px; }
+    .face-tile { background-color: var(--bg-card); }
+
+    /* Settings sheet */
+    .set-row {
+      display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 2px;
+      border-top: 1px solid var(--border-subtle); text-align: left; color: var(--text-primary);
+    }
+    .set-row:first-child { border-top: none; }
+    .set-ico { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-card-elevated); color: var(--accent-primary); flex-shrink: 0; }
+    .set-text { flex: 1; min-width: 0; }
+    .set-text b { display: block; font-size: 0.95rem; }
+    .set-text span { display: block; font-size: 0.78rem; color: var(--text-muted); }
+    .switch { width: 48px; height: 28px; border-radius: 14px; background: var(--border-strong); position: relative; flex-shrink: 0; transition: background 0.2s ease; }
+    .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #FCFDFF; transition: transform 0.2s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+    .switch.on { background: var(--grad); }
+    .switch.on::after { transform: translateX(20px); }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-card-elevated); }
+    .seg button { min-height: 40px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); }
+    .seg button.on { background: var(--bg-card); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+    .chev-r { color: var(--text-muted); }
+
+    /* Neon scenes */
+    .climb-scene, .rv-scene { border: 1px solid var(--border-subtle) !important; border-radius: 18px; }
 
     /* Theme picker */
     .theme-grid {
@@ -1774,6 +1994,19 @@
          HEADER: Brand, Coach Pill, Aa+ Text Toggle, Theme Toggle, Work-Safe Pill
          ======================================================================== -->
     <header class="app-header">
+      <div class="nh-row">
+        <div style="min-width: 0;">
+          <p id="header-date" class="brand-date"></p>
+          <h1 id="greeting" class="nh-greet">Hello</h1>
+        </div>
+        <div class="nh-actions">
+          <button id="open-coach-btn" type="button" class="nh-btn" aria-label="Open your coach" title="Coach"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"></path><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.6"></path></svg></button>
+          <button id="settings-btn" type="button" class="nh-btn nh-avatar" aria-label="Settings and account" title="Settings" data-sync="none"><span class="nh-initial">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+          </span></button>
+        </div>
+      </div>
+      <div class="legacy-controls" aria-hidden="true">
       <div class="header-top-row">
         <div class="brand">
           <div class="brand-icon" aria-hidden="true">
@@ -1784,13 +2017,13 @@
           </div>
           <div style="min-width: 0;">
             <h1 class="brand-title">Diverse Universe</h1>
-            <p id="header-date" class="brand-date"></p>
+            <p id="header-date-legacy" class="brand-date"></p>
           </div>
         </div>
 
         <div class="header-actions">
           <!-- Coach Overlay Pill -->
-          <button id="open-coach-btn" type="button" class="coach-pill-btn pill-primary" aria-label="Open Coach to talk or type">
+          <button id="open-coach-btn-legacy" type="button" class="coach-pill-btn pill-primary" aria-label="Open Coach to talk or type">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 10c0-4 3-6 7-6s7 2 7 6v5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5v-5z"></path>
               <circle cx="9.5" cy="11.5" r="1.3"></circle>
@@ -1842,6 +2075,7 @@
           </button>
         </div>
       </div>
+</div>
     </header>
 
     <!-- ========================================================================
@@ -1880,22 +2114,28 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-muted); flex-shrink: 0;"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
 
+        <!-- Your one thing now (ADHD: one clear next action) -->
+        <div id="now-card" class="now-card" aria-live="polite"></div>
+
+        <!-- Progress at a glance (tap for Wins) -->
+        <button id="today-stats" type="button" class="today-stats" aria-label="Today's progress — open Wins" style="text-align: center; width: 100%;"></button>
+
         <!-- Rabbit hole: climb out, or take an approved dive -->
         <div id="rabbit-card" class="rabbit-card">
           <div class="rabbit-card-top">
           <svg class="mini-hole" viewBox="0 0 60 44" aria-hidden="true">
-            <defs><clipPath id="mini-clip"><rect x="0" y="0" width="60" height="33"></rect></clipPath></defs>
+            <defs>
+              <clipPath id="mini-clip"><rect x="0" y="0" width="60" height="33"></rect></clipPath>
+              <linearGradient id="mini-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7BFF"></stop><stop offset="1" stop-color="#3FD0C9"></stop></linearGradient>
+            </defs>
             <g clip-path="url(#mini-clip)">
-              <g class="mini-ears">
-                <ellipse cx="25" cy="22" rx="4" ry="12" fill="#D9A066" stroke="#2B2118" stroke-width="1.6" transform="rotate(-10 25 22)"></ellipse>
-                <ellipse cx="25" cy="23" rx="1.8" ry="8" fill="#F4B8A8" transform="rotate(-10 25 23)"></ellipse>
-                <ellipse cx="35" cy="22" rx="4" ry="12" fill="#D9A066" stroke="#2B2118" stroke-width="1.6" transform="rotate(10 35 22)"></ellipse>
-                <ellipse cx="35" cy="23" rx="1.8" ry="8" fill="#F4B8A8" transform="rotate(10 35 23)"></ellipse>
+              <g class="mini-ears" fill="none" stroke="url(#mini-grad)" stroke-width="2.2" stroke-linecap="round">
+                <path d="M26 34 C 21 22, 22 12, 26 12 C 30 12, 30 23, 29 34"></path>
+                <path d="M32 34 C 33 23, 36 13, 40 14 C 44 15, 41 25, 36 35"></path>
               </g>
             </g>
-            <ellipse cx="30" cy="34" rx="26" ry="7.5" fill="#7A5A3C" stroke="#2B2118" stroke-width="1.6"></ellipse>
-            <ellipse cx="30" cy="34.5" rx="20" ry="4.8" fill="#2B2118"></ellipse>
-            <path class="mini-rope" d="M30 2 q-3 8 0 16 q3 8 0 16" fill="none" stroke="#C98B3F" stroke-width="2.4" stroke-linecap="round"></path>
+            <ellipse cx="30" cy="34" rx="25" ry="7" fill="var(--scene-hole)" stroke="url(#mini-grad)" stroke-width="1.8"></ellipse>
+            <path class="mini-rope" d="M30 2 q-3 8 0 16 q3 8 0 16" fill="none" stroke="var(--coach-text)" stroke-width="2.2" stroke-linecap="round"></path>
           </svg>
             <div style="flex: 1; min-width: 0;">
               <strong id="rabbit-card-title">Rabbit hole?</strong>
@@ -1976,7 +2216,7 @@
       <section id="tab-timer" class="tab-panel" aria-labelledby="timer-heading">
         <div class="section-head">
           <div>
-            <h2 id="timer-heading" class="section-title">Calm Orbit Timer</h2>
+            <h2 id="timer-heading" class="section-title">Focus</h2>
             <p class="section-sub">Stay anchored to one priority at a time.</p>
           </div>
           <button id="sound-toggle" type="button" class="icon-btn" aria-pressed="true">
@@ -2002,6 +2242,7 @@
         <div id="timer-card" class="card card-lg" style="margin-bottom: 16px;">
           <div class="timer-ring-wrap">
             <svg class="timer-svg" viewBox="0 0 220 220" aria-hidden="true">
+              <defs><linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C6CFF"></stop><stop offset="1" stop-color="#3FD0C9"></stop></linearGradient></defs>
               <circle class="timer-ring-track" cx="110" cy="110" r="96" fill="none" stroke-width="10"></circle>
               <circle id="timer-progress-circle" class="timer-ring-progress" cx="110" cy="110" r="96" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
               <!-- Orbiting Planet Dot -->
@@ -2026,6 +2267,7 @@
             <button id="timer-start-pause" type="button" class="detonator" data-state="ready" aria-label="Start focus block">
               <span class="det-handle" aria-hidden="true"><span class="det-bar"></span><span class="det-rod"></span></span>
               <span class="det-box"><span id="timer-start-label" class="det-label">START!</span><span class="det-sub">FOCUS-O-MATIC</span></span>
+              <span class="sleek"><span class="sleek-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg></span><span class="sleek-label">Start focus</span></span>
             </button>
             <span id="det-burst" class="det-burst" aria-hidden="true"></span>
           </div>
@@ -2132,7 +2374,7 @@
       <section id="tab-park" class="tab-panel" aria-labelledby="park-heading">
         <div class="section-head">
           <div>
-            <h2 id="park-heading" class="section-title">Rabbit-Hole Burrow</h2>
+            <h2 id="park-heading" class="section-title">Park it</h2>
             <p class="section-sub">Tuck tangent ideas here so your brain can let go.</p>
           </div>
           <div class="emblem-box" style="color: var(--do-text);" aria-hidden="true">
@@ -2212,7 +2454,7 @@
       <section id="tab-feelings" class="tab-panel" aria-labelledby="feelings-heading">
         <div class="section-head">
           <div>
-            <h2 id="feelings-heading" class="section-title">Feelings Check-In</h2>
+            <h2 id="feelings-heading" class="section-title">How are you?</h2>
             <p class="section-sub">Notice your weather &amp; tides so you can steer gently.</p>
           </div>
         </div>
@@ -2433,19 +2675,13 @@
   <nav class="bottom-nav" aria-label="Main navigation">
     <div class="bottom-nav-inner">
       <button type="button" data-tab="priorities" class="nav-btn active">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path>
-        </svg>
-        <span>Priorities</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1z"></path></svg>
+        <span>Today</span>
       </button>
 
       <button type="button" data-tab="timer" class="nav-btn">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"></circle>
-          <ellipse cx="12" cy="12" rx="9" ry="4.2" transform="rotate(-25 12 12)"></ellipse>
-          <circle cx="19" cy="8.5" r="1.4" fill="currentColor" stroke="none"></circle>
-        </svg>
-        <span>Timer</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg>
+        <span>Focus</span>
       </button>
 
       <button type="button" data-tab="goals" class="nav-btn">
@@ -2464,10 +2700,8 @@
       </button>
 
       <button type="button" data-tab="feelings" class="nav-btn">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M17.5 19H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 9.5a3.5 3.5 0 0 1 .5 9.5z"></path>
-        </svg>
-        <span>Feelings</span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 14.5q3.5 3 7 0"></path><path d="M9 10h.01M15 10h.01" stroke-width="2.6"></path></svg>
+        <span>Mood</span>
       </button>
 
       <button type="button" data-tab="pulse" class="nav-btn">
@@ -2653,71 +2887,38 @@
 
         <svg class="climb-scene" viewBox="0 0 300 210" role="img" aria-label="A rabbit climbing out of a rabbit hole">
           <defs>
-            <linearGradient id="climb-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#FDF4E3"></stop>
-              <stop offset="1" stop-color="#F3E2C4"></stop>
-            </linearGradient>
-            <clipPath id="climb-hole-clip">
-              <rect x="0" y="0" width="300" height="172"></rect>
-              <ellipse cx="150" cy="172" rx="58" ry="14"></ellipse>
-            </clipPath>
+            <linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--scene-a)"/><stop offset="1" style="stop-color: var(--scene-b)"/></linearGradient>
+            <linearGradient id="neon-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7BFF"/><stop offset="1" stop-color="#3FD0C9"/></linearGradient>
+            <filter id="neon-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <clipPath id="climb-hole-clip"><rect x="0" y="0" width="300" height="172"/><ellipse cx="150" cy="172" rx="58" ry="14"/></clipPath>
           </defs>
-          <!-- sky, sun, hills -->
-          <rect width="300" height="210" fill="url(#climb-sky)"></rect>
-          <circle cx="252" cy="40" r="18" fill="#F7D774" stroke="#2B2118" stroke-width="2.5"></circle>
-          <path d="M0 132 Q 60 96 120 124 T 240 116 T 300 120 V 210 H 0 Z" fill="#C9DDB0"></path>
-          <!-- grass -->
-          <path d="M0 150 Q 150 138 300 150 V 210 H 0 Z" fill="#9CC58A" stroke="#2B2118" stroke-width="2.5"></path>
-          <path d="M28 160 l4 -8 l3 8 M262 166 l4 -9 l3 9 M58 186 l3 -7 l3 7 M232 192 l3 -7 l3 7" fill="none" stroke="#5E8A4E" stroke-width="2" stroke-linecap="round"></path>
-          <!-- hole (back) -->
-          <ellipse cx="150" cy="172" rx="62" ry="16" fill="#7A5A3C" stroke="#2B2118" stroke-width="2.5"></ellipse>
-          <ellipse cx="150" cy="173" rx="52" ry="11" fill="#2B2118"></ellipse>
-
-          <!-- rabbit (clipped to the hole while inside it) -->
-          <g id="climb-rabbit-clip" clip-path="url(#climb-hole-clip)">
-            <g id="climb-rabbit" style="transform: translate(0px, 104px);">
-              <g id="rabbit-body">
-  <g id="rabbit-ears">
-    <path d="M134 90 C 126 64, 128 36, 137 34 C 146 33, 148 62, 145 88 Z" fill="#D9A066" stroke="#2B2118" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M136 84 C 132 66, 133 44, 137 42 C 141 42, 142 64, 141 82 Z" fill="#F4B8A8"/>
-    <path d="M155 88 C 152 62, 156 34, 165 35 C 174 37, 172 64, 164 90 Z" fill="#D9A066" stroke="#2B2118" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M158 82 C 157 66, 160 44, 164 43 C 168 44, 166 64, 162 84 Z" fill="#F4B8A8"/>
-  </g>
-  <ellipse cx="150" cy="150" rx="26" ry="25" fill="#D9A066" stroke="#2B2118" stroke-width="3"/>
-  <ellipse cx="150" cy="155" rx="14" ry="15" fill="#FCEBD2" stroke="#2B2118" stroke-width="2"/>
-  <circle cx="150" cy="108" r="25" fill="#D9A066" stroke="#2B2118" stroke-width="3"/>
-  <!-- explorer helmet with headlamp + beam -->
-  <path d="M96 76 L 130 88 L 128 96 Z" fill="#FFE27A" opacity="0.55"/>
-  <path d="M125 98 C 125 80, 137 72, 150 72 C 163 72, 175 80, 175 98 Z" fill="#F2C94C" stroke="#2B2118" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M121 98 h58" stroke="#2B2118" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="132" cy="88" r="6" fill="#FFF6D0" stroke="#2B2118" stroke-width="2.5"/>
-  <path d="M150 74 v-5" stroke="#2B2118" stroke-width="3" stroke-linecap="round"/>
-  <g id="rabbit-eyes">
-    <ellipse cx="141" cy="108" rx="6" ry="7.5" fill="#FFFFFF" stroke="#2B2118" stroke-width="2.2"/>
-    <ellipse cx="159" cy="108" rx="6" ry="7.5" fill="#FFFFFF" stroke="#2B2118" stroke-width="2.2"/>
-    <circle cx="142.5" cy="106" r="3" fill="#2B2118"/><circle cx="160.5" cy="106" r="3" fill="#2B2118"/>
-    <circle cx="143.4" cy="104.8" r="1" fill="#FFFFFF"/><circle cx="161.4" cy="104.8" r="1" fill="#FFFFFF"/>
-  </g>
-  <ellipse cx="150" cy="118" rx="3.6" ry="2.6" fill="#E06C6C" stroke="#2B2118" stroke-width="1.5"/>
-  <path d="M150 120.6 v2.4 M143 122 q7 6 14 0" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round"/>
-  <rect x="147" y="123.3" width="6" height="4.5" rx="1" fill="#FFFFFF" stroke="#2B2118" stroke-width="1.4"/>
-  <path d="M150 123.3 v4.5" stroke="#2B2118" stroke-width="1"/>
-  <!-- red scarf -->
-  <path d="M128 128 C 140 135, 160 135, 172 128 L 172 136 C 160 142, 140 142, 128 136 Z" fill="#D9443B" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M164 136 L 176 152 L 166 154 L 160 139 Z" fill="#D9443B" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/>
-  <ellipse cx="136" cy="174" rx="12" ry="6" fill="#FCEBD2" stroke="#2B2118" stroke-width="2.5"/>
-  <ellipse cx="164" cy="174" rx="12" ry="6" fill="#FCEBD2" stroke="#2B2118" stroke-width="2.5"/>
-</g>
-            </g>
+          <rect width="300" height="210" fill="url(#scene-sky)"/>
+          <g fill="var(--scene-star)">
+            <circle cx="40" cy="34" r="1.6" opacity=".8"/><circle cx="92" cy="22" r="1.1" opacity=".6"/><circle cx="214" cy="30" r="1.4" opacity=".7"/>
+            <circle cx="268" cy="72" r="1.2" opacity=".6"/><circle cx="24" cy="96" r="1.1" opacity=".5"/><circle cx="246" cy="112" r="1" opacity=".5"/>
           </g>
-
-          <!-- hole front lip (in front of the rabbit) -->
-          <path d="M88 172 A 62 16 0 0 0 212 172 A 62 10 0 0 1 88 172 Z" fill="#7A5A3C" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"></path>
-
-          <!-- celebration word -->
+          <circle cx="252" cy="42" r="14" fill="none" stroke="url(#neon-grad)" stroke-width="2.5" filter="url(#neon-glow)" opacity=".9"/>
+          <path d="M0 150 Q 150 138 300 150 V 210 H 0 Z" fill="var(--scene-ground)" stroke="var(--scene-line)" stroke-width="2"/>
+          <ellipse cx="150" cy="172" rx="62" ry="16" fill="var(--scene-hole)" stroke="url(#neon-grad)" stroke-width="2.5" filter="url(#neon-glow)"/>
+          <g id="climb-rabbit-clip" clip-path="url(#climb-hole-clip)"><g id="climb-rabbit" style="transform: translate(0px, 104px);">
+<g id="rabbit-body">
+  <g id="rabbit-ears">
+    <path d="M137 89.6 C 126.6 63.6, 129.2 42.8, 138.3 42.8 C 147.4 42.8, 147.4 66.2, 144.8 89.6" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
+    <path d="M155.2 89.6 C 157.8 66.2, 164.3 45.4, 173.4 48 C 182.5 50.6, 176 71.4, 165.6 92.2" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
+  </g>
+  <path d="M116.2 178 C 116.2 146.8, 130.5 131.2, 150 131.2 C 169.5 131.2, 183.8 146.8, 183.8 178" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
+  <circle cx="150" cy="107.8" r="22.1" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
+  <g id="rabbit-eyes">
+    <circle cx="142.2" cy="106.5" r="2.6" fill="var(--text-primary)"/>
+    <circle cx="157.8" cy="106.5" r="2.6" fill="var(--text-primary)"/>
+  </g>
+  <path d="M146 115.5 q4 3.2 8 0" fill="none" stroke="var(--text-primary)" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+          </g></g>
+          <path d="M88 172 A 62 16 0 0 0 212 172 A 62 10 0 0 1 88 172 Z" fill="var(--scene-ground)" stroke="url(#neon-grad)" stroke-width="2.5" stroke-linejoin="round"/>
           <g id="climb-free" class="climb-free">
-            <path d="M50 52 l12 -14 l6 12 l14 -10 l-2 15 l16 -2 l-10 11 l13 8 l-16 3 l6 14 l-15 -6 l-4 15 l-8 -13 l-11 11 l-1 -16 l-16 4 l9 -12 l-13 -8 l16 -3 z" fill="#FFD84A" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"></path>
-            <text x="74" y="76" text-anchor="middle" font-size="15" fill="#2B2118" font-family="Arial Black, Impact, sans-serif" font-weight="900">FREE!</text>
+            <rect x="22" y="40" width="122" height="34" rx="17" fill="url(#neon-grad)"/>
+            <text x="83" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#0E1117" font-family="-apple-system, Segoe UI, Roboto, sans-serif">Back on track</text>
           </g>
         </svg>
       <div class="climb-steps" aria-hidden="true">
@@ -2940,6 +3141,77 @@
   </div>
 
   <!-- ========================================================================
+       SETTINGS SHEET (one tidy place for everything that isn't today's work)
+       ======================================================================== -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="settings-title" style="font-size: 1.3rem; font-weight: 700;">Settings</h2>
+        <button id="settings-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+
+      <button id="set-account" type="button" class="set-row" style="border-top: none;">
+        <span id="set-avatar" class="account-avatar" style="width: 40px; height: 40px; font-size: 1.05rem;">?</span>
+        <span class="set-text"><b id="set-account-email">Account</b><span id="set-account-status"></span></span>
+        <span class="chev-r">›</span>
+      </button>
+
+      <div>
+        <span class="field-label">Appearance</span>
+        <div class="seg" role="radiogroup" aria-label="Appearance">
+          <button type="button" data-appearance="dark" role="radio">Dark</button>
+          <button type="button" data-appearance="light" role="radio">Light</button>
+          <button type="button" data-appearance="auto" role="radio">Auto</button>
+        </div>
+      </div>
+
+      <div>
+        <button id="set-fun" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
+          <span class="set-text"><b>Fun mode</b><span>Cartoon FOCUS-O-MATIC, KA-POW bursts, confetti and silly sounds</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <button id="set-sound" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></span>
+          <span class="set-text"><b>Sounds</b><span>Chimes for focus, wins and timers</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <button id="set-text" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-14 5 14M6 15h6"></path><path d="M16 12h5M18.5 9.5v5"></path></svg></span>
+          <span class="set-text"><b>Bigger text &amp; spacing</b><span>Easier reading for dyslexia</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <button id="set-worksafe" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
+          <span class="set-text"><b>Work-Safe mode</b><span>Keeps the AI coach offline</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <button id="set-coach" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"></path></svg></span>
+          <span class="set-text"><b>AI coach settings</b><span>Add your own Claude or Gemini key</span></span>
+          <span class="chev-r">›</span>
+        </button>
+        <button id="set-install" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg></span>
+          <span class="set-text"><b>Install the app</b><span>Home-screen icon, works offline</span></span>
+          <span class="chev-r">›</span>
+        </button>
+        <button id="set-share" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></span>
+          <span class="set-text"><b>Share with a friend</b><span>Send them the link</span></span>
+          <span class="chev-r">›</span>
+        </button>
+        <button id="set-backup" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M7 10l5 5 5-5M12 15V3"></path></svg></span>
+          <span class="set-text"><b>Download a backup</b><span>A .json copy of your data</span></span>
+          <span class="chev-r">›</span>
+        </button>
+      </div>
+      <p style="font-size: 0.76rem; color: var(--text-muted);"><a href="privacy.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Privacy policy</a> · <a href="delete-account.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Deleting your data</a></p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        COLOUR THEME PICKER
        ======================================================================== -->
   <div id="theme-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="theme-modal-title">
@@ -3047,65 +3319,56 @@
         </section>
 
         <section class="reel-slide" aria-roledescription="slide" aria-label="3 of 8">
-          <div class="reel-art"><div class="rv-plunger">
-            <div class="detonator" style="pointer-events: none;">
-              <span class="det-handle"><span class="det-bar"></span><span class="det-rod"></span></span>
-              <span class="det-box"><span class="det-label">START!</span><span class="det-sub">FOCUS-O-MATIC</span></span>
-            </div>
-            <span class="rv-burst">KA-POW!</span>
+          <div class="reel-art"><div class="rv-focus">
+            <svg viewBox="0 0 200 200" width="190" height="190" aria-hidden="true">
+              <defs><linearGradient id="rv-ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C6CFF"></stop><stop offset="1" stop-color="#3FD0C9"></stop></linearGradient></defs>
+              <circle cx="100" cy="100" r="84" fill="none" stroke="var(--ring-track)" stroke-width="10"></circle>
+              <circle class="rv-ring" cx="100" cy="100" r="84" fill="none" stroke="url(#rv-ring-grad)" stroke-width="10" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="527.8" stroke-dashoffset="527.8"></circle>
+              <text x="100" y="110" text-anchor="middle" font-size="34" font-weight="700" fill="var(--text-primary)" font-family="-apple-system, Segoe UI, Roboto, sans-serif">25:00</text>
+            </svg>
+            <span class="rv-go"><span class="sleek-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg></span>Start focus</span>
           </div></div>
-          <h2>Hit the FOCUS-O-MATIC</h2>
-          <p>A cartoon focus timer with slide-whistles, boings and a TA-DA when you finish.</p>
+          <h2>One tap to focus</h2>
+          <p>A calm focus timer for your one thing. Want it loud? Fun mode turns on the cartoon FOCUS-O-MATIC.</p>
         </section>
 
         <section class="reel-slide" aria-roledescription="slide" aria-label="4 of 8">
           <div class="reel-art"><svg class="rv-scene" viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <defs>
-              <linearGradient id="rv-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF4E3"/><stop offset="1" stop-color="#F3E2C4"/></linearGradient>
-              <clipPath id="rv-hole-clip"><rect x="0" y="0" width="300" height="182"/><ellipse cx="150" cy="172" rx="58" ry="14"/></clipPath>
-            </defs>
-            <rect width="300" height="210" fill="url(#rv-sky)"/>
-            <circle cx="252" cy="40" r="18" fill="#F7D774" stroke="#2B2118" stroke-width="2.5"/>
-            <path d="M0 132 Q 60 96 120 124 T 240 116 T 300 120 V 210 H 0 Z" fill="#C9DDB0"/>
-            <path d="M0 150 Q 150 138 300 150 V 210 H 0 Z" fill="#9CC58A" stroke="#2B2118" stroke-width="2.5"/>
-            <ellipse cx="150" cy="172" rx="62" ry="16" fill="#7A5A3C" stroke="#2B2118" stroke-width="2.5"/>
-            <ellipse cx="150" cy="173" rx="52" ry="11" fill="#2B2118"/>
-            <g clip-path="url(#rv-hole-clip)"><g class="rv-rabbit">
+          <defs>
+            <linearGradient id="rv-scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--scene-a)"/><stop offset="1" style="stop-color: var(--scene-b)"/></linearGradient>
+            <linearGradient id="rv-neon-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B7BFF"/><stop offset="1" stop-color="#3FD0C9"/></linearGradient>
+            <filter id="rv-neon-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <clipPath id="rv-hole-clip"><rect x="0" y="0" width="300" height="182"/><ellipse cx="150" cy="172" rx="58" ry="14"/></clipPath>
+          </defs>
+          <rect width="300" height="210" fill="url(#rv-scene-sky)"/>
+          <g fill="var(--scene-star)">
+            <circle cx="40" cy="34" r="1.6" opacity=".8"/><circle cx="92" cy="22" r="1.1" opacity=".6"/><circle cx="214" cy="30" r="1.4" opacity=".7"/>
+            <circle cx="268" cy="72" r="1.2" opacity=".6"/><circle cx="24" cy="96" r="1.1" opacity=".5"/><circle cx="246" cy="112" r="1" opacity=".5"/>
+          </g>
+          <circle cx="252" cy="42" r="14" fill="none" stroke="url(#rv-neon-grad)" stroke-width="2.5" filter="url(#rv-neon-glow)" opacity=".9"/>
+          <path d="M0 150 Q 150 138 300 150 V 210 H 0 Z" fill="var(--scene-ground)" stroke="var(--scene-line)" stroke-width="2"/>
+          <ellipse cx="150" cy="172" rx="62" ry="16" fill="var(--scene-hole)" stroke="url(#rv-neon-grad)" stroke-width="2.5" filter="url(#rv-neon-glow)"/>
+          <g  clip-path="url(#rv-hole-clip)"><g class="rv-rabbit">
 <g class="rv-r-body">
   <g class="rv-r-ears">
-    <path d="M134 90 C 126 64, 128 36, 137 34 C 146 33, 148 62, 145 88 Z" fill="#D9A066" stroke="#2B2118" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M136 84 C 132 66, 133 44, 137 42 C 141 42, 142 64, 141 82 Z" fill="#F4B8A8"/>
-    <path d="M155 88 C 152 62, 156 34, 165 35 C 174 37, 172 64, 164 90 Z" fill="#D9A066" stroke="#2B2118" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M158 82 C 157 66, 160 44, 164 43 C 168 44, 166 64, 162 84 Z" fill="#F4B8A8"/>
+    <path d="M137 89.6 C 126.6 63.6, 129.2 42.8, 138.3 42.8 C 147.4 42.8, 147.4 66.2, 144.8 89.6" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
+    <path d="M155.2 89.6 C 157.8 66.2, 164.3 45.4, 173.4 48 C 182.5 50.6, 176 71.4, 165.6 92.2" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
   </g>
-  <ellipse cx="150" cy="150" rx="26" ry="25" fill="#D9A066" stroke="#2B2118" stroke-width="3"/>
-  <ellipse cx="150" cy="155" rx="14" ry="15" fill="#FCEBD2" stroke="#2B2118" stroke-width="2"/>
-  <circle cx="150" cy="108" r="25" fill="#D9A066" stroke="#2B2118" stroke-width="3"/>
-  <!-- explorer helmet with headlamp + beam -->
-  <path d="M96 76 L 130 88 L 128 96 Z" fill="#FFE27A" opacity="0.55"/>
-  <path d="M125 98 C 125 80, 137 72, 150 72 C 163 72, 175 80, 175 98 Z" fill="#F2C94C" stroke="#2B2118" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M121 98 h58" stroke="#2B2118" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="132" cy="88" r="6" fill="#FFF6D0" stroke="#2B2118" stroke-width="2.5"/>
-  <path d="M150 74 v-5" stroke="#2B2118" stroke-width="3" stroke-linecap="round"/>
+  <path d="M116.2 178 C 116.2 146.8, 130.5 131.2, 150 131.2 C 169.5 131.2, 183.8 146.8, 183.8 178" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
+  <circle cx="150" cy="107.8" r="22.1" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
   <g class="rv-r-eyes">
-    <ellipse cx="141" cy="108" rx="6" ry="7.5" fill="#FFFFFF" stroke="#2B2118" stroke-width="2.2"/>
-    <ellipse cx="159" cy="108" rx="6" ry="7.5" fill="#FFFFFF" stroke="#2B2118" stroke-width="2.2"/>
-    <circle cx="142.5" cy="106" r="3" fill="#2B2118"/><circle cx="160.5" cy="106" r="3" fill="#2B2118"/>
-    <circle cx="143.4" cy="104.8" r="1" fill="#FFFFFF"/><circle cx="161.4" cy="104.8" r="1" fill="#FFFFFF"/>
+    <circle cx="142.2" cy="106.5" r="2.6" fill="var(--text-primary)"/>
+    <circle cx="157.8" cy="106.5" r="2.6" fill="var(--text-primary)"/>
   </g>
-  <ellipse cx="150" cy="118" rx="3.6" ry="2.6" fill="#E06C6C" stroke="#2B2118" stroke-width="1.5"/>
-  <path d="M150 120.6 v2.4 M143 122 q7 6 14 0" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round"/>
-  <rect x="147" y="123.3" width="6" height="4.5" rx="1" fill="#FFFFFF" stroke="#2B2118" stroke-width="1.4"/>
-  <path d="M150 123.3 v4.5" stroke="#2B2118" stroke-width="1"/>
-  <!-- red scarf -->
-  <path d="M128 128 C 140 135, 160 135, 172 128 L 172 136 C 160 142, 140 142, 128 136 Z" fill="#D9443B" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M164 136 L 176 152 L 166 154 L 160 139 Z" fill="#D9443B" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/>
-  <ellipse cx="136" cy="174" rx="12" ry="6" fill="#FCEBD2" stroke="#2B2118" stroke-width="2.5"/>
-  <ellipse cx="164" cy="174" rx="12" ry="6" fill="#FCEBD2" stroke="#2B2118" stroke-width="2.5"/>
-</g></g></g>
-            <path d="M88 172 A 62 16 0 0 0 212 172 A 62 10 0 0 1 88 172 Z" fill="#7A5A3C" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/>
-            <g class="rv-free"><path d="M50 52 l12 -14 l6 12 l14 -10 l-2 15 l16 -2 l-10 11 l13 8 l-16 3 l6 14 l-15 -6 l-4 15 l-8 -13 l-11 11 l-1 -16 l-16 4 l9 -12 l-13 -8 l16 -3 z" fill="#FFD84A" stroke="#2B2118" stroke-width="2.5" stroke-linejoin="round"/><text x="74" y="76" text-anchor="middle" font-size="15" fill="#2B2118" font-family="Arial Black, Impact, sans-serif" font-weight="900">FREE!</text></g>
-          </svg></div>
+  <path d="M146 115.5 q4 3.2 8 0" fill="none" stroke="var(--text-primary)" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+          </g></g>
+          <path d="M88 172 A 62 16 0 0 0 212 172 A 62 10 0 0 1 88 172 Z" fill="var(--scene-ground)" stroke="url(#rv-neon-grad)" stroke-width="2.5" stroke-linejoin="round"/>
+          <g class="rv-free">
+            <rect x="22" y="40" width="122" height="34" rx="17" fill="url(#rv-neon-grad)"/>
+            <text x="83" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#0E1117" font-family="-apple-system, Segoe UI, Roboto, sans-serif">Back on track</text>
+          </g>
+        </svg></div>
           <h2>Fell down a rabbit hole?</h2>
           <p>Our explorer rabbit helps you climb out, park the tangent and reset. Or take an approved dive, guilt-free.</p>
         </section>
@@ -3118,7 +3381,7 @@
               <div class="stat-tile"><span class="stat-value">7</span><span class="stat-label">Day streak</span></div>
             </div>
             <div class="rv-bars"><span style="height: 45%;"></span><span style="height: 80%;"></span><span style="height: 25%;"></span><span style="height: 95%;"></span><span style="height: 40%;"></span><span style="height: 65%;"></span><span style="height: 75%;"></span></div>
-          </div><i style="left:8%;background:#D9443B;animation-delay:0.00s"></i><i style="left:19%;background:#E7AE62;animation-delay:0.37s"></i><i style="left:30%;background:#F2C94C;animation-delay:0.74s"></i><i style="left:41%;background:#3F62C8;animation-delay:1.11s"></i><i style="left:52%;background:#2A7D66;animation-delay:1.48s"></i><i style="left:63%;background:#7456A0;animation-delay:1.85s"></i><i style="left:74%;background:#D9443B;animation-delay:2.22s"></i><i style="left:85%;background:#3F62C8;animation-delay:2.59s"></i></div>
+          </div><i style="left:8%;background:#7C6CFF;animation-delay:0.00s"></i><i style="left:19%;background:#3FD0C9;animation-delay:0.37s"></i><i style="left:30%;background:#B8ACFF;animation-delay:0.74s"></i><i style="left:41%;background:#6FE0C9;animation-delay:1.11s"></i><i style="left:52%;background:#7C6CFF;animation-delay:1.48s"></i><i style="left:63%;background:#3FD0C9;animation-delay:1.85s"></i><i style="left:74%;background:#B8ACFF;animation-delay:2.22s"></i><i style="left:85%;background:#6FE0C9;animation-delay:2.59s"></i></div>
           <h2>Celebrate every win</h2>
           <p>Ticks, focus time, streaks and badges. Your brain gets the credit it deserves.</p>
         </section>
@@ -3182,63 +3445,14 @@
          ---------------------------------------------------------------------- */
       const STORAGE_KEY = 'diverse_universe_worksafe_v3';
       const THEMES = {
-              "auto": {
-                      "label": "Match my phone",
-                      "note": "Follows light / dark mode",
-                      "base": null
-              },
-              "twilight": {
-                      "label": "Deep Twilight",
-                      "note": "Original dark",
-                      "base": "#131722",
-                      "card": "#1C2233",
-                      "acc": "#7C9CF5",
-                      "text": "#EAE6DF"
-              },
-              "dusk": {
-                      "label": "Soft Dusk",
-                      "note": "Gentler dark",
-                      "base": "#283040",
-                      "card": "#323A4C",
-                      "acc": "#BACBFB",
-                      "text": "#EEEAE3"
-              },
-              "paper": {
-                      "label": "Warm Paper",
-                      "note": "Soft cream",
-                      "base": "#F6F1E7",
-                      "card": "#FCF9F2",
-                      "acc": "#3F62C8",
-                      "text": "#262421"
-              },
-              "mist": {
-                      "label": "Soft Mist",
-                      "note": "Cool blue-grey",
-                      "base": "#ECF0F5",
-                      "card": "#F7F9FC",
-                      "acc": "#2E5BB8",
-                      "text": "#1E2733"
-              },
-              "sage": {
-                      "label": "Calm Sage",
-                      "note": "Soft green",
-                      "base": "#EDF2EC",
-                      "card": "#F8FBF6",
-                      "acc": "#2A6585",
-                      "text": "#1E2A21"
-              },
-              "lavender": {
-                      "label": "Lavender",
-                      "note": "Gentle lilac",
-                      "base": "#F2EFF7",
-                      "card": "#FBF9FD",
-                      "acc": "#5446A8",
-                      "text": "#25212D"
-              }
+        auto: { label: 'Match device', note: 'Dark at night, light by day', base: null },
+        dark: { label: 'Dark', note: 'Midnight Focus', base: '#0E1117', card: '#161B24', acc: '#7C6CFF', text: '#EAEDF3' },
+        light: { label: 'Light', note: 'Daylight Focus', base: '#F3F5FA', card: '#FCFDFF', acc: '#5B4BE0', text: '#141823' }
       };
-      const validTheme = (t) => (Object.prototype.hasOwnProperty.call(THEMES, t) ? t : 'paper');
+      // Older themes from before the redesign all move to the new dark look
+      const validTheme = (t) => (Object.prototype.hasOwnProperty.call(THEMES, t) ? t : 'dark');
       const prefersDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-      const resolveTheme = (t) => (t === 'auto' ? (prefersDark && prefersDark.matches ? 'twilight' : 'paper') : t);
+      const resolveTheme = (t) => (t === 'auto' ? (prefersDark && prefersDark.matches ? 'dark' : 'light') : (t === 'light' ? 'light' : 'dark'));
       const RING_CIRCUMFERENCE = 2 * Math.PI * 96; // 603.19
       const AI_KEY_PREFIX = 'diverse_universe_ai_key_'; // stored apart from app data, never exported
       const AI_PROVIDERS = {
@@ -3268,7 +3482,8 @@
       };
 
       const defaultState = {
-        theme: 'paper',
+        theme: 'dark',
+        funMode: false,
         textSize: 'normal',
         workSafeMode: defaultWorkSafe,
         soundEnabled: true,
@@ -3500,10 +3715,25 @@
         src.stop(t0 + dur + 0.05);
       }
 
+      /* Grown-up sound set (default): soft sine chimes */
+      function softSfx(ctx, name) {
+        const t = (f, start, dur, vol, to) => tone(ctx, { type: 'sine', from: f, to, start, dur, vol, curve: 'linear' });
+        if (name === 'start') { t(523.25, 0, 0.35, 0.07); t(783.99, 0.12, 0.5, 0.06); }
+        else if (name === 'resume') { t(659.25, 0, 0.3, 0.06); t(783.99, 0.1, 0.4, 0.05); }
+        else if (name === 'pause') { t(783.99, 0, 0.25, 0.05); t(523.25, 0.1, 0.4, 0.05); }
+        else if (name === 'reset') { t(600, 0, 0.08, 0.04); }
+        else if (name === 'task') { t(1046.5, 0, 0.3, 0.05); t(1567.98, 0.06, 0.35, 0.035); }
+        else if (name === 'fanfare') { [523.25, 659.25, 783.99].forEach((f, i) => t(f, i * 0.09, 1.2, 0.045)); t(1046.5, 0.28, 1.3, 0.03); }
+        else if (name === 'badge') { [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => t(f, i * 0.1, 0.9, 0.035)); }
+        else if (name === 'fall') { whoosh(ctx, { dur: 0.6, vol: 0.03, from: 1800, to: 400 }); }
+        else if (name === 'leap') { t(440, 0, 0.4, 0.05, 880); }
+      }
+
       function sfx(name) {
         if (!state.soundEnabled) return;
         const ctx = getAudio();
         if (!ctx) return;
+        if (!state.funMode) { try { softSfx(ctx, name); } catch (e) {} return; }
         try {
           if (name === 'start') {
             // Slide whistle up + whoosh + boing
@@ -3566,7 +3796,16 @@
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = window.innerWidth * dpr;
         canvas.height = window.innerHeight * dpr;
-        const colours = ['#D9443B', '#E7AE62', '#F2C94C', '#3F62C8', '#2A7D66', '#7456A0'];
+        const fun = !!state.funMode;
+        const colours = fun ? ['#D9443B', '#E7AE62', '#F2C94C', '#3F62C8', '#2A7D66', '#7456A0'] : ['#7C6CFF', '#3FD0C9', '#B8ACFF', '#6FE0C9'];
+        if (!fun) {
+          // Grown-up celebration: a few soft sparks that drift up and fade
+          const n = Math.min(18, Math.max(8, Math.round(count / 5)));
+          for (let i = 0; i < n; i++) {
+            confettiPieces.push({ spark: true, x: x + (Math.random() - 0.5) * 60, y: y + (Math.random() - 0.5) * 20, vx: (Math.random() - 0.5) * 1.2, vy: -(0.8 + Math.random() * 1.8), r: 2 + Math.random() * 2.5, colour: colours[i % colours.length], life: 0 });
+          }
+          count = 0;
+        }
         for (let i = 0; i < count; i++) {
           const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.9;
           const speed = (6 + Math.random() * 8) * power;
@@ -3588,9 +3827,24 @@
         const step = () => {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, canvas.width, canvas.height);
-          confettiPieces = confettiPieces.filter((p) => p.y < window.innerHeight + 30 && p.life < 220);
+          confettiPieces = confettiPieces.filter((p) => (p.spark ? p.life < 75 : p.y < window.innerHeight + 30 && p.life < 220));
           confettiPieces.forEach((p) => {
             p.life += 1;
+            if (p.spark) {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy *= 0.985;
+              ctx.globalAlpha = Math.max(0, 1 - p.life / 75);
+              ctx.fillStyle = p.colour;
+              ctx.shadowColor = p.colour;
+              ctx.shadowBlur = 8;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.shadowBlur = 0;
+              ctx.globalAlpha = 1;
+              return;
+            }
             p.vy += 0.32;
             p.vx *= 0.985;
             p.x += p.vx;
@@ -3619,6 +3873,7 @@
       }
 
       function wordBurst(text, side = 'right') {
+        if (!state.funMode) return;
         const el = document.getElementById('det-burst');
         if (!el) return;
         el.textContent = text;
@@ -3629,7 +3884,7 @@
       }
 
       function shake(el) {
-        if (!el || reducedMotion()) return;
+        if (!el || reducedMotion() || !state.funMode) return;
         el.classList.remove('cartoon-shake');
         void el.offsetWidth;
         el.classList.add('cartoon-shake');
@@ -3738,6 +3993,7 @@
       }
 
       function renderWins() {
+        if (typeof renderTodayStats === 'function') renderTodayStats();
         const today = todayKey();
         const t = statsFor(today);
         const streak = getStreak();
@@ -4920,6 +5176,7 @@
         const label = document.getElementById('account-label');
         const dot = document.getElementById('account-dot');
         if (!signedIn()) {
+          renderAvatar();
           label.textContent = 'Sign in';
           dot.className = 'sync-dot hidden';
           btn.className = 'mode-pill-btn pill-primary' + (cloudReady() ? '' : ' hidden');
@@ -4927,6 +5184,7 @@
         }
         btn.className = 'mode-pill-btn pill-neutral';
         dot.className = `sync-dot ${syncStatus}`;
+        renderAvatar();
         label.textContent = { synced: 'Synced', syncing: 'Syncing', offline: 'Offline', paused: 'Paused', error: 'Sync issue' }[syncStatus] || 'Account';
       }
 
@@ -5352,6 +5610,166 @@
         setInterval(() => { if (signedIn() && syncStatus === 'synced') renderAccountPill(); }, 60000);
       }
 
+
+      /* ----------------------------------------------------------------------
+         TODAY (one thing now), GREETING, SETTINGS SHEET
+         ---------------------------------------------------------------------- */
+      function renderGreeting() {
+        const el = document.getElementById('greeting');
+        if (!el) return;
+        const h = new Date().getHours();
+        el.textContent = h < 5 ? 'Late night focus' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      }
+
+      function currentOneThing() {
+        const open = state.priorities.filter((p) => !p.done);
+        const anchored = open.find((p) => p.id === anchoredPriorityId);
+        return anchored || open.find((p) => p.isPriority) || open[0] || null;
+      }
+
+      function renderNowCard() {
+        const el = document.getElementById('now-card');
+        if (!el) return;
+        const item = currentOneThing();
+        const mins = Math.round(timerTotalSeconds / 60);
+        if (!item) {
+          const allDone = state.priorities.length > 0;
+          el.innerHTML = `
+            <span class="eyebrow">${allDone ? 'All clear' : 'Your one thing now'}</span>
+            <p class="now-title">${allDone ? 'Everything on your list is done. Nice work.' : "What's the one thing that would make today a win?"}</p>
+            <button type="button" class="go-btn" data-now="add"><span class="go-ico">${ICON_PLAY}</span><span><b>${allDone ? 'Add something new' : 'Add it'}</b><small>Type it below, then flag it as a Top Priority</small></span></button>`;
+          return;
+        }
+        const running = timerRunning && anchoredPriorityId === item.id;
+        const paused = !timerRunning && timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds && anchoredPriorityId === item.id;
+        const left = `${String(Math.floor(timerRemainingSeconds / 60)).padStart(2, '0')}:${String(timerRemainingSeconds % 60).padStart(2, '0')}`;
+        el.innerHTML = `
+          <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing now'}</span>
+          <p class="now-title">${escapeHtml(item.text)}</p>
+          <span class="badge ${getRolePillClass(item.role)}">${MINI_ICONS[item.role]}<span>${item.role}</span></span>
+          <button type="button" class="go-btn" data-now="${running ? 'timer' : 'start'}">
+            <span class="go-ico">${running ? ICON_PAUSE : ICON_PLAY}</span>
+            <span><b>${running ? `${left} left` : paused ? 'Resume focus' : 'Start focus'}</b><small>${running ? 'Tap to open the timer' : paused ? `${left} left in this block` : `${mins} min block`}</small></span>
+          </button>
+          <div class="now-links">
+            <button type="button" class="now-link" data-now="done">Mark done</button>
+            <button type="button" class="now-link" data-now="next">Not this — next one</button>
+          </div>`;
+      }
+
+      function renderTodayStats() {
+        const el = document.getElementById('today-stats');
+        if (!el) return;
+        const top = state.priorities.filter((p) => p.isPriority);
+        const done = top.filter((p) => p.done).length;
+        const t = statsFor(todayKey());
+        el.innerHTML = `
+          <span class="today-stat"><b>${done}<i>/${top.length || 0}</i></b><span>top priorities</span></span>
+          <span class="today-stat"><b>${formatMinutes(t.focusMin)}</b><span>focused</span></span>
+          <span class="today-stat"><b>${getStreak()}</b><span>day streak</span></span>`;
+      }
+
+      function bindToday() {
+        document.getElementById('now-card').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-now]');
+          if (!btn) return;
+          const item = currentOneThing();
+          const action = btn.dataset.now;
+          if (action === 'add' || !item) {
+            document.getElementById('priority-input').focus();
+            return;
+          }
+          if (action === 'start') {
+            anchoredPriorityId = item.id;
+            renderTimerAnchorOptions();
+            switchTab('timer');
+            const resuming = timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds;
+            startTimer();
+            sfx(resuming ? 'resume' : 'start');
+            setTimeout(() => wordBurst(resuming ? 'BACK IN!' : pick(START_WORDS)), 350);
+          } else if (action === 'timer') {
+            switchTab('timer');
+          } else if (action === 'done') {
+            const toggle = document.querySelector(`[data-priority-id="${item.id}"] .toggle-priority-done`);
+            if (toggle) toggle.click();
+            renderNowCard();
+          } else if (action === 'next') {
+            const open = state.priorities.filter((p) => !p.done);
+            const idx = open.findIndex((p) => p.id === item.id);
+            const next = open[(idx + 1) % open.length];
+            anchoredPriorityId = next ? next.id : '';
+            renderTimerAnchorOptions();
+            renderNowCard();
+          }
+        });
+        document.getElementById('today-stats').addEventListener('click', () => switchTab('pulse'));
+      }
+
+      /* Settings sheet */
+      function renderSettings() {
+        const sw = (id, on) => {
+          const el = document.getElementById(id);
+          el.querySelector('.switch').classList.toggle('on', !!on);
+          el.setAttribute('aria-checked', String(!!on));
+        };
+        sw('set-fun', state.funMode);
+        sw('set-sound', state.soundEnabled);
+        sw('set-text', state.textSize === 'large');
+        sw('set-worksafe', state.workSafeMode);
+        document.querySelectorAll('[data-appearance]').forEach((b) => {
+          const on = b.dataset.appearance === state.theme;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-checked', String(on));
+        });
+        const email = signedIn() ? session.user.email || 'Signed in' : 'Not signed in';
+        document.getElementById('set-account-email').textContent = email;
+        document.getElementById('set-account-status').textContent = signedIn() ? statusText() : 'Sign in to sync your phone and PC';
+        document.getElementById('set-avatar').textContent = signedIn() ? (email[0] || '?').toUpperCase() : '?';
+      }
+
+      function renderAvatar() {
+        const btn = document.getElementById('settings-btn');
+        if (!btn) return;
+        const initial = btn.querySelector('.nh-initial');
+        if (signedIn() && session.user.email) {
+          initial.textContent = session.user.email[0].toUpperCase();
+          btn.dataset.sync = syncStatus;
+        } else {
+          btn.dataset.sync = 'none';
+        }
+      }
+
+      const openSettings = () => { renderSettings(); document.getElementById('settings-modal').classList.remove('hidden'); };
+      const closeSettings = () => document.getElementById('settings-modal').classList.add('hidden');
+
+      function bindSettings() {
+        document.getElementById('settings-btn').addEventListener('click', openSettings);
+        document.getElementById('settings-close').addEventListener('click', closeSettings);
+        document.getElementById('settings-modal').addEventListener('click', (e) => { if (e.target.id === 'settings-modal') closeSettings(); });
+        document.getElementById('set-account').addEventListener('click', () => { closeSettings(); openAccount(signedIn() ? null : 'signin'); });
+        document.querySelectorAll('[data-appearance]').forEach((b) => b.addEventListener('click', () => {
+          state.theme = b.dataset.appearance;
+          saveState();
+          applyThemeAndPrefs();
+          renderSettings();
+        }));
+        document.getElementById('set-fun').addEventListener('click', () => {
+          state.funMode = !state.funMode;
+          saveState();
+          applyThemeAndPrefs();
+          renderSettings();
+          if (state.funMode) { sfx('start'); confetti({ count: 80 }); showToast('Fun mode on: FOCUS-O-MATIC, confetti and cartoon sounds'); }
+          else { sfx('task'); showToast('Fun mode off: calm and simple'); }
+        });
+        document.getElementById('set-sound').addEventListener('click', () => { document.getElementById('sound-toggle').click(); renderSettings(); });
+        document.getElementById('set-text').addEventListener('click', () => { document.getElementById('text-size-toggle').click(); renderSettings(); });
+        document.getElementById('set-worksafe').addEventListener('click', () => { document.getElementById('work-safe-toggle').click(); renderSettings(); });
+        document.getElementById('set-coach').addEventListener('click', () => { closeSettings(); openCoachOverlay(); openAiSettings(); });
+        document.getElementById('set-install').addEventListener('click', () => { closeSettings(); document.getElementById('install-modal').classList.remove('hidden'); });
+        document.getElementById('set-share').addEventListener('click', () => shareApp());
+        document.getElementById('set-backup').addEventListener('click', () => saveJsonBackup());
+      }
+
       /* Focus-block crediting */
       let focusBlockLogged = false;
 
@@ -5381,10 +5799,18 @@
         return 0;
       }
 
+      const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>';
+      const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"></rect><rect x="14" y="4.5" width="4" height="15" rx="1.2"></rect></svg>';
       function setStartButton(mode, label) {
         const btn = document.getElementById('timer-start-pause');
         btn.dataset.state = mode;
         document.getElementById('timer-start-label').textContent = label;
+        const sl = btn.querySelector('.sleek-label');
+        if (sl) {
+          sl.textContent = mode === 'running' ? 'Pause' : mode === 'paused' ? 'Resume focus' : label === 'AGAIN!' ? 'Start another block' : 'Start focus';
+          btn.querySelector('.sleek-ico').innerHTML = mode === 'running' ? ICON_PAUSE : ICON_PLAY;
+        }
+        if (typeof renderNowCard === 'function') renderNowCard();
         btn.setAttribute('aria-label', mode === 'running' ? 'Pause focus block' : mode === 'paused' ? 'Resume focus block' : 'Start focus block');
       }
 
@@ -5394,6 +5820,8 @@
       function applyThemeAndPrefs() {
         const activeTheme = resolveTheme(state.theme);
         document.documentElement.setAttribute('data-theme', activeTheme);
+        document.documentElement.classList.toggle('fun', !!state.funMode);
+        if (typeof renderGreeting === 'function') renderGreeting();
         document.documentElement.setAttribute('data-text-size', state.textSize);
 
         // Keep mobile status bar & desktop app title bar matched to current theme
@@ -5432,8 +5860,8 @@
         const card = (t) => `<span class="theme-swatch-card" style="background:${t.card}"><span class="theme-swatch-dot" style="background:${t.acc}"></span><span class="theme-swatch-line" style="background:${t.text}"></span></span>`;
         if (key === 'auto') {
           return `<span class="theme-swatch theme-swatch-split">
-            <span class="theme-swatch-half" style="background:${THEMES.paper.base}">${card(THEMES.paper)}</span>
-            <span class="theme-swatch-half" style="background:${THEMES.twilight.base}">${card(THEMES.twilight)}</span>
+            <span class="theme-swatch-half" style="background:${THEMES.light.base}">${card(THEMES.light)}</span>
+            <span class="theme-swatch-half" style="background:${THEMES.dark.base}">${card(THEMES.dark)}</span>
           </span>`;
         }
         return `<span class="theme-swatch" style="background:${THEMES[key].base}">${card(THEMES[key])}</span>`;
@@ -5470,7 +5898,7 @@
         if (tabName === 'timer') {
           // Bring the FOCUS-O-MATIC fully into view above the bottom bar
           requestAnimationFrame(() => {
-            const box = document.querySelector('#timer-start-pause .det-box');
+            const box = document.documentElement.classList.contains('fun') ? document.querySelector('#timer-start-pause .det-box') : document.getElementById('timer-start-pause');
             const nav = document.querySelector('.bottom-nav');
             if (!box || !nav) return;
             const overlap = box.getBoundingClientRect().bottom - nav.getBoundingClientRect().top + 14;
@@ -5544,6 +5972,7 @@
       }
 
       function renderPriorities() {
+        if (typeof renderNowCard === 'function') { renderNowCard(); renderTodayStats(); }
         const listEl = document.getElementById('priorities-list');
         const emptyEl = document.getElementById('priorities-empty');
         const counterBar = document.getElementById('priority-counter-bar');
@@ -5737,6 +6166,7 @@
           // Based on the real clock, so it stays accurate when the tab is in the background
           timerRemainingSeconds = Math.max(0, Math.round((timerEndsAt - Date.now()) / 1000));
           updateTimerDisplay();
+          if (document.getElementById('tab-priorities').classList.contains('active')) renderNowCard();
           if (timerRemainingSeconds <= 0) {
             stopTimer();
             document.getElementById('timer-status-text').textContent = 'Block complete!';
@@ -7021,6 +7451,7 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         document.getElementById('timer-anchor-select').addEventListener('change', (e) => {
           anchoredPriorityId = e.target.value;
           renderTimerAnchorOptions();
+          renderNowCard();
           if (!timerRunning) persistTimer();
         });
 
@@ -7293,7 +7724,8 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         // Escape closes whatever is open on top
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
-          if (!document.getElementById('account-modal').classList.contains('hidden')) closeAccount();
+          if (!document.getElementById('settings-modal').classList.contains('hidden')) closeSettings();
+          else if (!document.getElementById('account-modal').classList.contains('hidden')) closeAccount();
           else if (!document.getElementById('reflect-modal').classList.contains('hidden')) closeReflection();
           else if (!document.getElementById('climb-modal').classList.contains('hidden')) closeClimbOut();
           else if (!document.getElementById('theme-modal').classList.contains('hidden')) closeThemeModal();
@@ -7376,6 +7808,11 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
         bindEvents();
         bindGoals();
         bindCloud();
+        bindToday();
+        bindSettings();
+        renderGreeting();
+        renderNowCard();
+        renderTodayStats();
         restoreTimer();
         renderTimerAnchorOptions();
         if (state.approvedDive) startDiveTicker();
