@@ -1238,8 +1238,12 @@
     #tab-priorities:not(.list-open) > #rabbit-card { display: none !important; }
     .today-stat { border: none; box-shadow: 0 2px 10px rgba(31, 86, 98, 0.06); }
     [data-theme="dark"] .today-stat { border: 1px solid var(--border-subtle); box-shadow: none; }
-    .dump-btn { border-style: solid; border-color: var(--border-subtle); border-radius: 18px; }
-    .ai-spark { border-radius: 50%; }
+    .dump-btn { min-height: 48px; background: transparent; border: none; border-radius: 14px; padding: 0 6px; margin-bottom: 6px; }
+    .dump-btn:active { background: var(--accent-primary-soft); }
+    .dump-btn b { font-size: 0.92rem; font-weight: 600; color: var(--text-secondary); }
+    .dump-btn small { font-size: 0.78rem; }
+    .dump-btn .ai-spark { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-primary-soft); color: var(--accent-primary); box-shadow: none; }
+    .dump-btn .ai-spark svg { width: 15px; height: 15px; }
 
     /* floating nav */
     nav.bottom-nav { left: 14px; right: 14px; max-width: 520px; margin: 0 auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-bottom: 0; border: none; border-radius: 24px; box-shadow: 0 8px 26px rgba(31, 86, 98, 0.12); }
@@ -1253,6 +1257,8 @@
     textarea, input, select, button { font-family: inherit; }
     .dump-area { min-height: 180px; font-size: 1rem; }
     /* Brain dump voice */
+    .dump-mic-help { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--accent-primary-soft); font-size: 0.86rem; color: var(--text-secondary); line-height: 1.45; }
+    .dump-mic-help.hidden { display: none; }
     .dump-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
     .dump-mic {
       min-height: 50px; padding: 0 20px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -3342,6 +3348,10 @@
         <label for="dump-text" class="sr-only">Everything on your mind</label>
         <textarea id="dump-text" class="input-field dump-area" maxlength="3000" placeholder="Tap Talk and just say it, or type here. e.g. reply to emails, book dentist, finish the proposal by Friday, worried about the budget, buy milk"></textarea>
         <p id="dump-mic-status" class="dump-mic-status hidden" aria-live="polite"></p>
+        <div id="dump-mic-help" class="dump-mic-help hidden" role="status">
+          <p id="dump-mic-help-text"></p>
+          <button id="dump-mic-fix" type="button" class="chip-sm pill-primary hidden">Turn off Work-Safe and talk</button>
+        </div>
         <div class="dump-actions">
           <button id="dump-mic" type="button" class="dump-mic" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4"></path></svg><span>Talk</span></button>
           <button id="dump-sort" type="button" class="btn-primary">Sort it for me</button>
@@ -6062,6 +6072,7 @@
 
       function openDump() {
         showDumpStage('input');
+        dumpMicHelp('');
         document.getElementById('dump-modal').classList.remove('hidden');
         setTimeout(() => document.getElementById('dump-text').focus(), 60);
       }
@@ -6152,8 +6163,19 @@
       let dumpListening = false;
       let dumpBase = '';
       let dumpFinals = [];
+      let dumpStartTimer = null;
+      let dumpRestarts = 0;
 
       const dumpMicSupported = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition) && !isFileProtocol;
+      const KEYBOARD_TIP = 'You can also tap the microphone on your phone’s keyboard and talk straight into the box.';
+
+      function dumpMicHelp(msg, showFix) {
+        const box = document.getElementById('dump-mic-help');
+        if (!msg) { box.classList.add('hidden'); return; }
+        document.getElementById('dump-mic-help-text').textContent = msg;
+        document.getElementById('dump-mic-fix').classList.toggle('hidden', !showFix);
+        box.classList.remove('hidden');
+      }
 
       function setDumpMicUI(on, msg) {
         const btn = document.getElementById('dump-mic');
@@ -6162,55 +6184,74 @@
         btn.querySelector('span').textContent = on ? 'Stop' : 'Talk';
         const st = document.getElementById('dump-mic-status');
         st.classList.toggle('hidden', !on);
-        if (on) st.textContent = msg || 'Listening — say everything, pauses are fine. Tap Stop when done.';
+        if (on) st.textContent = msg || 'Starting the microphone…';
       }
 
       function dumpText() {
         return [dumpBase, ...dumpFinals].filter((x) => x && x.trim()).join('\n');
       }
 
+      function stopDumpMic(reason) {
+        dumpListening = false;
+        clearTimeout(dumpStartTimer);
+        if (dumpRec) { try { dumpRec.abort(); } catch (e) {} dumpRec = null; }
+        setDumpMicUI(false);
+        if (reason) dumpMicHelp(reason);
+      }
+
       function startDumpRec() {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         const rec = new SpeechRec();
-        rec.continuous = true;
+        // One phrase at a time is far more reliable on phones; we restart after each pause
+        rec.continuous = false;
         rec.interimResults = true;
+        rec.maxAlternatives = 1;
         rec.lang = (navigator.language || 'en-AU').startsWith('en') ? navigator.language : 'en-AU';
         const area = document.getElementById('dump-text');
-        let sessionFinals = [];
+        let sessionText = '';
+        let heard = false;
+        rec.onstart = () => {
+          clearTimeout(dumpStartTimer);
+          dumpMicHelp('');
+          setDumpMicUI(true, 'Listening — say everything, pauses are fine. Tap Stop when done.');
+        };
         rec.onresult = (event) => {
+          let finalT = '';
           let interim = '';
-          sessionFinals = [];
           for (let i = 0; i < event.results.length; i++) {
             const t = event.results[i][0].transcript.trim();
-            if (event.results[i].isFinal) { if (t) sessionFinals.push(t); }
+            if (event.results[i].isFinal) finalT += ` ${t}`;
             else interim += ` ${t}`;
           }
-          area.value = [dumpText(), ...sessionFinals, interim.trim()].filter(Boolean).join('\n');
+          sessionText = (finalT || interim).trim();
+          if (finalT.trim()) heard = true;
+          area.value = [dumpText(), sessionText].filter(Boolean).join('\n');
           area.scrollTop = area.scrollHeight;
         };
         rec.onerror = (e) => {
           if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-            dumpListening = false;
-            showToast('Microphone is blocked — allow it in your browser settings, or type instead');
+            stopDumpMic('Your phone blocked the microphone for this app. Allow it: tap the icon left of the web address (or long-press the app icon → App info → Permissions) and turn on Microphone. ' + KEYBOARD_TIP);
           } else if (e.error === 'network') {
-            dumpListening = false;
-            showToast('Voice needs an internet connection — you can still type');
+            stopDumpMic('Voice needs an internet connection right now. ' + KEYBOARD_TIP);
           } else if (e.error === 'audio-capture') {
-            dumpListening = false;
-            showToast('No microphone found — you can still type');
+            stopDumpMic('No microphone was found. ' + KEYBOARD_TIP);
+          } else if (e.error === 'language-not-supported') {
+            stopDumpMic('Voice isn’t available in your phone’s language setting. ' + KEYBOARD_TIP);
           }
-          // 'no-speech' and 'aborted' just restart below while listening
+          // 'no-speech' and 'aborted' simply restart below while listening
         };
         rec.onend = () => {
-          dumpFinals.push(...sessionFinals);
-          sessionFinals = [];
+          const t = sessionText.trim();
+          if (t) dumpFinals.push(t);
+          sessionText = '';
           area.value = dumpText();
-          if (dumpListening) {
-            // Phones stop after a pause; keep going until the person taps Stop
-            try { startDumpRec(); } catch (e) { dumpListening = false; setDumpMicUI(false); }
-          } else {
-            setDumpMicUI(false);
-          }
+          if (!dumpListening) { setDumpMicUI(false); return; }
+          dumpRestarts = heard ? 0 : dumpRestarts + 1;
+          if (dumpRestarts > 8) { stopDumpMic('I couldn’t hear anything for a while, so I stopped listening. Tap Talk to try again.'); return; }
+          setTimeout(() => {
+            if (!dumpListening) return;
+            try { startDumpRec(); } catch (err) { stopDumpMic('The microphone stopped. Tap Talk to try again. ' + KEYBOARD_TIP); }
+          }, 150);
         };
         dumpRec = rec;
         rec.start();
@@ -6218,24 +6259,40 @@
 
       function toggleDumpMic() {
         if (dumpListening) { stopDumpMic(); return; }
-        if (!dumpMicSupported()) { showToast('Voice isn’t available in this browser — please type'); return; }
-        if (state.workSafeMode) { showToast('Voice uses your phone’s online speech service. Turn off Work-Safe in Settings to talk.'); return; }
+        dumpMicHelp('');
+        if (!dumpMicSupported()) { dumpMicHelp('Talk isn’t available in this browser. ' + KEYBOARD_TIP); return; }
+        if (state.workSafeMode) {
+          dumpMicHelp('Work-Safe mode is on, which keeps voice switched off (your phone sends voice to Google to turn it into text). ' + KEYBOARD_TIP, true);
+          return;
+        }
         const area = document.getElementById('dump-text');
         dumpBase = area.value.trim();
         dumpFinals = [];
+        dumpRestarts = 0;
         dumpListening = true;
         setDumpMicUI(true);
-        try { startDumpRec(); } catch (e) { dumpListening = false; setDumpMicUI(false); showToast('Couldn’t start the microphone — please type'); }
-      }
-
-      function stopDumpMic() {
-        dumpListening = false;
-        if (dumpRec) { try { dumpRec.stop(); } catch (e) {} }
-        setDumpMicUI(false);
+        clearTimeout(dumpStartTimer);
+        dumpStartTimer = setTimeout(() => {
+          if (dumpListening && document.getElementById('dump-mic-status').textContent.startsWith('Starting')) {
+            stopDumpMic('The microphone didn’t start. Check the app has microphone permission, then try again. ' + KEYBOARD_TIP);
+          }
+        }, 5000);
+        try { startDumpRec(); } catch (e) { stopDumpMic('Couldn’t start the microphone. ' + KEYBOARD_TIP); }
       }
 
       function bindDump() {
         document.getElementById('dump-mic').addEventListener('click', toggleDumpMic);
+        document.getElementById('dump-mic-fix').addEventListener('click', () => {
+          if (state.workSafeMode) {
+            state.workSafeMode = false;
+            saveState();
+            applyThemeAndPrefs();
+            renderCoachMessages();
+            showToast('Work-Safe off: voice and AI are on. Turn it back on in Settings.');
+          }
+          dumpMicHelp('');
+          toggleDumpMic();
+        });
         // typing while listening: keep what was typed as the new starting point
         document.getElementById('dump-text').addEventListener('input', () => {
           if (dumpListening) { dumpBase = document.getElementById('dump-text').value.trim(); dumpFinals = []; }
@@ -8020,8 +8077,10 @@ Reply with JSON only, no other text:
               ? (devicePrefs.syncInWorkSafe ? 'Work-Safe ON: AI coach offline. Cloud sync still on.' : 'Work-Safe ON: AI offline and cloud sync paused.')
               : 'Work-Safe ON: zero network calls');
             if (signedIn()) syncNow('worksafe');
+          } else if (!getApiKey() && signedIn()) {
+            showToast('Work-Safe OFF: AI coach and voice are on');
           } else if (!getApiKey()) {
-            showToast('Online AI Mode ON — add your API key');
+            showToast('Online AI Mode ON — sign in, or add your own API key');
             openAiSettings();
           } else {
             showToast(`Online AI Mode ON · ${AI_PROVIDERS[state.aiProvider].label}`);
