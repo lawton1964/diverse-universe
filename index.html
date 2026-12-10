@@ -5911,7 +5911,7 @@
         if (!text) { showToast('Type a few things first'); return; }
         if (!aiReady()) {
           dumpResult = cleanDump(offlineDump(text));
-          if (state.workSafeMode) dumpResult.note = 'Work-Safe is on, so I sorted this offline. Check the roles and stars.';
+          if (state.workSafeMode) dumpResult.note = 'Work-Safe is on, so I sorted this simply, offline. For smart AI sorting, turn Work-Safe off in Settings.';
           else if (!navigator.onLine) dumpResult.note = "You're offline, so I sorted this simply. Check the roles and stars.";
           renderDump();
           showDumpStage('result');
@@ -6026,6 +6026,7 @@
         let r;
         if (!aiReady()) {
           r = offlineSteps(item.text);
+          if (state.workSafeMode) r.encouragement = 'Work-Safe is on, so these are general steps. Turn it off in Settings for steps made for this task.';
         } else {
           const prompt = smaller
             ? `Task: ${item.text}\nThe user said these steps still feel too big:\n${(item.steps || []).map((x) => '- ' + x.text).join('\n')}\nMake them even smaller and simpler.`
