@@ -61,7 +61,7 @@ Calm focus, wins and rabbit-hole rescue for busy, brilliant brains.
 
 **Category:** Productivity · **Tags:** focus, habits, planner
 
-**Graphics:** `icons/play-store-icon-512.png` (app icon), `store/feature-graphic.png`, `store/screenshot-*.png`
+**Graphics:** `icons/rabbit-play-store-icon-512.png` (app icon), `store/feature-graphic.png`, `store/screenshot-*.png`
 
 ## Step 5: App content forms (suggested answers)
 

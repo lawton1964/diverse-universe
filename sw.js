@@ -1,16 +1,16 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v22';
+const CACHE = 'diverse-universe-v23';
 const APP_FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/favicon-32.png',
+  './icons/rabbit-icon-192.png',
+  './icons/rabbit-icon-512.png',
+  './icons/rabbit-icon-maskable-512.png',
+  './icons/rabbit-apple-touch-icon.png',
+  './icons/rabbit-favicon-32.png',
   './fonts/DMSans.woff2'
 ];
 
