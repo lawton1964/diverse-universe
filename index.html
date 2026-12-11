@@ -1157,6 +1157,45 @@
     .climb-scene, .rv-scene { border: 1px solid var(--border-subtle) !important; border-radius: 18px; }
     .rv-scene { width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; aspect-ratio: 300 / 210; display: block; margin: 0 auto; }
 
+    /* ======================= PROJECTS (in Plans) ======================= */
+    .plans-seg { grid-template-columns: 1fr 1fr; margin-bottom: 14px; }
+    .plans-seg button.has-dot::after { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #D9822B; margin-left: 6px; vertical-align: 2px; }
+    #tab-goals.show-goals #projects-pane, #tab-goals:not(.show-goals) #goals-pane { display: none; }
+    .pj-card { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: var(--bg-card); border: 1px solid var(--border-subtle); text-align: left; color: var(--text-primary); box-shadow: var(--shadow-soft); }
+    .pj-emoji { width: 46px; height: 46px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.45rem; background: var(--accent-primary-soft); flex-shrink: 0; }
+    .pj-card-body { flex: 1; min-width: 0; }
+    .pj-card-body b { display: block; font-size: 1rem; }
+    .pj-card-body small { display: block; font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .pj-bar { height: 7px; border-radius: 99px; background: var(--ring-track); overflow: hidden; }
+    .pj-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--grad); transition: width 0.4s ease; }
+    .pj-card .pj-bar { margin-top: 8px; }
+    .pj-count { font-size: 0.8rem; font-weight: 700; color: var(--accent-primary); flex-shrink: 0; }
+    .pj-new { width: 100%; min-height: 52px; margin-top: 10px; border-radius: 16px; border: 1px dashed var(--accent-primary-border); color: var(--accent-primary); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; background: transparent; }
+    .pj-empty { text-align: center; padding: 22px 16px; color: var(--text-secondary); font-size: 0.92rem; line-height: 1.5; }
+    .pj-back { min-height: 40px; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--accent-primary); margin-bottom: 8px; }
+    .pj-head { display: flex; align-items: center; gap: 12px; }
+    .pj-title { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+    .pj-meta { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; }
+    .pj-menu-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; background: var(--bg-card-elevated); }
+    .pj-menu-box.hidden { display: none; }
+    .pj-task { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border-subtle); }
+    .pj-task:first-child { border-top: none; }
+    .pj-tick { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .pj-task.done .pj-tick { background: var(--grad); border-color: transparent; color: var(--grad-text); }
+    .pj-text { flex: 1; min-width: 0; font-size: 0.94rem; word-break: break-word; }
+    .pj-task.done .pj-text { color: var(--text-muted); text-decoration: line-through; }
+    .pj-next { display: inline-block; margin-left: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--accent-primary); }
+    .pj-today { min-height: 32px; padding: 0 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; flex-shrink: 0; border: 1px solid var(--accent-primary-border); color: var(--accent-primary); background: transparent; }
+    .pj-today.on { background: var(--accent-primary-soft); border-color: transparent; }
+    .pj-del { width: 30px; height: 30px; border-radius: 9px; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .pj-ai { width: 100%; min-height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 0.9rem; color: var(--text-primary); background: var(--accent-primary-soft); border: 1px solid var(--accent-primary-border); }
+    .pj-templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pj-tpl { min-height: 72px; border-radius: 14px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 0.78rem; font-weight: 600; line-height: 1.2; text-align: center; background: var(--bg-card-elevated); border: 2px solid transparent; color: var(--text-primary); }
+    .pj-tpl span { font-size: 1.35rem; }
+    .pj-tpl[aria-checked="true"] { border-color: var(--accent-primary); background: var(--accent-primary-soft); }
+    .now-proj { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
+    .pj-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: var(--accent-primary-soft); color: var(--accent-primary); vertical-align: middle; }
+
     /* ======================= SLEEP ======================= */
     .sl-score-in { display: flex; align-items: center; justify-content: center; gap: 14px; }
     .sl-step { width: 52px; height: 52px; border-radius: 16px; font-size: 1.6rem; font-weight: 600; background: var(--bg-card-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle); }
@@ -2700,12 +2739,61 @@
       <section id="tab-goals" class="tab-panel" aria-labelledby="goals-heading">
         <div class="section-head">
           <div>
-            <h2 id="goals-heading" class="section-title">Goals &amp; Habits</h2>
-            <p class="section-sub">A few things that matter this week and month. If something gets in the way, reflect, don't judge.</p>
+            <h2 id="goals-heading" class="section-title">Plans</h2>
+            <p id="plans-sub" class="section-sub">Projects with their own lists, plus your goals and habits.</p>
           </div>
           <div class="emblem-box" style="color: var(--accent-primary);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg></div>
         </div>
 
+        <div class="seg plans-seg" role="tablist" aria-label="Plans">
+          <button type="button" role="tab" data-plans="projects">Projects</button>
+          <button type="button" role="tab" data-plans="goals">Goals &amp; habits</button>
+        </div>
+
+        <div id="projects-pane">
+          <div id="pj-list-view">
+            <div id="pj-cards" class="stack-sm"></div>
+            <button id="pj-new" type="button" class="pj-new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>New project</span></button>
+            <p id="pj-limit" class="help-text hidden">Three active projects is plenty for one brain. Finish or pause one before starting another, or start it anyway.</p>
+            <div id="pj-done-wrap" class="hidden">
+              <span class="field-label" style="margin-top: 16px;">Finished</span>
+              <div id="pj-done-list"></div>
+            </div>
+          </div>
+
+          <div id="pj-detail" class="hidden">
+            <button id="pj-back" type="button" class="pj-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>All projects</button>
+            <div class="card card-lg stack-md">
+              <div class="pj-head">
+                <span id="pj-d-emoji" class="pj-emoji"></span>
+                <div style="flex: 1; min-width: 0;">
+                  <h3 id="pj-d-name" class="pj-title"></h3>
+                  <p id="pj-d-meta" class="pj-meta"></p>
+                </div>
+                <button id="pj-menu" type="button" class="icon-sm-btn" aria-label="Project options"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+              </div>
+              <div class="pj-bar"><i id="pj-d-bar"></i></div>
+              <div id="pj-menu-box" class="pj-menu-box hidden">
+                <label class="field-label" for="pj-d-due" style="margin: 0;">Due date (optional)</label>
+                <input id="pj-d-due" type="date" class="input-field" />
+                <div class="grid-2">
+                  <button id="pj-rename" type="button" class="btn-secondary">Rename</button>
+                  <button id="pj-delete" type="button" class="btn-secondary" style="color: var(--danger, #B4463C);">Delete</button>
+                </div>
+              </div>
+              <div id="pj-tasks"></div>
+              <form id="pj-add" class="add-row" autocomplete="off">
+                <label class="sr-only" for="pj-add-input">New task for this project</label>
+                <input id="pj-add-input" type="text" maxlength="120" class="input-field" placeholder="Add a task…" />
+                <button type="submit" class="btn-primary" style="min-height: 42px; padding: 0 14px;">Add</button>
+              </form>
+              <button id="pj-ai" type="button" class="pj-ai"><span class="ai-spark" style="width: 28px; height: 28px; border-radius: 9px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path></svg></span><span>Break it into steps for me</span></button>
+              <button id="pj-finish" type="button" class="btn-secondary hidden" style="width: 100%;">Mark project finished</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="goals-pane">
         <div id="goals-review-banner" class="banner pill-delegate hidden" role="status" style="flex-direction: column; align-items: stretch;">
           <p id="goals-review-text"></p>
           <div class="row-wrap"><button id="goals-review-btn" type="button" class="chip-sm pill-delegate" style="border-width: 2px;">Reflect &amp; decide</button></div>
@@ -2765,6 +2853,7 @@
           </div>
           <p id="reflection-insight" class="status-line pill-primary hidden" style="margin-bottom: 8px;"></p>
           <div id="reflection-list"></div>
+        </div>
         </div>
       </section>
 
@@ -3153,7 +3242,7 @@
 
       <button type="button" data-tab="goals" class="nav-btn">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg>
-        <span>Goals</span>
+        <span>Plans</span>
       </button>
 
       <button type="button" data-tab="park" class="nav-btn">
@@ -3687,6 +3776,23 @@
   <!-- ========================================================================
        SET-UP WALK-THROUGH (after first sign-in, or from Settings)
        ======================================================================== -->
+  <div id="pj-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pj-modal-title">
+    <form id="pj-create" class="card card-lg modal-card stack-md" autocomplete="off">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="pj-modal-title" style="font-size: 1.25rem; font-weight: 700;">New project</h2>
+        <button id="pj-modal-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div>
+        <span class="field-label">Start from</span>
+        <div id="pj-templates" class="pj-templates" role="radiogroup" aria-label="Project template"></div>
+      </div>
+      <label><span class="field-label">Name</span><input id="pj-name" type="text" maxlength="60" class="input-field" placeholder="e.g. Bali holiday" /></label>
+      <label><span class="field-label">Due date (optional)</span><input id="pj-due" type="date" class="input-field" /></label>
+      <p id="pj-template-note" class="help-text"></p>
+      <button type="submit" class="btn-primary" style="width: 100%;">Create project</button>
+    </form>
+  </div>
+
   <div id="plus-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plus-title">
     <div class="card card-lg modal-card stack-md">
       <div class="row-between" style="flex-wrap: nowrap;">
@@ -4385,6 +4491,8 @@
         parkItems: [],
         feelingsLogs: [],
         sleepLogs: [],
+        projects: [],
+        plansView: '',
         pulseLogs: [],
         checkins: [],
         chatMessages: [],
@@ -4471,6 +4579,7 @@
       }
 
       function saveState() {
+        if (typeof syncProjectsFromToday === 'function') syncProjectsFromToday();
         state.__savedAt = Date.now();
         if (storageAvailable) {
           try {
@@ -5914,7 +6023,7 @@
         return copy;
       }
 
-      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'sleepLogs', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections']
+      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'sleepLogs', 'projects', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections']
         .some((k) => Array.isArray(st[k]) && st[k].length);
 
       const idTime = (id) => { const n = parseInt(String(id || '').split('_')[1], 10); return Number.isFinite(n) ? n : 0; };
@@ -5934,7 +6043,7 @@
         const older = aNewer ? b : a;
         const out = { ...older, ...newer };
         const byId = (x) => x && x.id;
-        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections'].forEach((k) => {
+        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections', 'projects'].forEach((k) => {
           out[k] = unionBy(newer[k] || [], older[k] || [], byId);
         });
         out.checkins = unionBy(newer.checkins || [], older.checkins || [], (c) => `${c.date}|${c.time}|${c.result}`);
@@ -6560,7 +6669,7 @@
         const left = `${String(Math.floor(timerRemainingSeconds / 60)).padStart(2, '0')}:${String(timerRemainingSeconds % 60).padStart(2, '0')}`;
         el.innerHTML = `
           <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>
-          <p class="now-title">${escapeHtml(item.text)}</p>
+          <p class="now-title">${escapeHtml(item.text)}</p>${item.projectId && pjGet(item.projectId) ? `<p class="now-proj">${escapeHtml((pjGet(item.projectId).emoji || '') + ' ' + pjGet(item.projectId).name)}</p>` : ''}
           <span class="badge ${getRolePillClass(item.role)}">${MINI_ICONS[item.role]}<span>${item.role}</span></span>
           <div class="orb ${running ? 'running' : ''}">
             <button type="button" class="orb-btn" data-now="${running ? 'timer' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Open the timer` : paused ? 'Resume focus' : `Begin a ${mins} minute focus block`}">
@@ -6668,7 +6777,8 @@
           `Today is ${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}.`,
           open.length ? `Already on today's list:\n${open.join('\n')}` : 'Nothing on the list yet.',
           mood && mood.date === todayKey() ? `Latest check-in: ${mood.feelings.join(', ')}${mood.energy ? `, energy ${mood.energy}` : ''}.` : '',
-          sleepContextLine()
+          sleepContextLine(),
+          projectsContextLine()
         ].filter(Boolean).join('\n');
       }
 
@@ -8104,6 +8214,265 @@
         renderSleep();
         showToast('Sleep saved');
       }
+      /* ----------------------------------------------------------------------
+         PROJECTS: bigger things with their own task list (inside the Plans tab)
+         ---------------------------------------------------------------------- */
+      const PJ_TEMPLATES = [
+        { key: 'holiday', emoji: '✈️', label: 'Holiday', name: 'Plan a holiday', tasks: ['Pick rough dates', 'Set a budget', 'Choose where to go', 'Book flights', 'Book a place to stay', 'Check passports and visas', 'Sort pet, plant and mail care', 'Make a packing list'] },
+        { key: 'job', emoji: '💼', label: 'Job hunt', name: 'Find a new job', tasks: ['Write what I want in my next role', 'Update my CV', 'Refresh my LinkedIn', 'List 10 roles or companies', 'Apply for 3 roles', 'Prepare 3 stories for interviews', 'Follow up on applications'] },
+        { key: 'move', emoji: '📦', label: 'Move house', name: 'Move house', tasks: ['Set the moving date', 'Book removalists or a van', 'Get boxes and tape', 'Pack one room at a time', 'Set up internet and power', 'Update my address', 'Clean the old place'] },
+        { key: 'work', emoji: '🗂️', label: 'Work task', name: 'Big work task', tasks: ['Write what "done" looks like', 'List the pieces', 'Do a rough first draft', 'Ask for feedback', 'Finish and send'] },
+        { key: 'event', emoji: '🎉', label: 'Event', name: 'Plan an event', tasks: ['Pick the date', 'Write the guest list', 'Book the place', 'Send invites', 'Sort food and drinks', 'Make a day-of checklist'] },
+        { key: 'blank', emoji: '✨', label: 'Blank', name: '', tasks: [] },
+      ];
+      const PJ_MAX_ACTIVE = 3;
+      function projectTagHtml(item) {
+        const p = item && item.projectId && Array.isArray(state.projects) ? state.projects.find((x) => x.id === item.projectId) : null;
+        return p ? `<span class="pj-tag">${escapeHtml(p.emoji || '')} ${escapeHtml(p.name)}</span>` : '';
+      }
+      let pjOpenId = null;
+      let pjTpl = 'holiday';
+      const pjList = () => (Array.isArray(state.projects) ? state.projects : (state.projects = []));
+      const pjGet = (id) => pjList().find((p) => p.id === id) || null;
+      const pjActive = () => pjList().filter((p) => !p.done);
+      const pjNext = (p) => (p.tasks || []).find((t) => !t.done) || null;
+      const pjProgress = (p) => { const n = (p.tasks || []).length; const d = (p.tasks || []).filter((t) => t.done).length; return { n, d, pct: n ? Math.round((d / n) * 100) : 0 }; };
+      function pjDueLabel(due) {
+        if (!due) return '';
+        const days = Math.round((new Date(due + 'T12:00:00') - new Date(todayKey() + 'T12:00:00')) / 86400000);
+        if (days < 0) return `${-days} day${days === -1 ? '' : 's'} past due`;
+        if (days === 0) return 'Due today';
+        if (days === 1) return 'Due tomorrow';
+        if (days < 15) return `Due in ${days} days`;
+        return `Due ${new Date(due + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
+      }
+      function projectsContextLine() {
+        const a = pjActive();
+        if (!a.length) return '';
+        return `Projects: ${a.slice(0, 3).map((p) => { const n = pjNext(p); return `${p.name}${n ? ` (next: ${n.text})` : ''}`; }).join('; ')}.`;
+      }
+      // Ticking a project task on Today ticks it here too
+      function syncProjectsFromToday() {
+        if (!Array.isArray(state.projects) || !state.projects.length) return;
+        const byTask = new Map();
+        state.priorities.forEach((p) => { if (p.projTaskId) byTask.set(p.projTaskId, p); });
+        state.projects.forEach((pr) => (pr.tasks || []).forEach((t) => {
+          const linked = byTask.get(t.id);
+          if (linked && linked.done !== t.done) t.done = !!linked.done;
+          if (!linked && t.todayId) t.todayId = '';
+        }));
+      }
+      function renderPlans() {
+        const tab = document.getElementById('tab-goals');
+        if (!tab) return;
+        const hasGoals = (state.goals || []).some((g) => !g.done) || (state.habits || []).length > 0;
+        const view = state.plansView === 'goals' || state.plansView === 'projects' ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
+        const gBtn = document.querySelector('[data-plans="goals"]');
+        if (gBtn && typeof pendingReviews === 'function') gBtn.classList.toggle('has-dot', view !== 'goals' && pendingReviews().length > 0);
+        tab.classList.toggle('show-goals', view === 'goals');
+        document.querySelectorAll('[data-plans]').forEach((b) => { const on = b.dataset.plans === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+        document.getElementById('plans-sub').textContent = view === 'goals'
+          ? "A few things that matter this week and month. If something gets in the way, reflect, don't judge."
+          : 'Bigger things, broken into small steps. Send one step to Today when you’re ready.';
+        if (view !== 'projects') return;
+        const open = pjOpenId && pjGet(pjOpenId);
+        document.getElementById('pj-list-view').classList.toggle('hidden', !!open);
+        document.getElementById('pj-detail').classList.toggle('hidden', !open);
+        if (open) renderProjectDetail(open); else renderProjectList();
+      }
+      function renderProjectList() {
+        const act = pjActive();
+        const cards = document.getElementById('pj-cards');
+        cards.innerHTML = act.length ? act.map((p) => {
+          const g = pjProgress(p);
+          const n = pjNext(p);
+          const sub = [pjDueLabel(p.due), n ? `Next: ${n.text}` : g.n ? 'All steps done' : 'No steps yet'].filter(Boolean).join(' · ');
+          return `<button type="button" class="pj-card" data-pj-open="${escapeHtml(p.id)}">
+            <span class="pj-emoji" aria-hidden="true">${escapeHtml(p.emoji || '✨')}</span>
+            <span class="pj-card-body"><b>${escapeHtml(p.name)}</b><small>${escapeHtml(sub)}</small><span class="pj-bar"><i style="width:${g.pct}%"></i></span></span>
+            <span class="pj-count">${g.d}/${g.n}</span>
+          </button>`;
+        }).join('') : `<div class="card pj-empty">Got something bigger on? A holiday, a job hunt, a move?<br/>Make it a project and take it one small step at a time.</div>`;
+        document.getElementById('pj-limit').classList.toggle('hidden', act.length < PJ_MAX_ACTIVE);
+        const done = pjList().filter((p) => p.done);
+        document.getElementById('pj-done-wrap').classList.toggle('hidden', !done.length);
+        document.getElementById('pj-done-list').innerHTML = done.slice(0, 10).map((p) => `
+          <div class="pj-task done"><span class="pj-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>
+          <span class="pj-text">${escapeHtml((p.emoji || '') + ' ' + p.name)}</span>
+          <button type="button" class="pj-today" data-pj-reopen="${escapeHtml(p.id)}">Reopen</button></div>`).join('');
+      }
+      function renderProjectDetail(p) {
+        const g = pjProgress(p);
+        document.getElementById('pj-d-emoji').textContent = p.emoji || '✨';
+        document.getElementById('pj-d-name').textContent = p.name;
+        document.getElementById('pj-d-meta').textContent = [g.n ? `${g.d} of ${g.n} done` : 'No steps yet', pjDueLabel(p.due)].filter(Boolean).join(' · ');
+        document.getElementById('pj-d-bar').style.width = `${g.pct}%`;
+        document.getElementById('pj-d-due').value = p.due || '';
+        const next = pjNext(p);
+        const onToday = new Set(state.priorities.filter((x) => !x.done && x.projTaskId).map((x) => x.projTaskId));
+        const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
+        document.getElementById('pj-tasks').innerHTML = (p.tasks || []).map((t) => `
+          <div class="pj-task ${t.done ? 'done' : ''}">
+            <button type="button" class="pj-tick" data-pj-tick="${escapeHtml(t.id)}" aria-pressed="${!!t.done}" aria-label="${t.done ? 'Undo' : 'Done'}: ${escapeHtml(t.text)}">${t.done ? TICK : ''}</button>
+            <span class="pj-text">${escapeHtml(t.text)}${next && next.id === t.id ? '<span class="pj-next">next</span>' : ''}</span>
+            ${t.done ? '' : `<button type="button" class="pj-today ${onToday.has(t.id) ? 'on' : ''}" data-pj-today="${escapeHtml(t.id)}">${onToday.has(t.id) ? 'On Today' : 'Today'}</button>`}
+            <button type="button" class="pj-del" data-pj-del="${escapeHtml(t.id)}" aria-label="Delete ${escapeHtml(t.text)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+          </div>`).join('') || '<p class="help-text" style="padding: 6px 0;">Add the first small step below, or let me break it down.</p>';
+        document.getElementById('pj-finish').classList.toggle('hidden', !(g.n && g.d === g.n));
+      }
+      function openProject(id) { pjOpenId = id; document.getElementById('pj-menu-box').classList.add('hidden'); renderPlans(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+      function renderTemplates() {
+        document.getElementById('pj-templates').innerHTML = PJ_TEMPLATES.map((t) => `<button type="button" class="pj-tpl" role="radio" data-pj-tpl="${t.key}" aria-checked="${t.key === pjTpl}"><span aria-hidden="true">${t.emoji}</span>${t.label}</button>`).join('');
+        const t = PJ_TEMPLATES.find((x) => x.key === pjTpl);
+        document.getElementById('pj-template-note').textContent = t.tasks.length ? `Starts with ${t.tasks.length} small steps you can edit or delete.` : 'Starts empty. Add steps yourself, or ask me to break it down.';
+      }
+      function openNewProject() {
+        pjTpl = 'holiday';
+        renderTemplates();
+        document.getElementById('pj-name').value = PJ_TEMPLATES[0].name;
+        document.getElementById('pj-due').value = '';
+        document.getElementById('pj-modal').classList.remove('hidden');
+      }
+      const closeNewProject = () => document.getElementById('pj-modal').classList.add('hidden');
+      function createProject(e) {
+        e.preventDefault();
+        const t = PJ_TEMPLATES.find((x) => x.key === pjTpl) || PJ_TEMPLATES[5];
+        const name = document.getElementById('pj-name').value.trim() || t.name || 'My project';
+        const base = Date.now();
+        const p = { id: 'pj_' + base, name: name.slice(0, 60), emoji: t.emoji, due: document.getElementById('pj-due').value || '', createdAt: base, done: false,
+          tasks: t.tasks.map((x, i) => ({ id: `pt_${base}_${i}`, text: x, done: false })) };
+        pjList().unshift(p);
+        saveState();
+        closeNewProject();
+        sfx('task');
+        openProject(p.id);
+        showToast(t.tasks.length ? 'Project made. Delete any steps that don’t fit.' : 'Project made. Add the first small step.');
+      }
+      function pjSendToday(p, t) {
+        const existing = state.priorities.find((x) => x.projTaskId === t.id && !x.done);
+        if (existing) {
+          state.priorities = state.priorities.filter((x) => x !== existing);
+          saveState(); renderPriorities(); renderNowCard(); renderPlans();
+          showToast('Taken off Today');
+          return;
+        }
+        state.priorities.push({ id: 'p_' + Date.now(), text: t.text, role: 'Do', isPriority: false, done: false, date: todayKey(), projTaskId: t.id, projectId: p.id });
+        saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); renderPlans();
+        showToast(`On Today: ${t.text}`);
+      }
+      function pjTick(p, t) {
+        t.done = !t.done;
+        const linked = state.priorities.find((x) => x.projTaskId === t.id);
+        if (linked) linked.done = t.done;
+        if (t.done) {
+          addWin({ type: 'task', text: t.text, taskId: linked ? linked.id : t.id, top: false });
+          sfx('task');
+          const g = pjProgress(p);
+          if (g.n && g.d === g.n) { confetti({ count: 80 }); showToast('Every step done. Mark the project finished when you’re ready.'); }
+          else showToast(pick(TASK_CHEERS));
+        } else {
+          const idx = state.wins.map((w) => (w.taskId === t.id || (linked && w.taskId === linked.id)) && w.date === todayKey()).lastIndexOf(true);
+          if (idx >= 0) state.wins.splice(idx, 1);
+        }
+        saveState(); renderPriorities(); renderWins(); renderNowCard(); renderTodayStats(); renderPlans();
+        if (t.done) checkMilestones();
+      }
+      async function pjBreakDown(p) {
+        if (!aiReady()) { showToast(state.workSafeMode ? 'Work-Safe is on, so AI is off. Add steps yourself, or turn it off in Settings.' : 'AI needs you online and signed in.'); return; }
+        const btn = document.getElementById('pj-ai');
+        btn.disabled = true;
+        btn.querySelector('span:last-child').textContent = 'Breaking it down…';
+        try {
+          const have = (p.tasks || []).map((t) => `- ${t.text}${t.done ? ' (done)' : ''}`).join('\n');
+          const r = cleanDump(await aiJson('dump', `This is a project called "${p.name}"${p.due ? `, due ${p.due}` : ''}. Break it into a clear, ordered list of small next steps (5 to 10), first step first. Put every step in tasks, none in park.${have ? `\nSteps I already have (don't repeat these, only add what's missing):\n${have}` : ''}`, ''));
+          const known = new Set((p.tasks || []).map((t) => t.text.toLowerCase()));
+          const add = r.tasks.filter((t) => !known.has(t.text.toLowerCase())).slice(0, 10);
+          const base = Date.now();
+          add.forEach((t, i) => p.tasks.push({ id: `pt_${base}_${i}`, text: t.text, done: false }));
+          saveState(); renderPlans();
+          showToast(add.length ? `Added ${add.length} step${add.length === 1 ? '' : 's'}. Delete any that don’t fit.` : 'Looks like you have the steps covered.');
+        } catch (err) {
+          showToast(describeAiError(err));
+        } finally {
+          btn.disabled = false;
+          btn.querySelector('span:last-child').textContent = 'Break it into steps for me';
+        }
+      }
+      function bindProjects() {
+        document.querySelectorAll('[data-plans]').forEach((b) => b.addEventListener('click', () => { state.plansView = b.dataset.plans; saveState(); renderPlans(); }));
+        document.getElementById('pj-new').addEventListener('click', openNewProject);
+        document.getElementById('pj-modal-close').addEventListener('click', closeNewProject);
+        document.getElementById('pj-modal').addEventListener('click', (e) => { if (e.target.id === 'pj-modal') closeNewProject(); });
+        document.getElementById('pj-templates').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-pj-tpl]');
+          if (!b) return;
+          const nameEl = document.getElementById('pj-name');
+          const oldT = PJ_TEMPLATES.find((x) => x.key === pjTpl);
+          pjTpl = b.dataset.pjTpl;
+          const t = PJ_TEMPLATES.find((x) => x.key === pjTpl);
+          if (!nameEl.value.trim() || (oldT && nameEl.value === oldT.name)) nameEl.value = t.name;
+          renderTemplates();
+        });
+        document.getElementById('pj-create').addEventListener('submit', createProject);
+        document.getElementById('pj-cards').addEventListener('click', (e) => { const b = e.target.closest('[data-pj-open]'); if (b) openProject(b.dataset.pjOpen); });
+        document.getElementById('pj-done-list').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-pj-reopen]');
+          if (!b) return;
+          const p = pjGet(b.dataset.pjReopen); if (!p) return;
+          p.done = false; saveState(); openProject(p.id);
+        });
+        document.getElementById('pj-back').addEventListener('click', () => { pjOpenId = null; renderPlans(); });
+        document.getElementById('pj-menu').addEventListener('click', () => document.getElementById('pj-menu-box').classList.toggle('hidden'));
+        document.getElementById('pj-d-due').addEventListener('change', (e) => { const p = pjGet(pjOpenId); if (!p) return; p.due = e.target.value || ''; saveState(); renderPlans(); });
+        document.getElementById('pj-rename').addEventListener('click', () => {
+          const p = pjGet(pjOpenId); if (!p) return;
+          const v = window.prompt('Project name', p.name);
+          if (v && v.trim()) { p.name = v.trim().slice(0, 60); saveState(); renderPlans(); }
+        });
+        let delArmed = 0;
+        document.getElementById('pj-delete').addEventListener('click', (e) => {
+          const p = pjGet(pjOpenId); if (!p) return;
+          if (Date.now() - delArmed > 4000) { delArmed = Date.now(); e.target.textContent = 'Tap again to delete'; setTimeout(() => { e.target.textContent = 'Delete'; }, 4000); return; }
+          const ids = new Set((p.tasks || []).map((t) => t.id));
+          state.priorities = state.priorities.filter((x) => !(x.projTaskId && ids.has(x.projTaskId) && !x.done));
+          state.projects = pjList().filter((x) => x.id !== p.id);
+          pjOpenId = null; saveState(); renderPriorities(); renderNowCard(); renderPlans();
+          showToast('Project deleted');
+        });
+        document.getElementById('pj-add').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const p = pjGet(pjOpenId); if (!p) return;
+          const inp = document.getElementById('pj-add-input');
+          const text = inp.value.trim(); if (!text) return;
+          p.tasks.push({ id: 'pt_' + Date.now(), text: text.slice(0, 120), done: false });
+          inp.value = ''; saveState(); renderPlans();
+          inp.focus({ preventScroll: true });
+        });
+        document.getElementById('pj-tasks').addEventListener('click', (e) => {
+          const p = pjGet(pjOpenId); if (!p) return;
+          const b = e.target.closest('button'); if (!b) return;
+          const id = b.dataset.pjTick || b.dataset.pjToday || b.dataset.pjDel;
+          const t = (p.tasks || []).find((x) => x.id === id); if (!t) return;
+          if (b.dataset.pjTick) pjTick(p, t);
+          else if (b.dataset.pjToday) pjSendToday(p, t);
+          else if (b.dataset.pjDel) {
+            p.tasks = p.tasks.filter((x) => x !== t);
+            state.priorities = state.priorities.filter((x) => !(x.projTaskId === t.id && !x.done));
+            saveState(); renderPriorities(); renderNowCard(); renderPlans();
+          }
+        });
+        document.getElementById('pj-ai').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) pjBreakDown(p); });
+        document.getElementById('pj-finish').addEventListener('click', () => {
+          const p = pjGet(pjOpenId); if (!p) return;
+          p.done = true; p.finishedAt = Date.now();
+          addWin({ type: 'goal', text: `Finished project: ${p.name}` });
+          saveState(); sfx('badge'); confetti({ count: 120 });
+          pjOpenId = null; renderWins(); renderPlans(); checkMilestones();
+          showToast(`${p.name}: finished. That's a big one.`);
+        });
+        renderPlans();
+      }
+
       function bindSleep() {
         document.getElementById('sl-form').addEventListener('submit', saveSleep);
         document.querySelectorAll('[data-sl-step]').forEach((b) => b.addEventListener('click', () => {
@@ -8503,7 +8872,7 @@
           renderCheckinCount();
         }
         if (tabName === 'pulse' || tabName === 'priorities' || tabName === 'timer') renderWins();
-        if (tabName === 'goals') renderGoals();
+        if (tabName === 'goals') { renderGoals(); renderPlans(); }
         if (tabName === 'sleep') renderSleep();
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (tabName === 'timer') {
@@ -8559,7 +8928,7 @@
                   ${item.done ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                 </span>
               </button>
-              <p class="item-text ${item.done ? 'done' : ''}">${escapeHtml(item.text)}</p>
+              <p class="item-text ${item.done ? 'done' : ''}">${escapeHtml(item.text)}${projectTagHtml(item)}</p>
               <button type="button" class="toggle-priority-flag del-btn" style="color: ${item.isPriority ? 'var(--accent-primary)' : 'var(--text-muted)'}; margin-right: 0;" aria-label="${item.isPriority ? 'Remove Top Priority flag' : 'Flag as Top Priority'}" title="${item.isPriority ? 'Unflag Top Priority' : 'Flag as Top Priority (max 5/day)'}">
                 ${flagIcon}
               </button>
@@ -10421,7 +10790,8 @@ Reply with JSON only, no other text:
         // Escape closes whatever is open on top
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
-          if (!document.getElementById('plus-modal').classList.contains('hidden')) closePlus();
+          if (!document.getElementById('pj-modal').classList.contains('hidden')) closeNewProject();
+          else if (!document.getElementById('plus-modal').classList.contains('hidden')) closePlus();
           else if (!document.getElementById('su-modal').classList.contains('hidden')) skipSetup();
           else if (!document.getElementById('ci-pop').classList.contains('hidden')) closeCheckinPop();
           else if (!document.getElementById('ci-modal').classList.contains('hidden')) closeCheckinSettings();
@@ -10495,6 +10865,7 @@ Reply with JSON only, no other text:
         renderFeelingsControls();
         renderFeelingsList();
         if (typeof renderSleep === 'function') renderSleep();
+        if (typeof renderPlans === 'function') renderPlans();
         renderPulseButtons();
         renderPulseHistory();
         renderWins();
@@ -10525,6 +10896,7 @@ Reply with JSON only, no other text:
         bindPaper();
         bindPlus();
         bindSleep();
+        bindProjects();
         renderGreeting();
         renderNowCard();
         renderTodayStats();
