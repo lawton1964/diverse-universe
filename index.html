@@ -1469,6 +1469,102 @@
 
     @media (prefers-reduced-motion: reduce) { .orb::before { animation: none; } }
 
+    /* ===================== TODAY v2 (Dec 2026 redesign) ===================== */
+    :root { --rh-bg: #FCEBD9; --rh-border: #E2A66E; --rh-text: #6E3D10; --rh-sub: #8A5426; }
+    [data-theme="dark"], [data-theme="twilight"], [data-theme="dusk"] { --rh-bg: #2E2620; --rh-border: #B5835A; --rh-text: #F6D3AE; --rh-sub: #D9B08A; }
+    #welcome-banner, #carryover-banner, #paper-snap { order: 0; }
+    #dump-open { order: 1; }
+    #today-stats { order: 2; }
+    #mot { order: 12; margin-top: 8px; }
+    #all-do-nudge { order: 8; }
+    #now-card { order: 4; }
+    #rabbit-card { order: 5; margin-top: 0; }
+    #up-next { order: 6; }
+    #quick-add { order: 7; }
+    #empty-today { order: 8; }
+    #priority-form { order: 8; }
+    #priority-counter-bar { order: 9; }
+    #priorities-list, #priorities-empty { order: 10; }
+    #et-focus { order: 11; }
+    #today-more { display: none !important; }
+    #tab-priorities:not(.list-open) > #dump-open,
+    #tab-priorities:not(.list-open) > #today-stats,
+    #tab-priorities:not(.list-open) > #rabbit-card { display: flex !important; }
+    #tab-priorities.list-open > #quick-add, #tab-priorities.list-open #un-list { display: none !important; }
+    #tab-priorities.is-empty > #dump-open, #tab-priorities.is-empty > #today-stats, #tab-priorities.is-empty > #up-next,
+    #tab-priorities.is-empty > #priorities-empty { display: none !important; }
+    #tab-priorities.is-empty > #rabbit-card { order: 9; }
+    #tab-priorities.is-empty.list-open > #empty-today { display: none !important; }
+    #tab-priorities.is-empty > #quick-add { order: 5; }
+    #tab-priorities.is-empty > #empty-today { order: 6; }
+
+    .dump-btn { border-radius: 18px; border: 1.5px solid var(--accent-primary); min-height: 60px; padding: 0 14px 0 10px; margin-bottom: 12px; }
+    .dump-btn .ai-spark { border-radius: 12px; background: var(--accent-primary); color: var(--accent-text, #fff); }
+    .dump-btn .ai-spark svg { width: 20px; height: 20px; }
+    .dump-btn b { color: var(--text-primary); font-size: 1rem; }
+    .dump-btn small { color: var(--text-secondary); }
+
+    .today-stats { display: flex !important; align-items: center; gap: 10px; margin: 0 0 12px; padding: 4px 2px; min-height: 36px; background: none; border: none; text-align: left !important; }
+    .tsl-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--accent-primary-soft); overflow: hidden; min-width: 60px; }
+    .tsl-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent-primary); transition: width 0.4s ease; }
+    .tsl-text { font-size: 0.84rem; color: var(--text-secondary); white-space: nowrap; }
+    .tsl-text b { color: var(--text-primary); }
+
+    .now-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 24px; padding: 18px; margin-bottom: 12px; box-shadow: var(--shadow-soft); }
+    [data-theme="light"] .now-card { border-color: transparent; }
+    .now-card .nc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .now-card .eyebrow { margin: 0; }
+    .now-card .now-title { font-size: 1.65rem; font-weight: 600; margin: 8px 0 4px; }
+    .now-card .now-step { width: 100%; margin: 10px 0 0; box-shadow: none; border: none; background: var(--accent-primary-soft); border-radius: 14px; text-align: left; }
+    .now-card .nc-go { margin-top: 14px; justify-content: center; min-height: 56px; }
+    .now-card .nc-go b { font-size: 1.08rem; }
+    .nc-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .nc-act { min-height: 48px; border-radius: 14px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); font-size: 0.92rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .nc-act:active { transform: scale(0.97); }
+    .now-card.nc-empty { background: none; border: none; box-shadow: none; padding: 18px 2px 6px; }
+    .now-card.nc-empty .now-title { font-size: 2rem; line-height: 1.15; }
+
+    #rabbit-card { margin-bottom: 14px; }
+    #rabbit-card:not(.diving):not(.time-up) { background: var(--rh-bg); border: 1.5px solid var(--rh-border); color: var(--rh-text); }
+    #rabbit-card:not(.diving):not(.time-up) .rabbit-card-sub { color: var(--rh-sub); }
+    #rabbit-card .rabbit-card-top[data-rabbit-action] { cursor: pointer; min-height: 44px; }
+    #rabbit-card .rabbit-card-top strong { font-size: 1rem; }
+    #rabbit-card .mini-hole { width: 48px; height: 36px; }
+    .rc-chev { display: none; color: var(--rh-text); }
+    #rabbit-card:not(.diving):not(.time-up) .rc-chev { display: inline-flex; }
+    .rc-dive { justify-self: start; min-height: 36px; padding: 0 2px; font-size: 0.86rem; font-weight: 600; color: var(--rh-sub); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; }
+
+    .up-next { display: flex; flex-direction: column; margin-bottom: 8px; }
+    .un-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 4px; }
+    .un-head > span { font-size: 0.98rem; font-weight: 700; }
+    .un-all { min-height: 44px; padding: 0 4px; font-size: 0.9rem; font-weight: 600; color: var(--accent-primary); background: none; border: none; }
+    .un-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 2px; border-bottom: 1px solid var(--border-subtle); }
+    .un-row:last-child { border-bottom: none; }
+    .un-tick { width: 44px; height: 44px; margin: 0 -10px 0 -10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: none; border: none; }
+    .un-tick::before { content: ''; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); }
+    .un-pick { flex: 1; min-width: 0; min-height: 44px; text-align: left; font-size: 0.98rem; color: var(--text-primary); background: none; border: none; overflow-wrap: anywhere; }
+    .un-top { font-size: 0.74rem; font-weight: 600; color: var(--accent-primary); background: var(--accent-primary-soft); padding: 3px 8px; border-radius: 10px; flex-shrink: 0; }
+    .un-none { font-size: 0.9rem; color: var(--text-muted); padding: 8px 2px; }
+
+    .quick-add { display: flex; gap: 8px; margin: 4px 0 16px; }
+    .quick-add .input-field { flex: 1; min-width: 0; min-height: 52px; }
+    .qa-btn { min-height: 52px; padding: 0 18px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .empty-today { margin-bottom: 12px; }
+    .et-or { text-align: center; font-size: 0.86rem; color: var(--text-muted); margin: -4px 0 10px; }
+    .et-card { border-radius: 22px; border: 1.5px solid var(--accent-primary); background: var(--accent-primary-soft); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .et-head { display: flex; align-items: center; gap: 12px; }
+    .et-head b { display: block; font-size: 1.02rem; }
+    .et-head small { display: block; font-size: 0.82rem; color: var(--text-secondary); }
+    .et-ico { width: 38px; height: 38px; border-radius: 12px; background: var(--accent-primary); color: var(--accent-text, #fff); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .et-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .et-opt { min-height: 84px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--accent-primary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
+    .et-opt span { color: var(--text-primary); font-size: 0.92rem; }
+    .et-focus { align-self: center; min-height: 44px; font-size: 0.92rem; font-weight: 600; color: var(--accent-primary); background: none; border: none; }
+
+    .dump-print { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 0.88rem; color: var(--text-secondary); }
+    .dump-print-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-primary); background: none; border: none; }
+
     textarea, input, select, button { font-family: inherit; }
     .dump-area { min-height: 180px; font-size: 1rem; }
     /* Brain dump voice */
@@ -2551,13 +2647,11 @@
         <!-- Progress at a glance (tap for Wins) -->
         <button id="today-stats" type="button" class="today-stats" aria-label="Today's progress — open Wins" style="text-align: center; width: 100%;"></button>
 
-        <!-- AI brain dump -->
+        <!-- Brain dump: first thing on Today -->
         <button id="dump-open" type="button" class="dump-btn">
-          <span class="ai-spark"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1L16 18l2.1-.9z"></path></svg></span>
-          <span><b>Brain dump</b><small>Talk or type — I'll sort it into today's list</small></span>
+          <span class="ai-spark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2 2 0 0 0-3-2zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"></path></svg></span>
+          <span><b>Brain dump</b><small>Type, talk or snap your notes</small></span>
         </button>
-
-        <button id="print-open" type="button" class="print-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg><span>Print today's sheet · write on it, snap it tonight</span></button>
 
         <!-- Rabbit hole: climb out, or take an approved dive -->
         <div id="rabbit-card" class="rabbit-card">
@@ -2577,12 +2671,40 @@
             <path class="mini-rope" d="M30 2 q-3 8 0 16 q3 8 0 16" fill="none" stroke="var(--coach-text)" stroke-width="2.2" stroke-linecap="round"></path>
           </svg>
             <div style="flex: 1; min-width: 0;">
-              <strong id="rabbit-card-title">Rabbit hole?</strong>
-              <span id="rabbit-card-sub" class="rabbit-card-sub">Fell in? Climb out. Or take an approved dive.</span>
+              <strong id="rabbit-card-title">Fell down a rabbit hole?</strong>
+              <span id="rabbit-card-sub" class="rabbit-card-sub">Tap to get back on track, no guilt</span>
             </div>
+            <span class="rc-chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
           </div>
           <div id="rabbit-card-actions" class="grid-2"></div>
         </div>
+
+        <!-- Empty day: add one thing, or get it all out -->
+        <div id="empty-today" class="empty-today hidden">
+          <p class="et-or">or get it all out at once</p>
+          <div class="et-card">
+            <div class="et-head"><span class="et-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V6a2 2 0 0 0-3-2zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"></path></svg></span><span><b>Brain dump</b><small>Messy is fine. I'll sort it into today.</small></span></div>
+            <div class="et-opts">
+              <button id="et-type" type="button" class="et-opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg><span>Type</span></button>
+              <button id="et-talk" type="button" class="et-opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4"></path></svg><span>Talk</span></button>
+              <button id="et-snap" type="button" class="et-opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span>Snap notes</span></button>
+            </div>
+          </div>
+        </div>
+        <button id="et-focus" type="button" class="et-focus hidden">Or just start a focus block</button>
+
+        <!-- Up next: a short look at the rest of today -->
+        <div id="up-next" class="up-next">
+          <div class="un-head"><span>Up next</span><button id="un-all" type="button" class="un-all">See all</button></div>
+          <div id="un-list"></div>
+        </div>
+
+        <!-- Quick add: the standard way, always one tap away -->
+        <form id="quick-add" class="quick-add">
+          <label for="quick-add-input" class="sr-only">Add a task</label>
+          <input id="quick-add-input" type="text" maxlength="120" class="input-field" placeholder="Add a task, e.g. Call the vet" autocomplete="off" />
+          <button type="submit" class="btn-primary qa-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add</span></button>
+        </form>
 
         <!-- Gentle Lantern Nudge if 3+ Top Priorities are all set to Do -->
         <div id="all-do-nudge" class="banner pill-delegate hidden" role="status">
@@ -3724,6 +3846,7 @@
           <button id="dump-photo" type="button" class="dump-mic" aria-label="Photo of my notes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span>Photo</span></button>
           <button id="dump-sort" type="button" class="btn-primary">Sort it</button>
         </div>
+        <div class="dump-print"><span>Prefer paper?</span><button id="print-open" type="button" class="dump-print-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg><span>Print today's sheet</span></button></div>
       </div>
       <div id="dump-loading" class="ai-loading hidden"><span class="ai-dots"><i></i><i></i><i></i></span><span id="dump-loading-text">Sorting calmly…</span></div>
       <div id="dump-photo-prev" class="dump-photo-prev hidden"><img id="dump-photo-img" alt="Your notes" /><span>Reading your handwriting. Takes a few seconds.</span></div>
@@ -5251,9 +5374,19 @@
         card.classList.toggle('time-up', mode === 'time-up');
         const title = document.getElementById('rabbit-card-title');
         const sub = document.getElementById('rabbit-card-sub');
+        const top = card.querySelector('.rabbit-card-top');
         if (mode === 'idle') {
-          title.textContent = 'Rabbit hole?';
-          sub.textContent = 'Fell in? Climb out. Or take an approved dive.';
+          top.dataset.rabbitAction = 'climb';
+          top.setAttribute('role', 'button');
+          top.tabIndex = 0;
+        } else {
+          delete top.dataset.rabbitAction;
+          top.removeAttribute('role');
+          top.removeAttribute('tabindex');
+        }
+        if (mode === 'idle') {
+          title.textContent = 'Fell down a rabbit hole?';
+          sub.textContent = 'Tap to get back on track, no guilt';
         } else if (mode === 'diving') {
           title.textContent = 'Approved rabbit hole';
           sub.textContent = `Exploring ${d.topic} · ${formatClock(d.endsAt - Date.now())} left`;
@@ -5265,10 +5398,8 @@
         rabbitCardMode = mode;
         const actions = document.getElementById('rabbit-card-actions');
         if (mode === 'idle') {
-          actions.className = 'grid-2';
-          actions.innerHTML = `
-            <button type="button" data-rabbit-action="climb" class="chip-btn pill-do">${MINI_ICONS.rabbit}<span>I fell in</span></button>
-            <button type="button" data-rabbit-action="dive" class="chip-btn pill-coach"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Approved dive</span></button>`;
+          actions.className = '';
+          actions.innerHTML = `<button type="button" data-rabbit-action="dive" class="rc-dive">Or take an approved dive</button>`;
         } else {
           actions.className = '';
           actions.innerHTML = `<button type="button" data-rabbit-action="return" class="chip-btn ${mode === 'time-up' ? 'pill-delegate' : 'pill-coach'}" style="width: 100%;">${MINI_ICONS.rabbit}<span>${mode === 'time-up' ? 'Climb out now' : 'Climb out early'}</span></button>`;
@@ -6648,59 +6779,72 @@
         if (!el) return;
         const item = currentOneThing();
         const mins = Math.round(timerTotalSeconds / 60);
-        const open = state.priorities.filter((p) => !p.done);
         const tab = document.getElementById('tab-priorities');
-        const forceOpen = !item;
-        tab.classList.toggle('list-open', todayListOpen || forceOpen);
+        const empty = !item;
+        tab.classList.toggle('list-open', todayListOpen);
+        tab.classList.toggle('is-empty', empty);
+        document.getElementById('empty-today').classList.toggle('hidden', !empty);
+        const etf = document.getElementById('et-focus');
+        etf.classList.toggle('hidden', !empty);
+        etf.textContent = `Or just start a ${mins}-minute focus`;
         const more = document.getElementById('today-more');
-        if (more) {
-          const others = Math.max(0, open.length - (item ? 1 : 0));
-          more.classList.toggle('hidden', forceOpen);
-          more.querySelector('.tm-label').textContent = todayListOpen ? 'Hide the list' : others ? `${others} more today` : 'Add more for today';
-          more.querySelector('.dots').innerHTML = Array.from({ length: Math.min(5, others + 1) }, (_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
-          more.setAttribute('aria-expanded', String(todayListOpen));
-        }
-        if (!item) {
+        if (more) more.setAttribute('aria-expanded', String(todayListOpen));
+        el.classList.toggle('nc-empty', empty);
+        if (empty) {
           const allDone = state.priorities.length > 0;
           el.innerHTML = `
-            <span class="eyebrow">${allDone ? 'All clear' : 'Your one thing'}</span>
-            <p class="now-title">${allDone ? 'Everything is done. Lovely work.' : 'What would make today a good day?'}</p>
-            <p class="now-sub">${allDone ? 'Rest, or add something new below.' : 'Add one thing below, or empty your head with a Brain dump.'}</p>`;
+            <span class="eyebrow">${allDone ? 'All clear' : 'Today'}</span>
+            <p class="now-title">${allDone ? 'Everything is done. Lovely work.' : 'What’s on your mind today?'}</p>
+            <p class="now-sub">${allDone ? 'Rest, or add something new.' : 'Add a task, or get it all out and I’ll pick one thing to start with.'}</p>`;
+          renderUpNext(null);
           return;
         }
         const running = timerRunning && anchoredPriorityId === item.id;
         const paused = !timerRunning && timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds && anchoredPriorityId === item.id;
         const left = `${String(Math.floor(timerRemainingSeconds / 60)).padStart(2, '0')}:${String(timerRemainingSeconds % 60).padStart(2, '0')}`;
+        const proj = item.projectId && pjGet(item.projectId);
         el.innerHTML = `
-          <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>
-          <p class="now-title">${escapeHtml(item.text)}</p>${item.projectId && pjGet(item.projectId) ? `<p class="now-proj">${escapeHtml((pjGet(item.projectId).emoji || '') + ' ' + pjGet(item.projectId).name)}</p>` : ''}
-          <span class="badge ${getRolePillClass(item.role)}">${MINI_ICONS[item.role]}<span>${item.role}</span></span>
-          <div class="orb ${running ? 'running' : ''}">
-            <button type="button" class="orb-btn" data-now="${running ? 'timer' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Open the timer` : paused ? 'Resume focus' : `Begin a ${mins} minute focus block`}">
-              ${running ? ICON_PAUSE : ICON_PLAY}
-              <b>${running ? left : paused ? 'Resume' : 'Begin'}</b>
-              <small>${running ? 'left' : paused ? `${left} left` : `${mins} min`}</small>
-            </button>
-          </div>
-          <p class="breath">${running ? 'You are in it. Keep going gently.' : 'Take one slow breath, then tap'}</p>
+          <div class="nc-top"><span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>${proj ? `<span class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</span>` : ''}</div>
+          <p class="now-title">${escapeHtml(item.text)}</p>
           ${nextStepHtml(item)}
-          <div class="now-links">
-            <button type="button" class="now-link" data-now="done">Mark done</button>
-            <button type="button" class="now-link" data-now="stuck">I'm stuck</button>
-            <button type="button" class="now-link" data-now="next">Next one</button>
+          <button type="button" class="go-btn nc-go" data-now="${running ? 'timer' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Open the timer` : paused ? `Resume focus, ${left} left` : `Begin a ${mins} minute focus block`}">
+            ${running ? ICON_PAUSE : ICON_PLAY}<b>${running ? `Focusing · ${left} left` : paused ? `Resume · ${left} left` : `Begin · ${mins} min`}</b>
+          </button>
+          <div class="nc-acts">
+            <button type="button" class="nc-act" data-now="done"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Done</button>
+            <button type="button" class="nc-act" data-now="stuck">I'm stuck</button>
+            <button type="button" class="nc-act" data-now="next" aria-label="Skip to the next task">Skip<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
           </div>`;
+        renderUpNext(item);
+      }
+
+      function renderUpNext(item) {
+        const list = document.getElementById('un-list');
+        const all = document.getElementById('un-all');
+        if (!list || !all) return;
+        const open = state.priorities.filter((p) => !p.done && (!item || p.id !== item.id));
+        const sorted = [...open.filter((p) => p.isPriority), ...open.filter((p) => !p.isPriority)];
+        list.innerHTML = sorted.length ? sorted.slice(0, 3).map((p) => `
+          <div class="un-row">
+            <button type="button" class="un-tick" data-un-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
+            <button type="button" class="un-pick" data-un-pick="${p.id}" title="Make this my one thing">${escapeHtml(p.text)}</button>
+            ${p.isPriority ? '<span class="un-top">Top</span>' : projectTagHtml(p)}
+          </div>`).join('') : '<p class="un-none">Nothing else yet. Add one below, or brain dump.</p>';
+        const total = state.priorities.length;
+        all.textContent = todayListOpen ? 'Show less' : `See all ${total}`;
+        all.setAttribute('aria-expanded', String(todayListOpen));
       }
 
       function renderTodayStats() {
         const el = document.getElementById('today-stats');
         if (!el) return;
-        const top = state.priorities.filter((p) => p.isPriority);
-        const done = top.filter((p) => p.done).length;
+        const total = state.priorities.length;
+        const done = state.priorities.filter((p) => p.done).length;
         const t = statsFor(todayKey());
-        el.innerHTML = `
-          <span class="today-stat"><b>${done}<i>/${top.length || 0}</i></b><span>top priorities</span></span>
-          <span class="today-stat"><b>${formatMinutes(t.focusMin)}</b><span>focused</span></span>
-          <span class="today-stat"><b>${getStreak()}</b><span>day streak</span></span>`;
+        const streak = getStreak();
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        el.innerHTML = `<span class="tsl-bar" aria-hidden="true"><i style="width: ${pct}%"></i></span><span class="tsl-text"><b>${done} of ${total}</b> done · ${formatMinutes(t.focusMin)} focused${streak > 1 ? ` · ${streak}-day streak` : ''}</span>`;
+        el.setAttribute('aria-label', `${done} of ${total} done, ${formatMinutes(t.focusMin)} focused${streak > 1 ? `, ${streak} day streak` : ''}. Open Wins`);
       }
 
       function bindToday() {
@@ -6749,6 +6893,44 @@
           }
         });
         document.getElementById('today-stats').addEventListener('click', () => switchTab('pulse'));
+        document.getElementById('un-all').addEventListener('click', () => {
+          todayListOpen = !todayListOpen;
+          renderNowCard();
+          if (todayListOpen) setTimeout(() => document.getElementById('up-next').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+        });
+        document.getElementById('un-list').addEventListener('click', (e) => {
+          const tick = e.target.closest('[data-un-done]');
+          const pickBtn = e.target.closest('[data-un-pick]');
+          if (tick) {
+            const toggle = document.querySelector(`#priorities-list [data-priority-id="${tick.dataset.unDone}"] .toggle-priority-done`);
+            if (toggle) toggle.click();
+            renderNowCard();
+            renderTodayStats();
+          } else if (pickBtn) {
+            anchoredPriorityId = pickBtn.dataset.unPick;
+            renderTimerAnchorOptions();
+            renderNowCard();
+            document.getElementById('now-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+        document.getElementById('quick-add').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const qi = document.getElementById('quick-add-input');
+          const text = qi.value.trim();
+          if (!text) { qi.focus(); return; }
+          const wasOpen = todayListOpen;
+          document.getElementById('priority-input').value = text;
+          document.getElementById('priority-form').requestSubmit();
+          qi.value = '';
+          todayListOpen = wasOpen;
+          renderNowCard();
+          renderTodayStats();
+          showToast('Added to today');
+        });
+        document.getElementById('et-type').addEventListener('click', openDump);
+        document.getElementById('et-talk').addEventListener('click', () => { openDump(); setTimeout(() => { if (!dumpListening) toggleDumpMic(); }, 120); });
+        document.getElementById('et-snap').addEventListener('click', () => { openDump(); pickDumpPhoto(); });
+        document.getElementById('et-focus').addEventListener('click', () => switchTab('timer'));
         document.getElementById('priority-input').addEventListener('focus', () => { if (!todayListOpen) { todayListOpen = true; renderNowCard(); } });
         document.getElementById('today-more').addEventListener('click', () => {
           todayListOpen = !todayListOpen;
@@ -8621,7 +8803,7 @@
       }
 
       function bindPaper() {
-        document.getElementById('print-open').addEventListener('click', printToday);
+        document.getElementById('print-open').addEventListener('click', () => { closeDump(); printToday(); });
         document.getElementById('set-print').addEventListener('click', printToday);
         document.getElementById('paper-snap-go').addEventListener('click', snapPaperNow);
         document.getElementById('ci-pop-snap').addEventListener('click', snapPaperNow);
@@ -10431,6 +10613,9 @@ Reply with JSON only, no other text:
 
         // Climb out of the rabbit hole
         document.querySelectorAll('.open-climb-btn').forEach((btn) => btn.addEventListener('click', () => openClimbOut()));
+        document.getElementById('rabbit-card').addEventListener('keydown', (e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.rabbit-card-top[data-rabbit-action]')) { e.preventDefault(); e.target.click(); }
+        });
         document.getElementById('rabbit-card').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-rabbit-action]');
           if (!btn) return;
