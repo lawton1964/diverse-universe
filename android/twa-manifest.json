@@ -1,0 +1,43 @@
+{
+  "packageId": "io.github.lawton1964.diverseuniverse",
+  "host": "lawton1964.github.io",
+  "name": "Diverse Universe",
+  "launcherName": "Diverse Universe",
+  "display": "standalone",
+  "themeColor": "#F2F5F6",
+  "themeColorDark": "#0E1424",
+  "navigationColor": "#F2F5F6",
+  "navigationColorDark": "#0E1424",
+  "navigationDividerColor": "#F2F5F6",
+  "navigationDividerColorDark": "#0E1424",
+  "backgroundColor": "#F2F5F6",
+  "enableNotifications": true,
+  "startUrl": "/diverse-universe/",
+  "iconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-512.png",
+  "maskableIconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./upload-key.jks",
+    "alias": "upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://lawton1964.github.io/diverse-universe/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

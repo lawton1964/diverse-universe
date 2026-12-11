@@ -114,3 +114,11 @@ Create a **closed testing** track, add your 12+ friends' Google emails, and ask 
 ---
 
 These steps reflect Google Play's rules as of December 2026. Check Play Console for anything that has changed. Not legal advice.
+
+## Android build (how it works now)
+
+- `android/` is the Trusted Web Activity project (package `io.github.lawton1964.diverseuniverse`), generated with Bubblewrap core.
+- GitHub Actions (`.github/workflows/android.yml`) builds an **unsigned** `.aab` on every change to `android/` and puts it on the `android-build` branch.
+- The bundle is then signed with the **upload key**, which is kept off GitHub. Chris has a backup copy. If it's ever lost, request an upload key reset in Play Console → App integrity.
+- To release an update of the Android wrapper, bump `versionCode` and `versionName` in `android/app/build.gradle` and `android/twa-manifest.json`. Web changes to the app itself need no Android update.
+- `https://lawton1964.github.io/.well-known/assetlinks.json` (repo `lawton1964.github.io`) must list both the upload key and the Play app-signing key SHA-256 fingerprints.
