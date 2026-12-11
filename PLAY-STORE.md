@@ -42,26 +42,47 @@ Android checks a file at `https://lawton1964.github.io/.well-known/assetlinks.js
 **App name:** Diverse Universe
 
 **Short description (80 characters max):**
-Calm focus, wins and rabbit-hole rescue for busy, brilliant brains.
+Calm focus, kind reminders and one thing at a time, for ADHD and dyslexic minds.
 
 **Full description:**
-> Diverse Universe is a calm, colourful focus companion built for brains that love a tangent.
+> Diverse Universe is a calm focus app for busy, brilliant brains, built with ADHD and dyslexia in mind.
 >
-> • Morning Lock-In: pick 3–5 Top Priorities and tag each one Do, Delegate or Coach.
-> • The FOCUS-O-MATIC: a cartoon plunger focus timer with fun sounds and confetti when you finish.
-> • Rabbit holes: fell in? A little explorer rabbit helps you climb out, park the tangent and reset. Or take an "approved dive" with a timer that pulls you back.
-> • Wins: every task, focus block and habit is celebrated, with streaks, a weekly chart and badges.
-> • Goals & habits: a few weekly and monthly goals, daily habits, and kind reflections when something gets in the way.
-> • Feelings check-ins with faces, energy batteries and your week at a glance.
-> • Built-in offline coach, plus an optional online AI coach using your own key.
-> • Dyslexia-friendly: soft colours, extra spacing mode and six calm themes.
-> • Works offline. Optional free account to sync between phone and PC.
+> ONE THING AT A TIME
+> • Today shows just your one thing and a big, calm Begin button. The rest of the list waits until you want it.
+> • Stuck? Tap "I'm stuck" and get tiny first steps you can actually start.
+> • Focus blocks of 25, 45, 60 or 90 minutes, with an optional cartoon timer for fun-mode days.
+>
+> GET IT OUT OF YOUR HEAD
+> • Brain dump: talk, type or snap a photo of your handwritten notes, and it's sorted into a short list.
+> • Print a Today sheet for pen-and-paper days, then snap it at night to tick things off in the app.
+> • Park tangents and ideas so your brain can let go.
+>
+> BIGGER THINGS, SMALL STEPS
+> • Projects for a holiday, a job hunt, a move or a big work task, with starter steps and a next step always in view.
+> • Send any step to Today. Export your projects to Excel.
+> • Goals and habits for the week and month, with kind reflections instead of guilt.
+>
+> NOTICE HOW YOU'RE GOING
+> • Mood check-ins with friendly faces and energy levels.
+> • Log your sleep score and see how sleep links to your focus.
+> • Wins, streaks and badges for every task, focus block and rabbit hole you climbed out of.
+>
+> GENTLE, NOT NAGGING
+> • An end-of-day check-in at the time you choose.
+> • Optional nudges, never more than two a day, with quiet hours.
+> • One calm, non-cheesy reminder line at the top of Today.
+>
+> EASY ON THE EYES
+> • Six soft colour palettes and a dark mode, plus a bigger text and spacing option for dyslexia.
+> • A one-minute set-up guide that tunes everything to what you need.
+>
+> Free to download. Your list, focus timer, Park, Mood and Wins are always free. Diverse Universe Plus adds AI help, sync between phone and PC, goals and habits, and extra colours and reminders. Plus starts with a 14-day free trial.
 >
 > Diverse Universe is a focus and wellbeing tool. It is not a medical device and does not diagnose or treat any condition.
 
 **Category:** Productivity · **Tags:** focus, habits, planner
 
-**Graphics:** `icons/rabbit-play-store-icon-512.png` (app icon), `store/feature-graphic.png`, `store/screenshot-*.png`
+**Graphics:** `icons/rabbit-play-store-icon-512.png` (app icon), `store/feature-graphic.png`, `store/screenshot-1` to `-8` (phone, 1080 × 1920)
 
 ## Step 5: App content forms (suggested answers)
 
