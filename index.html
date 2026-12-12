@@ -1565,6 +1565,42 @@
     .dump-print { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 0.88rem; color: var(--text-secondary); }
     .dump-print-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-primary); background: none; border: none; }
 
+    /* ===================== TODAY v3: calmer ===================== */
+    #tab-priorities > * { margin-bottom: 18px; }
+    .dump-btn { border: none; background: var(--accent-primary-soft); min-height: 56px; }
+    .today-stats { margin: -6px 0 6px !important; min-height: 28px; }
+    .now-card, [data-theme="light"] .now-card { background: none; border: none; box-shadow: none; padding: 6px 2px 0; text-align: center; }
+    .now-card .eyebrow { display: block; }
+    .now-card .now-title { font-size: 1.9rem; font-weight: 500; margin: 6px 0 2px; }
+    .now-card .now-proj { margin: 0 auto; }
+    .now-card .orb { margin: 18px auto 0; width: 196px; height: 196px; }
+    .now-card .orb-btn { width: 116px; height: 116px; }
+    .nc-mins { display: inline-flex; min-height: 44px; align-items: center; margin-top: 6px; font-size: 0.88rem; color: var(--text-muted); background: none; border: none; }
+    .nc-mins u { text-underline-offset: 3px; color: var(--accent-primary); font-weight: 600; text-decoration-thickness: 1px; }
+    .now-card .breath { margin-top: 10px; }
+    .now-card .now-step { width: auto; display: inline-flex; margin: 6px auto 0; }
+    .nc-links { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
+    .nc-link { min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.95rem; font-weight: 600; color: var(--text-secondary); background: none; border: none; }
+    .nc-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border-strong); }
+    #rabbit-card { padding: 6px 12px 6px 8px; gap: 0; }
+    #rabbit-card .rabbit-card-sub { font-size: 0.8rem; }
+    #rabbit-card .mini-hole { width: 44px; height: 32px; }
+    .up-next { margin-bottom: 4px !important; }
+    .un-row { min-height: 50px; }
+    .qa-open { order: 7; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; padding: 0 4px; font-size: 0.95rem; font-weight: 600; color: var(--accent-primary); background: none; border: none; }
+    #tab-priorities:not(.is-empty):not(.qa-on) > #quick-add { display: none !important; }
+    #tab-priorities.is-empty > .qa-open, #tab-priorities.qa-on > .qa-open, #tab-priorities.list-open > .qa-open { display: none !important; }
+    .climb-dive { text-align: left; min-height: 44px; font-size: 0.88rem; font-weight: 600; color: var(--accent-primary); background: none; border: none; text-decoration: underline; text-underline-offset: 3px; }
+    .mins-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .mins-chip { min-height: 64px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); font-size: 1.2rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+    .mins-chip small { font-size: 0.72rem; font-weight: 500; color: var(--text-muted); }
+    .mins-chip[aria-pressed="true"] { background: var(--grad); color: var(--grad-text); border-color: transparent; }
+    .mins-chip[aria-pressed="true"] small { color: inherit; opacity: 0.8; }
+    .mins-own { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mins-own .input-field { width: 96px; min-height: 52px; text-align: center; font-size: 1.1rem; }
+    .mins-unit { color: var(--text-secondary); }
+    .mins-own .btn-primary { margin-left: auto; min-height: 52px; padding: 0 20px; }
+
     textarea, input, select, button { font-family: inherit; }
     .dump-area { min-height: 180px; font-size: 1rem; }
     /* Brain dump voice */
@@ -2700,6 +2736,7 @@
         </div>
 
         <!-- Quick add: the standard way, always one tap away -->
+        <button id="qa-open" type="button" class="qa-open"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add a task</span></button>
         <form id="quick-add" class="quick-add">
           <label for="quick-add-input" class="sr-only">Add a task</label>
           <input id="quick-add-input" type="text" maxlength="120" class="input-field" placeholder="Add a task, e.g. Call the vet" autocomplete="off" />
@@ -2817,10 +2854,12 @@
 
           <!-- Presets -->
           <div class="row-wrap" style="justify-content: center; margin-bottom: 10px;">
+            <button type="button" data-minutes="15" class="preset-btn chip-btn pill-neutral">15m</button>
             <button type="button" data-minutes="25" class="preset-btn chip-btn pill-neutral">25m</button>
             <button type="button" data-minutes="45" class="preset-btn chip-btn pill-primary">45m</button>
             <button type="button" data-minutes="60" class="preset-btn chip-btn pill-neutral">60m</button>
             <button type="button" data-minutes="90" class="preset-btn chip-btn pill-neutral">90m</button>
+            <button id="timer-own" type="button" class="chip-btn pill-neutral">Your own</button>
           </div>
 
           <!-- FOCUS-O-MATIC plunger (Start / Pause) + Reset -->
@@ -3613,6 +3652,7 @@
           <h2 id="climb-title" style="font-size: 1.25rem; font-weight: 600;">Down the rabbit hole?</h2>
           <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">No drama. Noticing is the hardest part, and you just did it.</p>
         </div>
+        <button id="climb-dive" type="button" class="climb-dive">Not stuck, just curious? Take an approved dive instead</button>
         <div>
           <label for="climb-tangent" class="field-label">What pulled you in? <span style="text-transform: none; font-weight: 400;">(optional — we'll park it)</span></label>
           <input id="climb-tangent" type="text" maxlength="160" class="input-field" autocomplete="off" placeholder="e.g., researching new project tools" />
@@ -3825,6 +3865,23 @@
   <!-- ========================================================================
        BRAIN DUMP (AI sorts a messy list into tasks)
        ======================================================================== -->
+  <div id="mins-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mins-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="mins-title" style="font-size: 1.25rem; font-weight: 700;">How long do you want to focus?</h2>
+        <button id="mins-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div id="mins-grid" class="mins-grid" role="group" aria-label="Focus length"></div>
+      <form id="mins-form" class="mins-own">
+        <label for="mins-input" class="field-label" style="width: 100%;">Or pick your own</label>
+        <input id="mins-input" type="number" inputmode="numeric" min="1" max="180" class="input-field" placeholder="e.g. 15" />
+        <span class="mins-unit">minutes</span>
+        <button type="submit" class="btn-primary">Use this</button>
+      </form>
+      <p style="font-size: 0.84rem; color: var(--text-muted);">I'll remember it for next time. Change it whenever you like.</p>
+    </div>
+  </div>
+
   <div id="dump-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dump-title">
     <div class="card card-lg modal-card stack-md">
       <div class="row-between" style="flex-wrap: nowrap;">
@@ -4024,6 +4081,7 @@
         <h2>How long is a focus block?</h2>
         <p class="su-lead">The Begin button starts this. Shorter is easier to start.</p>
         <div class="su-mins" role="radiogroup" aria-label="Focus block length">
+          <button type="button" class="su-min" data-mins="15" aria-pressed="false"><b>15 min</b><small>A quick sprint</small></button>
           <button type="button" class="su-min" data-mins="25" aria-pressed="false"><b>25 min</b><small>Short and easy</small></button>
           <button type="button" class="su-min" data-mins="45" aria-pressed="false"><b>45 min</b><small>Steady</small></button>
           <button type="button" class="su-min" data-mins="60" aria-pressed="false"><b>60 min</b><small>Deep work</small></button>
@@ -5386,7 +5444,7 @@
         }
         if (mode === 'idle') {
           title.textContent = 'Fell down a rabbit hole?';
-          sub.textContent = 'Tap to get back on track, no guilt';
+          sub.textContent = 'Tap to climb out, no guilt';
         } else if (mode === 'diving') {
           title.textContent = 'Approved rabbit hole';
           sub.textContent = `Exploring ${d.topic} · ${formatClock(d.endsAt - Date.now())} left`;
@@ -5398,8 +5456,8 @@
         rabbitCardMode = mode;
         const actions = document.getElementById('rabbit-card-actions');
         if (mode === 'idle') {
-          actions.className = '';
-          actions.innerHTML = `<button type="button" data-rabbit-action="dive" class="rc-dive">Or take an approved dive</button>`;
+          actions.className = 'hidden';
+          actions.innerHTML = '';
         } else {
           actions.className = '';
           actions.innerHTML = `<button type="button" data-rabbit-action="return" class="chip-btn ${mode === 'time-up' ? 'pill-delegate' : 'pill-coach'}" style="width: 100%;">${MINI_ICONS.rabbit}<span>${mode === 'time-up' ? 'Climb out now' : 'Climb out early'}</span></button>`;
@@ -6804,18 +6862,46 @@
         const left = `${String(Math.floor(timerRemainingSeconds / 60)).padStart(2, '0')}:${String(timerRemainingSeconds % 60).padStart(2, '0')}`;
         const proj = item.projectId && pjGet(item.projectId);
         el.innerHTML = `
-          <div class="nc-top"><span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>${proj ? `<span class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</span>` : ''}</div>
-          <p class="now-title">${escapeHtml(item.text)}</p>
+          <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>
+          <p class="now-title">${escapeHtml(item.text)}</p>${proj ? `<p class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</p>` : ''}
+          <div class="orb ${running ? 'running' : ''}">
+            <button type="button" class="orb-btn" data-now="${running ? 'timer' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Open the timer` : paused ? `Resume focus, ${left} left` : `Begin a ${mins} minute focus block`}">
+              ${running ? ICON_PAUSE : ICON_PLAY}
+              <b>${running ? left : paused ? 'Resume' : 'Begin'}</b>
+              <small>${running ? 'left' : paused ? `${left} left` : `${mins} min`}</small>
+            </button>
+          </div>
+          ${running ? '<p class="breath">You are in it. Keep going gently.</p>' : `<button type="button" class="nc-mins" data-now="mins" aria-label="Focus length ${mins} minutes. Change it">${mins} minutes&nbsp;·&nbsp;<u>change</u></button>`}
           ${nextStepHtml(item)}
-          <button type="button" class="go-btn nc-go" data-now="${running ? 'timer' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Open the timer` : paused ? `Resume focus, ${left} left` : `Begin a ${mins} minute focus block`}">
-            ${running ? ICON_PAUSE : ICON_PLAY}<b>${running ? `Focusing · ${left} left` : paused ? `Resume · ${left} left` : `Begin · ${mins} min`}</b>
-          </button>
-          <div class="nc-acts">
-            <button type="button" class="nc-act" data-now="done"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Done</button>
-            <button type="button" class="nc-act" data-now="stuck">I'm stuck</button>
-            <button type="button" class="nc-act" data-now="next" aria-label="Skip to the next task">Skip<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+          <div class="nc-links">
+            <button type="button" class="nc-link" data-now="done"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Done</button>
+            <span class="nc-dot" aria-hidden="true"></span>
+            <button type="button" class="nc-link" data-now="stuck">I'm stuck</button>
+            <span class="nc-dot" aria-hidden="true"></span>
+            <button type="button" class="nc-link" data-now="next" aria-label="Skip to the next task">Skip</button>
           </div>`;
         renderUpNext(item);
+      }
+
+      const MINS_CHOICES = [10, 15, 20, 25, 30, 45, 60, 90];
+      function openMins() {
+        const cur = Math.round(timerTotalSeconds / 60);
+        document.getElementById('mins-grid').innerHTML = MINS_CHOICES.map((m) => `<button type="button" class="mins-chip" data-pick-mins="${m}" aria-pressed="${m === cur}">${m}<small>min</small></button>`).join('');
+        document.getElementById('mins-input').value = MINS_CHOICES.includes(cur) ? '' : cur;
+        document.getElementById('mins-modal').classList.remove('hidden');
+      }
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('mins-modal').classList.contains('hidden')) closeMins(); });
+      function closeMins() { document.getElementById('mins-modal').classList.add('hidden'); }
+      function useMins(m) {
+        m = Math.round(Number(m));
+        if (!(m >= 1 && m <= 180)) { showToast('Pick between 1 and 180 minutes'); return; }
+        if (timerRunning) { showToast('Finish or pause this block first'); closeMins(); return; }
+        state.focusDefault = m;
+        saveState();
+        setTimerDuration(m * 60, m);
+        closeMins();
+        renderNowCard();
+        showToast(`Focus blocks are now ${m} minutes`);
       }
 
       function renderUpNext(item) {
@@ -6828,7 +6914,7 @@
           <div class="un-row">
             <button type="button" class="un-tick" data-un-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
             <button type="button" class="un-pick" data-un-pick="${p.id}" title="Make this my one thing">${escapeHtml(p.text)}</button>
-            ${p.isPriority ? '<span class="un-top">Top</span>' : projectTagHtml(p)}
+            ${projectTagHtml(p)}
           </div>`).join('') : '<p class="un-none">Nothing else yet. Add one below, or brain dump.</p>';
         const total = state.priorities.length;
         all.textContent = todayListOpen ? 'Show less' : `See all ${total}`;
@@ -6853,6 +6939,7 @@
           if (!btn) return;
           const item = currentOneThing();
           const action = btn.dataset.now;
+          if (action === 'mins') { openMins(); return; }
           if (action === 'add' || !item) {
             document.getElementById('priority-input').focus();
             return;
@@ -6925,9 +7012,23 @@
           todayListOpen = wasOpen;
           renderNowCard();
           renderTodayStats();
+          document.getElementById('tab-priorities').classList.remove('qa-on');
           showToast('Added to today');
         });
         document.getElementById('et-type').addEventListener('click', openDump);
+        document.getElementById('mins-close').addEventListener('click', closeMins);
+        document.getElementById('mins-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'mins-modal') closeMins();
+          const c = e.target.closest('[data-pick-mins]');
+          if (c) useMins(c.dataset.pickMins);
+        });
+        document.getElementById('mins-form').addEventListener('submit', (e) => { e.preventDefault(); useMins(document.getElementById('mins-input').value); });
+        document.getElementById('timer-own').addEventListener('click', openMins);
+        document.getElementById('qa-open').addEventListener('click', () => {
+          document.getElementById('tab-priorities').classList.add('qa-on');
+          document.getElementById('quick-add-input').focus();
+        });
+        document.getElementById('climb-dive').addEventListener('click', () => { closeClimbOut(); openApprovedDive(); });
         document.getElementById('et-talk').addEventListener('click', () => { openDump(); setTimeout(() => { if (!dumpListening) toggleDumpMic(); }, 120); });
         document.getElementById('et-snap').addEventListener('click', () => { openDump(); pickDumpPhoto(); });
         document.getElementById('et-focus').addEventListener('click', () => switchTab('timer'));
@@ -7984,7 +8085,7 @@
       }
       function applyFocusDefault() {
         const mins = Number(state.focusDefault);
-        if (![25, 45, 60, 90].includes(mins) || timerRunning) return;
+        if (!(mins >= 1 && mins <= 180) || timerRunning) return;
         timerTotalSeconds = mins * 60;
         timerRemainingSeconds = mins * 60;
         document.querySelectorAll('.preset-btn').forEach((btn) => {
@@ -10834,6 +10935,9 @@ Reply with JSON only, no other text:
           btn.addEventListener('click', () => {
             const mins = Number(btn.dataset.minutes);
             setTimerDuration(mins * 60, mins);
+            state.focusDefault = mins;
+            saveState();
+            if (typeof renderNowCard === 'function') renderNowCard();
           });
         });
 
@@ -11205,6 +11309,7 @@ Reply with JSON only, no other text:
         renderTodayStats();
         restoreTimer();
         renderTimerAnchorOptions();
+        renderNowCard();
         if (state.approvedDive) startDiveTicker();
         renderAccountPill();
         renderWelcome();
