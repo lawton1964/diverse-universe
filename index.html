@@ -66,6 +66,20 @@
       font-display: swap;
     }
 
+    @font-face { font-family: 'Lexend'; src: url('fonts/lexend-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Lexend'; src: url('fonts/lexend-latin-600-normal.woff2') format('woff2'); font-weight: 500 600; font-display: swap; }
+    @font-face { font-family: 'Lexend'; src: url('fonts/lexend-latin-700-normal.woff2') format('woff2'); font-weight: 700 900; font-display: swap; }
+    @font-face { font-family: 'OpenDyslexic'; src: url('fonts/opendyslexic-latin-400-normal.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
+    @font-face { font-family: 'OpenDyslexic'; src: url('fonts/opendyslexic-latin-700-normal.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+    html[data-font="lexend"] { --font-main: 'Lexend', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+    html[data-font="dyslexic"] { --font-main: 'OpenDyslexic', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+    html[data-font="dyslexic"] body { font-size: calc(var(--font-size-base) * 0.92); }
+    html[data-font="dyslexic"], html[data-font="lexend"] { --letter-spacing: 0em; --word-spacing: 0.08em; }
+    html[data-font="dyslexic"][data-text-size="large"], html[data-font="lexend"][data-text-size="large"] { --letter-spacing: 0.01em; --word-spacing: 0.14em; }
+    html[data-font="dyslexic"] *, html[data-font="lexend"] * { letter-spacing: var(--letter-spacing) !important; }
+    .look-opt > span:last-child, .look-opt b { overflow-wrap: anywhere; }
+    html[data-font] button, html[data-font] input, html[data-font] textarea, html[data-font] select { font-family: var(--font-main); }
+
     /* ======================= MORNING MIST (light, default) ======================= */
     [data-theme="light"] {
       --bg-base: #F2F5F6;
@@ -1619,6 +1633,44 @@
       #rabbit-card::after { display: none; }
     }
 
+
+    /* ===================== Layout choice, reading font, sentence case ===================== */
+    .eyebrow, .pj-next, .now-step b, .field-label, .list-group-label, [style*="text-transform: uppercase"] { text-transform: none !important; letter-spacing: 0.01em !important; }
+    .eyebrow { font-size: 0.86rem; }
+    .field-label, .list-group-label { font-size: 0.88rem; color: var(--text-secondary); }
+    .now-step b { font-size: 0.8rem; }
+
+    .look-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .look-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .look-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; min-height: 96px; border-radius: 16px; border: 1.5px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); text-align: left; }
+    .look-opt[aria-checked="true"] { border-color: var(--accent-primary); box-shadow: 0 0 0 2px var(--accent-primary-soft); }
+    .look-opt b { font-size: 0.98rem; }
+    .look-opt > span:last-child { font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; }
+    .look-aa { font-size: 1.6rem; font-weight: 700; line-height: 1; color: var(--accent-primary); }
+    .look-pic { display: flex; flex-direction: column; gap: 4px; width: 44px; margin-bottom: 2px; }
+    .look-pic i { display: block; height: 6px; border-radius: 3px; background: var(--accent-primary-soft); }
+    .look-pic i:first-child { background: var(--accent-primary); height: 10px; }
+    .look-pic.full i:nth-child(3) { width: 70%; }
+
+    .nav-me { display: none !important; }
+    html[data-layout="simple"] .nav-me { display: flex !important; }
+    html[data-layout="simple"] .nav-btn[data-tab="feelings"], html[data-layout="simple"] .nav-btn[data-tab="sleep"], html[data-layout="simple"] .nav-btn[data-tab="pulse"] { display: none !important; }
+    html[data-layout="simple"] .bottom-nav-inner { grid-template-columns: repeat(5, 1fr); }
+    .me-list { display: flex; flex-direction: column; gap: 12px; }
+    .me-row { display: flex; align-items: center; gap: 16px; min-height: 84px; padding: 0 18px; border-radius: 20px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); text-align: left; box-shadow: var(--shadow-soft); }
+    .me-ico { width: 48px; height: 48px; border-radius: 14px; background: var(--accent-primary-soft); color: var(--accent-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .me-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .me-text b { font-size: 1.08rem; }
+    .me-text span { font-size: 0.88rem; color: var(--text-muted); }
+
+    /* Simple layout: just the essentials on Today */
+    html[data-layout="simple"] #today-stats, html[data-layout="simple"] #mot, html[data-layout="simple"] #all-do-nudge, html[data-layout="simple"] #priority-counter-bar { display: none !important; }
+    html[data-layout="simple"] #un-list .un-row:nth-child(n+3) { display: none; }
+    html[data-layout="simple"] .rc-sparks, html[data-layout="simple"] #rabbit-card::after { display: none !important; }
+    /* Focus view: while the timer runs, only what you need */
+    html[data-layout="simple"] #tab-priorities.is-focusing > #dump-open,
+    html[data-layout="simple"] #tab-priorities.is-focusing > #up-next,
+    html[data-layout="simple"] #tab-priorities.is-focusing > #today-stats { display: none !important; }
     /* ---- round 4: add above the circle, tags, quieter cards, calmer sheets, more space ---- */
     html body #tab-priorities:not(.is-empty):not(.list-open) > #quick-add { display: flex !important; order: 3; margin: 0 0 6px; }
     #qa-open { display: none !important; }
@@ -3344,6 +3396,29 @@
       </section>
 
       <!-- SLEEP -->
+      <section id="tab-me" class="tab-panel" aria-labelledby="me-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="me-heading" class="section-title">Me</h2>
+            <p class="section-sub">How you're feeling, sleeping and doing.</p>
+          </div>
+        </div>
+        <div class="me-list">
+          <button type="button" class="me-row" data-go="feelings">
+            <span class="me-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 14.5q3.5 3 7 0"></path><path d="M9 10h.01M15 10h.01" stroke-width="2.6"></path></svg></span>
+            <span class="me-text"><b>Mood</b><span>Check in. It takes 10 seconds</span></span><span class="chev-r" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="me-row" data-go="sleep">
+            <span class="me-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span>
+            <span class="me-text"><b>Sleep</b><span>Log last night's sleep</span></span><span class="chev-r" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="me-row" data-go="pulse">
+            <span class="me-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M17 6h2a2 2 0 0 1 0 4h-2M7 6H5a2 2 0 0 0 0 4h2"></path></svg></span>
+            <span class="me-text"><b>Wins</b><span>See what you got done</span></span><span class="chev-r" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
       <section id="tab-sleep" class="tab-panel" aria-labelledby="sleep-heading">
         <div class="section-head">
           <div>
@@ -3547,6 +3622,11 @@
       <button type="button" data-tab="pulse" class="nav-btn">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M17 6h2a2 2 0 0 1 0 4h-2"></path><path d="M7 6H5a2 2 0 0 0 0 4h2"></path></svg>
         <span>Wins</span>
+      </button>
+
+      <button type="button" data-tab="me" class="nav-btn nav-me">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
+        <span>Me</span>
       </button>
     </div>
   </nav>
@@ -4211,6 +4291,14 @@
           </div>
         </div>
         <div>
+          <span class="field-label">Layout</span>
+          <div class="look-grid" data-look="layout" role="radiogroup" aria-label="Layout"></div>
+        </div>
+        <div>
+          <span class="field-label">Reading font</span>
+          <div class="look-grid three" data-look="font" role="radiogroup" aria-label="Reading font"></div>
+        </div>
+        <div>
           <span class="field-label">Colours</span>
           <div class="pal-grid" data-scope="setup" role="radiogroup" aria-label="Colours"></div>
         </div>
@@ -4453,6 +4541,15 @@
         </div>
       </div>
 
+
+      <div>
+        <span class="field-label">Layout</span>
+        <div class="look-grid" data-look="layout" role="radiogroup" aria-label="Layout"></div>
+      </div>
+      <div>
+        <span class="field-label">Reading font</span>
+        <div class="look-grid three" data-look="font" role="radiogroup" aria-label="Reading font"></div>
+      </div>
       <div>
         <span class="field-label">Colours</span>
         <div class="pal-grid" data-scope="settings" role="radiogroup" aria-label="Colours"></div>
@@ -4790,6 +4887,45 @@
             <span class="pal-name">${p.name}</span><span class="pal-note">${p.note}</span>
           </button>`).join('');
       }
+      const LOOKS = {
+        layout: [
+          { id: 'simple', name: 'Simple', note: 'Quiet. Five tabs and just the essentials' },
+          { id: 'full', name: 'Full', note: 'Everything: progress, reminders, all seven tabs' }
+        ],
+        font: [
+          { id: 'standard', name: 'Standard', note: 'Clean and familiar', fam: "'DM Sans'" },
+          { id: 'lexend', name: 'Easy read', note: 'Wider letters', fam: "'Lexend'" },
+          { id: 'dyslexic', name: 'Dyslexia font', note: 'OpenDyslexic', fam: "'OpenDyslexic'" }
+        ]
+      };
+      function renderLooks() {
+        const cur = { layout: state.layout === 'simple' ? 'simple' : 'full', font: ['lexend', 'dyslexic'].includes(state.font) ? state.font : 'standard' };
+        document.querySelectorAll('.look-grid').forEach((g) => {
+          const kind = g.dataset.look;
+          g.innerHTML = LOOKS[kind].map((o) => `<button type="button" class="look-opt" role="radio" data-look-kind="${kind}" data-look-choice="${o.id}" aria-checked="${o.id === cur[kind]}">
+            ${kind === 'layout' ? `<span class="look-pic ${o.id}" aria-hidden="true"><i></i><i></i><i></i>${o.id === 'full' ? '<i></i><i></i>' : ''}</span>` : `<span class="look-aa" style="font-family: ${o.fam}, sans-serif" aria-hidden="true">Aa</span>`}
+            <b style="${kind === 'font' ? `font-family: ${o.fam}, sans-serif` : ''}">${o.name}</b><span>${o.note}</span></button>`).join('');
+        });
+      }
+      function chooseLook(kind, id) {
+        if (kind === 'layout') state.layout = id === 'simple' ? 'simple' : 'full';
+        if (kind === 'font') state.font = ['lexend', 'dyslexic'].includes(id) ? id : 'standard';
+        saveState();
+        applyThemeAndPrefs();
+        renderLooks();
+        if (typeof renderNowCard === 'function') renderNowCard();
+        const active = document.querySelector('.tab-panel.active');
+        if (active) switchTab(active.id.replace('tab-', ''));
+        const msg = kind === 'layout' ? (id === 'simple' ? 'Simple layout. Mood, Sleep and Wins are under Me' : 'Full layout') : ({ standard: 'Standard font', lexend: 'Easy read font', dyslexic: 'Dyslexia font' })[state.font];
+        showToast(msg);
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-look-choice]');
+        if (b) chooseLook(b.dataset.lookKind, b.dataset.lookChoice);
+        const go = e.target.closest('.me-row[data-go]');
+        if (go) switchTab(go.dataset.go);
+      });
+
       function choosePalette(k) {
         state.palette = validPalette(k);
         let switched = false;
@@ -4839,6 +4975,8 @@
         funMode: false,
         mot: { on: true, fav: [], hideDay: '' },
         palette: 'mist',
+        layout: 'full',
+        font: 'standard',
         paper: { printedDay: '', snappedDay: '', hideDay: '' },
         setup: { done: false, seen: false, needs: [] },
         focusDefault: 0,
@@ -7075,6 +7213,7 @@
         const more = document.getElementById('today-more');
         if (more) more.setAttribute('aria-expanded', String(todayListOpen));
         el.classList.toggle('nc-empty', empty);
+        if (empty) tab.classList.remove('is-focusing');
         if (empty) {
           const allDone = state.priorities.length > 0;
           el.innerHTML = `
@@ -7086,6 +7225,7 @@
         }
         if (state.nowId !== item.id) { state.nowId = item.id; saveState(); }
         const running = timerRunning && anchoredPriorityId === item.id;
+        tab.classList.toggle('is-focusing', running);
         const paused = !timerRunning && timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds && anchoredPriorityId === item.id;
         const left = `${String(Math.floor(timerRemainingSeconds / 60)).padStart(2, '0')}:${String(timerRemainingSeconds % 60).padStart(2, '0')}`;
         const proj = item.projectId && pjGet(item.projectId);
@@ -8524,6 +8664,7 @@
         });
         const sgu = document.querySelector('.pal-grid[data-scope="setup"]');
         if (sgu) sgu.innerHTML = paletteGridHtml('setup');
+        renderLooks();
         suSwitch('su-text', state.textSize === 'large');
         suSwitch('su-fun', state.funMode);
         suSwitch('su-sound', state.soundEnabled);
@@ -9478,6 +9619,7 @@
         sw('set-worksafe', state.workSafeMode);
         const sg = document.querySelector('.pal-grid[data-scope="settings"]');
         if (sg) sg.innerHTML = paletteGridHtml('settings');
+        renderLooks();
         document.getElementById('set-pal-note').classList.toggle('hidden', state.theme !== 'dark');
         renderPlusRow();
         document.querySelectorAll('[data-appearance]').forEach((b) => {
@@ -9616,6 +9758,9 @@
         if (typeof renderGreeting === 'function') renderGreeting();
         if (typeof renderMotivator === 'function') renderMotivator();
         document.documentElement.setAttribute('data-text-size', state.textSize);
+        document.documentElement.setAttribute('data-layout', state.layout === 'simple' ? 'simple' : 'full');
+        if (state.font === 'lexend' || state.font === 'dyslexic') document.documentElement.setAttribute('data-font', state.font);
+        else document.documentElement.removeAttribute('data-font');
 
         // Keep mobile status bar & desktop app title bar matched to current theme
         const metaTheme = document.getElementById('meta-theme-color');
@@ -9680,7 +9825,9 @@
 
       function switchTab(tabName) {
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+        const meTabs = ['me', 'feelings', 'sleep', 'pulse'];
+        const simple = document.documentElement.getAttribute('data-layout') === 'simple';
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName || (simple && b.dataset.tab === 'me' && meTabs.includes(tabName))));
         if (tabName === 'timer') {
           renderTimerAnchorOptions();
           renderCheckinCount();

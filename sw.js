@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v47';
+const CACHE = 'diverse-universe-v48';
 const APP_FILES = [
   './',
   './index.html',
@@ -11,7 +11,12 @@ const APP_FILES = [
   './icons/rabbit-icon-maskable-512.png',
   './icons/rabbit-apple-touch-icon.png',
   './icons/rabbit-favicon-32.png',
-  './fonts/DMSans.woff2'
+  './fonts/DMSans.woff2',
+  './fonts/lexend-latin-400-normal.woff2',
+  './fonts/lexend-latin-600-normal.woff2',
+  './fonts/lexend-latin-700-normal.woff2',
+  './fonts/opendyslexic-latin-400-normal.woff2',
+  './fonts/opendyslexic-latin-700-normal.woff2'
 ];
 
 self.addEventListener('install', (event) => {
