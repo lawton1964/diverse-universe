@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v46';
+const CACHE = 'diverse-universe-v47';
 const APP_FILES = [
   './',
   './index.html',
@@ -92,6 +92,7 @@ self.addEventListener('notificationclick', (event) => {
       for (const c of list) {
         if (c.url.startsWith(self.registration.scope) && 'focus' in c) {
           if (target.includes('#mood')) c.postMessage({ open: 'mood' });
+          if (target.includes('#pulse')) c.postMessage({ open: 'pulse' });
           return c.focus();
         }
       }

@@ -87,6 +87,41 @@ function oneThing(data: any): string | null {
 function todaysWins(data: any, day: string) {
   return (Array.isArray(data?.wins) ? data.wins : []).filter((w: any) => w && w.date === day);
 }
+const fmtMins = (m: number) => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m} min`;
+function dayStats(wins: any[]) {
+  const tasks = wins.filter((w) => w.type === "task").length;
+  const focus = wins.filter((w) => w.type === "focus").reduce((a, w) => a + (Number(w.minutes) || 0), 0);
+  const climbs = wins.filter((w) => w.type === "escape").length;
+  return { tasks, focus, climbs, any: wins.filter((w) => ["task", "focus", "goal", "habit", "escape"].includes(w.type)).length };
+}
+function daySummary(wins: any[]) {
+  const s = dayStats(wins);
+  const bits = [];
+  if (s.tasks) bits.push(`${s.tasks} done`);
+  if (s.focus) bits.push(`${fmtMins(s.focus)} focused`);
+  if (s.climbs) bits.push(`${s.climbs} rabbit hole${s.climbs === 1 ? "" : "s"} climbed out of`);
+  if (!bits.length) return null;
+  return `Today: ${bits.join(", ")}. ${pick(["That counts.", "Let that land.", "Small wins stack."])}`;
+}
+function weekSummary(data: any, day: string) {
+  const all = Array.isArray(data?.wins) ? data.wins : [];
+  const end = new Date(day + "T12:00:00Z");
+  const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  let tasks = 0, focus = 0, best = "", bestScore = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(end.getTime() - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    const st = dayStats(all.filter((w: any) => w && w.date === key));
+    tasks += st.tasks; focus += st.focus;
+    const score = st.tasks * 10 + st.focus;
+    if (score > bestScore) { bestScore = score; best = names[d.getUTCDay()]; }
+  }
+  if (!tasks && !focus) return "Quiet week. That's allowed. Tomorrow, just one small thing.";
+  const bits = [];
+  if (tasks) bits.push(`${tasks} done`);
+  if (focus) bits.push(`${fmtMins(focus)} focused`);
+  return `Your week: ${bits.join(", ")}.${best ? ` Best day: ${best}.` : ""} Pick one thing for Monday.`;
+}
 
 async function sweep() {
   const out = { queued: 0, daily: 0 };
@@ -120,6 +155,10 @@ async function sweep() {
     }
 
     if (quiet(mins, p.quiet_from, p.quiet_to)) continue;
+    if (p.weekly !== false && dow === 7 && !sentKinds.has("weekly") && inWindow(mins, "17:30", 180)) {
+      const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "weekly" });
+      if (!error) { out.daily += await sendToUser(p.user_id, { title: "Your week", body: weekSummary(data, day), tag: "weekly", url: APP_URL + "#pulse" }); continue; }
+    }
     if ([...sentKinds].filter((k) => ["morning", "midday", "evening", "comeback"].includes(k as string)).length >= 2) continue;
     const thing = p.show_task ? oneThing(data) : null;
     const wins = todaysWins(data, day);
@@ -130,8 +169,8 @@ async function sweep() {
     } else if (p.midday && !sentKinds.has("midday") && inWindow(mins, p.midday_at) && !wins.some((w: any) => w.type === "focus")) {
       kind = "midday"; body = pick(thing ? LINES.middayTask(thing) : LINES.midday);
     } else if (p.evening && !sentKinds.has("evening") && inWindow(mins, p.evening_at)) {
-      const n = wins.filter((w: any) => ["task", "focus", "goal", "habit", "escape"].includes(w.type)).length;
-      if (n > 0) { kind = "evening"; body = pick(LINES.evening(n)); }
+      const summary = daySummary(wins);
+      if (summary) { kind = "evening"; body = summary; }
     }
     if (!kind && p.comeback && st?.updated_at && mins >= 600 && mins < 1140) {
       const away = Date.now() - new Date(st.updated_at).getTime();
