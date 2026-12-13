@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "Diverse Universe — Calm Focus Coach",
+  "name": "Diverse Universe \u2014 Calm Focus Coach",
   "short_name": "Diverse Universe",
   "description": "Calm focus for busy, brilliant brains: priorities, a cartoon focus timer, wins, goals, habits, feelings check-ins and a rabbit that helps you climb out of rabbit holes.",
   "lang": "en-AU",
@@ -37,9 +37,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Focus Timer",
-      "short_name": "Timer",
-      "url": "./?tab=timer",
+      "name": "Add a task",
+      "short_name": "Add task",
+      "url": "./?do=add",
       "icons": [
         {
           "src": "icons/rabbit-icon-192.png",
@@ -49,9 +49,21 @@
       ]
     },
     {
-      "name": "Goals & Habits",
-      "short_name": "Goals",
-      "url": "./?tab=goals",
+      "name": "Brain dump",
+      "short_name": "Brain dump",
+      "url": "./?do=dump",
+      "icons": [
+        {
+          "src": "icons/rabbit-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Start focus",
+      "short_name": "Focus",
+      "url": "./?tab=timer",
       "icons": [
         {
           "src": "icons/rabbit-icon-192.png",
@@ -64,18 +76,6 @@
       "name": "Talk to Coach",
       "short_name": "Coach",
       "url": "./?coach=1",
-      "icons": [
-        {
-          "src": "icons/rabbit-icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Park a Tangent",
-      "short_name": "Park",
-      "url": "./?tab=park",
       "icons": [
         {
           "src": "icons/rabbit-icon-192.png",
@@ -129,5 +129,14 @@
       "form_factor": "narrow",
       "label": "Climbing out of a rabbit hole"
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }

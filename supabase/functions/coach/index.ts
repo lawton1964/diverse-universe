@@ -56,6 +56,20 @@ Rules:
 Reply with JSON only, no other text:
 {"transcript":"","tasks":[{"text":"","role":"Do","top":false}],"park":[""],"done":[""],"feelings":[""],"one_thing":"","note":""}`,
   },
+  extract: {
+    maxTokens: 900,
+    system: `The user has shared something into their focus app: usually an email, a message or a web page. It starts with today's date.
+Pull out only the things the user themself may need to do, attend or remember.
+Rules:
+- At most 6 items. Fewer is better. Skip newsletters, adverts, marketing, receipts with nothing to do, and email signatures.
+- text: starts with a verb, max 10 words, plain words, keep names and places (e.g. "Go to dentist at Point Cook Dental").
+- kind: "event" (has a set time or appointment), "deadline" (due by a date) or "task" (no date).
+- date: YYYY-MM-DD if a date is stated or clearly implied (work out "Friday" or "tomorrow" from today's date), else "".
+- time: HH:MM in 24 hours if stated, else "".
+- note: one short, kind sentence. If there is nothing to do, say so and return an empty list.
+Reply with JSON only, no other text:
+{"items":[{"text":"","kind":"task","date":"","time":""}],"note":""}`,
+  },
   stuck: {
     maxTokens: 500,
     system: `The user is stuck starting a task. Break it into tiny, concrete first steps.

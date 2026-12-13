@@ -1634,6 +1634,45 @@
     }
 
 
+
+
+    .cm-fields { display: flex; flex-direction: column; gap: 10px; }
+    .cm-field { display: flex; flex-direction: column; gap: 6px; }
+    .cm-field i { font-style: normal; font-weight: 500; color: var(--text-muted); }
+    .cm-due-row { display: flex; gap: 8px; align-items: center; }
+    .cm-due, .cm-owner { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 1rem; }
+    .cm-owner { width: 100%; box-sizing: border-box; }
+    .new-extra .cm-due { max-width: 220px; }
+    #new-owner-wrap.hidden { display: none; }
+    .cm-clear { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--text-secondary); font-weight: 600; }
+    .tag-owner { background: #EDE6F7; color: #4A3470; }
+    .tag-late { background: #FBE3D6; color: #8A3B12; }
+    [data-theme="dark"] .tag-owner, [data-theme="twilight"] .tag-owner, [data-theme="dusk"] .tag-owner { background: #33284A; color: #D9CBF2; }
+    [data-theme="dark"] .tag-late, [data-theme="twilight"] .tag-late, [data-theme="dusk"] .tag-late { background: #4A2A1A; color: #F5C8AE; }
+    /* ---- Suggested (approve before adding) + Siri/Google help ---- */
+    #suggest-card { order: 1; }
+    .suggest-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--accent-primary); box-shadow: var(--shadow-soft); }
+    .sg-head { display: flex; flex-direction: column; gap: 2px; }
+    .sg-head b { font-size: 1.05rem; }
+    .sg-head span, .sg-note { font-size: 0.86rem; color: var(--text-secondary); margin: 0; }
+    .sg-row { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border-subtle); }
+    .sg-text { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 1rem; }
+    .sg-acts { display: flex; align-items: center; gap: 8px; }
+    .sg-add { min-height: 44px; padding: 0 22px; }
+    .sg-cal { min-height: 44px; min-width: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; }
+    .sg-skip { min-height: 44px; padding: 0 10px; background: none; border: none; color: var(--text-secondary); font-weight: 600; }
+    .sg-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; }
+    .sg-foot .btn-secondary { min-height: 44px; padding: 0 18px; }
+    .tag-due { background: #DDEBF7; color: #1E4A72; }
+    [data-theme="dark"] .tag-due, [data-theme="twilight"] .tag-due, [data-theme="dusk"] .tag-due { background: #1D3047; color: #B9D6F2; }
+    .va-block { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 16px; background: var(--accent-primary-soft); }
+    .va-block h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+    .va-block p, .va-block li { margin: 0; font-size: 0.92rem; line-height: 1.5; }
+    .va-block ol, .va-block ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+    .va-small { color: var(--text-muted); font-size: 0.84rem !important; }
+    .va-link { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .va-link code { display: block; padding: 10px 12px; border-radius: 12px; background: var(--bg-card); font-size: 0.82rem; overflow-wrap: anywhere; user-select: all; }
+    .va-link .btn-secondary { min-height: 44px; }
     /* ===================== Layout choice, reading font, sentence case ===================== */
     .eyebrow, .pj-next, .now-step b, .field-label, .list-group-label, [style*="text-transform: uppercase"] { text-transform: none !important; letter-spacing: 0.01em !important; }
     .eyebrow { font-size: 0.86rem; }
@@ -2854,6 +2893,9 @@
           <span><b>Brain dump</b><small>Type, talk or snap your notes</small></span>
         </button>
 
+        <!-- Suggested from something shared: nothing is added until you approve it -->
+        <div id="suggest-card" class="suggest-card hidden" aria-live="polite"></div>
+
         <!-- Rabbit hole: climb out, or take an approved dive -->
         <div id="rabbit-card" class="rabbit-card">
           <span class="rc-sparks" aria-hidden="true"><i class="s1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0C10 6 14 10 20 10C14 10 10 14 10 20C10 14 6 10 0 10C6 10 10 6 10 0Z"></path></svg></i><i class="s2"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0C10 6 14 10 20 10C14 10 10 14 10 20C10 14 6 10 0 10C6 10 10 6 10 0Z"></path></svg></i><i class="s3"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0C10 6 14 10 20 10C14 10 10 14 10 20C10 14 6 10 0 10C6 10 10 6 10 0Z"></path></svg></i></span>
@@ -2949,6 +2991,11 @@
                 <span>Coach</span>
               </button>
             </div>
+          </div>
+
+          <div class="cm-fields new-extra">
+            <label class="cm-field"><span class="cm-label">Due date <i>optional</i></span><input id="new-due" type="date" class="cm-due"></label>
+            <label id="new-owner-wrap" class="cm-field hidden"><span class="cm-label">Who owns it <i>optional</i></span><input id="new-owner" type="text" maxlength="40" class="cm-owner" placeholder="e.g. Sam" autocomplete="off"></label>
           </div>
 
           <div class="row-between divider-top" style="margin-top: 2px;">
@@ -4070,6 +4117,38 @@
     <button id="dnd-never" type="button" class="dnd-never">Don't ask me again</button>
   </div>
 
+  <div id="voiceadd-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="voiceadd-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="voiceadd-title" style="font-size: 1.25rem; font-weight: 700;">Add tasks without opening the app</h2>
+        <button id="voiceadd-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div class="va-block">
+        <h3>Share from any app</h3>
+        <p>On Android, tap <b>Share</b> on an email, message or web page, then pick <b>Diverse Universe</b>. I'll suggest tasks and dates. Nothing is added until you say yes.</p>
+        <p class="va-small">On iPhone, copy the text and paste it into Brain dump.</p>
+      </div>
+      <div class="va-block">
+        <h3>iPhone: "Hey Siri, add to Diverse Universe"</h3>
+        <ol>
+          <li>Open the <b>Shortcuts</b> app and tap <b>+</b>.</li>
+          <li>Add <b>Ask for Input</b>. Set the question to "What's the task?"</li>
+          <li>Add <b>Open URLs</b>. Paste the link below, then tap the end of it and pick <b>Provided Input</b>.</li>
+          <li>Name the shortcut <b>Add to Diverse Universe</b>.</li>
+        </ol>
+        <p class="va-small">Sign in first so tasks added this way sync into the app.</p>
+        <div class="va-link"><code id="va-url"></code><button id="va-copy" type="button" class="btn-secondary">Copy link</button></div>
+      </div>
+      <div class="va-block">
+        <h3>Android: quick add</h3>
+        <ul>
+          <li>Hold the app icon and tap <b>Add a task</b>, <b>Brain dump</b> or <b>Start focus</b>. Drag one onto your home screen for one-tap adding.</li>
+          <li>Say <b>"Hey Google, open Diverse Universe"</b>, then tap Talk in Brain dump.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
   <div id="send-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="send-title">
     <div class="card card-lg modal-card stack-md">
       <div class="row-between" style="flex-wrap: nowrap;">
@@ -4582,6 +4661,11 @@
           <span class="set-text"><b>Set-up guide</b><span>Walk through the basics again</span></span>
           <span class="chev-r">›</span>
         </button>
+        <button id="set-voiceadd" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4"></path></svg></span>
+          <span class="set-text"><b>Siri, Google and Share</b><span>Add tasks without opening the app</span></span>
+          <span class="chev-r">›</span>
+        </button>
         <button id="set-nudges" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
           <span class="set-text"><b>Gentle nudges</b><span id="set-nudges-sub">Kind notifications, never more than 2 a day</span></span>
@@ -4976,6 +5060,7 @@
         mot: { on: true, fav: [], hideDay: '' },
         palette: 'mist',
         layout: 'full',
+        suggested: [],
         font: 'standard',
         paper: { printedDay: '', snappedDay: '', hideDay: '' },
         setup: { done: false, seen: false, needs: [] },
@@ -7260,7 +7345,7 @@
       ];
       let calNote = '';
       const pad2 = (n) => String(n).padStart(2, '0');
-      function openCal(text, note = '', day = '') {
+      function openCal(text, note = '', day = '', time = '') {
         calNote = note;
         const now = new Date();
         const start = new Date(now.getTime() + 15 * 60000);
@@ -7269,7 +7354,7 @@
         const useDay = day && day > ymd(now) ? day : ymd(start);
         document.getElementById('cal-text').value = text;
         document.getElementById('cal-date').value = useDay;
-        document.getElementById('cal-time').value = useDay === ymd(start) ? `${pad2(start.getHours())}:${pad2(start.getMinutes())}` : '09:00';
+        document.getElementById('cal-time').value = time || (useDay === ymd(start) ? `${pad2(start.getHours())}:${pad2(start.getMinutes())}` : '09:00');
         const focus = state.focusDefault || Math.round(timerTotalSeconds / 60) || 25;
         const lens = [...new Set([15, 30, focus, 45, 60, 90, 120])].sort((a, b) => a - b);
         document.getElementById('cal-len').innerHTML = lens.map((m) => `<option value="${m}" ${m === focus ? 'selected' : ''}>${m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} hour${m > 60 ? 's' : ''}`}</option>`).join('');
@@ -7344,7 +7429,7 @@
         let last = '';
         try { last = localStorage.getItem('du_last_send_to') || ''; } catch (e) {}
         document.getElementById('send-to').value = last;
-        document.getElementById('send-msg').value = `Hi,\n\nCould you help with this?\n\n${item.text}\n\nThanks!`;
+        document.getElementById('send-msg').value = `Hi${item.owner ? ' ' + item.owner : ''},\n\nCould you help with this?\n\n${item.text}${item.due ? `\nNeeded by: ${whenLabel(item.due, item.dueTime || '')}` : ''}\n\nThanks!`;
         document.getElementById('send-share').classList.toggle('hidden', !navigator.share);
         document.getElementById('send-modal').classList.remove('hidden');
       }
@@ -7370,6 +7455,169 @@
       function sendCopy() {
         const v = document.getElementById('send-msg').value;
         (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => showToast('Copied')).catch(() => showToast('Couldn’t copy. Select the text instead'));
+      }
+
+      /* ---------- Shared in from other apps -> Suggested (approve first) ---------- */
+      let suggestBusy = false;
+      const SUGGEST_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      function whenLabel(date, time) {
+        if (!date && !time) return '';
+        let out = '';
+        if (date) {
+          const [y, m, d] = date.split('-').map(Number);
+          const dt = new Date(y, m - 1, d);
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          const diff = Math.round((dt - today) / 86400000);
+          out = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getDay()]} ${d} ${SUGGEST_MONTHS[m - 1]}`;
+        }
+        if (time) {
+          const [h, mi] = time.split(':').map(Number);
+          const hh = ((h + 11) % 12) + 1;
+          out += `${out ? ' · ' : ''}${hh}${mi ? ':' + pad2(mi) : ''}${h < 12 ? 'am' : 'pm'}`;
+        }
+        return out;
+      }
+      function guessDate(t) {
+        // simple offline fallback: "tomorrow", weekday names, "19 Dec", "19/12"
+        const low = t.toLowerCase(); const now = new Date(); const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        if (/\btomorrow\b/.test(low)) { const d = new Date(now); d.setDate(d.getDate() + 1); return ymd(d); }
+        if (/\btoday\b|\btonight\b/.test(low)) return ymd(now);
+        const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        for (let i = 0; i < 7; i++) if (new RegExp('\\b' + days[i]).test(low)) { const d = new Date(now); d.setDate(d.getDate() + ((i - d.getDay() + 7) % 7 || 7)); return ymd(d); }
+        let m = low.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/);
+        if (m) { const d = new Date(now.getFullYear(), 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2]) / 3, Number(m[1])); if (d < now) d.setFullYear(d.getFullYear() + 1); return ymd(d); }
+        m = low.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+        if (m) { const d = new Date(m[3] ? Number(m[3].length === 2 ? '20' + m[3] : m[3]) : now.getFullYear(), Number(m[2]) - 1, Number(m[1])); return ymd(d); }
+        return '';
+      }
+      function guessTime(t) {
+        const m = t.toLowerCase().match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/);
+        if (!m) return '';
+        let h = Number(m[1]) % 12; if (m[3] === 'pm') h += 12;
+        return `${pad2(h)}:${m[2] || '00'}`;
+      }
+      function sharedText(params) {
+        const parts = [params.get('title'), params.get('text'), params.get('url')].map((x) => (x || '').trim()).filter(Boolean);
+        return [...new Set(parts)].join('\n').slice(0, 4000);
+      }
+      async function addShared(raw, sharedBody = '') {
+        if (!raw) return;
+        switchTab('priorities');
+        suggestBusy = true; renderSuggest();
+        const now = new Date();
+        let items = [], note = '';
+        try {
+          if (!aiReady()) throw new Error('offline');
+          const r = await aiJson('extract', `Today is ${now.toDateString()} (${todayKey()}).\n\n${raw}`, '');
+          items = (Array.isArray(r.items) ? r.items : []).map((x) => ({ text: String(x.text || '').trim().slice(0, 140), kind: ['event', 'deadline', 'task'].includes(x.kind) ? x.kind : 'task', date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : '', time: /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '' })).filter((x) => x.text).slice(0, 6);
+          note = String(r.note || '').slice(0, 160);
+        } catch (err) {
+          if (err && err.message !== 'offline') showToast(describeAiError(err));
+          const body = sharedBody || raw;
+          items = dumpParts(body).map((x) => x.replace(/^(reminder|note|fyi|ps)\s*[:\-]\s*/i, '').replace(/[.\s]+$/, '')).map((x) => x.charAt(0).toUpperCase() + x.slice(1)).filter((x) => x.split(/\s+/).length >= 3 && !/^https?:\/\//.test(x) && !/^(hi|hello|hey|dear|thanks|thank you|regards|kind regards|cheers|best|sent from)\b/i.test(x)).slice(0, 5).map((t) => ({ text: t.slice(0, 140), kind: 'task', date: guessDate(t), time: guessTime(t) }));
+          note = aiReady() ? '' : 'Sorted simply, offline. Check before adding.';
+        }
+        const base = Date.now();
+        state.suggested = [...(state.suggested || []), ...items.map((x, i) => ({ id: `s_${base}_${i}`, ...x }))];
+        if (!items.length) note = note || 'Nothing to do in what you shared.';
+        state.suggestNote = note;
+        suggestBusy = false;
+        saveState();
+        renderSuggest();
+        const card = document.getElementById('suggest-card');
+        if (card) card.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      }
+      function acceptSuggest(id) {
+        const x = (state.suggested || []).find((s) => s.id === id);
+        if (!x) return;
+        state.priorities.push({ id: 'p_' + Date.now() + Math.random().toString(36).slice(2, 5), text: x.text, role: 'Do', isPriority: false, done: false, date: todayKey(), due: x.date || '', dueTime: x.time || '', tags: x.kind === 'deadline' || x.kind === 'event' ? [] : [] });
+        state.suggested = state.suggested.filter((s) => s.id !== id);
+        saveState(); renderPriorities(); renderTimerAnchorOptions(); renderSuggest();
+      }
+      function renderSuggest() {
+        const card = document.getElementById('suggest-card');
+        if (!card) return;
+        const list = state.suggested || [];
+        const show = suggestBusy || list.length || state.suggestNote;
+        card.classList.toggle('hidden', !show);
+        if (!show) return;
+        if (suggestBusy) { card.innerHTML = `<div class="sg-head"><b>Reading what you shared…</b></div><span class="ai-dots"><i></i><i></i><i></i></span>`; return; }
+        const CAL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>';
+        card.innerHTML = `
+          <div class="sg-head"><b>${list.length ? `Suggested for you (${list.length})` : 'Shared'}</b><span>${list.length ? 'Add what you want. Skip the rest.' : ''}</span></div>
+          ${state.suggestNote ? `<p class="sg-note">${escapeHtml(state.suggestNote)}</p>` : ''}
+          ${list.map((x) => `<div class="sg-row">
+              <div class="sg-text"><span>${escapeHtml(x.text)}</span>${whenLabel(x.date, x.time) ? `<span class="tag-pill tag-due">${whenLabel(x.date, x.time)}</span>` : ''}</div>
+              <div class="sg-acts">
+                <button type="button" class="btn-primary sg-add" data-sg-add="${x.id}" aria-label="Add: ${escapeHtml(x.text)}">Add</button>
+                ${x.date ? `<button type="button" class="btn-secondary sg-cal" data-sg-cal="${x.id}" aria-label="Add to calendar: ${escapeHtml(x.text)}">${CAL}</button>` : ''}
+                <button type="button" class="sg-skip" data-sg-skip="${x.id}" aria-label="Skip: ${escapeHtml(x.text)}">Skip</button>
+              </div>
+            </div>`).join('')}
+          <div class="sg-foot">${list.length > 1 ? '<button type="button" class="btn-secondary" data-sg-all="1">Add all</button>' : ''}<button type="button" class="sg-skip" data-sg-clear="1">${list.length ? 'Skip all' : 'Close'}</button></div>`;
+      }
+      document.addEventListener('click', (e) => {
+        const t = e.target.closest('[data-sg-add],[data-sg-skip],[data-sg-cal],[data-sg-all],[data-sg-clear]');
+        if (!t || !t.closest('#suggest-card')) return;
+        if (t.dataset.sgAdd) { acceptSuggest(t.dataset.sgAdd); showToast('Added to today'); }
+        else if (t.dataset.sgSkip) { state.suggested = state.suggested.filter((s) => s.id !== t.dataset.sgSkip); saveState(); renderSuggest(); }
+        else if (t.dataset.sgCal) { const x = state.suggested.find((s) => s.id === t.dataset.sgCal); if (x) { acceptSuggest(x.id); openCal(x.text, 'From something you shared', x.date, x.time); } }
+        else if (t.dataset.sgAll) { const n = state.suggested.length; [...state.suggested].forEach((x) => acceptSuggest(x.id)); state.suggestNote = ''; saveState(); renderSuggest(); showToast(`Added ${n} to today`); }
+        else if (t.dataset.sgClear) { state.suggested = []; state.suggestNote = ''; saveState(); renderSuggest(); }
+        if (!(state.suggested || []).length && !t.dataset.sgClear) { state.suggestNote = ''; saveState(); renderSuggest(); }
+      });
+
+      /* ---------- Optional due date + owner on a task ---------- */
+      document.addEventListener('change', (e) => {
+        const el = e.target.closest('.cm-due, .cm-owner');
+        if (!el) return;
+        const card = el.closest('[data-priority-id]');
+        const item = card && state.priorities.find((p) => p.id === card.dataset.priorityId);
+        if (!item) return;
+        if (el.classList.contains('cm-due')) { item.due = el.value || ''; if (!item.due) item.dueTime = ''; }
+        else item.owner = el.value.trim().slice(0, 40);
+        saveState(); renderPriorities();
+        if (typeof renderUpNext === 'function') renderUpNext();
+      });
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-clear-due]');
+        if (!b) return;
+        const card = b.closest('[data-priority-id]');
+        const item = card && state.priorities.find((p) => p.id === card.dataset.priorityId);
+        if (!item) return;
+        item.due = ''; item.dueTime = ''; saveState(); renderPriorities();
+      });
+
+      /* ---------- Quick add from Siri / Google / icon shortcuts / share ---------- */
+      function handleLaunchParams(params) {
+        const add = (params.get('add') || '').trim();
+        const doIt = params.get('do');
+        const shared = add ? '' : sharedText(params);
+        let used = false;
+        if (add) {
+          used = true;
+          switchTab('priorities');
+          if (dumpLooksSingle(add)) {
+            let t = add.replace(/[.\s]+$/, ''); t = t.charAt(0).toUpperCase() + t.slice(1);
+            state.priorities.push({ id: 'p_' + Date.now(), text: t.slice(0, 160), role: 'Do', isPriority: !state.priorities.some((p) => !p.done), done: false, date: todayKey() });
+            saveState(); renderPriorities(); renderTimerAnchorOptions();
+            showToast(`Added: ${t.slice(0, 40)}`);
+          } else {
+            openDump(); document.getElementById('dump-text').value = add; updateDumpBtn();
+          }
+        } else if (shared) {
+          used = true;
+          addShared(shared, (params.get('text') || '').trim());
+        } else if (doIt === 'add') {
+          used = true; switchTab('priorities');
+          setTimeout(() => { const q = document.getElementById('quick-add-input'); if (q && q.offsetParent) q.focus(); else openDump(); }, 250);
+        } else if (doIt === 'dump') { used = true; switchTab('priorities'); setTimeout(openDump, 200); }
+        else if (doIt === 'talk') { used = true; switchTab('priorities'); setTimeout(() => { openDump(); toggleDumpMic(); }, 250); }
+        if (used) history.replaceState(null, '', location.pathname);
+      }
+      function openVoiceAdd() {
+        document.getElementById('va-url').textContent = `${location.origin}${location.pathname}?add=`;
+        document.getElementById('voiceadd-modal').classList.remove('hidden');
       }
 
       const MINS_CHOICES = [10, 15, 20, 25, 30, 45, 60, 90];
@@ -7509,6 +7757,13 @@
         document.getElementById('mins-close').addEventListener('click', closeMins);
         document.getElementById('cal-close').addEventListener('click', closeCal);
         document.getElementById('send-close').addEventListener('click', closeSend);
+        document.getElementById('set-voiceadd').addEventListener('click', () => { if (typeof closeSettings === 'function') closeSettings(); openVoiceAdd(); });
+        document.getElementById('voiceadd-close').addEventListener('click', () => document.getElementById('voiceadd-modal').classList.add('hidden'));
+        document.getElementById('voiceadd-modal').addEventListener('click', (e) => { if (e.target.id === 'voiceadd-modal') e.target.classList.add('hidden'); });
+        document.getElementById('va-copy').addEventListener('click', () => {
+          const v = document.getElementById('va-url').textContent;
+          (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => showToast('Link copied')).catch(() => showToast('Press and hold the link to copy it'));
+        });
         document.getElementById('send-modal').addEventListener('click', (e) => { if (e.target.id === 'send-modal') closeSend(); });
         document.getElementById('send-email').addEventListener('click', sendEmail);
         document.getElementById('send-share').addEventListener('click', sendShare);
@@ -9877,7 +10132,7 @@
       }
 
       const TAGS = { urgent: 'Urgent', quick: 'Quick win', waiting: 'Waiting on someone' };
-      const tagPills = (item) => (item.tags || []).filter((t) => TAGS[t]).map((t) => `<span class="tag-pill tag-${t}">${TAGS[t]}</span>`).join('');
+      const tagPills = (item) => (item.owner && item.role === 'Delegate' ? `<span class="tag-pill tag-owner">With ${escapeHtml(item.owner)}</span>` : '') + (item.due || item.dueTime ? `<span class="tag-pill tag-due${item.due && item.due < todayKey() && !item.done ? ' tag-late' : ''}">${item.due && item.due < todayKey() && !item.done ? 'Was due ' : 'Due '}${whenLabel(item.due, item.dueTime)}</span>` : '') + (item.tags || []).filter((t) => TAGS[t]).map((t) => `<span class="tag-pill tag-${t}">${TAGS[t]}</span>`).join('');
       let openCardId = '';
       function renderPriorityCard(item) {
         const flagIcon = item.isPriority
@@ -9901,7 +10156,7 @@
               </button>
             </div>
             <div class="row-between divider-top" style="margin-top: 2px;">
-              <button type="button" class="card-more" aria-expanded="${openCardId === item.id}">${openCardId === item.id ? 'Less' : 'Tag, send, more'}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(${openCardId === item.id ? 180 : 0}deg)"><path d="M6 9l6 6 6-6"></path></svg></button>
+              <button type="button" class="card-more" aria-expanded="${openCardId === item.id}">${openCardId === item.id ? 'Less' : 'Due date, owner, tags'}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(${openCardId === item.id ? 180 : 0}deg)"><path d="M6 9l6 6 6-6"></path></svg></button>
               <button type="button" class="start-timer-on-priority btn-secondary" style="min-height: 40px; padding: 0 14px; font-size: 0.84rem;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                 Focus
@@ -9912,6 +10167,12 @@
               <div class="row-wrap">${Object.entries(TAGS).map(([k, l]) => `<button type="button" class="chip-sm tag-chip tag-${k}" data-tag="${k}" aria-pressed="${(item.tags || []).includes(k)}">${l}</button>`).join('')}</div>
               <span class="cm-label">Who does it</span>
               <div class="row-wrap">${['Do', 'Delegate', 'Coach'].map((r) => `<button type="button" data-set-role="${r}" class="set-priority-role chip-sm ${item.role === r ? getRolePillClass(r) : 'pill-neutral'}">${MINI_ICONS[r]}<span>${r}</span></button>`).join('')}</div>
+              <div class="cm-fields">
+                <label class="cm-field"><span class="cm-label">Due date <i>optional</i></span>
+                  <span class="cm-due-row"><input type="date" class="cm-due" value="${item.due || ''}" aria-label="Due date for ${escapeHtml(item.text)}">${item.due ? '<button type="button" class="cm-clear" data-clear-due="1">Clear</button>' : ''}</span></label>
+                ${item.role === 'Delegate' ? `<label class="cm-field"><span class="cm-label">Who owns it <i>optional</i></span>
+                  <input type="text" class="cm-owner" maxlength="40" placeholder="e.g. Sam" value="${escapeHtml(item.owner || '')}" aria-label="Owner of ${escapeHtml(item.text)}"></label>` : ''}
+              </div>
               <div class="row-wrap" style="gap: 8px;">
                 <button type="button" class="add-to-cal btn-secondary cm-act" aria-label="Add to calendar: ${escapeHtml(item.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Calendar</button>
                 <button type="button" class="send-task btn-secondary cm-act" aria-label="Send: ${escapeHtml(item.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4z"></path></svg>Send</button>
@@ -10810,6 +11071,7 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
 
       /* Same instructions the cloud uses, for people who added their own key */
       const AI_TASK_PROMPTS = {
+        extract: `You are the AI inside Diverse Universe, a calm focus app. The user has shared an email, message or web page. It starts with today's date. Pull out only things they may need to do, attend or remember. At most 6 items, fewer is better. Skip adverts, newsletters and signatures. text: verb first, max 10 words, keep names and places. kind: "event", "deadline" or "task". date: YYYY-MM-DD if stated or clearly implied, else "". time: HH:MM 24-hour if stated, else "". note: one short kind sentence. Reply with JSON only: {"items":[{"text":"","kind":"task","date":"","time":""}],"note":""}`,
         dump: `You are the AI inside Diverse Universe, a calm focus app for adults with ADHD and dyslexia. The user has typed a messy brain dump. Turn it into a short, clear task list.
 Rules:
 - Split it into separate tasks. Each task: start with a verb, max 8 words, keep the user's meaning.
@@ -11445,6 +11707,7 @@ Reply with JSON only, no other text:
           btn.addEventListener('click', () => {
             selectedNewRole = btn.dataset.newRole;
             renderNewRoleButtons();
+            document.getElementById('new-owner-wrap').classList.toggle('hidden', selectedNewRole !== 'Delegate');
           });
         });
 
@@ -11470,9 +11733,13 @@ Reply with JSON only, no other text:
             role: selectedNewRole,
             isPriority: canFlag,
             done: false,
-            date: todayKey()
+            date: todayKey(),
+            due: document.getElementById('new-due').value || '',
+            owner: selectedNewRole === 'Delegate' ? document.getElementById('new-owner').value.trim().slice(0, 40) : ''
           });
           input.value = '';
+          document.getElementById('new-due').value = '';
+          document.getElementById('new-owner').value = '';
           saveState();
           renderPriorities();
           renderTimerAnchorOptions();
@@ -11522,7 +11789,7 @@ Reply with JSON only, no other text:
           } else if (e.target.closest('.send-task')) {
             openSend(item);
           } else if (e.target.closest('.add-to-cal')) {
-            { const st = (item.steps || []).find((x) => !x.done); openCal(item.text, st ? `First tiny step: ${st.text}` : ''); }
+            { const st = (item.steps || []).find((x) => !x.done); openCal(item.text, st ? `First tiny step: ${st.text}` : '', item.due || '', item.dueTime || ''); }
           } else if (e.target.closest('.delete-priority')) {
             state.priorities = state.priorities.filter((p) => p.id !== id);
             saveState();
@@ -11951,6 +12218,9 @@ Reply with JSON only, no other text:
         const startTab = params.get('tab');
         if (['priorities', 'timer', 'goals', 'park', 'feelings', 'sleep', 'pulse'].includes(startTab)) switchTab(startTab);
         if (params.get('coach') === '1') openCoachOverlay();
+        if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
+        handleLaunchParams(params);
+        renderSuggest();
         if (location.hash === '#mood') { history.replaceState(null, '', location.pathname + location.search); setTimeout(goToMoodCheckin, 300); }
         if (location.hash === '#pulse') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => switchTab('pulse'), 300); }
 
