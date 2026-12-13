@@ -1588,6 +1588,22 @@
     .dump-print-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-primary); background: none; border: none; }
 
 
+
+    /* ---- quiet your phone ---- */
+    .dnd-sheet { position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 65; max-width: 520px; margin: 0 auto;
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 24px; padding: 18px; box-shadow: 0 18px 50px rgba(10, 20, 30, 0.28);
+      display: flex; flex-direction: column; gap: 12px; transform: translateY(24px); opacity: 0; transition: transform 0.22s ease, opacity 0.22s ease; }
+    .dnd-sheet.on { transform: none; opacity: 1; }
+    .dnd-head { display: flex; gap: 12px; align-items: flex-start; }
+    .dnd-head h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 2px; }
+    .dnd-head p { font-size: 0.9rem; color: var(--text-secondary); margin: 0; }
+    .dnd-ico { width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #26305A, #0B1226); color: #FFD58A; }
+    .dnd-steps { margin: 0; padding: 12px 14px 12px 34px; border-radius: 16px; background: var(--accent-primary-soft); font-size: 0.95rem; line-height: 1.5; display: flex; flex-direction: column; gap: 4px; }
+    .dnd-tip { font-size: 0.8rem; color: var(--text-muted); margin: -2px 0 0; }
+    .dnd-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dnd-btns button { min-height: 50px; }
+    .dnd-never { align-self: center; min-height: 40px; font-size: 0.86rem; color: var(--text-muted); background: none; border: none; text-decoration: underline; text-underline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .dnd-sheet { transition: none; } }
     /* ---- send to calendar ---- */
     .cal-when { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
     .cal-when > div { min-width: 0; }
@@ -3901,6 +3917,17 @@
   <!-- ========================================================================
        BRAIN DUMP (AI sorts a messy list into tasks)
        ======================================================================== -->
+  <div id="dnd-sheet" class="dnd-sheet hidden" role="dialog" aria-modal="false" aria-labelledby="dnd-title">
+    <div class="dnd-head"><span class="dnd-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span><div><h2 id="dnd-title">Quiet your phone?</h2><p>Your focus has started. Turn on Do Not Disturb so notifications wait.</p></div></div>
+    <ol id="dnd-steps" class="dnd-steps"></ol>
+    <p class="dnd-tip">Tip: in Do Not Disturb settings you can still let calls from favourite people through.</p>
+    <div class="dnd-btns">
+      <button id="dnd-on" type="button" class="btn-primary">It's on</button>
+      <button id="dnd-later" type="button" class="btn-secondary">Not now</button>
+    </div>
+    <button id="dnd-never" type="button" class="dnd-never">Don't ask me again</button>
+  </div>
+
   <div id="cal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cal-title">
     <div class="card card-lg modal-card stack-md">
       <div class="row-between" style="flex-wrap: nowrap;">
@@ -4350,6 +4377,11 @@
         <button id="set-fun" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
           <span class="set-text"><b>Fun mode</b><span>The FOCUS-O-MATIC, a burst of rabbits when you start, confetti and silly sounds</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <button id="set-dnd" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span>
+          <span class="set-text"><b>Quiet my phone prompt</b><span>When focus starts, remind me to turn on Do Not Disturb</span></span>
           <span class="switch" aria-hidden="true"></span>
         </button>
         <button id="set-plus" type="button" class="set-row">
@@ -9269,6 +9301,7 @@
           el.setAttribute('aria-checked', String(!!on));
         };
         sw('set-fun', state.funMode);
+        sw('set-dnd', state.dndPrompt !== false);
         sw('set-mot', motState().on);
         sw('set-sound', state.soundEnabled);
         sw('set-text', state.textSize === 'large');
@@ -9321,6 +9354,16 @@
           applyThemeAndPrefs();
           renderSettings();
         }));
+        document.getElementById('dnd-on').addEventListener('click', () => { dndOn = true; closeDnd(); showToast('Lovely. Your phone is quiet. Over to you'); });
+        document.getElementById('dnd-later').addEventListener('click', closeDnd);
+        document.getElementById('dnd-never').addEventListener('click', () => { state.dndPrompt = false; saveState(); closeDnd(); renderSettings(); showToast('Okay. You can turn it back on in Settings'); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('dnd-sheet').classList.contains('on')) closeDnd(); });
+        document.getElementById('set-dnd').addEventListener('click', () => {
+          state.dndPrompt = state.dndPrompt === false;
+          saveState();
+          renderSettings();
+          showToast(state.dndPrompt ? 'I\u2019ll remind you to quiet your phone' : 'No more quiet-phone reminders');
+        });
         document.getElementById('set-fun').addEventListener('click', () => {
           state.funMode = !state.funMode;
           saveState();
@@ -9735,12 +9778,43 @@
         updateTimerDisplay();
       }
 
+      /* ---------- Quiet your phone ---------- */
+      let dndOn = false;
+      function dndPlatform() {
+        const ua = navigator.userAgent || '';
+        if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+        if (/Android/i.test(ua)) return /SM-|Samsung/i.test(ua) ? 'samsung' : 'android';
+        return 'other';
+      }
+      function maybeDndPrompt() {
+        if (state.dndPrompt === false || !timerRunning) return;
+        const steps = {
+          ios: ['Swipe down from the top-right corner.', 'Tap <b>Focus</b>, then <b>Do Not Disturb</b>.'],
+          samsung: ['Swipe down twice from the top of the screen.', 'Tap <b>Do not disturb</b>. Swipe left if you can’t see it.'],
+          android: ['Swipe down twice from the top of the screen.', 'Tap <b>Do Not Disturb</b>. If it’s not there, tap the pencil to add it.'],
+          other: ['Mute notifications on your phone or computer.', 'On a computer, close email and chat for now.']
+        }[dndPlatform()];
+        document.getElementById('dnd-steps').innerHTML = steps.map((x) => `<li>${x}</li>`).join('');
+        const el = document.getElementById('dnd-sheet');
+        el.classList.remove('hidden');
+        requestAnimationFrame(() => el.classList.add('on'));
+        setTimeout(() => document.getElementById('dnd-on').focus({ preventScroll: true }), 80);
+      }
+      function closeDnd() {
+        const el = document.getElementById('dnd-sheet');
+        el.classList.remove('on');
+        setTimeout(() => el.classList.add('hidden'), 220);
+      }
+
       function startTimer() {
         if (timerRunning) return;
+        let freshBlock = false;
         if (timerRemainingSeconds <= 0 || timerRemainingSeconds >= timerTotalSeconds) {
           timerRemainingSeconds = timerTotalSeconds;
           focusBlockLogged = false; // a fresh block
+          freshBlock = true;
         }
+        if (freshBlock && timerTotalSeconds >= 5 * 60) setTimeout(maybeDndPrompt, state.funMode ? 1600 : 500);
         timerRunning = true;
         timerEndsAt = Date.now() + timerRemainingSeconds * 1000;
         persistTimer();
@@ -9767,6 +9841,7 @@
             bump('stat-focus');
             checkMilestones();
             setTimeout(openDriftModal, 1400);
+            if (dndOn) { dndOn = false; setTimeout(() => showToast('Focus done. You can switch Do Not Disturb off now'), 2600); }
           }
         }, 1000);
       }
