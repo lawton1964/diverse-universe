@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v49';
+const CACHE = 'diverse-universe-v51';
 const APP_FILES = [
   './',
   './index.html',
@@ -41,6 +41,8 @@ self.addEventListener('fetch', (event) => {
 
   // Opening the app: try the network for the newest version, fall back to the saved copy offline
   if (req.mode === 'navigate') {
+    // Other pages (reply pages, privacy) are left to the network so they never replace the app's saved copy
+    if (!/\/(index\.html)?$/.test(url.pathname)) return;
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -98,6 +100,7 @@ self.addEventListener('notificationclick', (event) => {
         if (c.url.startsWith(self.registration.scope) && 'focus' in c) {
           if (target.includes('#mood')) c.postMessage({ open: 'mood' });
           if (target.includes('#pulse')) c.postMessage({ open: 'pulse' });
+          if (target.includes('#replies')) c.postMessage({ open: 'replies' });
           return c.focus();
         }
       }

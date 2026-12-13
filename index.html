@@ -1649,6 +1649,29 @@
     .tag-late { background: #FBE3D6; color: #8A3B12; }
     [data-theme="dark"] .tag-owner, [data-theme="twilight"] .tag-owner, [data-theme="dusk"] .tag-owner { background: #33284A; color: #D9CBF2; }
     [data-theme="dark"] .tag-late, [data-theme="twilight"] .tag-late, [data-theme="dusk"] .tag-late { background: #4A2A1A; color: #F5C8AE; }
+
+    /* ---- People's pages + replies ---- */
+    #replies-card { order: 1; }
+    .send-page-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--accent-primary-soft); cursor: pointer; }
+    .send-page-row input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent-primary); flex-shrink: 0; }
+    .send-page-row b { display: block; font-size: 0.98rem; }
+    .send-page-row span span { display: block; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; }
+    .rp-note { margin: 0; font-size: 0.92rem; color: var(--text-secondary); }
+    .rp-ask { font-size: 0.9rem; font-weight: 600; }
+    .rp-done { background: #E1F0E7; color: #2E6B4F; }
+    .rp-more_time { background: #FBE3D6; color: #8A3B12; }
+    .rp-cant { background: #F2E7DA; color: #6B4A2E; }
+    .rp-update { background: var(--accent-primary-soft); color: var(--accent-primary); }
+    [data-theme="dark"] .rp-done, [data-theme="twilight"] .rp-done, [data-theme="dusk"] .rp-done { background: #1C3328; color: #8FD3AE; }
+    [data-theme="dark"] .rp-more_time, [data-theme="twilight"] .rp-more_time, [data-theme="dusk"] .rp-more_time { background: #4A2A1A; color: #F5C8AE; }
+    [data-theme="dark"] .rp-cant, [data-theme="twilight"] .rp-cant, [data-theme="dusk"] .rp-cant { background: #3A2C1E; color: #E7CBA8; }
+    .share-line, .pj-share-line { margin: 0; font-size: 0.88rem; color: var(--text-secondary); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .share-line .sg-skip, .pj-share-line .sg-skip { min-height: 36px; padding: 0 6px; color: var(--accent-primary); }
+    .pp-row { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--border-subtle); }
+    .pp-top { display: flex; flex-direction: column; }
+    .pp-top span { font-size: 0.86rem; color: var(--text-secondary); }
+    .pp-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pp-acts .btn-secondary { min-height: 44px; padding: 0 14px; }
     /* ---- Suggested (approve before adding) + Siri/Google help ---- */
     #suggest-card { order: 1; }
     .suggest-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--accent-primary); box-shadow: var(--shadow-soft); }
@@ -2895,6 +2918,7 @@
 
         <!-- Suggested from something shared: nothing is added until you approve it -->
         <div id="suggest-card" class="suggest-card hidden" aria-live="polite"></div>
+        <div id="replies-card" class="suggest-card replies-card hidden" aria-live="polite"></div>
 
         <!-- Rabbit hole: climb out, or take an approved dive -->
         <div id="rabbit-card" class="rabbit-card">
@@ -3150,9 +3174,11 @@
                 <button id="pj-menu" type="button" class="icon-sm-btn" aria-label="Project options"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
               </div>
               <div class="pj-bar"><i id="pj-d-bar"></i></div>
+              <p id="pj-share-line" class="pj-share-line hidden"></p>
               <div id="pj-menu-box" class="pj-menu-box hidden">
                 <label class="field-label" for="pj-d-due" style="margin: 0;">Due date (optional)</label>
                 <input id="pj-d-due" type="date" class="input-field" />
+                <button id="pj-send" type="button" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4z"></path></svg><span>Send to someone</span></button>
                 <button id="pj-export-one" type="button" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 12l4 5M13 12l-4 5"></path></svg><span>Export this project to Excel</span></button>
                 <div class="grid-2">
                   <button id="pj-rename" type="button" class="btn-secondary">Rename</button>
@@ -4149,20 +4175,37 @@
     </div>
   </div>
 
+  <div id="people-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="people-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="people-title" style="font-size: 1.25rem; font-weight: 700;">People's pages</h2>
+        <button id="people-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0;">Each person has one page with everything you've sent them. A page stays open 30 days after the last thing you send, or a week past the latest due date.</p>
+      <div id="people-list" class="stack-sm"></div>
+    </div>
+  </div>
+
   <div id="send-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="send-title">
     <div class="card card-lg modal-card stack-md">
       <div class="row-between" style="flex-wrap: nowrap;">
-        <h2 id="send-title" style="font-size: 1.25rem; font-weight: 700;">Send this task</h2>
+        <h2 id="send-title" style="font-size: 1.25rem; font-weight: 700;">Send to someone</h2>
         <button id="send-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
-      <div><label for="send-to" class="field-label">To (optional)</label><input id="send-to" type="email" inputmode="email" autocomplete="email" class="input-field" placeholder="name@example.com" /></div>
+      <div><label for="send-name" class="field-label">Who's it for?</label><input id="send-name" type="text" maxlength="40" autocomplete="off" class="input-field" placeholder="e.g. Sam" /></div>
+      <label class="send-page-row">
+        <input id="send-page" type="checkbox" checked />
+        <span><b>Add their reply page</b><span id="send-page-sub">One link for everything you send them. They tick it off and send it back here. No app needed.</span></span>
+      </label>
+      <div id="send-from-wrap" class="hidden"><label for="send-from" class="field-label">Your name (shown on their page)</label><input id="send-from" type="text" maxlength="40" autocomplete="given-name" class="input-field" placeholder="e.g. Chris" /></div>
+      <div><label for="send-to" class="field-label">Their email (optional)</label><input id="send-to" type="email" inputmode="email" autocomplete="email" class="input-field" placeholder="name@example.com" /></div>
       <div><label for="send-msg" class="field-label">Message</label><textarea id="send-msg" rows="5" class="input-field" style="resize: vertical; min-height: 130px;"></textarea></div>
       <div class="send-btns">
         <button id="send-email" type="button" class="btn-primary">Email it</button>
-        <button id="send-share" type="button" class="btn-secondary">Share another way</button>
+        <button id="send-share" type="button" class="btn-secondary">Messenger, WhatsApp, text…</button>
         <button id="send-copy" type="button" class="btn-secondary">Copy</button>
       </div>
-      <p style="font-size: 0.82rem; color: var(--text-muted);">Your email app opens with this filled in. Nothing is sent until you press send there.</p>
+      <p id="send-foot" style="font-size: 0.82rem; color: var(--text-muted);">Your email or chat app opens with this filled in. Nothing is sent until you press send there.</p>
     </div>
   </div>
 
@@ -4661,6 +4704,11 @@
           <span class="set-text"><b>Set-up guide</b><span>Walk through the basics again</span></span>
           <span class="chev-r">›</span>
         </button>
+        <button id="set-people" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"></path><path d="M16 4.5a3 3 0 0 1 0 6M18 14.6c1.9.6 3 2.4 3 4.9"></path></svg></span>
+          <span class="set-text"><b>People's pages</b><span>Who you've shared tasks with</span></span>
+          <span class="chev-r">›</span>
+        </button>
         <button id="set-voiceadd" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4"></path></svg></span>
           <span class="set-text"><b>Siri, Google and Share</b><span>Add tasks without opening the app</span></span>
@@ -5061,6 +5109,8 @@
         palette: 'mist',
         layout: 'full',
         suggested: [],
+        shares: {},
+        replies: [],
         font: 'standard',
         paper: { printedDay: '', snappedDay: '', hideDay: '' },
         setup: { done: false, seen: false, needs: [] },
@@ -7422,39 +7472,291 @@
         if (url) showToast('Opening your calendar. Tap Save there');
       }
 
-      /* ---------- Send a task to someone ---------- */
-      let sendItemId = '';
-      function openSend(item) {
-        sendItemId = item.id;
+      /* ---------- Send a task or project to someone (with their reply page) ---------- */
+      const REPLY_PAGE = 'https://lawton1964.github.io/diverse-universe/reply.html';
+      let sendTarget = null; // { kind: 'task'|'project', id }
+      let sendLink = '';
+      const sharesMap = () => (state.shares && typeof state.shares === 'object' ? state.shares : (state.shares = {}));
+      const pageUrl = (t) => `${REPLY_PAGE}#p=${t}`;
+      function sendItem() {
+        if (!sendTarget) return null;
+        return sendTarget.kind === 'project' ? pjGet(sendTarget.id) : state.priorities.find((p) => p.id === sendTarget.id) || null;
+      }
+      function sendTitle(it) { return sendTarget && sendTarget.kind === 'project' ? it.name : it.text; }
+      function sendBody(it, name, link) {
+        const due = it.due ? `\nNeeded by: ${whenLabel(it.due, it.dueTime || '')}` : '';
+        const what = sendTarget.kind === 'project'
+          ? `${it.name}${due}\n${(it.tasks || []).filter((t) => !t.done).slice(0, 8).map((t) => `• ${t.text}`).join('\n')}`
+          : `${it.text}${due}`;
+        const ask = sendTarget.kind === 'project' ? 'Could you help with this project?' : 'Could you help with this?';
+        const tail = link ? `\n\nTick it off and send it back here (no app needed):\n${link}` : '';
+        return `Hi${name ? ' ' + name : ''},\n\n${ask}\n\n${what}${tail}\n\nThanks!`;
+      }
+      function myName() { try { return localStorage.getItem('du_my_name') || ''; } catch (e) { return ''; } }
+      function refreshSendMsg() {
+        const it = sendItem(); if (!it) return;
+        document.getElementById('send-msg').value = sendBody(it, document.getElementById('send-name').value.trim(), sendLink);
+      }
+      function updateSendPage() {
+        const on = document.getElementById('send-page').checked;
+        const can = signedIn();
+        document.getElementById('send-page').disabled = !can;
+        document.getElementById('send-page-sub').textContent = can
+          ? 'One link for everything you send them. They tick it off and send it back here. No app needed.'
+          : 'Sign in to give them a page they can tick off and send back.';
+        document.getElementById('send-from-wrap').classList.toggle('hidden', !(on && can) || !!myName());
+      }
+      function openSendFor(kind, it) {
+        sendTarget = { kind, id: it.id };
+        const sh = sharesMap()[it.id];
+        sendLink = sh && sh.person_token ? pageUrl(sh.person_token) : '';
         let last = '';
         try { last = localStorage.getItem('du_last_send_to') || ''; } catch (e) {}
         document.getElementById('send-to').value = last;
-        document.getElementById('send-msg').value = `Hi${item.owner ? ' ' + item.owner : ''},\n\nCould you help with this?\n\n${item.text}${item.due ? `\nNeeded by: ${whenLabel(item.due, item.dueTime || '')}` : ''}\n\nThanks!`;
-        document.getElementById('send-share').classList.toggle('hidden', !navigator.share);
+        document.getElementById('send-name').value = (sh && sh.name) || it.owner || '';
+        document.getElementById('send-from').value = myName();
+        document.getElementById('send-page').checked = signedIn();
+        document.getElementById('send-title').textContent = kind === 'project' ? 'Send this project' : 'Send to someone';
+        updateSendPage();
+        refreshSendMsg();
+        const canShare = !!navigator.share;
+        const shareBtn = document.getElementById('send-share'), mailBtn = document.getElementById('send-email');
+        shareBtn.classList.toggle('hidden', !canShare);
+        // On phones, the share list (Messenger, WhatsApp, Gmail, texts) comes first
+        shareBtn.className = canShare ? 'btn-primary' : 'btn-secondary hidden';
+        mailBtn.className = canShare ? 'btn-secondary' : 'btn-primary';
+        if (canShare) shareBtn.parentNode.insertBefore(shareBtn, mailBtn);
         document.getElementById('send-modal').classList.remove('hidden');
       }
+      function openSend(item) { openSendFor('task', item); }
       function closeSend() { document.getElementById('send-modal').classList.add('hidden'); }
+
+      async function callShare(body, auth = true) {
+        if (auth) await ensureFreshSession();
+        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/share`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, ...(auth ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+          body: JSON.stringify(body)
+        }, 20000);
+        let data = null; try { data = await res.json(); } catch (e) {}
+        if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; throw err; }
+        return data || {};
+      }
+
+      // Puts the task or project on the person's page; returns the page link
+      async function ensureSendLink() {
+        const it = sendItem();
+        const name = document.getElementById('send-name').value.trim();
+        if (!document.getElementById('send-page').checked || !signedIn()) return '';
+        if (!name) { showToast('Add their name first, so it goes on the right page'); document.getElementById('send-name').focus(); throw new Error('no_name'); }
+        const from = document.getElementById('send-from').value.trim();
+        try { if (from) localStorage.setItem('du_my_name', from); } catch (e) {}
+        const kind = sendTarget.kind;
+        const steps = kind === 'project'
+          ? (it.tasks || []).map((t) => ({ id: t.id, text: t.text, done: !!t.done }))
+          : (it.steps || []).map((x, i) => ({ id: x.id || `s${i}`, text: x.text, done: !!x.done }));
+        const r = await callShare({ action: 'send', to: name, from: from || myName(), kind, item_id: it.id, payload: { title: sendTitle(it), due: it.due || '', steps } });
+        sharesMap()[it.id] = { kind, item_token: r.item_token, person_token: r.person_token, name: r.name, expires_at: r.expires_at };
+        if (kind === 'task' && !it.owner) it.owner = name;
+        saveState();
+        sendLink = pageUrl(r.person_token);
+        refreshSendMsg();
+        return sendLink;
+      }
+      async function prepSend(btn) {
+        const label = btn.textContent;
+        try {
+          if (document.getElementById('send-page').checked && signedIn()) { btn.disabled = true; btn.textContent = 'Making their page…'; await ensureSendLink(); }
+          return true;
+        } catch (err) {
+          if (err.message !== 'no_name') showToast(err.status === 401 ? 'Sign in again to add a reply page' : 'Couldn’t make their page. Sending without it');
+          if (err.message === 'no_name') return false;
+          document.getElementById('send-page').checked = false; sendLink = ''; refreshSendMsg();
+          return true;
+        } finally { btn.disabled = false; btn.textContent = label; }
+      }
       function markWaiting() {
-        const it = state.priorities.find((p) => p.id === sendItemId);
-        if (it && !(it.tags || []).includes('waiting')) { it.tags = [...(it.tags || []), 'waiting']; saveState(); renderPriorities(); }
+        if (sendTarget && sendTarget.kind === 'project') { renderPlans(); return; }
+        if (!sendTarget) return;
+        const it = state.priorities.find((p) => p.id === sendTarget.id);
+        if (it && !(it.tags || []).includes('waiting')) { it.tags = [...(it.tags || []), 'waiting']; }
+        saveState(); renderPriorities();
       }
-      function sendEmail() {
-        const it = state.priorities.find((p) => p.id === sendItemId);
-        const to = document.getElementById('send-to').value.trim();
-        try { if (to) localStorage.setItem('du_last_send_to', to); } catch (e) {}
-        const subject = it ? it.text.slice(0, 120) : 'A quick favour';
-        window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(document.getElementById('send-msg').value)}`;
+      function afterSend() {
         markWaiting(); closeSend();
-        showToast('Tagged it “Waiting on someone”');
+        const sh = sendTarget && sharesMap()[sendTarget.id];
+        showToast(sh ? `On ${sh.name}'s page. Replies come back here` : 'Tagged it “Waiting on someone”');
+        if (sendTarget && sendTarget.kind === 'project') renderPlans();
       }
-      function sendShare() {
-        const it = state.priorities.find((p) => p.id === sendItemId);
-        navigator.share({ title: it ? it.text : 'Task', text: document.getElementById('send-msg').value })
-          .then(() => { markWaiting(); closeSend(); showToast('Tagged it “Waiting on someone”'); }).catch(() => {});
+      async function sendEmail(e) {
+        if (!(await prepSend(e.currentTarget))) return;
+        const it = sendItem();
+        const to = document.getElementById('send-to').value.trim();
+        try { if (to) localStorage.setItem('du_last_send_to', to); } catch (err) {}
+        const subject = it ? sendTitle(it).slice(0, 120) : 'A quick favour';
+        window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(document.getElementById('send-msg').value)}`;
+        afterSend();
       }
-      function sendCopy() {
+      async function sendShare(e) {
+        if (!(await prepSend(e.currentTarget))) return;
+        const it = sendItem();
+        navigator.share({ title: it ? sendTitle(it) : 'Task', text: document.getElementById('send-msg').value })
+          .then(afterSend)
+          .catch((err) => { if (err && err.name === 'NotAllowedError') showToast('Their page is ready. Tap the button again to share'); });
+      }
+      async function sendCopy(e) {
+        if (!(await prepSend(e.currentTarget))) return;
         const v = document.getElementById('send-msg').value;
-        (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => showToast('Copied')).catch(() => showToast('Couldn’t copy. Select the text instead'));
+        (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { showToast('Copied. Paste it anywhere'); markWaiting(); }).catch(() => showToast('Couldn’t copy. Select the text instead'));
+      }
+
+      /* ---------- Replies coming back from people's pages ---------- */
+      let pullingReplies = false;
+      const STATUS_WORD = { done: 'Done', more_time: 'Needs more time', cant: "Can't do it", update: 'Update' };
+      function findShared(kind, itemId) {
+        return kind === 'project' ? pjGet(itemId) : state.priorities.find((p) => p.id === itemId) || null;
+      }
+      function applyReply(r) {
+        const rep = r.reply || {};
+        const it = findShared(r.kind, r.item_id);
+        const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: r.kind, item_id: r.item_id, title: r.title || (it && (it.text || it.name)) || '', by: rep.by || '', status: rep.status, note: rep.note || '', new_date: rep.new_date || '', at: rep.at };
+        if (it) {
+          if (r.kind === 'project') {
+            const ids = new Set(rep.steps_done || []);
+            (it.tasks || []).forEach((t) => { if (ids.has(t.id) || rep.status === 'done') { t.done = true; const linked = state.priorities.find((p) => p.projTaskId === t.id); if (linked) linked.done = true; } });
+          } else {
+            const ids = new Set(rep.steps_done || []);
+            (it.steps || []).forEach((x, i) => { if (ids.has(x.id || `s${i}`)) x.done = true; });
+            if (rep.status === 'done') it.done = true;
+            if (rep.status === 'done' || rep.status === 'cant') it.tags = (it.tags || []).filter((t) => t !== 'waiting');
+          }
+          it.lastReply = { by: entry.by, status: entry.status, note: entry.note, at: entry.at };
+        } else entry.gone = true;
+        state.replies = [...(state.replies || []).filter((x) => x.token !== r.token), entry].slice(-20);
+      }
+      async function pullReplies(force = false) {
+        if (!signedIn() || pullingReplies || !navigator.onLine) return;
+        if (!force && !Object.keys(sharesMap()).length) return;
+        pullingReplies = true;
+        try {
+          const { replies = [] } = await callShare({ action: 'inbox' });
+          if (replies.length) {
+            replies.forEach(applyReply);
+            saveState(); renderPriorities(); renderTimerAnchorOptions(); renderPlans(); renderReplies();
+            await callShare({ action: 'ack', tokens: replies.map((x) => x.token) });
+            showToast(replies.length === 1 ? `${replies[0].reply && replies[0].reply.by || 'Someone'} replied` : `${replies.length} replies came back`);
+          }
+          // Anything you've finished or removed comes off their page
+          const closing = Object.entries(sharesMap()).filter(([id, sh]) => {
+            const it = findShared(sh.kind, id);
+            return !it || it.done;
+          });
+          if (closing.length) {
+            await callShare({ action: 'close', tokens: closing.map(([, sh]) => sh.item_token).filter(Boolean) });
+            closing.forEach(([id]) => delete sharesMap()[id]);
+            saveState();
+          }
+        } catch (e) { /* quiet: try again next time */ }
+        finally { pullingReplies = false; }
+      }
+      function renderReplies() {
+        const card = document.getElementById('replies-card');
+        if (!card) return;
+        const list = state.replies || [];
+        card.classList.toggle('hidden', !list.length);
+        if (!list.length) { card.innerHTML = ''; return; }
+        card.innerHTML = `
+          <div class="sg-head"><b>${list.length === 1 ? 'A reply came back' : `${list.length} replies came back`}</b></div>
+          ${list.map((x) => `<div class="sg-row" data-reply="${escapeHtml(x.id)}">
+              <div class="sg-text"><span><b>${escapeHtml(x.by || 'Someone')}:</b> ${escapeHtml(x.title)}</span><span class="tag-pill rp-${escapeHtml(x.status || 'update')}">${STATUS_WORD[x.status] || 'Update'}</span></div>
+              ${x.note ? `<p class="rp-note">“${escapeHtml(x.note)}”</p>` : ''}
+              ${x.new_date && !x.gone ? `<div class="sg-acts"><span class="rp-ask">Asks for ${whenLabel(x.new_date, '')}</span><button type="button" class="btn-primary sg-add" data-rp-date="${escapeHtml(x.id)}">Use new date</button></div>` : ''}
+              <div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">Got it</button></div>
+            </div>`).join('')}
+          ${list.length > 1 ? '<div class="sg-foot"><span></span><button type="button" class="sg-skip" data-rp-all="1">Clear all</button></div>' : ''}`;
+      }
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-rp-all]')) { state.replies = []; saveState(); renderReplies(); return; }
+        const t = e.target.closest('[data-rp-ok],[data-rp-date]');
+        if (!t || !t.closest('#replies-card')) return;
+        const id = t.dataset.rpOk || t.dataset.rpDate;
+        const x = (state.replies || []).find((r) => r.id === id);
+        if (!x) return;
+        if (t.dataset.rpDate) {
+          const it = findShared(x.kind, x.item_id);
+          if (it) { it.due = x.new_date; showToast(`Due date moved to ${whenLabel(x.new_date, '')}`); }
+          x.new_date = '';
+          if (it) resyncShare(x.kind, it);
+        } else {
+          state.replies = state.replies.filter((r) => r.id !== id);
+        }
+        saveState(); renderReplies(); renderPriorities(); renderPlans();
+      });
+
+      /* ---------- People's pages ---------- */
+      async function openPeople() {
+        const list = document.getElementById('people-list');
+        document.getElementById('people-modal').classList.remove('hidden');
+        if (!signedIn()) { list.innerHTML = '<p class="help-text">Sign in to share tasks with a reply page.</p>'; return; }
+        list.innerHTML = '<span class="ai-dots"><i></i><i></i><i></i></span>';
+        try {
+          const { people = [] } = await callShare({ action: 'people' });
+          renderPeople(people);
+        } catch (e) { list.innerHTML = '<p class="help-text">Couldn’t load right now. Check your connection.</p>'; }
+      }
+      function renderPeople(people) {
+        const list = document.getElementById('people-list');
+        if (!people.length) { list.innerHTML = '<p class="help-text">No pages yet. Tap Send on a task, then add their name.</p>'; return; }
+        list.innerHTML = people.map((p) => {
+          const until = new Date(p.expires_at);
+          const ymd = `${until.getFullYear()}-${pad2(until.getMonth() + 1)}-${pad2(until.getDate())}`;
+          return `<div class="pp-row" data-pp="${escapeHtml(p.token)}">
+            <div class="pp-top"><b>${escapeHtml(p.name)}</b><span>${p.open} open · ${p.live ? `open until ${whenLabel(ymd, '')}` : 'closed'}</span></div>
+            <div class="pp-acts">
+              <button type="button" class="btn-secondary" data-pp-copy="${escapeHtml(p.token)}">Copy link</button>
+              <button type="button" class="btn-secondary" data-pp-extend="${escapeHtml(p.token)}">+30 days</button>
+              <button type="button" class="sg-skip" data-pp-off="${escapeHtml(p.token)}">Turn off</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+      document.addEventListener('click', async (e) => {
+        const t = e.target.closest('[data-pp-copy],[data-pp-extend],[data-pp-off]');
+        if (!t || !t.closest('#people-modal')) return;
+        if (t.dataset.ppCopy) {
+          const v = pageUrl(t.dataset.ppCopy);
+          (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => showToast('Link copied')).catch(() => showToast(v));
+          return;
+        }
+        t.disabled = true;
+        try {
+          if (t.dataset.ppExtend) {
+            await callShare({ action: 'extend', token: t.dataset.ppExtend });
+            showToast('Open for another 30 days');
+          } else {
+            await callShare({ action: 'revoke', token: t.dataset.ppOff });
+            Object.entries(sharesMap()).forEach(([id, sh]) => { if (sh.person_token === t.dataset.ppOff) delete sharesMap()[id]; });
+            saveState(); renderPriorities();
+            showToast('Page turned off. Their link no longer works');
+          }
+          const { people = [] } = await callShare({ action: 'people' });
+          renderPeople(people);
+        } catch (err) { showToast('Couldn’t change that right now'); t.disabled = false; }
+      });
+      // Keep their page in step after you change the due date or steps
+      async function resyncShare(kind, it) {
+        const sh = sharesMap()[it.id];
+        if (!sh || !signedIn()) return;
+        const steps = kind === 'project' ? (it.tasks || []).map((t) => ({ id: t.id, text: t.text, done: !!t.done })) : (it.steps || []).map((x, i) => ({ id: x.id || `s${i}`, text: x.text, done: !!x.done }));
+        try { await callShare({ action: 'send', to: sh.name, from: myName(), kind, item_id: it.id, payload: { title: kind === 'project' ? it.name : it.text, due: it.due || '', steps } }); } catch (e) {}
+      }
+      async function takeOffPage(itemId) {
+        const sh = sharesMap()[itemId];
+        if (!sh) return;
+        try { await callShare({ action: 'close', tokens: [sh.item_token] }); } catch (e) { showToast('Couldn’t reach the cloud. Try again'); return; }
+        delete sharesMap()[itemId];
+        saveState(); renderPriorities(); renderPlans();
+        showToast(`Taken off ${sh.name}'s page`);
       }
 
       /* ---------- Shared in from other apps -> Suggested (approve first) ---------- */
@@ -7567,6 +7869,8 @@
         if (!(state.suggested || []).length && !t.dataset.sgClear) { state.suggestNote = ''; saveState(); renderSuggest(); }
       });
 
+      document.addEventListener('click', (e) => { const b = e.target.closest('[data-take-off]'); if (b) takeOffPage(b.dataset.takeOff); });
+
       /* ---------- Optional due date + owner on a task ---------- */
       document.addEventListener('change', (e) => {
         const el = e.target.closest('.cm-due, .cm-owner');
@@ -7577,6 +7881,7 @@
         if (el.classList.contains('cm-due')) { item.due = el.value || ''; if (!item.due) item.dueTime = ''; }
         else item.owner = el.value.trim().slice(0, 40);
         saveState(); renderPriorities();
+        if (el.classList.contains('cm-due')) resyncShare('task', item);
         if (typeof renderUpNext === 'function') renderUpNext();
       });
       document.addEventListener('click', (e) => {
@@ -7766,6 +8071,12 @@
         });
         document.getElementById('send-modal').addEventListener('click', (e) => { if (e.target.id === 'send-modal') closeSend(); });
         document.getElementById('send-email').addEventListener('click', sendEmail);
+        document.getElementById('send-name').addEventListener('input', refreshSendMsg);
+        document.getElementById('send-page').addEventListener('change', () => { if (!document.getElementById('send-page').checked) sendLink = ''; else { const sh = sendTarget && sharesMap()[sendTarget.id]; sendLink = sh ? pageUrl(sh.person_token) : ''; } updateSendPage(); refreshSendMsg(); });
+        document.getElementById('set-people').addEventListener('click', () => { if (typeof closeSettings === 'function') closeSettings(); openPeople(); });
+        document.getElementById('people-close').addEventListener('click', () => document.getElementById('people-modal').classList.add('hidden'));
+        document.getElementById('people-modal').addEventListener('click', (e) => { if (e.target.id === 'people-modal') e.target.classList.add('hidden'); });
+        document.getElementById('pj-send').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) openSendFor('project', p); });
         document.getElementById('send-share').addEventListener('click', sendShare);
         document.getElementById('send-copy').addEventListener('click', sendCopy);
         document.getElementById('cal-modal').addEventListener('click', (e) => {
@@ -9404,6 +9715,10 @@
             <button type="button" class="pj-del" data-pj-del="${escapeHtml(t.id)}" aria-label="Delete ${escapeHtml(t.text)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
           </div>`).join('') || '<p class="help-text" style="padding: 6px 0;">Add the first small step below, or let me break it down.</p>';
         document.getElementById('pj-finish').classList.toggle('hidden', !(g.n && g.d === g.n));
+        const psh = sharesMap()[p.id];
+        const pline = document.getElementById('pj-share-line');
+        pline.classList.toggle('hidden', !psh);
+        if (psh) pline.innerHTML = `On ${escapeHtml(psh.name)}'s page${p.lastReply ? ` · last reply: ${STATUS_WORD[p.lastReply.status] || 'update'}${p.lastReply.note ? ` “${escapeHtml(p.lastReply.note)}”` : ''}` : ''} <button type="button" class="sg-skip" data-take-off="${escapeHtml(p.id)}">Take it off</button>`;
       }
       function openProject(id) { pjOpenId = id; document.getElementById('pj-menu-box').classList.add('hidden'); renderPlans(); window.scrollTo({ top: 0, behavior: 'auto' }); }
       function renderTemplates() {
@@ -9508,7 +9823,7 @@
         });
         document.getElementById('pj-back').addEventListener('click', () => { pjOpenId = null; renderPlans(); });
         document.getElementById('pj-menu').addEventListener('click', () => document.getElementById('pj-menu-box').classList.toggle('hidden'));
-        document.getElementById('pj-d-due').addEventListener('change', (e) => { const p = pjGet(pjOpenId); if (!p) return; p.due = e.target.value || ''; saveState(); renderPlans(); });
+        document.getElementById('pj-d-due').addEventListener('change', (e) => { const p = pjGet(pjOpenId); if (!p) return; p.due = e.target.value || ''; saveState(); renderPlans(); resyncShare('project', p); });
         document.getElementById('pj-rename').addEventListener('click', () => {
           const p = pjGet(pjOpenId); if (!p) return;
           const v = window.prompt('Project name', p.name);
@@ -9830,7 +10145,7 @@
         });
         document.getElementById('ci-pop').addEventListener('click', (e) => { if (e.target.id === 'ci-pop') { ciState().snoozeUntil = Date.now() + 60 * 60000; saveState(); closeCheckinPop(); } });
         // Opened from the check-in notification
-        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); });
+        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } });
         renderCheckinCard();
         setInterval(maybeShowCheckinPopup, 5 * 60000);
         setTimeout(maybeShowCheckinPopup, 1500);
@@ -10132,7 +10447,7 @@
       }
 
       const TAGS = { urgent: 'Urgent', quick: 'Quick win', waiting: 'Waiting on someone' };
-      const tagPills = (item) => (item.owner && item.role === 'Delegate' ? `<span class="tag-pill tag-owner">With ${escapeHtml(item.owner)}</span>` : '') + (item.due || item.dueTime ? `<span class="tag-pill tag-due${item.due && item.due < todayKey() && !item.done ? ' tag-late' : ''}">${item.due && item.due < todayKey() && !item.done ? 'Was due ' : 'Due '}${whenLabel(item.due, item.dueTime)}</span>` : '') + (item.tags || []).filter((t) => TAGS[t]).map((t) => `<span class="tag-pill tag-${t}">${TAGS[t]}</span>`).join('');
+      const tagPills = (item) => (item.lastReply && !item.done && item.lastReply.status !== 'update' ? `<span class="tag-pill rp-${item.lastReply.status}">${escapeHtml(item.lastReply.by || '')}: ${STATUS_WORD[item.lastReply.status]}</span>` : '') + (item.owner && item.role === 'Delegate' ? `<span class="tag-pill tag-owner">With ${escapeHtml(item.owner)}</span>` : '') + (item.due || item.dueTime ? `<span class="tag-pill tag-due${item.due && item.due < todayKey() && !item.done ? ' tag-late' : ''}">${item.due && item.due < todayKey() && !item.done ? 'Was due ' : 'Due '}${whenLabel(item.due, item.dueTime)}</span>` : '') + (item.tags || []).filter((t) => TAGS[t]).map((t) => `<span class="tag-pill tag-${t}">${TAGS[t]}</span>`).join('');
       let openCardId = '';
       function renderPriorityCard(item) {
         const flagIcon = item.isPriority
@@ -10173,6 +10488,8 @@
                 ${item.role === 'Delegate' ? `<label class="cm-field"><span class="cm-label">Who owns it <i>optional</i></span>
                   <input type="text" class="cm-owner" maxlength="40" placeholder="e.g. Sam" value="${escapeHtml(item.owner || '')}" aria-label="Owner of ${escapeHtml(item.text)}"></label>` : ''}
               </div>
+              ${sharesMap()[item.id] ? `<p class="share-line">On ${escapeHtml(sharesMap()[item.id].name)}'s page${item.lastReply ? ` · last reply: ${STATUS_WORD[item.lastReply.status] || 'update'}` : ''} <button type="button" class="sg-skip" data-take-off="${item.id}">Take it off</button></p>` : ''}
+              ${item.lastReply && item.lastReply.note ? `<p class="rp-note">${escapeHtml(item.lastReply.by || '')}: “${escapeHtml(item.lastReply.note)}”</p>` : ''}
               <div class="row-wrap" style="gap: 8px;">
                 <button type="button" class="add-to-cal btn-secondary cm-act" aria-label="Add to calendar: ${escapeHtml(item.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Calendar</button>
                 <button type="button" class="send-task btn-secondary cm-act" aria-label="Send: ${escapeHtml(item.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4z"></path></svg>Send</button>
@@ -12221,6 +12538,9 @@ Reply with JSON only, no other text:
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
         handleLaunchParams(params);
         renderSuggest();
+        renderReplies();
+        if (location.hash === '#replies') { history.replaceState(null, '', location.pathname + location.search); switchTab('priorities'); }
+        setTimeout(() => pullReplies(true), 1500);
         if (location.hash === '#mood') { history.replaceState(null, '', location.pathname + location.search); setTimeout(goToMoodCheckin, 300); }
         if (location.hash === '#pulse') { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => switchTab('pulse'), 300); }
 
@@ -12229,6 +12549,7 @@ Reply with JSON only, no other text:
           if (state.approvedDive) tickDive();
           renderGoals();
           syncNow('focus');
+          pullReplies();
           document.getElementById('header-date').textContent = formatFriendlyDate();
           renderCarryOverBanner();
           renderCheckinCard();
