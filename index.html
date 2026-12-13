@@ -1565,6 +1565,20 @@
     .dump-print { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--border-subtle); padding-top: 10px; font-size: 0.88rem; color: var(--text-secondary); }
     .dump-print-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent-primary); background: none; border: none; }
 
+
+    /* ---- send to calendar ---- */
+    .cal-when { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+    .cal-when > div { min-width: 0; }
+    .cal-when > div:last-child { grid-column: 1 / -1; }
+    .cal-when .input-field { width: 100%; max-width: 100%; min-width: 0; min-height: 50px; box-sizing: border-box; }
+    .cal-apps { display: flex; flex-direction: column; gap: 8px; }
+    .cal-app { min-height: 56px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); text-align: left; padding: 8px 16px; display: flex; flex-direction: column; justify-content: center; }
+    .cal-app b { font-size: 1rem; font-weight: 600; }
+    .cal-app small { font-size: 0.8rem; color: var(--text-muted); }
+    .cal-app.primary { background: var(--grad); color: var(--grad-text); border-color: transparent; }
+    .cal-app.primary small { color: inherit; opacity: 0.85; }
+    .add-to-cal { display: inline-flex; align-items: center; gap: 5px; }
+    .add-to-cal svg { width: 13px; height: 13px; }
     /* ===================== TODAY v3: calmer ===================== */
     #tab-priorities > * { margin-bottom: 18px; }
     .dump-btn { border: none; background: var(--accent-primary-soft); min-height: 56px; }
@@ -3865,6 +3879,27 @@
   <!-- ========================================================================
        BRAIN DUMP (AI sorts a messy list into tasks)
        ======================================================================== -->
+  <div id="cal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cal-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="cal-title" style="font-size: 1.25rem; font-weight: 700;">Add to your calendar</h2>
+        <button id="cal-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div>
+        <label for="cal-text" class="field-label">What</label>
+        <input id="cal-text" type="text" maxlength="160" class="input-field" />
+      </div>
+      <div class="cal-when">
+        <div><label for="cal-date" class="field-label">Day</label><input id="cal-date" type="date" class="input-field" /></div>
+        <div><label for="cal-time" class="field-label">Start</label><input id="cal-time" type="time" step="300" class="input-field" /></div>
+        <div><label for="cal-len" class="field-label">How long</label><select id="cal-len" class="input-field"></select></div>
+      </div>
+      <p class="field-label" style="margin-bottom: -6px;">Which calendar do you use?</p>
+      <div id="cal-apps" class="cal-apps"></div>
+      <p style="font-size: 0.82rem; color: var(--text-muted);">Your calendar opens with the details filled in. Check it and tap Save. I'll remember which calendar you use.</p>
+    </div>
+  </div>
+
   <div id="mins-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mins-title">
     <div class="card card-lg modal-card stack-md">
       <div class="row-between" style="flex-wrap: nowrap;">
@@ -6883,6 +6918,92 @@
         renderUpNext(item);
       }
 
+      /* ---------- Send to calendar ---------- */
+      const CAL_APPS = [
+        { id: 'google', name: 'Google Calendar', hint: 'Android, Gmail' },
+        { id: 'apple', name: 'Apple, Samsung or other', hint: 'Opens your phone\u2019s calendar' },
+        { id: 'outlook', name: 'Outlook', hint: 'Hotmail, Outlook.com' },
+        { id: 'office', name: 'Outlook for work or school', hint: 'Microsoft 365' }
+      ];
+      let calNote = '';
+      const pad2 = (n) => String(n).padStart(2, '0');
+      function openCal(text, note = '', day = '') {
+        calNote = note;
+        const now = new Date();
+        const start = new Date(now.getTime() + 15 * 60000);
+        start.setMinutes(Math.ceil(start.getMinutes() / 30) * 30, 0, 0);
+        const ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        const useDay = day && day > ymd(now) ? day : ymd(start);
+        document.getElementById('cal-text').value = text;
+        document.getElementById('cal-date').value = useDay;
+        document.getElementById('cal-time').value = useDay === ymd(start) ? `${pad2(start.getHours())}:${pad2(start.getMinutes())}` : '09:00';
+        const focus = state.focusDefault || Math.round(timerTotalSeconds / 60) || 25;
+        const lens = [...new Set([15, 30, focus, 45, 60, 90, 120])].sort((a, b) => a - b);
+        document.getElementById('cal-len').innerHTML = lens.map((m) => `<option value="${m}" ${m === focus ? 'selected' : ''}>${m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} hour${m > 60 ? 's' : ''}`}</option>`).join('');
+        const pref = state.calApp;
+        const apps = pref ? [...CAL_APPS.filter((a) => a.id === pref), ...CAL_APPS.filter((a) => a.id !== pref)] : CAL_APPS;
+        document.getElementById('cal-apps').innerHTML = apps.map((a, i) => `<button type="button" class="cal-app ${pref && i === 0 ? 'primary' : ''}" data-cal-app="${a.id}"><b>${a.name}</b><small>${pref && i === 0 ? 'Your calendar' : a.hint}</small></button>`).join('');
+        document.getElementById('cal-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('cal-time').focus(), 60);
+      }
+      function closeCal() { document.getElementById('cal-modal').classList.add('hidden'); }
+      function calTimes() {
+        const d = document.getElementById('cal-date').value;
+        const t = document.getElementById('cal-time').value || '09:00';
+        const len = Number(document.getElementById('cal-len').value) || 30;
+        if (!d) return null;
+        const [y, mo, da] = d.split('-').map(Number);
+        const [h, mi] = t.split(':').map(Number);
+        const start = new Date(y, mo - 1, da, h, mi, 0);
+        return { start, end: new Date(start.getTime() + len * 60000) };
+      }
+      const calLocal = (d) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+      const calUtc = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const calIso = (d) => { const o = -d.getTimezoneOffset(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:00${o >= 0 ? '+' : '-'}${pad2(Math.floor(Math.abs(o) / 60))}:${pad2(Math.abs(o) % 60)}`; };
+      const icsEsc = (v) => String(v).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+      function sendToCal(app) {
+        const text = document.getElementById('cal-text').value.trim();
+        const when = calTimes();
+        if (!text) { showToast('Add what it is first'); document.getElementById('cal-text').focus(); return; }
+        if (!when) { showToast('Pick a day first'); return; }
+        const details = [calNote, 'Added from Diverse Universe'].filter(Boolean).join('\n');
+        let url = '';
+        if (app === 'google') {
+          const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+          url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(text)}&dates=${calLocal(when.start)}/${calLocal(when.end)}${tz ? `&ctz=${encodeURIComponent(tz)}` : ''}&details=${encodeURIComponent(details)}`;
+        } else if (app === 'outlook' || app === 'office') {
+          const host = app === 'office' ? 'outlook.office.com' : 'outlook.live.com';
+          url = `https://${host}/calendar/0/action/compose?subject=${encodeURIComponent(text)}&startdt=${encodeURIComponent(calIso(when.start))}&enddt=${encodeURIComponent(calIso(when.end))}&body=${encodeURIComponent(details)}&path=%2Fcalendar%2Faction%2Fcompose&rru=addevent`;
+        }
+        state.calApp = app;
+        saveState();
+        if (url) {
+          window.open(url, '_blank', 'noopener');
+        } else {
+          const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Diverse Universe//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+            `UID:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@diverse-universe`,
+            `DTSTAMP:${calUtc(new Date())}`, `DTSTART:${calUtc(when.start)}`, `DTEND:${calUtc(when.end)}`,
+            `SUMMARY:${icsEsc(text)}`, `DESCRIPTION:${icsEsc(details)}`,
+            'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(text)}`, 'TRIGGER:-PT10M', 'END:VALARM',
+            'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+          const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+          const name = `${text.replace(/[^\w\s-]/g, '').trim().slice(0, 40).replace(/\s+/g, ' ') || 'Task'}.ics`;
+          const file = typeof File === 'function' ? new File([blob], name, { type: 'text/calendar' }) : null;
+          const share = file && navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent);
+          if (share) {
+            navigator.share({ files: [file], title: text }).catch(() => {});
+          } else {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+            showToast('Calendar file saved. Open it to add the event');
+          }
+        }
+        closeCal();
+        if (url) showToast('Opening your calendar. Tap Save there');
+      }
+
       const MINS_CHOICES = [10, 15, 20, 25, 30, 45, 60, 90];
       function openMins() {
         const cur = Math.round(timerTotalSeconds / 60);
@@ -7017,6 +7138,13 @@
         });
         document.getElementById('et-type').addEventListener('click', openDump);
         document.getElementById('mins-close').addEventListener('click', closeMins);
+        document.getElementById('cal-close').addEventListener('click', closeCal);
+        document.getElementById('cal-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'cal-modal') closeCal();
+          const b = e.target.closest('[data-cal-app]');
+          if (b) sendToCal(b.dataset.calApp);
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('cal-modal').classList.contains('hidden')) closeCal(); });
         document.getElementById('mins-modal').addEventListener('click', (e) => {
           if (e.target.id === 'mins-modal') closeMins();
           const c = e.target.closest('[data-pick-mins]');
@@ -8604,6 +8732,7 @@
             <button type="button" class="pj-tick" data-pj-tick="${escapeHtml(t.id)}" aria-pressed="${!!t.done}" aria-label="${t.done ? 'Undo' : 'Done'}: ${escapeHtml(t.text)}">${t.done ? TICK : ''}</button>
             <span class="pj-text">${escapeHtml(t.text)}${next && next.id === t.id ? '<span class="pj-next">next</span>' : ''}</span>
             ${t.done ? '' : `<button type="button" class="pj-today ${onToday.has(t.id) ? 'on' : ''}" data-pj-today="${escapeHtml(t.id)}">${onToday.has(t.id) ? 'On Today' : 'Today'}</button>`}
+            ${t.done ? '' : `<button type="button" class="pj-del" data-pj-cal="${escapeHtml(t.id)}" aria-label="Add to calendar: ${escapeHtml(t.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button>`}
             <button type="button" class="pj-del" data-pj-del="${escapeHtml(t.id)}" aria-label="Delete ${escapeHtml(t.text)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
           </div>`).join('') || '<p class="help-text" style="padding: 6px 0;">Add the first small step below, or let me break it down.</p>';
         document.getElementById('pj-finish').classList.toggle('hidden', !(g.n && g.d === g.n));
@@ -8739,9 +8868,10 @@
         document.getElementById('pj-tasks').addEventListener('click', (e) => {
           const p = pjGet(pjOpenId); if (!p) return;
           const b = e.target.closest('button'); if (!b) return;
-          const id = b.dataset.pjTick || b.dataset.pjToday || b.dataset.pjDel;
+          const id = b.dataset.pjTick || b.dataset.pjToday || b.dataset.pjDel || b.dataset.pjCal;
           const t = (p.tasks || []).find((x) => x.id === id); if (!t) return;
-          if (b.dataset.pjTick) pjTick(p, t);
+          if (b.dataset.pjCal) openCal(t.text, `Part of my project: ${p.name}`, p.due || '');
+          else if (b.dataset.pjTick) pjTick(p, t);
           else if (b.dataset.pjToday) pjSendToday(p, t);
           else if (b.dataset.pjDel) {
             p.tasks = p.tasks.filter((x) => x !== t);
@@ -9343,10 +9473,13 @@
                   <button type="button" data-set-role="${r}" class="set-priority-role chip-sm ${item.role === r ? getRolePillClass(r) : 'pill-neutral'}">${MINI_ICONS[r]}<span>${r}</span></button>
                 `).join('')}
               </div>
+              <span class="row-wrap" style="gap: 6px; flex-wrap: nowrap;">
+              <button type="button" class="add-to-cal btn-secondary" style="min-height: 36px; padding: 0 10px; font-size: 0.78rem;" aria-label="Add to calendar: ${escapeHtml(item.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Calendar</button>
               <button type="button" class="start-timer-on-priority btn-secondary" style="min-height: 36px; padding: 0 12px; font-size: 0.78rem;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                 Focus
               </button>
+              </span>
             </div>
           </div>
         `;
@@ -10900,6 +11033,8 @@ Reply with JSON only, no other text:
             renderPriorities();
             renderTimerAnchorOptions();
             showToast(item.isPriority ? 'Flagged as Top Priority' : 'Moved to Also Today');
+          } else if (e.target.closest('.add-to-cal')) {
+            { const st = (item.steps || []).find((x) => !x.done); openCal(item.text, st ? `First tiny step: ${st.text}` : ''); }
           } else if (e.target.closest('.delete-priority')) {
             state.priorities = state.priorities.filter((p) => p.id !== id);
             saveState();
