@@ -1589,6 +1589,35 @@
 
 
 
+
+    /* ---- rabbit-hole button: a little sparkle ---- */
+    #rabbit-card { position: relative; overflow: hidden; isolation: isolate; }
+    #rabbit-card:not(.diving):not(.time-up)::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+      background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+      transform: translateX(-120%); animation: rc-sheen 9s ease-in-out 2s infinite;
+    }
+    [data-theme="dark"] #rabbit-card::after, [data-theme="twilight"] #rabbit-card::after, [data-theme="dusk"] #rabbit-card::after {
+      background: linear-gradient(110deg, transparent 35%, rgba(255, 213, 138, 0.07) 50%, transparent 65%);
+    }
+    @keyframes rc-sheen { 0% { transform: translateX(-120%); } 14% { transform: translateX(120%); } 100% { transform: translateX(120%); } }
+    #rabbit-card .rabbit-card-top, #rabbit-card > div { position: relative; z-index: 1; }
+    .rc-sparks { position: absolute; left: 4px; top: 2px; width: 70px; height: 100%; pointer-events: none; z-index: 2; }
+    #rabbit-card.diving .rc-sparks, #rabbit-card.time-up .rc-sparks { display: none; }
+    .rc-sparks i { position: absolute; display: block; color: #E09A3E; opacity: 0; animation: rc-twinkle 3.6s ease-in-out infinite; }
+    [data-theme="dark"] .rc-sparks i, [data-theme="twilight"] .rc-sparks i, [data-theme="dusk"] .rc-sparks i { color: #FFD58A; }
+    .rc-sparks svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+    .rc-sparks .s1 { left: 6px; top: 6px; width: 10px; height: 10px; }
+    .rc-sparks .s2 { left: 50px; top: 4px; width: 8px; height: 8px; animation-delay: 1.2s; }
+    .rc-sparks .s3 { left: 54px; bottom: 8px; width: 7px; height: 7px; animation-delay: 2.4s; }
+    @keyframes rc-twinkle { 0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); } 18% { opacity: 1; transform: scale(1) rotate(25deg); } 36% { opacity: 0; transform: scale(0.5) rotate(45deg); } }
+    #rabbit-card.rc-pop { animation: rc-pop 0.35s ease-out; }
+    @keyframes rc-pop { 0% { transform: scale(1); } 40% { transform: scale(0.97); } 100% { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      #rabbit-card::after, .rc-sparks i, #rabbit-card.rc-pop { animation: none !important; }
+      .rc-sparks i { opacity: 0.8; }
+      #rabbit-card::after { display: none; }
+    }
     /* ---- quiet your phone ---- */
     .dnd-sheet { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 65; max-width: 520px; margin: 0 auto;
       background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 24px; padding: 18px; box-shadow: 0 18px 50px rgba(10, 20, 30, 0.28);
@@ -2743,6 +2772,7 @@
 
         <!-- Rabbit hole: climb out, or take an approved dive -->
         <div id="rabbit-card" class="rabbit-card">
+          <span class="rc-sparks" aria-hidden="true"><i class="s1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0C10 6 14 10 20 10C14 10 10 14 10 20C10 14 6 10 0 10C6 10 10 6 10 0Z"></path></svg></i><i class="s2"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0C10 6 14 10 20 10C14 10 10 14 10 20C10 14 6 10 0 10C6 10 10 6 10 0Z"></path></svg></i><i class="s3"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0C10 6 14 10 20 10C14 10 10 14 10 20C10 14 6 10 0 10C6 10 10 6 10 0Z"></path></svg></i></span>
           <div class="rabbit-card-top">
           <svg class="mini-hole" viewBox="0 0 60 44" aria-hidden="true">
             <defs>
@@ -5189,21 +5219,23 @@
           <circle cx="10.5" cy="35" r="2.2" fill="${inner}" opacity="0.45"></circle><circle cx="27.5" cy="35" r="2.2" fill="${inner}" opacity="0.45"></circle>
         </svg>`;
       }
-      function rabbitBurst(fromEl) {
-        if (!state.funMode || reducedMotion() || !fromEl || typeof Element.prototype.animate !== 'function') return;
+      function rabbitBurst(fromEl, opts = {}) {
+        if ((!state.funMode && !opts.always) || reducedMotion() || !fromEl || typeof Element.prototype.animate !== 'function') return;
         const r = fromEl.getBoundingClientRect();
         if (!r.width) return;
         const x0 = r.left + r.width / 2, y0 = r.top + r.height * 0.4;
         const layer = document.createElement('div');
         layer.className = 'hop-layer';
-        const n = 12;
-        layer.innerHTML = Array.from({ length: n }, (_, i) => bunSvg(...BUN_FUR[i % BUN_FUR.length])).join('');
+        const n = opts.n || 12;
+        const spread = opts.spread || 150, reach = opts.reach || 150;
+        const furs = [...BUN_FUR].sort(() => Math.random() - 0.5);
+        layer.innerHTML = Array.from({ length: n }, (_, i) => bunSvg(...furs[i % furs.length])).join('');
         document.body.appendChild(layer);
         let left = n;
         layer.querySelectorAll('.hop-bun').forEach((el, i) => {
           el.style.left = `${x0}px`; el.style.top = `${y0}px`;
-          const ang = (-90 + (i - (n - 1) / 2) * (150 / n) + (Math.random() * 14 - 7)) * Math.PI / 180;
-          const dist = 150 + Math.random() * 150;
+          const ang = (-90 + (i - (n - 1) / 2) * (spread / n) + (Math.random() * 14 - 7)) * Math.PI / 180;
+          const dist = reach + Math.random() * reach;
           const dx = Math.cos(ang) * dist, peak = Math.sin(ang) * dist;
           const fall = 120 + Math.random() * 160;
           const spin = (dx > 0 ? 1 : -1) * (25 + Math.random() * 40);
@@ -11001,6 +11033,13 @@ Reply with JSON only, no other text:
           const btn = e.target.closest('[data-rabbit-action]');
           if (!btn) return;
           const action = btn.dataset.rabbitAction;
+          if (action === 'climb') {
+            const card = document.getElementById('rabbit-card');
+            rabbitBurst(card.querySelector('.mini-hole'), { always: true, n: 5, spread: 110, reach: 90 });
+            card.classList.remove('rc-pop'); void card.offsetWidth; card.classList.add('rc-pop');
+            setTimeout(() => openClimbOut(), reducedMotion() ? 0 : 520);
+            return;
+          }
           if (action === 'dive') openApprovedDive();
           else if (action === 'return') openClimbOut('approved');
           else openClimbOut();
