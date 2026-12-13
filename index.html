@@ -1469,6 +1469,28 @@
 
     @media (prefers-reduced-motion: reduce) { .orb::before { animation: none; } }
 
+
+    /* ===================== FOCUS-O-MATIC, app style (Dec 2026) ===================== */
+    .det-handle { height: 54px; }
+    .det-bar { width: 132px; height: 22px; border: none; border-radius: 12px; background: linear-gradient(180deg, #F6C89A, #E2A66E); box-shadow: 0 3px 0 rgba(110, 61, 16, 0.35), inset 0 3px 0 rgba(255, 255, 255, 0.45); }
+    .det-rod { width: 14px; border: none; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--border-strong), var(--bg-card) 50%, var(--border-strong)); }
+    .det-box {
+      width: 204px; padding: 16px 12px 14px; border: none; border-radius: 24px; gap: 8px;
+      background: var(--grad);
+      box-shadow: 0 7px 0 color-mix(in srgb, var(--accent-primary) 62%, #000), 0 14px 28px rgba(14, 30, 40, 0.18);
+    }
+    .det-box::before, .det-box::after { width: 8px; height: 8px; background: rgba(255, 255, 255, 0.45); box-shadow: none; }
+    .det-box::before { left: 14px; } .det-box::after { right: 14px; }
+    .det-label { font-family: inherit; font-weight: 800; font-size: 1.75rem; letter-spacing: 0.03em; color: var(--grad-text); -webkit-text-stroke: 0; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.14); }
+    .det-sub { font-family: inherit; font-weight: 700; font-size: 0.64rem; letter-spacing: 0.18em; color: var(--accent-primary); background: var(--bg-card); border: none; border-radius: 8px; padding: 3px 10px; }
+    .detonator:active .det-box, .detonator[data-state="running"] .det-box { transform: translateY(5px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent-primary) 62%, #000), 0 6px 14px rgba(14, 30, 40, 0.14); }
+    .detonator[data-state="running"] .det-bar { background: linear-gradient(180deg, #CDEBEF, #9ED3DB); box-shadow: 0 3px 0 rgba(31, 86, 98, 0.35), inset 0 3px 0 rgba(255, 255, 255, 0.5); }
+    .detonator:focus-visible { border-radius: 24px; }
+    .det-burst { font-family: inherit; font-weight: 800; font-size: 1.04rem; color: #17303A; background: #FFD58A; }
+
+    /* rabbits hopping out of the hole */
+    .hop-layer { position: fixed; inset: 0; pointer-events: none; z-index: 71; overflow: hidden; }
+    .hop-bun { position: absolute; width: 38px; height: 46px; margin: -23px 0 0 -19px; will-change: transform, opacity; }
     /* ===================== TODAY v2 (Dec 2026 redesign) ===================== */
     :root { --rh-bg: #FCEBD9; --rh-border: #E2A66E; --rh-text: #6E3D10; --rh-sub: #8A5426; }
     [data-theme="dark"], [data-theme="twilight"], [data-theme="dusk"] { --rh-bg: #2E2620; --rh-border: #B5835A; --rh-text: #F6D3AE; --rh-sub: #D9B08A; }
@@ -4327,7 +4349,7 @@
       <div>
         <button id="set-fun" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
-          <span class="set-text"><b>Fun mode</b><span>Cartoon FOCUS-O-MATIC, KA-POW bursts, confetti and silly sounds</span></span>
+          <span class="set-text"><b>Fun mode</b><span>The FOCUS-O-MATIC, a burst of rabbits when you start, confetti and silly sounds</span></span>
           <span class="switch" aria-hidden="true"></span>
         </button>
         <button id="set-plus" type="button" class="set-row">
@@ -5105,6 +5127,7 @@
         void el.offsetWidth;
         el.classList.add('pop');
         if (side === 'left') el.classList.add('pop-left');
+        else rabbitBurst(document.querySelector('#timer-start-pause .det-box'));
       }
 
       function shake(el) {
@@ -5115,7 +5138,54 @@
       }
 
       const pick = (list) => list[Math.floor(Math.random() * list.length)];
-      const START_WORDS = ['ZOOM!', 'KA-POW!', 'WHOOSH!', "LET'S GO!", 'BLAST OFF!'];
+      const START_WORDS = ['ZOOM!', 'KA-POW!', 'WHOOSH!', "LET'S GO!", 'HOP TO IT!'];
+
+      // Focus fills in the rabbit holes, so the rabbits hop out and away.
+      const BUN_FUR = [['#FFFFFF', '#F7AFC8'], ['#F6D3AE', '#F2A38C'], ['#D9C6F2', '#F7AFC8'], ['#BFE3E8', '#F7AFC8'], ['#9B7A62', '#E9A89A'], ['#3B3F4C', '#E9A89A']];
+      function bunSvg(fur, inner) {
+        return `<svg class="hop-bun" viewBox="0 0 38 46" aria-hidden="true">
+          <g stroke="#17303A" stroke-width="2" stroke-linejoin="round">
+            <ellipse cx="12.5" cy="12" rx="5" ry="11" fill="${fur}" transform="rotate(-10 12.5 22)"></ellipse>
+            <ellipse cx="25.5" cy="12" rx="5" ry="11" fill="${fur}" transform="rotate(10 25.5 22)"></ellipse>
+            <ellipse cx="19" cy="31" rx="13" ry="11.5" fill="${fur}"></ellipse>
+          </g>
+          <ellipse cx="12.5" cy="12" rx="2" ry="6.5" fill="${inner}" transform="rotate(-10 12.5 22)"></ellipse>
+          <ellipse cx="25.5" cy="12" rx="2" ry="6.5" fill="${inner}" transform="rotate(10 25.5 22)"></ellipse>
+          <circle cx="14.5" cy="30" r="2" fill="#17303A"></circle><circle cx="23.5" cy="30" r="2" fill="#17303A"></circle>
+          <circle cx="15.1" cy="29.4" r="0.7" fill="#fff"></circle><circle cx="24.1" cy="29.4" r="0.7" fill="#fff"></circle>
+          <ellipse cx="19" cy="34.5" rx="1.6" ry="1.1" fill="${inner}"></ellipse>
+          <circle cx="10.5" cy="35" r="2.2" fill="${inner}" opacity="0.45"></circle><circle cx="27.5" cy="35" r="2.2" fill="${inner}" opacity="0.45"></circle>
+        </svg>`;
+      }
+      function rabbitBurst(fromEl) {
+        if (!state.funMode || reducedMotion() || !fromEl || typeof Element.prototype.animate !== 'function') return;
+        const r = fromEl.getBoundingClientRect();
+        if (!r.width) return;
+        const x0 = r.left + r.width / 2, y0 = r.top + r.height * 0.4;
+        const layer = document.createElement('div');
+        layer.className = 'hop-layer';
+        const n = 12;
+        layer.innerHTML = Array.from({ length: n }, (_, i) => bunSvg(...BUN_FUR[i % BUN_FUR.length])).join('');
+        document.body.appendChild(layer);
+        let left = n;
+        layer.querySelectorAll('.hop-bun').forEach((el, i) => {
+          el.style.left = `${x0}px`; el.style.top = `${y0}px`;
+          const ang = (-90 + (i - (n - 1) / 2) * (150 / n) + (Math.random() * 14 - 7)) * Math.PI / 180;
+          const dist = 150 + Math.random() * 150;
+          const dx = Math.cos(ang) * dist, peak = Math.sin(ang) * dist;
+          const fall = 120 + Math.random() * 160;
+          const spin = (dx > 0 ? 1 : -1) * (25 + Math.random() * 40);
+          const scale = 0.85 + Math.random() * 0.5;
+          const anim = el.animate([
+            { transform: `translate(0, 18px) scale(${scale * 0.3}) rotate(0deg)`, opacity: 0 },
+            { transform: `translate(${dx * 0.15}px, ${peak * 0.25}px) scale(${scale}) rotate(${spin * 0.1}deg)`, opacity: 1, offset: 0.12 },
+            { transform: `translate(${dx * 0.6}px, ${peak}px) scale(${scale}) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.5 },
+            { transform: `translate(${dx}px, ${peak + fall}px) scale(${scale * 0.9}) rotate(${spin}deg)`, opacity: 0 }
+          ], { duration: 1200 + Math.random() * 500, delay: i * 35, easing: 'cubic-bezier(0.25, 0.6, 0.45, 1)', fill: 'forwards' });
+          anim.onfinish = () => { if (--left === 0) layer.remove(); };
+        });
+        setTimeout(() => layer.remove(), 3000);
+      }
       const TASK_CHEERS = ['Nailed it!', 'Done and dusted!', 'Boom — ticked off!', 'Look at you go!', 'One less thing!', 'Crushed it!'];
 
       /* ----------------------------------------------------------------------
