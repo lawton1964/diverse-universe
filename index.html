@@ -1748,6 +1748,7 @@
     .rp-chev { margin-left: auto; color: var(--text-muted); flex-shrink: 0; }
     .now-title-btn { background: none; border: none; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: center; }
     .ts-status { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: var(--bg-card-elevated); margin-bottom: 14px; }
+    .ts-msg { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; width: 100%; }
     .ts-status h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
     .ts-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.92rem; }
     .ts-row .muted { color: var(--text-muted); font-size: 0.84rem; }
@@ -1860,7 +1861,11 @@
     .cm-label { font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); }
     .cm-act { min-height: 44px; padding: 0 14px; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 6px; }
     .send-btns { display: flex; flex-direction: column; gap: 8px; }
-    .send-btns button { min-height: 50px; width: 100%; }
+    .send-btns > button { min-height: 52px; width: 100%; }
+    .send-main { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .send-chs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .send-ch { min-height: 58px; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.78rem; font-weight: 600; }
+    .send-ch svg { color: var(--accent-primary); }
     .calm-label { display: block; font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
     .calm-label span { font-weight: 400; color: var(--text-muted); font-size: 0.88rem; margin-left: 4px; }
     #climb-stage-0 .climb-dive { align-self: center; text-align: center; width: 100%; font-size: 0.86rem; font-weight: 500; color: var(--text-muted); text-decoration-thickness: 1px; }
@@ -4400,7 +4405,7 @@
         <span><b>Add their reply page</b><span id="send-page-sub">One link for everything you send them. They tick it off and send it back here. No app needed.</span></span>
       </label>
       <div id="send-from-wrap" class="hidden"><label for="send-from" class="field-label">Your name (shown on their page)</label><input id="send-from" type="text" maxlength="40" autocomplete="given-name" class="input-field" placeholder="e.g. Chris" /></div>
-      <div><label for="send-to" class="field-label">Their email (optional)</label><input id="send-to" type="email" inputmode="email" autocomplete="email" class="input-field" placeholder="name@example.com" /></div>
+      <div><label for="send-to" class="field-label">Their mobile or email <i style="font-weight: 400; color: var(--text-muted);">optional, remembered for next time</i></label><input id="send-to" type="text" inputmode="email" autocomplete="off" class="input-field" placeholder="0412 345 678 or name@example.com" /></div>
       <div id="send-photos-wrap">
         <span class="field-label">Photos <i style="font-weight: 400; color: var(--text-muted);">optional, up to 4</i></span>
         <div id="send-photos" class="ph-row"></div>
@@ -4408,11 +4413,11 @@
       </div>
       <div><label for="send-msg" class="field-label">Message</label><textarea id="send-msg" rows="4" class="input-field" style="resize: vertical; min-height: 110px;"></textarea></div>
       <div class="send-btns">
-        <button id="send-email" type="button" class="btn-primary">Email it</button>
-        <button id="send-share" type="button" class="btn-secondary">Messenger, WhatsApp, text…</button>
-        <button id="send-copy" type="button" class="btn-secondary">Copy</button>
+        <button id="send-main" type="button" class="btn-primary send-main" data-ch=""></button>
+        <span class="field-label" style="margin: 4px 0 0;">Or send with</span>
+        <div id="send-chs" class="send-chs"></div>
       </div>
-      <p id="send-foot" style="font-size: 0.82rem; color: var(--text-muted);">Your email or chat app opens with this filled in. Nothing is sent until you press send there.</p>
+      <p id="send-foot" style="font-size: 0.82rem; color: var(--text-muted);">Your chat or email app opens with this filled in. Nothing is sent until you press send there.</p>
     </div>
   </div>
 
@@ -7801,6 +7806,7 @@
 
       // Short and friendly for Messenger, WhatsApp and texts: one small paragraph, link last so it previews
       function sendChatBody(it, name, link) {
+        if (it.lastReply && sendTarget.kind !== 'project') return `Hi${name ? ' ' + name : ''}, thanks for the update on “${it.text}”.${link ? `\n${link}` : ''}`;
         const due = it.due ? ` by ${whenLabel(it.due, it.dueTime || '')}` : '';
         const open = sendTarget.kind === 'project' ? (it.tasks || []).filter((t) => !t.done).length : 0;
         const what = sendTarget.kind === 'project'
@@ -7840,23 +7846,15 @@
         sendNewPhotos = [];
         const sh = sharesMap()[it.id];
         sendLink = sh && sh.person_token ? pageUrl(sh.person_token) : '';
-        let last = '';
-        try { last = localStorage.getItem('du_last_send_to') || ''; } catch (e) {}
-        document.getElementById('send-to').value = last;
+        document.getElementById('send-to').value = '';
         document.getElementById('send-name').value = (sh && sh.name) || it.owner || '';
+        loadContactFor(document.getElementById('send-name').value);
         document.getElementById('send-from').value = myName();
         document.getElementById('send-page').checked = signedIn();
         document.getElementById('send-title').textContent = kind === 'project' ? 'Send this project' : 'Send to someone';
         updateSendPage();
         refreshSendMsg();
         renderSendPhotos();
-        const canShare = !!navigator.share;
-        const shareBtn = document.getElementById('send-share'), mailBtn = document.getElementById('send-email');
-        shareBtn.classList.toggle('hidden', !canShare);
-        // On phones, the share list (Messenger, WhatsApp, Gmail, texts) comes first
-        shareBtn.className = canShare ? 'btn-primary' : 'btn-secondary hidden';
-        mailBtn.className = canShare ? 'btn-secondary' : 'btn-primary';
-        if (canShare) shareBtn.parentNode.insertBefore(shareBtn, mailBtn);
         document.getElementById('send-modal').classList.remove('hidden');
       }
       function openSend(item) { openSendFor('task', item); }
@@ -7916,33 +7914,83 @@
       }
       function afterSend() {
         markWaiting(); closeSend();
+        renderReplies();
         const sh = sendTarget && sharesMap()[sendTarget.id];
         showToast(sh ? `On ${sh.name}'s page. Replies come back here` : 'Tagged it “Waiting on someone”');
         if (sendTarget && sendTarget.kind === 'project') renderPlans();
       }
-      async function sendEmail(e) {
-        if (!(await prepSend(e.currentTarget))) return;
+      /* ---------- Send with a specific app, and remember it per person ---------- */
+      const CH_ICON = {'whatsapp': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/></svg>', 'messenger': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C7 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.3 6.4V21l3-1.7c.9.3 1.8.4 2.7.4 5 0 9-3.7 9-8.4S17 3 12 3z"/><path d="M7.5 13.5l3-3 2.5 2 3.5-3"/></svg>', 'sms': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>', 'email': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>', 'share': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>', 'copy': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>'};
+      const CH = {
+        whatsapp: { label: 'WhatsApp' }, messenger: { label: 'Messenger' }, sms: { label: 'Text' },
+        email: { label: 'Email' }, share: { label: 'Other apps' }, copy: { label: 'Copy' },
+      };
+      const contacts = () => (state.contacts && typeof state.contacts === 'object' ? state.contacts : (state.contacts = {}));
+      const personKey = (n) => String(n || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      const isMobile = () => /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || isIOS();
+      function splitContact(v) {
+        const t = String(v || '').trim();
+        if (/@/.test(t)) return { email: t, phone: '' };
+        const digits = t.replace(/[^\d+]/g, '');
+        return { email: '', phone: digits.length >= 6 ? digits : '' };
+      }
+      // WhatsApp wants an international number with no plus: 0412 345 678 -> 61412345678 (Australia)
+      const waNumber = (ph) => { let d = String(ph || '').replace(/[^\d+]/g, ''); if (d.startsWith('+')) return d.slice(1); if (d.startsWith('00')) return d.slice(2); if (d.startsWith('0')) return '61' + d.slice(1); return d; };
+      function defaultChannel() { return isMobile() && navigator.share ? 'share' : 'email'; }
+      function rememberedFor(name) { return contacts()[personKey(name)] || null; }
+      function renderSendChannels() {
+        const name = document.getElementById('send-name').value.trim();
+        const mem = rememberedFor(name);
+        const main = (mem && mem.channel && CH[mem.channel] && !(mem.channel === 'share' && !navigator.share)) ? mem.channel : defaultChannel();
+        const btn = document.getElementById('send-main');
+        btn.dataset.ch = main;
+        btn.innerHTML = `${CH_ICON[main] || ''}<span>${mem && mem.channel === main ? `Send by ${CH[main].label} again` : main === 'share' ? 'Send with your apps' : `Send by ${CH[main].label}`}</span>`;
+        const others = ['whatsapp', 'messenger', 'sms', 'email', 'share', 'copy'].filter((k) => k !== main && !(k === 'share' && !navigator.share) && !(k === 'sms' && !isMobile()));
+        document.getElementById('send-chs').innerHTML = others.map((k) => `<button type="button" class="send-ch" data-ch="${k}">${CH_ICON[k]}<span>${CH[k].label}</span></button>`).join('');
+      }
+      function loadContactFor(name) {
+        const mem = rememberedFor(name);
+        if (mem) document.getElementById('send-to').value = mem.email || mem.phone || '';
+        renderSendChannels();
+      }
+      function saveContact(channel) {
+        const name = document.getElementById('send-name').value.trim();
+        if (!name) return;
+        const c = splitContact(document.getElementById('send-to').value);
+        const prev = rememberedFor(name) || {};
+        contacts()[personKey(name)] = { channel, phone: c.phone || prev.phone || '', email: c.email || prev.email || '', at: Date.now() };
+        saveState();
+      }
+      async function sendVia(channel, btn) {
+        if (!(await prepSend(btn))) return;
         const it = sendItem();
-        const to = document.getElementById('send-to').value.trim();
-        try { if (to) localStorage.setItem('du_last_send_to', to); } catch (err) {}
-        const subject = it ? sendTitle(it).slice(0, 120) : 'A quick favour';
-        window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(messageFor('email'))}`;
-        afterSend();
+        const c = splitContact(document.getElementById('send-to').value);
+        const chat = messageFor('chat');
+        saveContact(channel);
+        if (channel === 'email') {
+          const subject = it ? sendTitle(it).slice(0, 120) : 'A quick favour';
+          window.location.href = `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(messageFor('email'))}`;
+          afterSend();
+        } else if (channel === 'whatsapp') {
+          window.open(`https://wa.me/${c.phone ? waNumber(c.phone) : ''}?text=${encodeURIComponent(chat)}`, '_blank', 'noopener');
+          afterSend();
+        } else if (channel === 'sms') {
+          window.location.href = `sms:${c.phone}${isIOS() ? '&' : '?'}body=${encodeURIComponent(chat)}`;
+          afterSend();
+        } else if (channel === 'messenger') {
+          // Messenger can't be pre-filled from outside, so the message goes on the clipboard and Messenger opens
+          try { await navigator.clipboard.writeText(chat); } catch (e) {}
+          if (isMobile()) window.location.href = sendLink ? `fb-messenger://share/?link=${encodeURIComponent(sendLink)}` : 'fb-messenger://';
+          else window.open('https://www.messenger.com/', '_blank', 'noopener');
+          afterSend();
+          setTimeout(() => showToast('Message copied. Pick the chat and paste it'), 400);
+        } else if (channel === 'share') {
+          navigator.share({ text: chat }).then(afterSend)
+            .catch((err) => { if (err && err.name === 'NotAllowedError') showToast('Their page is ready. Tap the button again to share'); });
+        } else if (channel === 'copy') {
+          (navigator.clipboard ? navigator.clipboard.writeText(chat) : Promise.reject()).then(() => { showToast('Copied. Paste it anywhere'); markWaiting(); }).catch(() => showToast('Couldn’t copy. Select the text instead'));
+        }
       }
-      async function sendShare(e) {
-        if (!(await prepSend(e.currentTarget))) return;
-        const it = sendItem();
-        // Text only: a separate title gets stuck on top as an extra line in chat apps
-        navigator.share({ text: messageFor('chat') })
-          .then(afterSend)
-          .catch((err) => { if (err && err.name === 'NotAllowedError') showToast('Their page is ready. Tap the button again to share'); });
-      }
-      async function sendCopy(e) {
-        if (!(await prepSend(e.currentTarget))) return;
-        const v = messageFor('chat');
-        (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { showToast('Copied. Paste it anywhere'); markWaiting(); }).catch(() => showToast('Couldn’t copy. Select the text instead'));
-      }
-
       /* ---------- Replies coming back from people's pages ---------- */
       let pullingReplies = false;
       const STATUS_WORD = { done: 'Says done', more_time: 'Needs more time', cant: "Can't do it", update: 'Update', suggest: 'Asks you' };
@@ -8023,6 +8071,7 @@
               ${photoThumbs(x.photos, true)}
               ${isAsk ? `${x.new_date ? `<p class="rp-ask">Wanted by ${whenLabel(x.new_date, '')}</p>` : ''}<div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">No thanks</button><button type="button" class="btn-primary sg-add" data-rp-add="${escapeHtml(x.id)}">${x.group && x.group.kind === 'project' && pjGet(x.group.id) ? 'Add to project' : 'Add to Today'}</button></div>` : `
               ${x.new_date && !x.gone ? `<div class="sg-acts"><span class="rp-ask">Asks for ${whenLabel(x.new_date, '')}</span><button type="button" class="btn-primary sg-add" data-rp-date="${escapeHtml(x.id)}">Use new date</button></div>` : ''}
+              ${x.kind === 'task' && !x.gone ? `<div class="sg-acts" style="justify-content: flex-start;"><button type="button" class="sg-skip" data-msg-task="${escapeHtml(x.item_id)}">Message ${escapeHtml(x.by || 'them')}${(rememberedFor(x.by) || {}).channel && !['copy', 'share'].includes(rememberedFor(x.by).channel) ? ` on ${CH[rememberedFor(x.by).channel].label}` : ''}</button></div>` : ''}
               ${x.pending ? `<div class="sg-acts"><button type="button" class="sg-skip" data-rp-no="${escapeHtml(x.id)}">Not yet</button><button type="button" class="btn-primary sg-add" data-rp-accept="${escapeHtml(x.id)}">${x.status === 'done' ? 'Accept: mark done' : `Accept: tick ${nSteps} step${nSteps === 1 ? '' : 's'}`}</button></div>` : `<div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">Got it</button></div>`}`}
             </div>`;
           }).join('')}
@@ -8279,6 +8328,12 @@
       });
 
       document.addEventListener('click', (e) => { const b = e.target.closest('[data-take-off]'); if (b) takeOffPage(b.dataset.takeOff); });
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-msg-task]');
+        if (!b) return;
+        const it = state.priorities.find((p) => p.id === b.dataset.msgTask);
+        if (it) openSend(it);
+      });
 
       /* ---------- Optional due date + owner on a task ---------- */
       document.addEventListener('change', (e) => {
@@ -8540,7 +8595,9 @@
           (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => showToast('Link copied')).catch(() => showToast('Press and hold the link to copy it'));
         });
         document.getElementById('send-modal').addEventListener('click', (e) => { if (e.target.id === 'send-modal') closeSend(); });
-        document.getElementById('send-email').addEventListener('click', sendEmail);
+        document.getElementById('send-main').addEventListener('click', (e) => sendVia(e.currentTarget.dataset.ch, e.currentTarget));
+        document.getElementById('send-chs').addEventListener('click', (e) => { const b = e.target.closest('[data-ch]'); if (b) sendVia(b.dataset.ch, b); });
+        document.getElementById('send-name').addEventListener('change', (e) => loadContactFor(e.target.value));
         document.getElementById('send-name').addEventListener('input', refreshSendMsg);
         document.getElementById('send-msg').addEventListener('input', () => { sendMsgEdited = true; });
         document.getElementById('send-photos').addEventListener('click', (e) => {
@@ -8565,8 +8622,7 @@
         document.getElementById('people-close').addEventListener('click', () => document.getElementById('people-modal').classList.add('hidden'));
         document.getElementById('people-modal').addEventListener('click', (e) => { if (e.target.id === 'people-modal') e.target.classList.add('hidden'); });
         document.getElementById('pj-send').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) openSendFor('project', p); });
-        document.getElementById('send-share').addEventListener('click', sendShare);
-        document.getElementById('send-copy').addEventListener('click', sendCopy);
+
         document.getElementById('cal-modal').addEventListener('click', (e) => {
           if (e.target.id === 'cal-modal') closeCal();
           const b = e.target.closest('[data-cal-app]');
@@ -11442,6 +11498,9 @@
         const steps = item.steps || [];
         const rows = [];
         rows.push(`<div class="ts-row"><span class="tag-pill ${item.done ? 'rp-done' : 'rp-update'}">${item.done ? 'Done' : 'Open'}</span>${item.due ? `<span class="tag-pill tag-due${!item.done && item.due < todayKey() ? ' tag-late' : ''}">${!item.done && item.due < todayKey() ? 'Was due ' : 'Due '}${whenLabel(item.due, item.dueTime)}</span>` : ''}${gr ? `<span class="pj-tag" style="margin: 0;">${escapeHtml(groupLabel(gr))}</span>` : ''}</div>`);
+        const who = (sh && sh.name) || item.owner || '';
+        const mem = who && rememberedFor(who);
+        if (who && (sh || lr)) rows.push(`<button type="button" class="btn-secondary ts-msg" data-msg-task="${escapeHtml(item.id)}">${mem && mem.channel && CH_ICON[mem.channel] ? CH_ICON[mem.channel] : ''}<span>Message ${escapeHtml(who)}${mem && mem.channel && mem.channel !== 'copy' && mem.channel !== 'share' ? ` on ${CH[mem.channel].label}` : ''}</span></button>`);
         if (item.role === 'Delegate' || sh) rows.push(`<div class="ts-row"><b>With ${escapeHtml((sh && sh.name) || item.owner || 'someone')}</b>${sh ? `<span class="muted">· on their reply page${sh.expires_at ? `, open until ${new Date(sh.expires_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : ''}</span>` : '<span class="muted">· not sent yet</span>'}</div>`);
         if (item.askedBy) rows.push(`<div class="ts-row"><b>Asked by ${escapeHtml(item.askedBy)}</b>${item.askNote ? `<span class="muted">· “${escapeHtml(item.askNote)}”</span>` : ''}</div>`);
         if ((item.photos || []).length) rows.push(`<div class="ts-row"><span class="muted">Photos you sent</span></div>${photoThumbs(item.photos, true)}`);
