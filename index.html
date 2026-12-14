@@ -1339,9 +1339,7 @@
     .link-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
     .link-row { display: block; }
     :root { --focus-warm-a: #F4C27F; --focus-warm-b: #E08A2E; }
-    .orb-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; overflow: visible; }
-    .orb-ring .or-track { stroke: rgba(224, 138, 46, 0.14); }
-    .orb-ring .or-fill { stroke: url(#orb-ring-grad); transition: stroke-dashoffset 0.9s linear; }
+    .orb-fill { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(244, 194, 127, 0.35) 0%, rgba(224, 138, 46, 0.5) 100%); box-shadow: 0 0 0 1px rgba(224, 138, 46, 0.35); transition: transform 0.9s linear; }
     .done-group { display: flex; flex-direction: column; gap: inherit; opacity: 0.72; }
     #print-sheet { display: none; }
     @media print {
@@ -3199,6 +3197,8 @@
           <div class="timer-ring-wrap">
             <svg class="timer-svg" viewBox="0 0 220 220" aria-hidden="true">
               <defs><linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--focus-warm-a)"></stop><stop offset="1" style="stop-color: var(--focus-warm-b)"></stop></linearGradient></defs>
+              <radialGradient id="fill-grad" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#F4C27F" stop-opacity="0.22"></stop><stop offset="1" stop-color="#E08A2E" stop-opacity="0.42"></stop></radialGradient>
+              <circle id="timer-fill" cx="110" cy="110" r="0" fill="url(#fill-grad)"></circle>
               <circle class="timer-ring-track" cx="110" cy="110" r="96" fill="none" stroke-width="10"></circle>
               <circle id="timer-progress-circle" class="timer-ring-progress" cx="110" cy="110" r="96" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
               <!-- Orbiting Planet Dot -->
@@ -7567,15 +7567,13 @@
         renderUpNext(item);
       }
 
-      // Warm ring around the Today orb that fills as the focus block is used
+      // Warm glow that grows from the Begin button out to the edge of the orb as the block is used
       function orbRingHtml(progress) {
-        const C = 2 * Math.PI * 47;
         const p = Math.max(0, Math.min(1, progress || 0));
-        return `<svg class="orb-ring" viewBox="0 0 100 100" aria-hidden="true">
-          <defs><linearGradient id="orb-ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4C27F"></stop><stop offset="1" stop-color="#E08A2E"></stop></linearGradient></defs>
-          <circle class="or-track" cx="50" cy="50" r="47" fill="none" stroke-width="2.6"></circle>
-          ${p > 0.002 ? `<circle class="or-fill" cx="50" cy="50" r="47" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - p)).toFixed(2)}"></circle>` : ''}
-        </svg>`;
+        if (p <= 0.002) return '';
+        const inner = 0.59; // button size relative to the orb
+        const scale = Math.sqrt(inner * inner + (1 - inner * inner) * p); // area grows evenly with time
+        return `<span class="orb-fill" style="transform: scale(${scale.toFixed(4)})" aria-hidden="true"></span>`;
       }
 
       /* ---------- Send to calendar ---------- */
@@ -11249,10 +11247,12 @@
         if (!timerRunning && timerRestored && (!state.timerState || state.timerState.remaining !== timerRemainingSeconds || state.timerState.total !== timerTotalSeconds)) persistTimer();
         const progress = timerTotalSeconds > 0 ? 1 - (timerRemainingSeconds / timerTotalSeconds) : 0;
         const circle = document.getElementById('timer-progress-circle');
-        // The warm ring fills up as the block is used, so you can see how far in you are
+        // A warm glow grows from the centre out to the ring as the block is used
         circle.style.strokeDasharray = RING_CIRCUMFERENCE;
-        circle.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
-        circle.style.opacity = progress > 0.002 ? '1' : '0';
+        circle.style.strokeDashoffset = RING_CIRCUMFERENCE;
+        circle.style.opacity = '0';
+        const fill = document.getElementById('timer-fill');
+        if (fill) fill.setAttribute('r', (91 * Math.sqrt(Math.max(0, Math.min(1, progress)))).toFixed(2));
 
         const dot = document.getElementById('timer-orbit-dot');
         if (dot) {
