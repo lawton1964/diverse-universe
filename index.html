@@ -1199,10 +1199,72 @@
     .pj-tick { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .pj-task.done .pj-tick { background: var(--grad); border-color: transparent; color: var(--grad-text); }
     .pj-text { flex: 1; min-width: 0; font-size: 0.94rem; word-break: break-word; }
-    .pj-task.done .pj-text { color: var(--text-muted); text-decoration: line-through; }
+    .pj-task.done .pj-text { color: var(--text-muted); }
+    .pj-task.done .pj-text-btn { text-decoration: line-through; }
     .pj-next { display: inline-block; margin-left: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--accent-primary); }
     .pj-today { min-height: 32px; padding: 0 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; flex-shrink: 0; border: 1px solid var(--accent-primary-border); color: var(--accent-primary); background: transparent; }
     .pj-today.on { background: var(--accent-primary-soft); border-color: transparent; }
+    .pj-text-btn { text-align: left; color: inherit; font: inherit; padding: 0; background: none; border: 0; }
+    .pj-sub { display: block; margin-top: 2px; font-size: 0.76rem; color: var(--text-muted); text-decoration: none; }
+    .pj-sub.late { color: #B4612B; }
+    .pj-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px 12px; margin: 0 0 6px 36px; border-radius: 12px; background: var(--bg-card-elevated); min-width: 0; }
+    .pj-edit > * { min-width: 0; }
+    .pj-edit label { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); }
+    .pj-edit .wide { grid-column: 1 / -1; }
+    .pj-edit .input-field { width: 100%; max-width: 100%; box-sizing: border-box; min-height: 40px; padding: 6px 8px; font-size: 0.9rem; }
+    .pj-done-label { margin: 12px 0 2px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+    .pj-view-seg { grid-template-columns: 1fr 1fr; }
+    #pj-detail:not(.show-tl) #pj-tl-pane, #pj-detail.show-tl #pj-tasks, #pj-detail.show-tl #pj-add, #pj-detail.show-tl #pj-ai { display: none; }
+    /* Timeline (Gantt) */
+    .gt { --gt-label: 40%; font-size: 0.8rem; color: var(--text-primary); }
+    .gt-head, .gt-row { display: grid; grid-template-columns: var(--gt-label) 1fr; align-items: center; }
+    .gt-head { min-height: 26px; border-bottom: 1px solid var(--border-subtle); }
+    .gt-row { min-height: 40px; border-bottom: 1px solid var(--border-subtle); }
+    .gt-label { padding: 6px 8px 6px 0; min-width: 0; }
+    .gt-label b { display: block; font-weight: 600; font-size: 0.82rem; line-height: 1.25; word-break: break-word; }
+    .gt-label small { display: block; font-size: 0.7rem; color: var(--text-muted); }
+    .gt-row.done .gt-label b { color: var(--text-muted); text-decoration: line-through; }
+    .gt-track { position: relative; height: 100%; min-height: 40px; }
+    .gt-head .gt-track { min-height: 26px; }
+    .gt-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--border-subtle); }
+    .gt-tick span { position: absolute; top: 5px; left: 3px; font-size: 0.66rem; color: var(--text-muted); white-space: nowrap; }
+    .gt-bar { position: absolute; top: 50%; height: 14px; margin-top: -7px; min-width: 6px; border-radius: 7px; background: var(--grad); }
+    .gt-bar.done { background: var(--border-strong); opacity: 0.7; }
+    .gt-bar.late { box-shadow: 0 0 0 2px #D9822B; }
+    .gt-ms { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; transform: rotate(45deg); border-radius: 2px; background: var(--accent-primary); }
+    .gt-ms.done { background: var(--border-strong); }
+    .gt-ms.late { box-shadow: 0 0 0 2px #D9822B; }
+    .gt-today, .gt-due { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid #D9822B; z-index: 1; pointer-events: none; }
+    .gt-due { border-left: 2px dashed var(--accent-primary); }
+    .gt-body { position: relative; }
+    .gt-lines { position: absolute; top: 0; bottom: 0; right: 0; left: var(--gt-label); pointer-events: none; }
+    .gt-key { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 0.72rem; color: var(--text-muted); }
+    .gt-key i { display: inline-block; width: 14px; height: 8px; border-radius: 4px; background: var(--grad); margin-right: 5px; vertical-align: 0; }
+    .gt-key i.k-ms { width: 9px; height: 9px; border-radius: 1px; transform: rotate(45deg); background: var(--accent-primary); }
+    .gt-key i.k-today { width: 0; height: 11px; border-radius: 0; border-left: 2px solid #D9822B; background: none; }
+    .gt-key i.k-due { width: 0; height: 11px; border-radius: 0; border-left: 2px dashed var(--accent-primary); background: none; }
+    .gt-empty { padding: 14px; border-radius: 12px; background: var(--bg-card-elevated); font-size: 0.88rem; color: var(--text-secondary); line-height: 1.45; }
+    .gt-undated { margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); }
+    /* Timeline print sheet */
+    .pg-head { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid #1E2A44; padding-bottom: 6pt; margin-bottom: 10pt; }
+    .pg-title { font-size: 18pt; font-weight: 700; }
+    .pg-meta { font-size: 9.5pt; color: #3F4A62; text-align: right; }
+    #print-sheet .gt { --gt-label: 34%; font-size: 9pt; color: #1E2A44; }
+    #print-sheet .gt-row { min-height: 20pt; break-inside: avoid; border-bottom-color: #D5D9E1; }
+    #print-sheet .gt-head { border-bottom-color: #1E2A44; }
+    #print-sheet .gt-tick { border-left-color: #E1E4EA; }
+    #print-sheet .gt-tick span { color: #3F4A62; font-size: 7.5pt; }
+    #print-sheet .gt-label b { font-size: 9pt; }
+    #print-sheet .gt-label small { font-size: 7.5pt; color: #626B7E; }
+    #print-sheet .gt-bar { background: #2E5A8A; height: 10pt; margin-top: -5pt; }
+    #print-sheet .gt-bar.done, #print-sheet .gt-ms.done { background: #AEB4C0; }
+    #print-sheet .gt-ms { background: #1E2A44; width: 9pt; height: 9pt; margin: -4.5pt 0 0 -4.5pt; }
+    #print-sheet .gt-due { border-left-color: #2E5A8A; }
+    #print-sheet .gt-key, #print-sheet .gt-undated { color: #3F4A62; }
+    #print-sheet .gt-key i { background: #2E5A8A; }
+    #print-sheet .gt-key i.k-ms { background: #1E2A44; }
+    #print-sheet .gt-key i.k-today, #print-sheet .gt-key i.k-due { background: none; }
+    #print-sheet .gt-key i.k-due { border-left-color: #2E5A8A; }
     .pj-del { width: 30px; height: 30px; border-radius: 9px; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .pj-ai { width: 100%; min-height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 0.9rem; color: var(--text-primary); background: var(--accent-primary-soft); border: 1px solid var(--accent-primary-border); }
     .pj-templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1270,6 +1332,10 @@
     .paper-snap .ps-x { width: 34px; height: 34px; border-radius: 10px; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .dump-done-row .dump-text { color: var(--text-secondary); }
 
+    .focus-done { margin-top: 16px; padding: 14px; border-radius: 14px; background: var(--accent-primary-soft); border: 1px solid var(--accent-primary-border); display: flex; flex-direction: column; gap: 10px; }
+    .focus-done.hidden { display: none; }
+    .focus-done p { font-size: 0.95rem; color: var(--text-primary); }
+    .done-group { display: flex; flex-direction: column; gap: inherit; opacity: 0.72; }
     #print-sheet { display: none; }
     @media print {
       @page { size: A4; margin: 13mm 14mm; }
@@ -3159,6 +3225,13 @@
           <div style="display: flex; justify-content: center; margin-top: 18px;">
             <button id="timer-reset" type="button" class="btn-secondary" style="padding: 0 22px;">Reset</button>
           </div>
+          <div id="focus-done-row" class="focus-done hidden" role="status">
+            <p>Did you finish <b id="focus-done-text"></b>?</p>
+            <div class="row-wrap" style="gap: 8px;">
+              <button id="focus-done-yes" type="button" class="btn-primary" style="min-height: 44px; padding: 0 18px;">Yes, mark it done</button>
+              <button id="focus-done-no" type="button" class="btn-secondary" style="min-height: 44px; padding: 0 16px;">Not yet</button>
+            </div>
+          </div>
 
           <!-- Check-In Now + 10s Demo -->
           <div class="row-between divider-top">
@@ -3203,6 +3276,9 @@
             <div id="pj-cards" class="stack-sm"></div>
             <button id="pj-new" type="button" class="pj-new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>New project</span></button>
             <button id="pj-export-all" type="button" class="pj-export hidden"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 12l4 5M13 12l-4 5"></path></svg><span>Export projects to Excel</span></button>
+            <button id="pj-import" type="button" class="pj-export"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg><span>Import a plan from Excel or CSV</span></button>
+            <input id="pj-import-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" class="hidden" hidden />
+            <p class="help-text" style="margin-top: 6px;">Columns it reads: Project, Task, Owner, Start, Due, Status. Tip: export first and use that file as your template.</p>
             <p id="pj-limit" class="help-text hidden">Three active projects is plenty for one brain. Finish or pause one before starting another, or start it anyway.</p>
             <div id="pj-done-wrap" class="hidden">
               <span class="field-label" style="margin-top: 16px;">Finished</span>
@@ -3223,6 +3299,17 @@
               </div>
               <div class="pj-bar"><i id="pj-d-bar"></i></div>
               <p id="pj-share-line" class="pj-share-line hidden"></p>
+              <div class="seg pj-view-seg" role="tablist" aria-label="Project view">
+                <button type="button" role="tab" data-pj-view="steps">Steps</button>
+                <button type="button" role="tab" data-pj-view="timeline">Timeline</button>
+              </div>
+              <div id="pj-tl-pane" class="stack-sm">
+                <div id="pj-timeline"></div>
+                <div class="grid-2">
+                  <button id="pj-tl-print" type="button" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg><span>Print</span></button>
+                  <button id="pj-tl-xlsx" type="button" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 12l4 5M13 12l-4 5"></path></svg><span>Excel</span></button>
+                </div>
+              </div>
               <div id="pj-menu-box" class="pj-menu-box hidden">
                 <label class="field-label" for="pj-d-due" style="margin: 0;">Due date (optional)</label>
                 <input id="pj-d-due" type="date" class="input-field" />
@@ -3848,6 +3935,11 @@
           <circle cx="35.5" cy="30" r="1.2" fill="currentColor" stroke="none"></circle>
           <ellipse cx="32" cy="40" rx="22" ry="5.5" style="color: var(--text-muted);" stroke="currentColor"></ellipse>
         </svg>
+      </div>
+
+      <div id="drift-done" class="focus-done hidden">
+        <p>Block done. Did you finish <b id="drift-done-text"></b>?</p>
+        <button id="drift-done-yes" type="button" class="btn-primary" style="min-height: 44px; width: 100%;">Yes, mark it done</button>
       </div>
 
       <p style="padding: 14px; border-radius: 12px; background-color: var(--bg-card-elevated); font-size: 0.94rem;">
@@ -8020,8 +8112,8 @@
         const t = statsFor(todayKey());
         const streak = getStreak();
         const pct = total ? Math.round((done / total) * 100) : 0;
-        el.innerHTML = `<span class="tsl-bar" aria-hidden="true"><i style="width: ${pct}%"></i></span><span class="tsl-text"><b>${done} of ${total}</b> done · ${formatMinutes(t.focusMin)} focused${streak > 1 ? ` · ${streak}-day streak` : ''}</span>`;
-        el.setAttribute('aria-label', `${done} of ${total} done, ${formatMinutes(t.focusMin)} focused${streak > 1 ? `, ${streak} day streak` : ''}. Open Wins`);
+        el.innerHTML = `<span class="tsl-bar" aria-hidden="true"><i style="width: ${pct}%"></i></span><span class="tsl-text"><b>${done} of ${total} tasks</b> done today · ${formatMinutes(t.focusMin)} focused${streak > 1 ? ` · ${streak}-day streak` : ''}</span>`;
+        el.setAttribute('aria-label', `${done} of today's ${total} tasks done, ${formatMinutes(t.focusMin)} focused${streak > 1 ? `, ${streak} day streak` : ''}. Open Wins`);
       }
 
       function bindToday() {
@@ -9744,6 +9836,100 @@
           <span class="pj-text">${escapeHtml((p.emoji || '') + ' ' + p.name)}</span>
           <button type="button" class="pj-today" data-pj-reopen="${escapeHtml(p.id)}">Reopen</button></div>`).join('');
       }
+      let pjView = 'steps';
+      let pjEditId = '';
+      const pjShortDate = (iso) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '');
+      function pjTaskSub(t) {
+        const bits = [];
+        if (t.start && t.due) bits.push(`${pjShortDate(t.start)} to ${pjShortDate(t.due)}`);
+        else if (t.due) bits.push(`Due ${pjShortDate(t.due)}`);
+        else if (t.start) bits.push(`From ${pjShortDate(t.start)}`);
+        if (t.owner) bits.push(t.owner);
+        if (!bits.length) return '';
+        const late = !t.done && t.due && t.due < todayKey();
+        return `<small class="pj-sub${late ? ' late' : ''}">${late ? 'Overdue · ' : ''}${escapeHtml(bits.join(' · '))}</small>`;
+      }
+      const pjDayNum = (iso) => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000);
+      const pjIsoFromDay = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
+      function pjSpan(t) {
+        if (!t.start && !t.due) return null;
+        let a = pjDayNum(t.start || t.due); let b = pjDayNum(t.due || t.start);
+        if (a > b) [a, b] = [b, a];
+        return { a, b, ms: !t.start && !!t.due };
+      }
+      // Milestone plan / Gantt chart for one project, as HTML (used on screen and in print)
+      function pjGanttHtml(p, forPrint) {
+        const tasks = p.tasks || [];
+        const dated = tasks.map((t, i) => ({ t, i, sp: pjSpan(t) })).filter((x) => x.sp);
+        const undated = tasks.filter((t) => !pjSpan(t));
+        if (!dated.length) {
+          return `<div class="gt-empty">No dates yet. ${forPrint ? '' : 'Go to Steps and tap a step to add a start date, due date and owner. '}Steps with dates show here as bars, and steps with only a due date show as milestones.</div>`;
+        }
+        const today = pjDayNum(todayKey());
+        let lo = Math.min(...dated.map((x) => x.sp.a));
+        let hi = Math.max(...dated.map((x) => x.sp.b));
+        const pDue = p.due ? pjDayNum(p.due) : null;
+        if (pDue != null) { lo = Math.min(lo, pDue); hi = Math.max(hi, pDue); }
+        if (today >= lo - 21 && today <= hi + 21) { lo = Math.min(lo, today); hi = Math.max(hi, today); }
+        const dow = (new Date(lo * 86400000).getUTCDay() + 6) % 7; // Monday = 0
+        lo -= dow;
+        hi = Math.max(hi + 1, lo + 14);
+        const span = hi - lo + 1;
+        const pct = (d) => `${(((d - lo) / span) * 100).toFixed(3)}%`;
+        const ticks = [];
+        if (span <= 84) {
+          for (let d = lo; d <= hi; d += 7) ticks.push({ d, label: pjShortDate(pjIsoFromDay(d)) });
+        } else {
+          const first = new Date(lo * 86400000);
+          let y = first.getUTCFullYear(); let m = first.getUTCMonth() + (first.getUTCDate() > 1 ? 1 : 0);
+          const step = span > 400 ? 3 : 1;
+          for (;;) {
+            const d = Math.round(Date.UTC(y, m, 1) / 86400000);
+            if (d > hi) break;
+            ticks.push({ d, label: new Date(d * 86400000).toLocaleDateString(undefined, { month: 'short', year: '2-digit', timeZone: 'UTC' }) });
+            m += step; if (m > 11) { y += Math.floor(m / 12); m %= 12; }
+          }
+        }
+        const labelEvery = Math.max(1, Math.ceil(ticks.length / (forPrint ? 14 : Math.max(3, Math.floor((window.innerWidth || 400) / 110)))));
+        const lines = ticks.map((k) => `<span class="gt-tick" style="left: ${pct(k.d)}"></span>`).join('')
+          + (today >= lo && today <= hi ? `<span class="gt-today" style="left: ${pct(today + 0.5)}" title="Today"></span>` : '')
+          + (pDue != null ? `<span class="gt-due" style="left: ${pct(pDue + 1)}" title="Project due"></span>` : '');
+        const rows = dated.map(({ t, i, sp }) => {
+          const late = !t.done && sp.b < today;
+          const cls = `${t.done ? ' done' : ''}${late ? ' late' : ''}`;
+          const when = sp.ms ? `Due ${pjShortDate(t.due)}` : `${pjShortDate(pjIsoFromDay(sp.a))} to ${pjShortDate(pjIsoFromDay(sp.b))}`;
+          const mark = sp.ms
+            ? `<span class="gt-ms${cls}" style="left: ${pct(sp.a + 0.5)}" title="${escapeHtml(t.text)}: ${escapeHtml(when)}"></span>`
+            : `<span class="gt-bar${cls}" style="left: ${pct(sp.a)}; width: ${(((sp.b - sp.a + 1) / span) * 100).toFixed(3)}%" title="${escapeHtml(t.text)}: ${escapeHtml(when)}"></span>`;
+          return `<div class="gt-row${t.done ? ' done' : ''}"><div class="gt-label"><b>${i + 1}. ${escapeHtml(t.text)}</b><small>${escapeHtml([when, t.owner, t.done ? 'Done' : late ? 'Overdue' : ''].filter(Boolean).join(' · '))}</small></div><div class="gt-track">${mark}</div></div>`;
+        }).join('');
+        return `<div class="gt">
+          <div class="gt-head"><div class="gt-label"><small>${forPrint ? 'Task · dates · owner' : 'Step'}</small></div><div class="gt-track">${ticks.map((k, i) => `<span class="gt-tick" style="left: ${pct(k.d)}">${i % labelEvery === 0 ? `<span>${escapeHtml(k.label)}</span>` : ''}</span>`).join('')}</div></div>
+          <div class="gt-body"><div class="gt-lines">${lines}</div>${rows}</div>
+          <div class="gt-key"><span><i></i>Task</span><span><i class="k-ms"></i>Milestone</span>${today >= lo && today <= hi ? '<span><i class="k-today"></i>Today</span>' : ''}${pDue != null ? '<span><i class="k-due"></i>Project due</span>' : ''}</div>
+          ${undated.length ? `<p class="gt-undated">No dates yet: ${undated.map((t) => escapeHtml(t.text)).join(', ')}</p>` : ''}
+        </div>`;
+      }
+      function printProjectTimeline(p) {
+        const sheet = document.getElementById('print-sheet');
+        const g = pjProgress(p);
+        sheet.innerHTML = `
+          <div class="pg-head">
+            <div><div class="ps-brand" style="margin-bottom: 4pt;"><img src="icons/rabbit-icon-192.png" alt="" />Diverse Universe · Milestone plan</div>
+            <div class="pg-title">${escapeHtml((p.emoji ? p.emoji + ' ' : '') + p.name)}</div></div>
+            <div class="pg-meta">${escapeHtml([p.due ? `Due ${new Date(p.due + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}` : '', `${g.d} of ${g.n} steps done`].filter(Boolean).join(' · '))}<br/>Printed ${escapeHtml(new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }))}</div>
+          </div>
+          ${pjGanttHtml(p, true)}`;
+        const style = document.createElement('style');
+        style.id = 'print-landscape';
+        style.textContent = '@page { size: A4 landscape; margin: 10mm 12mm; }';
+        document.head.appendChild(style);
+        const cleanup = () => { style.remove(); sheet.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
+        window.addEventListener('afterprint', cleanup);
+        const img = sheet.querySelector('img');
+        const go = () => setTimeout(() => window.print(), 60);
+        if (img && !img.complete) { img.onload = go; img.onerror = go; } else go();
+      }
       function renderProjectDetail(p) {
         const g = pjProgress(p);
         document.getElementById('pj-d-emoji').textContent = p.emoji || '✨';
@@ -9754,21 +9940,35 @@
         const next = pjNext(p);
         const onToday = new Set(state.priorities.filter((x) => !x.done && x.projTaskId).map((x) => x.projTaskId));
         const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
-        document.getElementById('pj-tasks').innerHTML = (p.tasks || []).map((t) => `
+        const showTl = pjView === 'timeline';
+        document.getElementById('pj-detail').classList.toggle('show-tl', showTl);
+        document.querySelectorAll('[data-pj-view]').forEach((b) => { const on = (b.dataset.pjView === 'timeline') === showTl; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+        if (showTl) document.getElementById('pj-timeline').innerHTML = pjGanttHtml(p);
+        const all = p.tasks || [];
+        const ordered = [...all.filter((t) => !t.done), ...all.filter((t) => t.done)];
+        const firstDone = ordered.findIndex((t) => t.done);
+        document.getElementById('pj-tasks').innerHTML = ordered.map((t, i) => `
+          ${i === firstDone && i > 0 ? `<p class="pj-done-label">Done (${all.length - i})</p>` : ''}
           <div class="pj-task ${t.done ? 'done' : ''}">
             <button type="button" class="pj-tick" data-pj-tick="${escapeHtml(t.id)}" aria-pressed="${!!t.done}" aria-label="${t.done ? 'Undo' : 'Done'}: ${escapeHtml(t.text)}">${t.done ? TICK : ''}</button>
-            <span class="pj-text">${escapeHtml(t.text)}${next && next.id === t.id ? '<span class="pj-next">next</span>' : ''}</span>
+            <span class="pj-text"><button type="button" class="pj-text-btn" data-pj-edit="${escapeHtml(t.id)}" aria-expanded="${pjEditId === t.id}" title="Tap to add dates and an owner">${escapeHtml(t.text)}</button>${next && next.id === t.id ? '<span class="pj-next">next</span>' : ''}${pjTaskSub(t)}</span>
             ${t.done ? '' : `<button type="button" class="pj-today ${onToday.has(t.id) ? 'on' : ''}" data-pj-today="${escapeHtml(t.id)}">${onToday.has(t.id) ? 'On Today' : 'Today'}</button>`}
             ${t.done ? '' : `<button type="button" class="pj-del" data-pj-cal="${escapeHtml(t.id)}" aria-label="Add to calendar: ${escapeHtml(t.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button>`}
             <button type="button" class="pj-del" data-pj-del="${escapeHtml(t.id)}" aria-label="Delete ${escapeHtml(t.text)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-          </div>`).join('') || '<p class="help-text" style="padding: 6px 0;">Add the first small step below, or let me break it down.</p>';
+          </div>
+          ${pjEditId === t.id ? `<div class="pj-edit" data-pj-edit-panel="${escapeHtml(t.id)}">
+            <label>Start<input type="date" class="input-field" data-pj-field="start" value="${escapeHtml(t.start || '')}" aria-label="Start date for ${escapeHtml(t.text)}"></label>
+            <label>Due<input type="date" class="input-field" data-pj-field="due" value="${escapeHtml(t.due || '')}" aria-label="Due date for ${escapeHtml(t.text)}"></label>
+            <label class="wide">Owner or lead<input type="text" class="input-field" maxlength="40" placeholder="e.g. Me, Sam" data-pj-field="owner" value="${escapeHtml(t.owner || '')}" aria-label="Owner of ${escapeHtml(t.text)}"></label>
+            <p class="wide help-text" style="margin: 0;">All optional. A due date with no start shows as a milestone on the timeline.</p>
+          </div>` : ''}`).join('') || '<p class="help-text" style="padding: 6px 0;">Add the first small step below, or let me break it down.</p>';
         document.getElementById('pj-finish').classList.toggle('hidden', !(g.n && g.d === g.n));
         const psh = sharesMap()[p.id];
         const pline = document.getElementById('pj-share-line');
         pline.classList.toggle('hidden', !psh);
         if (psh) pline.innerHTML = `On ${escapeHtml(psh.name)}'s page${p.lastReply ? ` · last reply: ${STATUS_WORD[p.lastReply.status] || 'update'}${p.lastReply.note ? ` “${escapeHtml(p.lastReply.note)}”` : ''}` : ''} <button type="button" class="sg-skip" data-take-off="${escapeHtml(p.id)}">Take it off</button>`;
       }
-      function openProject(id) { pjOpenId = id; document.getElementById('pj-menu-box').classList.add('hidden'); renderPlans(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+      function openProject(id) { pjOpenId = id; pjEditId = ''; pjView = 'steps'; document.getElementById('pj-menu-box').classList.add('hidden'); renderPlans(); window.scrollTo({ top: 0, behavior: 'auto' }); }
       function renderTemplates() {
         document.getElementById('pj-templates').innerHTML = PJ_TEMPLATES.map((t) => `<button type="button" class="pj-tpl" role="radio" data-pj-tpl="${t.key}" aria-checked="${t.key === pjTpl}"><span aria-hidden="true">${t.emoji}</span>${t.label}</button>`).join('');
         const t = PJ_TEMPLATES.find((x) => x.key === pjTpl);
@@ -9804,7 +10004,8 @@
           showToast('Taken off Today');
           return;
         }
-        state.priorities.push({ id: 'p_' + Date.now(), text: t.text, role: 'Do', isPriority: false, done: false, date: todayKey(), projTaskId: t.id, projectId: p.id });
+        const delegated = t.owner && !/^(me|i|myself)$/i.test(t.owner.trim());
+        state.priorities.push({ id: 'p_' + Date.now(), text: t.text, role: delegated ? 'Delegate' : 'Do', owner: delegated ? t.owner : '', due: t.due || '', isPriority: false, done: false, date: todayKey(), projTaskId: t.id, projectId: p.id });
         saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); renderPlans();
         showToast(`On Today: ${t.text}`);
       }
@@ -9899,9 +10100,10 @@
         document.getElementById('pj-tasks').addEventListener('click', (e) => {
           const p = pjGet(pjOpenId); if (!p) return;
           const b = e.target.closest('button'); if (!b) return;
+          if (b.dataset.pjEdit) { pjEditId = pjEditId === b.dataset.pjEdit ? '' : b.dataset.pjEdit; renderPlans(); const inp = document.querySelector(`[data-pj-edit-panel="${CSS.escape(b.dataset.pjEdit)}"] input`); if (inp) inp.focus({ preventScroll: true }); return; }
           const id = b.dataset.pjTick || b.dataset.pjToday || b.dataset.pjDel || b.dataset.pjCal;
           const t = (p.tasks || []).find((x) => x.id === id); if (!t) return;
-          if (b.dataset.pjCal) openCal(t.text, `Part of my project: ${p.name}`, p.due || '');
+          if (b.dataset.pjCal) openCal(t.text, `Part of my project: ${p.name}`, t.due || p.due || '');
           else if (b.dataset.pjTick) pjTick(p, t);
           else if (b.dataset.pjToday) pjSendToday(p, t);
           else if (b.dataset.pjDel) {
@@ -9911,6 +10113,28 @@
           }
         });
         document.getElementById('pj-ai').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) pjBreakDown(p); });
+        document.querySelectorAll('[data-pj-view]').forEach((b) => b.addEventListener('click', () => { pjView = b.dataset.pjView; renderPlans(); }));
+        document.getElementById('pj-tl-print').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) printProjectTimeline(p); });
+        document.getElementById('pj-tl-xlsx').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) exportProjectsXlsx(p); });
+        document.getElementById('pj-tasks').addEventListener('change', (e) => {
+          const f = e.target.closest('[data-pj-field]'); if (!f) return;
+          const p = pjGet(pjOpenId); if (!p) return;
+          const panel = f.closest('[data-pj-edit-panel]');
+          const t = (p.tasks || []).find((x) => x.id === (panel && panel.dataset.pjEditPanel)); if (!t) return;
+          const key = f.dataset.pjField;
+          const v = f.value.trim().slice(0, key === 'owner' ? 40 : 10);
+          if (v) t[key] = v; else delete t[key];
+          const linked = state.priorities.find((x) => x.projTaskId === t.id && !x.done);
+          if (linked && key === 'due') linked.due = t.due || '';
+          saveState(); renderPlans(); renderPriorities();
+          resyncShare('project', p);
+        });
+        document.getElementById('pj-import').addEventListener('click', () => document.getElementById('pj-import-file').click());
+        document.getElementById('pj-import-file').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (file) await importProjectsFile(file);
+        });
         document.getElementById('pj-export-all').addEventListener('click', () => exportProjectsXlsx(null));
         document.getElementById('pj-export-one').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) exportProjectsXlsx(p); });
         document.getElementById('pj-finish').addEventListener('click', () => {
@@ -9964,24 +10188,25 @@
         return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000);
       }
       // cell: string | number | {date:'YYYY-MM-DD'} | null
-      function buildXlsx(sheetName, headers, rows, widths) {
+      function buildXlsx(sheetName, headers, rows, widths, opts) {
         const cell = (v, r, c, style) => {
           const ref = `${xlCol(c)}${r}`;
           if (v == null || v === '') return `<c r="${ref}"${style ? ` s="${style}"` : ''}/>`;
           if (typeof v === 'number') return `<c r="${ref}" s="${style || 0}"><v>${v}</v></c>`;
-          if (typeof v === 'object' && v.date) { const n = xlDateSerial(v.date); return n == null ? `<c r="${ref}"/>` : `<c r="${ref}" s="2"><v>${n}</v></c>`; }
+          if (typeof v === 'object' && v.fill) return `<c r="${ref}" s="${v.fill}"/>`;
+          if (typeof v === 'object' && v.date) { const n = xlDateSerial(v.date); return n == null ? `<c r="${ref}"/>` : `<c r="${ref}" s="${v.style || 2}"><v>${n}</v></c>`; }
           return `<c r="${ref}" t="inlineStr"${style ? ` s="${style}"` : ''}><is><t xml:space="preserve">${xlEsc(v)}</t></is></c>`;
         };
         const lastCol = xlCol(headers.length - 1);
-        const sheetRows = [`<row r="1">${headers.map((h, c) => cell(h, 1, c, 1)).join('')}</row>`]
+        const sheetRows = [`<row r="1"${opts && opts.headHeight ? ` ht="${opts.headHeight}" customHeight="1"` : ''}>${headers.map((h, c) => cell(h, 1, c, 1)).join('')}</row>`]
           .concat(rows.map((row, i) => `<row r="${i + 2}">${row.map((v, c) => cell(v, i + 2, c, 0)).join('')}</row>`));
         const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
 <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
-<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<sheetViews><sheetView workbookViewId="0">${opts && opts.freezeCols ? `<pane xSplit="${opts.freezeCols}" ySplit="1" topLeftCell="${xlCol(opts.freezeCols)}2" activePane="bottomRight" state="frozen"/>` : '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>'}</sheetView></sheetViews>
 <cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>
 <sheetData>${sheetRows.join('')}</sheetData>
-<autoFilter ref="A1:${lastCol}${Math.max(1, rows.length + 1)}"/>
+<autoFilter ref="A1:${opts && opts.filterCols ? xlCol(opts.filterCols - 1) : lastCol}${Math.max(1, rows.length + 1)}"/>
 <pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>
 <pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
 </worksheet>`;
@@ -9994,11 +10219,11 @@
           { name: 'docProps/core.xml', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>Diverse Universe projects</dc:title><dc:creator>Diverse Universe</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0, 19)}Z</dcterms:created></cp:coreProperties>` },
           { name: 'xl/workbook.xml', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${safeName}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${safeName.replace(/'/g, "''")}'!$A$1:$${lastCol}$${Math.max(1, rows.length + 1)}</definedName></definedNames></workbook>` },
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${safeName}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${safeName.replace(/'/g, "''")}'!$A$1:$${opts && opts.filterCols ? xlCol(opts.filterCols - 1) : lastCol}$${Math.max(1, rows.length + 1)}</definedName></definedNames></workbook>` },
           { name: 'xl/_rels/workbook.xml.rels', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
           { name: 'xl/styles.xml', text: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="d mmm yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F5662"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="d mmm yyyy"/><numFmt numFmtId="165" formatCode="d mmm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F5662"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF6FA3B5"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E2A44"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC9CED8"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="hair"><color rgb="FFD5D9E1"/></left><right/><top/><bottom style="hair"><color rgb="FFD5D9E1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFill="1" applyBorder="1"/><xf numFmtId="165" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" textRotation="90"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>` },
           { name: 'xl/worksheets/sheet1.xml', text: sheet },
         ]);
       }
@@ -10006,33 +10231,216 @@
         const list = only ? [only] : pjList().slice().sort((a, b) => (a.done === b.done ? 0 : a.done ? 1 : -1));
         if (!list.length) { showToast('No projects to export yet'); return; }
         const onToday = new Set(state.priorities.filter((x) => !x.done && x.projTaskId).map((x) => x.projTaskId));
+        // Weekly Gantt columns, from the Monday of the earliest date to the latest date
+        const spans = [];
+        list.forEach((p) => (p.tasks || []).forEach((t) => { const sp = pjSpan(t); if (sp) spans.push(sp); }));
+        let weeks = [];
+        if (spans.length) {
+          let lo = Math.min(...spans.map((x) => x.a));
+          const hi = Math.max(...spans.map((x) => x.b));
+          lo -= (new Date(lo * 86400000).getUTCDay() + 6) % 7;
+          for (let d = lo; d <= hi && weeks.length < 104; d += 7) weeks.push(d);
+        }
         const rows = [];
         list.forEach((p) => {
           const g = pjProgress(p);
-          const created = p.createdAt ? new Date(p.createdAt) : null;
-          const createdIso = created ? `${created.getFullYear()}-${String(created.getMonth() + 1).padStart(2, '0')}-${String(created.getDate()).padStart(2, '0')}` : '';
           const tasks = p.tasks && p.tasks.length ? p.tasks : [null];
-          tasks.forEach((t, i) => rows.push([
-            p.name,
-            p.done ? 'Finished' : 'Active',
-            p.due ? { date: p.due } : null,
-            t ? i + 1 : null,
-            t ? t.text : '(no steps yet)',
-            t ? (t.done ? 'Done' : 'To do') : '',
-            t && !t.done && onToday.has(t.id) ? 'Yes' : '',
-            `${g.d} of ${g.n}`,
-            createdIso ? { date: createdIso } : null,
-          ]));
+          tasks.forEach((t, i) => {
+            const sp = t ? pjSpan(t) : null;
+            rows.push([
+              p.name,
+              p.due ? { date: p.due } : null,
+              t ? i + 1 : null,
+              t ? t.text : '(no steps yet)',
+              t && t.owner ? t.owner : '',
+              t && t.start ? { date: t.start } : null,
+              t && t.due ? { date: t.due } : null,
+              t ? (t.done ? 'Done' : 'To do') : '',
+              t && !t.done && onToday.has(t.id) ? 'Yes' : '',
+              `${g.d} of ${g.n}`,
+              ...weeks.map((w) => {
+                if (!sp || sp.b < w || sp.a > w + 6) return { fill: 7 };
+                return { fill: t.done ? 5 : sp.ms ? 4 : 3 };
+              }),
+            ]);
+          });
         });
+        const base = ['Project', 'Project due', 'Step', 'Task', 'Owner', 'Start', 'Due', 'Status', 'On Today', 'Progress'];
         const blob = buildXlsx(only ? only.name : 'Projects',
-          ['Project', 'Project status', 'Due', 'Step', 'Task', 'Task status', 'On Today', 'Progress', 'Started'],
-          rows, [26, 14, 13, 7, 44, 12, 10, 11, 13]);
+          [...base, ...weeks.map((w) => ({ date: pjIsoFromDay(w), style: 6 }))],
+          rows, [24, 13, 6, 40, 14, 13, 13, 9, 9, 10, ...weeks.map(() => 3.4)],
+          { freezeCols: weeks.length ? 4 : 0, filterCols: base.length, headHeight: weeks.length ? 48 : 0 });
         const fname = `${(only ? only.name : 'Diverse Universe projects').replace(/[^\p{L}\p{N} _.-]+/gu, ' ').replace(/\s+/g, ' ').trim()} ${todayKey()}.xlsx`;
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
         showToast(`Saved ${fname}. Check your Downloads.`);
+      }
+
+      /* ---------- Import a plan from Excel (.xlsx) or CSV, all on the device ---------- */
+      async function xlUnzip(buf) {
+        const dv = new DataView(buf); const u8 = new Uint8Array(buf); const out = new Map();
+        let eocd = -1;
+        for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65600); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+        if (eocd < 0) throw new Error('not a zip');
+        const count = dv.getUint16(eocd + 10, true);
+        let off = dv.getUint32(eocd + 16, true);
+        const dec = new TextDecoder();
+        for (let n = 0; n < count; n++) {
+          if (dv.getUint32(off, true) !== 0x02014b50) break;
+          const method = dv.getUint16(off + 10, true); const csize = dv.getUint32(off + 20, true);
+          const nlen = dv.getUint16(off + 28, true); const xlen = dv.getUint16(off + 30, true); const clen = dv.getUint16(off + 32, true);
+          const local = dv.getUint32(off + 42, true);
+          const name = dec.decode(u8.subarray(off + 46, off + 46 + nlen));
+          off += 46 + nlen + xlen + clen;
+          if (!/\.(xml|rels)$/i.test(name)) continue;
+          const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+          const raw = u8.subarray(start, start + csize);
+          let data;
+          if (method === 0) data = raw;
+          else if (method === 8) {
+            if (typeof DecompressionStream === 'undefined') throw new Error('no-inflate');
+            data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+          } else continue;
+          out.set(name.replace(/^\//, ''), dec.decode(data));
+        }
+        return out;
+      }
+      async function xlsxRows(buf) {
+        const files = await xlUnzip(buf);
+        const parse = (t) => new DOMParser().parseFromString(t, 'application/xml');
+        const tags = (doc, n) => Array.from(doc.getElementsByTagNameNS('*', n));
+        let sheetPath = '';
+        if (files.has('xl/workbook.xml') && files.has('xl/_rels/workbook.xml.rels')) {
+          const first = tags(parse(files.get('xl/workbook.xml')), 'sheet')[0];
+          const rid = first && (first.getAttribute('r:id') || first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+          const rel = tags(parse(files.get('xl/_rels/workbook.xml.rels')), 'Relationship').find((r) => r.getAttribute('Id') === rid);
+          if (rel) { const tg = rel.getAttribute('Target'); sheetPath = tg.startsWith('/') ? tg.slice(1) : 'xl/' + tg.replace(/^\.\//, ''); }
+        }
+        if (!files.has(sheetPath)) sheetPath = [...files.keys()].filter((k) => /^xl\/worksheets\/[^/]+\.xml$/i.test(k)).sort()[0];
+        if (!sheetPath) throw new Error('no sheet');
+        const shared = files.has('xl/sharedStrings.xml') ? tags(parse(files.get('xl/sharedStrings.xml')), 'si').map((si) => tags(si, 't').map((t) => t.textContent).join('')) : [];
+        const colIdx = (ref) => { const m = /^([A-Z]+)/.exec(ref || ''); if (!m) return -1; let n = 0; for (const ch of m[1]) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+        return tags(parse(files.get(sheetPath)), 'row').map((row) => {
+          const out = [];
+          tags(row, 'c').forEach((c, k) => {
+            const i = colIdx(c.getAttribute('r')); const at = i < 0 ? k : i;
+            const type = c.getAttribute('t'); const v = tags(c, 'v')[0];
+            let val = '';
+            if (type === 's') val = shared[Number(v && v.textContent)] || '';
+            else if (type === 'inlineStr') val = tags(c, 't').map((t) => t.textContent).join('');
+            else if (type === 'b') val = v && v.textContent === '1' ? 'TRUE' : 'FALSE';
+            else if (v) val = type === 'str' || type === 'e' ? v.textContent : Number(v.textContent);
+            out[at] = val;
+          });
+          return out;
+        });
+      }
+      function csvRows(text) {
+        const rows = []; let row = []; let cur = ''; let q = false;
+        text = text.replace(/^\uFEFF/, '');
+        const sep = (text.split('\n')[0].match(/;/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+          else if (ch === '"') q = true;
+          else if (ch === sep) { row.push(cur); cur = ''; }
+          else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+          else cur += ch;
+        }
+        if (cur || row.length) { row.push(cur); rows.push(row); }
+        return rows;
+      }
+      const IMP_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+      function impDate(v) {
+        if (v == null || v === '') return '';
+        const iso = (y, m, d) => (y > 1900 && m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : '');
+        if (typeof v === 'number' || /^\d{5}(\.\d+)?$/.test(String(v).trim())) {
+          const n = Math.floor(Number(v));
+          return n > 20000 && n < 80000 ? new Date(Date.UTC(1899, 11, 30) + n * 86400000).toISOString().slice(0, 10) : '';
+        }
+        const t = String(v).trim().toLowerCase();
+        let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(t);
+        if (m) return iso(+m[1], +m[2], +m[3]);
+        m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/.exec(t);
+        if (m) { let y = +m[3]; if (y < 100) y += 2000; let d = +m[1]; let mo = +m[2]; if (mo > 12 && d <= 12) [d, mo] = [mo, d]; return iso(y, mo, d); }
+        m = /^(\d{1,2})(?:st|nd|rd|th)?[\s-]+([a-z]{3})[a-z]*\.?,?[\s-]+(\d{2,4})$/.exec(t);
+        if (m && IMP_MONTHS.includes(m[2])) { let y = +m[3]; if (y < 100) y += 2000; return iso(y, IMP_MONTHS.indexOf(m[2]) + 1, +m[1]); }
+        m = /^([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/.exec(t);
+        if (m && IMP_MONTHS.includes(m[1])) return iso(+m[3], IMP_MONTHS.indexOf(m[1]) + 1, +m[2]);
+        return '';
+      }
+      function impColumns(header) {
+        const map = {};
+        const exact = {
+          project: ['project', 'project name', 'goal', 'workstream', 'plan'],
+          pdue: ['project due', 'project due date', 'project end'],
+          task: ['task', 'task name', 'tasks', 'activity', 'milestone', 'milestones', 'action', 'deliverable', 'description', 'name', 'item'],
+          owner: ['owner', 'lead', 'owner or lead', 'owner/lead', 'assigned to', 'assignee', 'responsible', 'who'],
+          start: ['start', 'start date', 'begin', 'from', 'planned start'],
+          due: ['due', 'due date', 'end', 'end date', 'finish', 'finish date', 'deadline', 'date', 'to', 'planned finish', 'target date'],
+          status: ['status', 'task status', 'done', 'complete', 'completed', 'state'],
+        };
+        const names = header.map((h) => (typeof h === 'string' ? h.trim().toLowerCase().replace(/\s+/g, ' ') : ''));
+        Object.entries(exact).forEach(([k, list]) => { const i = names.findIndex((n) => list.includes(n)); if (i >= 0) map[k] = i; });
+        const fuzzy = [
+          ['pdue', (n) => /project/.test(n) && /(due|end|finish)/.test(n)],
+          ['project', (n) => /project|workstream/.test(n) && !/(status|due|end|progress|start)/.test(n)],
+          ['start', (n) => /start|begin/.test(n) && !/project/.test(n)],
+          ['due', (n) => /(due|end|finish|deadline)/.test(n) && !/project/.test(n)],
+          ['owner', (n) => /(owner|lead|assign|responsib)/.test(n)],
+          ['task', (n) => /(task|activity|milestone|action|deliverable)/.test(n) && !/status/.test(n)],
+          ['status', (n) => /status|complete/.test(n) && !/project/.test(n)],
+        ];
+        const used = new Set(Object.values(map));
+        fuzzy.forEach(([k, test]) => { if (map[k] != null) return; const i = names.findIndex((n, j) => n && !used.has(j) && test(n)); if (i >= 0) { map[k] = i; used.add(i); } });
+        return map;
+      }
+      async function importProjectsFile(file) {
+        let rows;
+        try {
+          if (/\.csv$/i.test(file.name) || file.type === 'text/csv') rows = csvRows(await file.text());
+          else rows = await xlsxRows(await file.arrayBuffer());
+        } catch (err) {
+          showToast(err && err.message === 'no-inflate' ? 'This device can’t open that Excel file. Save it as CSV and import that.' : 'Couldn’t read that file. Try saving it as .xlsx or CSV.');
+          return;
+        }
+        let hIdx = -1; let cols = null;
+        for (let i = 0; i < Math.min(rows.length, 15); i++) { const c = impColumns(rows[i] || []); if (c.task != null) { hIdx = i; cols = c; break; } }
+        if (!cols) { showToast('I couldn’t find a Task column. Add a header row with Task, and optionally Project, Owner, Start, Due.'); return; }
+        const fallbackName = file.name.replace(/\.(xlsx|csv)$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 60) || 'Imported plan';
+        const cellStr = (r, k) => (cols[k] == null || r[cols[k]] == null ? '' : String(r[cols[k]]).trim());
+        const isDone = (v) => /^(done|complete|completed|finished|closed|yes|y|true|x|✓|100%?)$/i.test(String(v).trim());
+        let added = 0; let updated = 0; const touched = new Set(); let lastProject = '';
+        const base = Date.now();
+        rows.slice(hIdx + 1).forEach((r, n) => {
+          if (!r) return;
+          const text = cellStr(r, 'task').slice(0, 120);
+          if (!text || text === '(no steps yet)') return;
+          const pname = (cellStr(r, 'project') || lastProject || fallbackName).slice(0, 60);
+          lastProject = pname;
+          let p = pjList().find((x) => x.name.trim().toLowerCase() === pname.toLowerCase());
+          if (!p) { p = { id: `pj_${base}_${n}`, name: pname, emoji: '🗂️', due: '', createdAt: base, done: false, tasks: [] }; pjList().unshift(p); }
+          const pdue = cols.pdue != null ? impDate(r[cols.pdue]) : '';
+          if (pdue) p.due = pdue;
+          let t = (p.tasks || []).find((x) => x.text.trim().toLowerCase() === text.toLowerCase());
+          if (!t) { t = { id: `pt_${base}_${n}`, text, done: false }; p.tasks.push(t); added++; } else updated++;
+          const start = cols.start != null ? impDate(r[cols.start]) : '';
+          const due = cols.due != null ? impDate(r[cols.due]) : '';
+          const owner = cellStr(r, 'owner').slice(0, 40);
+          if (start) t.start = start;
+          if (due) t.due = due;
+          if (owner) t.owner = owner;
+          if (cols.status != null && cellStr(r, 'status')) t.done = isDone(cellStr(r, 'status'));
+          touched.add(p.id);
+        });
+        if (!touched.size) { showToast('No tasks found under the header row'); return; }
+        saveState();
+        sfx('task');
+        const ids = [...touched];
+        if (ids.length === 1) { openProject(ids[0]); pjView = 'timeline'; renderPlans(); } else renderPlans();
+        showToast(`Imported ${added} new task${added === 1 ? '' : 's'}${updated ? `, updated ${updated}` : ''}, across ${ids.length} project${ids.length === 1 ? '' : 's'}`);
       }
 
       function bindSleep() {
@@ -10547,6 +10955,50 @@
         `;
       }
 
+      // Tick or untick a Today task (from its card, Up next, or after a focus block)
+      function setTaskDone(item, done, fromEl) {
+        if (!item || !!item.done === !!done) return;
+        item.done = !!done;
+        if (item.done) {
+          addWin({ type: 'task', text: item.text, taskId: item.id, top: !!item.isPriority });
+          sfx('task');
+          if (fromEl) confettiFrom(fromEl, { count: item.isPriority ? 60 : 35, power: 0.7 });
+          else confetti({ count: item.isPriority ? 70 : 45 });
+          showToast(pick(TASK_CHEERS));
+        } else {
+          const idx = state.wins.map((w) => w.taskId === item.id && w.date === todayKey()).lastIndexOf(true);
+          if (idx >= 0) state.wins.splice(idx, 1);
+        }
+        if (typeof syncProjectsFromToday === 'function') syncProjectsFromToday();
+        saveState();
+        renderPriorities();
+        renderTimerAnchorOptions();
+        renderWins();
+        renderFocusDone();
+        if (typeof renderPlans === 'function') renderPlans();
+        if (item.done) { bump('stat-tasks'); checkMilestones(); }
+      }
+
+      /* After a focus block ends, offer to tick off the task it was anchored to */
+      let focusDoneAsk = false;
+      function focusDoneTask() {
+        const t = state.priorities.find((p) => p.id === anchoredPriorityId);
+        return t && !t.done ? t : null;
+      }
+      function renderFocusDone() {
+        const row = document.getElementById('focus-done-row');
+        if (!row) return;
+        const t = focusDoneAsk ? focusDoneTask() : null;
+        row.classList.toggle('hidden', !t);
+        if (t) document.getElementById('focus-done-text').textContent = t.text;
+      }
+      function markFocusTaskDone() {
+        const t = focusDoneTask();
+        focusDoneAsk = false;
+        if (t) setTaskDone(t, true);
+        renderFocusDone();
+      }
+
       function renderPriorities() {
         if (typeof renderNowCard === 'function') { renderNowCard(); renderTodayStats(); }
         const listEl = document.getElementById('priorities-list');
@@ -10585,14 +11037,24 @@
         }
 
         emptyEl.classList.add('hidden');
+        // Open tasks stay at the top; finished ones drop into a Done group at the bottom
+        const openFlagged = flaggedItems.filter((p) => !p.done);
+        const openRegular = regularItems.filter((p) => !p.done);
+        const doneItems = [...flaggedItems.filter((p) => p.done), ...regularItems.filter((p) => p.done)];
         let html = '';
-        if (flaggedItems.length > 0) {
-          html += `<p class="list-group-label">Top Priorities (${flaggedItems.length} / ${MAX_PRIORITY_FLAGS})</p>`;
-          html += flaggedItems.map(renderPriorityCard).join('');
+        let first = true;
+        const groupLabel = (text) => { const out = `<p class="list-group-label" style="margin-top: ${first ? '4px' : '12px'};">${text}</p>`; first = false; return out; };
+        if (openFlagged.length > 0) {
+          html += groupLabel(`Top Priorities (${flaggedItems.length} / ${MAX_PRIORITY_FLAGS}${flaggedItems.length > openFlagged.length ? `, ${flaggedItems.length - openFlagged.length} done` : ''})`);
+          html += openFlagged.map(renderPriorityCard).join('');
         }
-        if (regularItems.length > 0) {
-          html += `<p class="list-group-label" style="margin-top: ${flaggedItems.length > 0 ? '12px' : '4px'};">Also Today (${regularItems.length})</p>`;
-          html += regularItems.map(renderPriorityCard).join('');
+        if (openRegular.length > 0) {
+          html += groupLabel(`Also Today (${openRegular.length})`);
+          html += openRegular.map(renderPriorityCard).join('');
+        }
+        if (doneItems.length > 0) {
+          html += groupLabel(`Done today (${doneItems.length})`);
+          html += `<div class="done-group">${doneItems.map(renderPriorityCard).join('')}</div>`;
         }
         listEl.innerHTML = html;
       }
@@ -10680,6 +11142,8 @@
             const banked = creditFocus({ complete: true });
             document.getElementById('timer-status-text').textContent = 'Block complete!';
             setStartButton('ready', 'AGAIN!');
+            focusDoneAsk = true;
+            renderFocusDone();
             persistTimer();
             if (banked) setTimeout(() => showToast(`Your focus block finished while you were away. ${banked} minutes banked!`), 600);
           }
@@ -10760,6 +11224,8 @@
 
       function startTimer() {
         if (timerRunning) return;
+        focusDoneAsk = false;
+        renderFocusDone();
         let freshBlock = false;
         if (timerRemainingSeconds <= 0 || timerRemainingSeconds >= timerTotalSeconds) {
           timerRemainingSeconds = timerTotalSeconds;
@@ -10792,7 +11258,9 @@
             renderWins();
             bump('stat-focus');
             checkMilestones();
-            setTimeout(openDriftModal, 1400);
+            focusDoneAsk = true;
+            renderFocusDone();
+            setTimeout(() => openDriftModal(true), 1400);
             if (dndOn) { dndOn = false; setTimeout(() => showToast('Focus done. You can switch Do Not Disturb off now'), 2600); }
           }
         }, 1000);
@@ -10811,9 +11279,12 @@
         persistTimer();
       }
 
-      const openDriftModal = () => {
+      const openDriftModal = (afterBlock) => {
+        const t = afterBlock === true ? focusDoneTask() : null;
+        document.getElementById('drift-done').classList.toggle('hidden', !t);
+        if (t) document.getElementById('drift-done-text').textContent = t.text;
         document.getElementById('drift-modal').classList.remove('hidden');
-        document.querySelector('.checkin-choice-btn')?.focus();
+        (t ? document.getElementById('drift-done-yes') : document.querySelector('.checkin-choice-btn'))?.focus();
       };
       const closeDriftModal = () => document.getElementById('drift-modal').classList.add('hidden');
       const getTodayCheckinCount = () => state.checkins.filter((c) => c.date === todayKey()).length;
@@ -12123,20 +12594,7 @@ Reply with JSON only, no other text:
           if (!item) return;
 
           if (e.target.closest('.toggle-priority-done')) {
-            item.done = !item.done;
-            if (item.done) {
-              addWin({ type: 'task', text: item.text, taskId: item.id, top: !!item.isPriority });
-              sfx('task');
-              confettiFrom(e.target.closest('.toggle-priority-done'), { count: item.isPriority ? 60 : 35, power: 0.7 });
-              showToast(pick(TASK_CHEERS));
-            } else {
-              const idx = state.wins.map((w) => w.taskId === item.id && w.date === todayKey()).lastIndexOf(true);
-              if (idx >= 0) state.wins.splice(idx, 1);
-            }
-            saveState();
-            renderPriorities();
-            renderWins();
-            if (item.done) { bump('stat-tasks'); checkMilestones(); }
+            setTaskDone(item, !item.done, e.target.closest('.toggle-priority-done'));
           } else if (e.target.closest('.toggle-priority-flag')) {
             if (!item.isPriority && getFlaggedPriorityCount() >= MAX_PRIORITY_FLAGS) {
               showToast(`Max ${MAX_PRIORITY_FLAGS} Top Priorities per day. Unflag one first`);
@@ -12180,6 +12638,7 @@ Reply with JSON only, no other text:
         document.getElementById('timer-anchor-select').addEventListener('change', (e) => {
           anchoredPriorityId = e.target.value;
           renderTimerAnchorOptions();
+          renderFocusDone();
           renderNowCard();
           if (!timerRunning) persistTimer();
         });
@@ -12222,6 +12681,8 @@ Reply with JSON only, no other text:
 
         document.getElementById('timer-reset').addEventListener('click', () => {
           stopTimer();
+          focusDoneAsk = false;
+          renderFocusDone();
           const banked = creditFocus({ complete: false });
           timerRemainingSeconds = timerTotalSeconds;
           focusBlockLogged = false;
@@ -12236,7 +12697,10 @@ Reply with JSON only, no other text:
           }
         });
 
-        document.getElementById('open-checkin-now').addEventListener('click', openDriftModal);
+        document.getElementById('open-checkin-now').addEventListener('click', () => openDriftModal(false));
+        document.getElementById('drift-done-yes').addEventListener('click', () => { closeDriftModal(); markFocusTaskDone(); });
+        document.getElementById('focus-done-yes').addEventListener('click', markFocusTaskDone);
+        document.getElementById('focus-done-no').addEventListener('click', () => { focusDoneAsk = false; renderFocusDone(); });
         document.getElementById('close-drift-modal').addEventListener('click', closeDriftModal);
 
         document.querySelectorAll('.checkin-choice-btn').forEach((btn) => {
