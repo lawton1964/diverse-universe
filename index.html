@@ -11078,20 +11078,22 @@
       function renderTimerAnchorOptions() {
         const select = document.getElementById('timer-anchor-select');
         const badgeWrap = document.getElementById('timer-anchor-badge');
-        if (state.priorities.length === 0) {
-          select.innerHTML = `<option value="">Add a priority in Morning Lock-In</option>`;
+        // Finished tasks can't be focused on, so only open ones are offered
+        const open = state.priorities.filter((p) => !p.done);
+        if (open.length === 0) {
+          select.innerHTML = `<option value="">${state.priorities.length ? 'All done. Add a task on Today' : 'Add a priority in Morning Lock-In'}</option>`;
           anchoredPriorityId = '';
           badgeWrap.classList.add('hidden');
           return;
         }
-        if (!state.priorities.some((p) => p.id === anchoredPriorityId)) {
-          const kept = state.priorities.find((p) => p.id === state.nowId && !p.done);
-          const firstFlagged = state.priorities.find((p) => p.isPriority && !p.done);
-          anchoredPriorityId = (kept || firstFlagged || state.priorities.find((p) => !p.done) || state.priorities[0]).id;
+        if (!open.some((p) => p.id === anchoredPriorityId)) {
+          const kept = open.find((p) => p.id === state.nowId);
+          const firstFlagged = open.find((p) => p.isPriority);
+          anchoredPriorityId = (kept || firstFlagged || open[0]).id;
         }
         const sortedForTimer = [
-          ...state.priorities.filter((p) => p.isPriority),
-          ...state.priorities.filter((p) => !p.isPriority)
+          ...open.filter((p) => p.isPriority),
+          ...open.filter((p) => !p.isPriority)
         ];
         select.innerHTML = sortedForTimer.map((p) => `
           <option value="${p.id}" ${p.id === anchoredPriorityId ? 'selected' : ''}>${p.isPriority ? '★ ' : ''}[${p.role}] ${escapeHtml(p.text)}</option>
