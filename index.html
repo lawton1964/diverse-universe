@@ -1341,6 +1341,11 @@
     :root { --focus-warm-a: #F4C27F; --focus-warm-b: #E08A2E; }
     .orb-fill { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 184, 92, 0.75) 0%, rgba(245, 132, 24, 0.95) 100%); box-shadow: 0 0 0 1px rgba(232, 116, 12, 0.6), 0 0 22px rgba(245, 132, 24, 0.35); transition: transform 0.9s linear; }
     #drift-modal:not(.after-block) .block-only, #drift-modal.after-block .drift-only { display: none !important; }
+    .nc-details { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-top: 10px; padding: 0 16px; border-radius: 999px; font-size: 0.86rem; font-weight: 600; color: var(--accent-primary); background: var(--accent-primary-soft); border: 1px solid var(--accent-primary-border); }
+    .task-sheet-card { max-height: 88vh; overflow-y: auto; }
+    #task-sheet-body .card { box-shadow: none; border: none; padding: 0; background: transparent; }
+    #task-sheet-body .card-more { display: none; }
+    #task-sheet-body .row-between.divider-top { justify-content: flex-end; }
     .done-group { display: flex; flex-direction: column; gap: inherit; opacity: 0.72; }
     #print-sheet { display: none; }
     @media print {
@@ -4336,6 +4341,16 @@
       </div>
       <p style="font-size: 0.9rem; color: var(--text-secondary); margin: 0;">Each person has one page with everything you've sent them. A page stays open 30 days after the last thing you send, or a week past the latest due date.</p>
       <div id="people-list" class="stack-sm"></div>
+    </div>
+  </div>
+
+  <div id="task-sheet" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="task-sheet-title">
+    <div class="card card-lg modal-card stack-md task-sheet-card">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="task-sheet-title" style="font-size: 1.2rem; font-weight: 700;">Task details</h2>
+        <button id="task-sheet-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div id="task-sheet-body"></div>
     </div>
   </div>
 
@@ -7549,7 +7564,8 @@
         const proj = item.projectId && pjGet(item.projectId);
         el.innerHTML = `
           <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>
-          <p class="now-title">${escapeHtml(item.text)}</p>${tagPills(item) ? `<p class="now-tags">${tagPills(item)}</p>` : ''}${proj ? `<p class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</p>` : ''}
+          <p class="now-title">${escapeHtml(item.text)}</p>${tagPills(item) ? `<p class="now-tags">${tagPills(item)}</p>` : ''}${proj ? `<p class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</p>` : ''}${item.link ? `<p class="now-tags">${linkChip(item.link)}</p>` : ''}
+          <button type="button" class="nc-details" data-now="details"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>${item.due || item.owner || item.link ? 'Edit due date, who, link, send' : 'Add due date, who, link or send'}</button>
           <div class="orb ${running ? 'running' : ''}">
             ${orbRingHtml(running || paused ? (timerTotalSeconds ? 1 - timerRemainingSeconds / timerTotalSeconds : 0) : 0)}
             <button type="button" class="orb-btn" data-now="${running ? 'pause' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Pause` : paused ? `Resume focus, ${left} left` : `Begin a ${mins} minute focus block`}">
@@ -8187,6 +8203,7 @@
           const item = currentOneThing();
           const action = btn.dataset.now;
           if (action === 'mins') { openMins(); return; }
+          if (action === 'details' && item) { openTaskSheet(item.id); return; }
           if (action === 'add' || !item) {
             document.getElementById('priority-input').focus();
             return;
@@ -11093,6 +11110,31 @@
         renderFocusDone();
       }
 
+      /* ---------- Task details sheet (opened from the one-thing card on Today) ---------- */
+      let sheetTaskId = '';
+      function openTaskSheet(id) {
+        sheetTaskId = id;
+        openCardId = id;
+        renderTaskSheet();
+        document.getElementById('task-sheet').classList.remove('hidden');
+        setTimeout(() => document.getElementById('task-sheet-close').focus({ preventScroll: true }), 50);
+      }
+      function closeTaskSheet() {
+        sheetTaskId = '';
+        document.getElementById('task-sheet').classList.add('hidden');
+        document.getElementById('task-sheet-body').innerHTML = '';
+        if (typeof renderNowCard === 'function') renderNowCard();
+      }
+      function renderTaskSheet() {
+        if (!sheetTaskId) return;
+        const item = state.priorities.find((p) => p.id === sheetTaskId);
+        if (!item) { closeTaskSheet(); return; }
+        const keep = openCardId;
+        openCardId = item.id;
+        document.getElementById('task-sheet-body').innerHTML = renderPriorityCard(item);
+        openCardId = keep;
+      }
+
       function renderPriorities() {
         if (typeof renderNowCard === 'function') { renderNowCard(); renderTodayStats(); }
         const listEl = document.getElementById('priorities-list');
@@ -11151,6 +11193,7 @@
           html += `<div class="done-group">${doneItems.map(renderPriorityCard).join('')}</div>`;
         }
         listEl.innerHTML = html;
+        renderTaskSheet();
       }
 
       /* ----------------------------------------------------------------------
@@ -12694,9 +12737,10 @@ Reply with JSON only, no other text:
           showToast(canFlag ? 'Top Priority added' : 'Task added to today');
         });
 
-        document.getElementById('priorities-list').addEventListener('click', (e) => {
+        const onPriorityClick = (e) => {
           const card = e.target.closest('[data-priority-id]');
           if (!card) return;
+          const inSheet = !!e.target.closest('#task-sheet-body');
           const id = card.dataset.priorityId;
           const item = state.priorities.find((p) => p.id === id);
           if (!item) return;
@@ -12726,6 +12770,7 @@ Reply with JSON only, no other text:
           } else if (e.target.closest('.add-to-cal')) {
             { const st = (item.steps || []).find((x) => !x.done); openCal(item.text, st ? `First tiny step: ${st.text}` : '', item.due || '', item.dueTime || ''); }
           } else if (e.target.closest('.delete-priority')) {
+            if (inSheet) closeTaskSheet();
             state.priorities = state.priorities.filter((p) => p.id !== id);
             saveState();
             renderPriorities();
@@ -12736,11 +12781,17 @@ Reply with JSON only, no other text:
             renderPriorities();
             renderTimerAnchorOptions();
           } else if (e.target.closest('.start-timer-on-priority')) {
+            if (inSheet) closeTaskSheet();
             anchoredPriorityId = item.id;
             switchTab('timer');
             showToast(`Anchored to: ${item.text.slice(0, 26)}${item.text.length > 26 ? '…' : ''}`);
           }
-        });
+        };
+        document.getElementById('priorities-list').addEventListener('click', onPriorityClick);
+        document.getElementById('task-sheet-body').addEventListener('click', onPriorityClick);
+        document.getElementById('task-sheet-close').addEventListener('click', closeTaskSheet);
+        document.getElementById('task-sheet').addEventListener('click', (e) => { if (e.target.id === 'task-sheet') closeTaskSheet(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('task-sheet').classList.contains('hidden') && document.getElementById('send-modal').classList.contains('hidden') && document.getElementById('cal-modal').classList.contains('hidden')) closeTaskSheet(); });
 
         // Timer
         document.getElementById('timer-anchor-select').addEventListener('change', (e) => {
