@@ -6,7 +6,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://rhozzzyfucjcswpienpb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#F2F6F6" />
+  <meta name="theme-color" content="#F2F6F6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0F1A24" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="My tasks" />
@@ -86,6 +88,43 @@
     .save p { margin: 0; font-size: 0.92rem; color: var(--text2); }
     .empty, .state { text-align: center; padding: 40px 12px; color: var(--text2); }
     .state h1 { margin-bottom: 8px; }
+    /* ---- Refined layout ---- */
+    .hero h1 { font-size: 1.85rem; }
+    .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-size: 0.88rem; font-weight: 600; color: var(--text2); }
+    .chip.late { background: var(--late-soft); color: var(--late); box-shadow: none; }
+    .chip.ok { background: var(--done-soft); color: var(--done); box-shadow: none; }
+    @media (prefers-color-scheme: dark) { .chip { border: 1px solid var(--line); } .chip.late, .chip.ok { border: none; } }
+    .section-label { margin: 6px 2px -4px; font-size: 0.85rem; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+    .card { gap: 14px; padding: 18px 18px 16px; }
+    .eyebrow { display: flex; align-items: center; gap: 6px; margin: 0 0 -6px; font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+    .title { font-size: 1.2rem; line-height: 1.3; }
+    .from { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--soft); color: var(--text2); white-space: pre-wrap; }
+    .from b { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 2px; }
+    .progress { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .progress .track { flex: 1; height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+    .progress .track i { display: block; height: 100%; border-radius: 99px; background: var(--grad); transition: width .3s ease; }
+    .steps { border-top: 1px solid var(--line); padding-top: 4px; }
+    .choices { gap: 8px; }
+    .choice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; border-radius: 16px; font-size: 0.88rem; line-height: 1.15; }
+    .choice svg { width: 20px; height: 20px; }
+    .card.sent-card { background: color-mix(in srgb, var(--card) 70%, var(--done-soft)); }
+    .sent-line { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--done); }
+    .linkbtn { min-height: 40px; }
+    .save { flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; background: var(--card); }
+    .save .ico { flex: 0 0 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+    .save .txt { flex: 1; min-width: 0; }
+    .save h2 { font-size: 0.95rem; }
+    .save p { font-size: 0.85rem; }
+    .save .linkbtn { align-self: center; }
+    .ask-open { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 18px; border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent); background: transparent; color: var(--accent); font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .ask-form { display: flex; flex-direction: column; gap: 14px; }
+    .ask-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 380px) { .ask-form .row2 { grid-template-columns: 1fr; } }
+    input[type=text]:focus, input[type=date]:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    select { appearance: none; -webkit-appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+    .expires { margin: 4px 0 0; text-align: center; font-size: 0.8rem; color: var(--muted); }
+    @media (min-width: 720px) { main { padding-top: 40px; } .bar { left: 50%; right: auto; bottom: 16px; width: min(560px, calc(100% - 32px)); transform: translateX(-50%); border: 1px solid var(--line); border-radius: 24px; padding: 12px 16px; box-shadow: 0 12px 30px rgba(15, 40, 50, 0.12); } }
     .toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center; }
     .toast.on { opacity: 1; }
     .hidden { display: none !important; }
@@ -103,21 +142,28 @@
         <div><h1 id="hello"></h1></div>
       </header>
       <p class="sub" id="lead" style="margin-top: 12px;"></p>
+      <div id="summary" class="summary"></div>
+      <div id="items" style="display: flex; flex-direction: column; gap: 14px; margin-top: 20px;"></div>
       <div id="save" class="card save" style="margin-top: 16px;">
-        <h2>Save this page for next time</h2>
-        <p id="save-how"></p>
+        <span class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>
+        <div class="txt"><h2>Save this page for next time</h2><p id="save-how"></p></div>
         <button id="save-dismiss" type="button" class="linkbtn">Got it</button>
       </div>
-      <div id="items" style="display: flex; flex-direction: column; gap: 14px; margin-top: 16px;"></div>
-      <section id="ask" class="card ask" style="margin-top: 22px;">
-        <h2 class="title" id="ask-title">Need something from them?</h2>
-        <p class="msg" id="ask-lead">Ask for something new. It goes to their list to review. Nothing is added until they say yes.</p>
-        <label class="f">What do you need?<input id="ask-text" type="text" maxlength="160" placeholder="e.g. Sign off the budget" autocomplete="off" /></label>
-        <label class="f hidden" id="ask-group-wrap"><span>This is about <span class="opt">(optional)</span></span><select id="ask-group"></select></label>
-        <label class="f"><span>By when <span class="opt">(optional)</span></span><input id="ask-due" type="date" /></label>
-        <label class="f"><span>Note <span class="opt">(optional)</span></span><textarea id="ask-note" maxlength="600" placeholder="Anything that helps"></textarea></label>
-        <button id="ask-send" type="button" class="send ask-send" disabled>Send request</button>
-        <p id="ask-done" class="hint hidden"></p>
+      <button id="ask-open" type="button" class="ask-open" style="margin-top: 22px;" aria-expanded="false" aria-controls="ask"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span id="ask-open-label">Ask them for something</span></button>
+      <p id="ask-done" class="hint hidden" style="margin-top: 10px;"></p>
+      <section id="ask" class="card ask hidden" style="margin-top: 22px;" aria-labelledby="ask-title">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+          <h2 class="title" id="ask-title">Need something from them?</h2>
+          <button id="ask-close" type="button" class="linkbtn" style="min-height: 32px;">Cancel</button>
+        </div>
+        <p class="msg" id="ask-lead">It goes to their list to review. Nothing is added until they say yes.</p>
+        <div class="ask-form">
+          <label class="f">What do you need?<input id="ask-text" type="text" maxlength="160" placeholder="e.g. Sign off the budget" autocomplete="off" enterkeyhint="send" /></label>
+          <label class="f hidden" id="ask-group-wrap"><span>This is about <span class="opt">(optional)</span></span><select id="ask-group"></select></label>
+          <label class="f"><span>By when <span class="opt">(optional)</span></span><input id="ask-due" type="date" /></label>
+          <label class="f"><span>Note <span class="opt">(optional)</span></span><textarea id="ask-note" maxlength="600" placeholder="Anything that helps"></textarea></label>
+          <button id="ask-send" type="button" class="send ask-send" disabled>Send request</button>
+        </div>
       </section>
       <div id="join" class="card join" style="margin-top: 22px;">
         <img src="icons/rabbit-icon-192.png" alt="" />
@@ -135,7 +181,7 @@
   <div id="bar" class="bar hidden">
     <div class="bar-in">
       <button id="send" type="button" class="send" disabled>Send back</button>
-      <p class="hint" id="hint">Tick steps or pick Done, then send. Nothing is sent until you tap it.</p>
+      <p class="hint" id="hint">Pick how each one is going, then tap Send back.</p>
     </div>
   </div>
   <div id="toast" class="toast" role="status"></div>
@@ -179,25 +225,37 @@
         $('send').textContent = n > 1 ? `Send back ${n} updates` : 'Send back';
       }
 
+      const ICON = {
+        done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+        more_time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+        cant: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+        tick: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+      };
+      const SENT_WORD = { done: 'You said it’s done', more_time: 'You asked for more time', cant: 'You said you can’t do it', update: 'You sent an update' };
       function itemHtml(it) {
         const e = edit(it.id);
         const late = it.due && it.due < today();
         const sent = it.reply && !e.touched ? it.reply : null;
-        const sentLabel = sent ? ({ done: 'You said: done', more_time: 'You asked for more time', cant: "You said you can't", update: 'You sent an update' }[sent.status] || 'Sent') : '';
         const stepDone = (s) => e.steps.has(s.id) || s.done || (sent && (sent.steps_done || []).includes(s.id));
-        return `<section class="card ${e.touched ? 'changed' : ''}" data-id="${esc(it.id)}">
+        const steps = it.steps || [];
+        const doneN = steps.filter(stepDone).length;
+        const g = it.group;
+        const eyebrow = it.kind === 'project' ? '🗂️ Project' : g ? `${g.kind === 'goal' ? '🎯' : '🗂️'} ${esc(g.name)}` : '';
+        return `<section class="card ${e.touched ? 'changed' : ''} ${sent ? 'sent-card' : ''}" data-id="${esc(it.id)}" aria-label="${esc(it.title)}">
+          ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
           <h2 class="title">${esc(it.title)}</h2>
-          <div class="meta">
-            ${it.kind === 'project' ? '<span class="pill">Project</span>' : it.group ? `<span class="pill">${it.group.kind === 'goal' ? 'Goal' : 'Project'}: ${esc(it.group.name)}</span>` : ''}
+          ${it.due || sent ? `<div class="meta">
             ${it.due ? `<span class="pill ${late ? 'late' : ''}">${late ? 'Was due' : 'Due'} ${nice(it.due)}</span>` : ''}
-            ${sentLabel ? `<span class="pill sent">${sentLabel}</span>` : ''}
-          </div>
-          ${it.message ? `<p class="msg">${esc(it.message)}</p>` : ''}
-          ${(it.steps || []).length ? `<div class="steps">${it.steps.map((s) => `<button type="button" class="step" data-step="${esc(s.id)}" aria-pressed="${!!stepDone(s)}" ${s.done ? 'disabled' : ''}><span class="box">${stepDone(s) ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>' : ''}</span><span>${esc(s.text)}</span></button>`).join('')}</div>` : ''}
+            ${sent && sent.new_date ? `<span class="pill">You asked for ${nice(sent.new_date)}</span>` : ''}
+          </div>` : ''}
+          ${sent ? `<p class="sent-line">${ICON.tick} ${SENT_WORD[sent.status] || 'Sent'}. You can update it again below.</p>` : ''}
+          ${it.message ? `<p class="from"><b>${esc(data.from || 'Note')}</b>${esc(it.message)}</p>` : ''}
+          ${steps.length ? `<div class="progress"><span class="track"><i style="width: ${Math.round((doneN / steps.length) * 100)}%"></i></span><span>${doneN} of ${steps.length} done</span></div>
+          <div class="steps">${steps.map((s) => `<button type="button" class="step" data-step="${esc(s.id)}" aria-pressed="${!!stepDone(s)}" ${s.done ? 'disabled' : ''}><span class="box">${stepDone(s) ? ICON.tick : ''}</span><span>${esc(s.text)}</span></button>`).join('')}</div>` : ''}
           <div class="choices" role="group" aria-label="How is it going?">
-            <button type="button" class="choice" data-s="done" aria-pressed="${e.status === 'done'}">Done</button>
-            <button type="button" class="choice" data-s="more_time" aria-pressed="${e.status === 'more_time'}">Need more time</button>
-            <button type="button" class="choice" data-s="cant" aria-pressed="${e.status === 'cant'}">Can't do it</button>
+            <button type="button" class="choice" data-s="done" aria-pressed="${e.status === 'done'}">${ICON.done}<span>Done</span></button>
+            <button type="button" class="choice" data-s="more_time" aria-pressed="${e.status === 'more_time'}">${ICON.more_time}<span>More time</span></button>
+            <button type="button" class="choice" data-s="cant" aria-pressed="${e.status === 'cant'}">${ICON.cant}<span>Can't do it</span></button>
           </div>
           ${e.status === 'more_time' ? `<label class="f">New date that works for you<input type="date" data-date min="${today()}" value="${esc(e.new_date)}" /></label>` : ''}
           ${e.noteOpen || e.note ? `<label class="f">Note for ${esc(data.from || 'them')}<textarea data-note maxlength="800" placeholder="Anything they should know">${esc(e.note)}</textarea></label>` : `<button type="button" class="linkbtn" data-open-note>+ Add a note</button>`}
@@ -205,19 +263,30 @@
       }
 
       function render() {
-        const items = data.items || [];
+        const t0 = today();
+        const rank = (it) => (it.reply ? 2 : it.due && it.due < t0 ? 0 : 1);
+        const items = (data.items || []).slice().sort((a, b) => rank(a) - rank(b) || String(a.due || '9999').localeCompare(String(b.due || '9999')));
+        data.items = items;
         $('hello').textContent = `Hi ${data.name}`;
         $('initial').textContent = (data.name || '?').trim().charAt(0).toUpperCase();
         const from = data.from || 'They';
         $('join-text').textContent = `${from} uses it to plan, focus and share tasks like these. A calm focus app built with ADHD and dyslexia in mind, by a dyslexic founder.`;
         $('join-play').classList.toggle('hidden', !(PLAY_LIVE && /Android/.test(navigator.userAgent)));
         $('lead').textContent = items.length
-          ? `${data.from || 'Someone'} asked for your help with ${items.length === 1 ? 'this' : `these ${items.length} things`}. Update any of them, then tap Send back.`
+          ? `${data.from || 'Someone'} asked for your help with ${items.length === 1 ? 'this' : `these ${items.length} things`}. Update what you can, then tap Send back.`
           : `Nothing open from ${data.from || 'them'} right now. New tasks will show up here.`;
+        const lateN = items.filter((it) => it.due && it.due < t0 && !it.reply).length;
+        const repliedN = items.filter((it) => it.reply).length;
+        $('summary').innerHTML = items.length ? [
+          `<span class="chip">${items.length} open</span>`,
+          lateN ? `<span class="chip late">${lateN} overdue</span>` : '',
+          repliedN ? `<span class="chip ok">${repliedN} replied</span>` : '',
+        ].join('') : '';
         $('items').innerHTML = items.length ? items.map(itemHtml).join('') : '<div class="empty">All clear.</div>';
         $('bar').classList.toggle('hidden', !items.length);
         $('ask-title').textContent = `Need something from ${from}?`;
-        $('ask-lead').textContent = `Ask ${from} for something new. It goes to their list to review. Nothing is added until they say yes.`;
+        $('ask-open-label').textContent = `Ask ${from} for something`;
+        $('ask-lead').textContent = `It goes to ${from}'s list to review. Nothing is added until ${from} says yes.`;
         $('ask-due').min = today();
         // Requests can be filed under a project or goal already on this page
         const groups = []; const seen = new Set();
@@ -303,6 +372,16 @@
       });
 
       // Ask them for something new
+      function openAsk(on) {
+        $('ask').classList.toggle('hidden', !on);
+        $('ask-open').classList.toggle('hidden', on);
+        $('ask-open').setAttribute('aria-expanded', String(on));
+        $('bar').classList.toggle('hidden', on || !(data.items || []).length);
+        if (on) { $('ask-done').classList.add('hidden'); $('ask').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('ask-text').focus({ preventScroll: true }), 250); }
+      }
+      $('ask-open').addEventListener('click', () => openAsk(true));
+      $('ask-close').addEventListener('click', () => openAsk(false));
+      $('ask-text').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && $('ask-text').value.trim()) { ev.preventDefault(); $('ask-send').click(); } });
       $('ask-text').addEventListener('input', () => { $('ask-send').disabled = !$('ask-text').value.trim(); });
       $('ask-send').addEventListener('click', async () => {
         const title = $('ask-text').value.trim();
@@ -312,7 +391,8 @@
           const gi = $('ask-group').value;
           await call({ action: 'suggest', token, title, due: $('ask-due').value || '', note: $('ask-note').value.trim(), group: gi === '' ? null : askGroups[Number(gi)] || null });
           $('ask-text').value = ''; $('ask-due').value = ''; $('ask-note').value = '';
-          $('ask-done').textContent = `Sent to ${data.from || 'them'}. They'll see it on their list to review.`;
+          $('ask-done').textContent = `Sent to ${data.from || 'them'}. It's on ${data.from ? data.from + "'s" : 'their'} list to review.`;
+          openAsk(false);
           $('ask-done').classList.remove('hidden');
           toast('Request sent');
         } catch (err) {
