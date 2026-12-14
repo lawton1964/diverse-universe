@@ -61,7 +61,10 @@
     .choice[aria-pressed="true"][data-s="more_time"] { background: var(--late-soft); border-color: var(--late); color: var(--late); }
     .choice[aria-pressed="true"][data-s="cant"] { background: var(--cant-soft); border-color: var(--cant); color: var(--cant); }
     label.f { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.92rem; }
-    input[type=date], textarea { font: inherit; font-size: 1rem; color: var(--text); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 48px; }
+    .ask { border-color: var(--line); }
+    .ask .opt { font-weight: 400; color: var(--muted); }
+    .ask-send { min-height: 52px; }
+    input[type=text], input[type=date], textarea { font: inherit; font-size: 1rem; color: var(--text); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 48px; }
     textarea { resize: vertical; min-height: 80px; }
     .linkbtn { align-self: flex-start; min-height: 44px; padding: 0; background: none; border: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
     .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
@@ -106,6 +109,15 @@
         <button id="save-dismiss" type="button" class="linkbtn">Got it</button>
       </div>
       <div id="items" style="display: flex; flex-direction: column; gap: 14px; margin-top: 16px;"></div>
+      <section id="ask" class="card ask" style="margin-top: 22px;">
+        <h2 class="title" id="ask-title">Need something from them?</h2>
+        <p class="msg" id="ask-lead">Ask for something new. It goes to their list to review. Nothing is added until they say yes.</p>
+        <label class="f">What do you need?<input id="ask-text" type="text" maxlength="160" placeholder="e.g. Sign off the budget" autocomplete="off" /></label>
+        <label class="f"><span>By when <span class="opt">(optional)</span></span><input id="ask-due" type="date" /></label>
+        <label class="f"><span>Note <span class="opt">(optional)</span></span><textarea id="ask-note" maxlength="600" placeholder="Anything that helps"></textarea></label>
+        <button id="ask-send" type="button" class="send ask-send" disabled>Send request</button>
+        <p id="ask-done" class="hint hidden"></p>
+      </section>
       <div id="join" class="card join" style="margin-top: 22px;">
         <img src="icons/rabbit-icon-192.png" alt="" />
         <div>
@@ -202,6 +214,9 @@
           : `Nothing open from ${data.from || 'them'} right now. New tasks will show up here.`;
         $('items').innerHTML = items.length ? items.map(itemHtml).join('') : '<div class="empty">All clear.</div>';
         $('bar').classList.toggle('hidden', !items.length);
+        $('ask-title').textContent = `Need something from ${from}?`;
+        $('ask-lead').textContent = `Ask ${from} for something new. It goes to their list to review. Nothing is added until they say yes.`;
+        $('ask-due').min = today();
         updateBar();
       }
 
@@ -277,6 +292,25 @@
           toast(err.status === 410 ? 'This page has closed.' : 'Couldn’t send. Check your connection and try again.');
           updateBar();
         }
+      });
+
+      // Ask them for something new
+      $('ask-text').addEventListener('input', () => { $('ask-send').disabled = !$('ask-text').value.trim(); });
+      $('ask-send').addEventListener('click', async () => {
+        const title = $('ask-text').value.trim();
+        if (!title) return;
+        $('ask-send').disabled = true; $('ask-send').textContent = 'Sending…';
+        try {
+          await call({ action: 'suggest', token, title, due: $('ask-due').value || '', note: $('ask-note').value.trim() });
+          $('ask-text').value = ''; $('ask-due').value = ''; $('ask-note').value = '';
+          $('ask-done').textContent = `Sent to ${data.from || 'them'}. They'll see it on their list to review.`;
+          $('ask-done').classList.remove('hidden');
+          toast('Request sent');
+        } catch (err) {
+          toast(err.status === 429 ? 'That’s a lot of requests today. Try again tomorrow.' : err.status === 410 ? 'This page has closed.' : 'Couldn’t send. Check your connection and try again.');
+        }
+        $('ask-send').textContent = 'Send request';
+        $('ask-send').disabled = !$('ask-text').value.trim();
       });
 
       load();

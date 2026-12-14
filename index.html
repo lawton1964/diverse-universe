@@ -1742,6 +1742,7 @@
     .rp-done { background: #E1F0E7; color: #2E6B4F; }
     .rp-more_time { background: #FBE3D6; color: #8A3B12; }
     .rp-cant { background: #F2E7DA; color: #6B4A2E; }
+    .rp-suggest { background: #FDE9D2; color: #8A4A0E; }
     .rp-update { background: var(--accent-primary-soft); color: var(--accent-primary); }
     [data-theme="dark"] .rp-done, [data-theme="twilight"] .rp-done, [data-theme="dusk"] .rp-done { background: #1C3328; color: #8FD3AE; }
     [data-theme="dark"] .rp-more_time, [data-theme="twilight"] .rp-more_time, [data-theme="dusk"] .rp-more_time { background: #4A2A1A; color: #F5C8AE; }
@@ -7835,27 +7836,39 @@
 
       /* ---------- Replies coming back from people's pages ---------- */
       let pullingReplies = false;
-      const STATUS_WORD = { done: 'Done', more_time: 'Needs more time', cant: "Can't do it", update: 'Update' };
+      const STATUS_WORD = { done: 'Says done', more_time: 'Needs more time', cant: "Can't do it", update: 'Update', suggest: 'Asks you' };
       function findShared(kind, itemId) {
         return kind === 'project' ? pjGet(itemId) : state.priorities.find((p) => p.id === itemId) || null;
       }
+      // A reply is shown for review first. "Done" and ticked steps only apply once you accept them.
       function applyReply(r) {
         const rep = r.reply || {};
+        if (r.kind === 'suggest') {
+          const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: 'suggest', item_id: '', title: r.title || '', by: rep.by || '', status: 'suggest', note: rep.note || '', new_date: rep.new_date || '', at: rep.at };
+          state.replies = [...(state.replies || []).filter((x) => x.token !== r.token), entry].slice(-30);
+          return;
+        }
         const it = findShared(r.kind, r.item_id);
-        const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: r.kind, item_id: r.item_id, title: r.title || (it && (it.text || it.name)) || '', by: rep.by || '', status: rep.status, note: rep.note || '', new_date: rep.new_date || '', at: rep.at };
+        const steps = (rep.steps_done || []).map(String);
+        const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: r.kind, item_id: r.item_id, title: r.title || (it && (it.text || it.name)) || '', by: rep.by || '', status: rep.status, note: rep.note || '', new_date: rep.new_date || '', at: rep.at, steps_done: steps, pending: rep.status === 'done' || steps.length > 0 };
         if (it) {
-          if (r.kind === 'project') {
-            const ids = new Set(rep.steps_done || []);
-            (it.tasks || []).forEach((t) => { if (ids.has(t.id) || rep.status === 'done') { t.done = true; const linked = state.priorities.find((p) => p.projTaskId === t.id); if (linked) linked.done = true; } });
-          } else {
-            const ids = new Set(rep.steps_done || []);
-            (it.steps || []).forEach((x, i) => { if (ids.has(x.id || `s${i}`)) x.done = true; });
-            if (rep.status === 'done') it.done = true;
-            if (rep.status === 'done' || rep.status === 'cant') it.tags = (it.tags || []).filter((t) => t !== 'waiting');
-          }
+          if (r.kind !== 'project' && rep.status === 'cant') it.tags = (it.tags || []).filter((t) => t !== 'waiting');
           it.lastReply = { by: entry.by, status: entry.status, note: entry.note, at: entry.at };
-        } else entry.gone = true;
-        state.replies = [...(state.replies || []).filter((x) => x.token !== r.token), entry].slice(-20);
+        } else { entry.gone = true; entry.pending = false; }
+        state.replies = [...(state.replies || []).filter((x) => x.token !== r.token), entry].slice(-30);
+      }
+      function acceptReply(x) {
+        const it = findShared(x.kind, x.item_id);
+        if (!it) return false;
+        const ids = new Set(x.steps_done || []);
+        if (x.kind === 'project') {
+          (it.tasks || []).forEach((t) => { if (ids.has(t.id) || x.status === 'done') { t.done = true; const linked = state.priorities.find((p) => p.projTaskId === t.id); if (linked) linked.done = true; } });
+        } else {
+          (it.steps || []).forEach((st, i) => { if (ids.has(st.id || `s${i}`)) st.done = true; });
+          if (x.status === 'done' && !it.done) { it.done = true; addWin({ type: 'task', text: it.text, taskId: it.id, top: !!it.isPriority }); }
+          if (x.status === 'done') it.tags = (it.tags || []).filter((t) => t !== 'waiting');
+        }
+        return true;
       }
       async function pullReplies(force = false) {
         if (!signedIn() || pullingReplies || !navigator.onLine) return;
@@ -7889,22 +7902,48 @@
         card.classList.toggle('hidden', !list.length);
         if (!list.length) { card.innerHTML = ''; return; }
         card.innerHTML = `
-          <div class="sg-head"><b>${list.length === 1 ? 'A reply came back' : `${list.length} replies came back`}</b></div>
-          ${list.map((x) => `<div class="sg-row" data-reply="${escapeHtml(x.id)}">
+          <div class="sg-head"><b>${list.length === 1 ? 'To review' : `To review (${list.length})`}</b><span>Replies and requests from people you’ve sent things to</span></div>
+          ${list.map((x) => {
+            const isAsk = x.kind === 'suggest';
+            const nSteps = (x.steps_done || []).length;
+            return `<div class="sg-row" data-reply="${escapeHtml(x.id)}">
               <div class="sg-text"><span><b>${escapeHtml(x.by || 'Someone')}:</b> ${escapeHtml(x.title)}</span><span class="tag-pill rp-${escapeHtml(x.status || 'update')}">${STATUS_WORD[x.status] || 'Update'}</span></div>
               ${x.note ? `<p class="rp-note">“${escapeHtml(x.note)}”</p>` : ''}
+              ${isAsk ? `${x.new_date ? `<p class="rp-ask">Wanted by ${whenLabel(x.new_date, '')}</p>` : ''}<div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">No thanks</button><button type="button" class="btn-primary sg-add" data-rp-add="${escapeHtml(x.id)}">Add to Today</button></div>` : `
               ${x.new_date && !x.gone ? `<div class="sg-acts"><span class="rp-ask">Asks for ${whenLabel(x.new_date, '')}</span><button type="button" class="btn-primary sg-add" data-rp-date="${escapeHtml(x.id)}">Use new date</button></div>` : ''}
-              <div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">Got it</button></div>
-            </div>`).join('')}
+              ${x.pending ? `<div class="sg-acts"><button type="button" class="sg-skip" data-rp-no="${escapeHtml(x.id)}">Not yet</button><button type="button" class="btn-primary sg-add" data-rp-accept="${escapeHtml(x.id)}">${x.status === 'done' ? 'Accept: mark done' : `Accept: tick ${nSteps} step${nSteps === 1 ? '' : 's'}`}</button></div>` : `<div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">Got it</button></div>`}`}
+            </div>`;
+          }).join('')}
           ${list.length > 1 ? '<div class="sg-foot"><span></span><button type="button" class="sg-skip" data-rp-all="1">Clear all</button></div>' : ''}`;
       }
       document.addEventListener('click', (e) => {
         if (e.target.closest('[data-rp-all]')) { state.replies = []; saveState(); renderReplies(); return; }
-        const t = e.target.closest('[data-rp-ok],[data-rp-date]');
+        const t = e.target.closest('[data-rp-ok],[data-rp-date],[data-rp-accept],[data-rp-no],[data-rp-add]');
         if (!t || !t.closest('#replies-card')) return;
-        const id = t.dataset.rpOk || t.dataset.rpDate;
+        const id = t.dataset.rpOk || t.dataset.rpDate || t.dataset.rpAccept || t.dataset.rpNo || t.dataset.rpAdd;
         const x = (state.replies || []).find((r) => r.id === id);
         if (!x) return;
+        if (t.dataset.rpAccept) {
+          const ok = acceptReply(x);
+          state.replies = state.replies.filter((r) => r.id !== id);
+          saveState(); renderPriorities(); renderTimerAnchorOptions(); renderPlans(); renderWins(); renderReplies();
+          if (ok) { sfx('task'); confettiFrom(t, { count: 40, power: 0.7 }); showToast(x.status === 'done' ? `Marked done: ${x.title}` : 'Steps ticked'); }
+          return;
+        }
+        if (t.dataset.rpNo) {
+          state.replies = state.replies.filter((r) => r.id !== id);
+          saveState(); renderReplies();
+          showToast('Left open. Their reply stays on the task.');
+          return;
+        }
+        if (t.dataset.rpAdd) {
+          state.priorities.push({ id: 'p_' + Date.now(), text: x.title.slice(0, 120), role: 'Do', isPriority: false, done: false, date: todayKey(), due: x.new_date || '', askedBy: x.by || '', askNote: x.note || '' });
+          state.replies = state.replies.filter((r) => r.id !== id);
+          saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); renderReplies();
+          sfx('task');
+          showToast(`Added to Today: ${x.title}`);
+          return;
+        }
         if (t.dataset.rpDate) {
           const it = findShared(x.kind, x.item_id);
           if (it) { it.due = x.new_date; showToast(`Due date moved to ${whenLabel(x.new_date, '')}`); }
@@ -11056,7 +11095,7 @@
       }
 
       const TAGS = { urgent: 'Urgent', quick: 'Quick win', waiting: 'Waiting on someone' };
-      const tagPills = (item) => (item.lastReply && !item.done && item.lastReply.status !== 'update' ? `<span class="tag-pill rp-${item.lastReply.status}">${escapeHtml(item.lastReply.by || '')}: ${STATUS_WORD[item.lastReply.status]}</span>` : '') + (item.owner && item.role === 'Delegate' ? `<span class="tag-pill tag-owner">With ${escapeHtml(item.owner)}</span>` : '') + (item.due || item.dueTime ? `<span class="tag-pill tag-due${item.due && item.due < todayKey() && !item.done ? ' tag-late' : ''}">${item.due && item.due < todayKey() && !item.done ? 'Was due ' : 'Due '}${whenLabel(item.due, item.dueTime)}</span>` : '') + (item.tags || []).filter((t) => TAGS[t]).map((t) => `<span class="tag-pill tag-${t}">${TAGS[t]}</span>`).join('');
+      const tagPills = (item) => (item.askedBy && !item.done ? `<span class="tag-pill tag-owner">From ${escapeHtml(item.askedBy)}</span>` : '') + (item.lastReply && !item.done && item.lastReply.status !== 'update' ? `<span class="tag-pill rp-${item.lastReply.status}">${escapeHtml(item.lastReply.by || '')}: ${STATUS_WORD[item.lastReply.status]}</span>` : '') + (item.owner && item.role === 'Delegate' ? `<span class="tag-pill tag-owner">With ${escapeHtml(item.owner)}</span>` : '') + (item.due || item.dueTime ? `<span class="tag-pill tag-due${item.due && item.due < todayKey() && !item.done ? ' tag-late' : ''}">${item.due && item.due < todayKey() && !item.done ? 'Was due ' : 'Due '}${whenLabel(item.due, item.dueTime)}</span>` : '') + (item.tags || []).filter((t) => TAGS[t]).map((t) => `<span class="tag-pill tag-${t}">${TAGS[t]}</span>`).join('');
       let openCardId = '';
       function renderPriorityCard(item) {
         const flagIcon = item.isPriority

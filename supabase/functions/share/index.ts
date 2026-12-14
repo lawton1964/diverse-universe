@@ -2,6 +2,7 @@
 // You send tasks or projects to someone without the app. Each person gets one page that
 // always shows everything still open from you. They tick steps, mark Done / Need more time /
 // Can't do it, add notes, and tap Send back once. Replies flow back into your app.
+// They can also ask you for something new (a suggestion you approve before it's added).
 // Only this function touches share_people and shared_links (service role, RLS on, no policies).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -75,7 +76,7 @@ async function pushOwner(owner: string, payload: Record<string, unknown>) {
 }
 
 async function openItems(personToken: string) {
-  const { data } = await db.from("shared_links").select("token,kind,payload,reply,reply_count,created_at").eq("person_token", personToken).eq("closed", false).order("created_at", { ascending: true }).limit(60);
+  const { data } = await db.from("shared_links").select("token,kind,payload,reply,reply_count,created_at").eq("person_token", personToken).eq("closed", false).neq("kind", "suggest").order("created_at", { ascending: true }).limit(60);
   return data || [];
 }
 
@@ -87,7 +88,7 @@ Deno.serve(async (req) => {
   const action = String(body?.action || "");
 
   /* ---------- The person's page (no account; the link is the key) ---------- */
-  if (action === "page" || action === "reply") {
+  if (action === "page" || action === "reply" || action === "suggest") {
     if (!isToken(body.token)) return json({ error: "not_found" }, 404);
     const { data: person } = await db.from("share_people").select("*").eq("token", body.token).maybeSingle();
     if (!person) return json({ error: "not_found" }, 404);
@@ -99,6 +100,26 @@ Deno.serve(async (req) => {
         name: person.name, from: person.from_name, expires_at: person.expires_at,
         items: items.map((r: any) => ({ id: r.token, ...r.payload, reply: r.reply })),
       });
+    }
+
+    if (action === "suggest") {
+      // They ask you for something new. It lands in your app as a suggestion; nothing is added until you approve it.
+      const title = clip(body.title, 160);
+      if (!title) return json({ error: "empty" }, 400);
+      const { count } = await db.from("shared_links").select("token", { count: "exact", head: true }).eq("person_token", person.token).eq("kind", "suggest").gt("created_at", new Date(Date.now() - DAY).toISOString());
+      if ((count || 0) >= 15) return json({ error: "too_many" }, 429);
+      const at = new Date().toISOString();
+      const due = isDate(body.due) ? body.due : "";
+      const note = clip(body.note, 600);
+      const tok = newToken();
+      const { error } = await db.from("shared_links").insert({
+        token: tok, owner: person.owner, kind: "suggest", item_id: "sg_" + tok, person_token: person.token, expires_at: person.expires_at, closed: true,
+        payload: { kind: "suggest", title, due, message: note, steps: [] },
+        reply: { status: "suggest", note, new_date: due, steps_done: [], by: person.name, at }, replied_at: at, reply_count: 1,
+      });
+      if (error) return json({ error: "failed" }, 500);
+      await pushOwner(person.owner, { title: `${person.name} asked for something`, body: clip(title, 120), url: "#replies", tag: "suggest-" + person.token });
+      return json({ ok: true });
     }
 
     const updates = (Array.isArray(body.items) ? body.items : []).slice(0, 60);
