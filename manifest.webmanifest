@@ -63,7 +63,7 @@
     {
       "name": "Start focus",
       "short_name": "Focus",
-      "url": "./?tab=timer",
+      "url": "./?tab=timer&start=1",
       "icons": [
         {
           "src": "icons/rabbit-icon-192.png",

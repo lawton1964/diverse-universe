@@ -2904,6 +2904,35 @@
     @media (min-width: 1024px) and (max-height: 640px) {
       html body nav.bottom-nav { overflow-y: auto; }
     }
+    /* ===== Batch three: swipe, motion, undo ===== */
+    #un-list, #priorities-list { overflow-x: clip; }
+    .un-row, #priorities-list > [data-priority-id], #priorities-list .done-group > [data-priority-id] { position: relative; touch-action: pan-y; }
+    .un-row { background: var(--bg-base); }
+    .un-row.swiping, #priorities-list [data-priority-id].swiping { z-index: 2; }
+    .un-row::before, .un-row::after, #priorities-list [data-priority-id]::before, #priorities-list [data-priority-id]::after {
+      position: absolute; top: 0; bottom: 0; width: 100%; display: flex; align-items: center; font-size: 0.9rem; font-weight: 700; pointer-events: none; opacity: 0; transition: opacity 0.12s ease; border-radius: inherit;
+    }
+    .un-row::before, #priorities-list [data-priority-id]::before { content: '✓  Done'; right: 100%; justify-content: flex-end; padding-right: 18px; background: #DDEFE3; color: #2E6B4F; }
+    .un-row::after, #priorities-list [data-priority-id]::after { content: 'Park for later'; left: 100%; justify-content: flex-start; padding-left: 18px; background: #FBE7D3; color: #8A4A0E; }
+    .sw-done::before, .sw-park::after { opacity: 0.75; }
+    .sw-armed.sw-done::before, .sw-armed.sw-park::after { opacity: 1; }
+    [data-theme="dark"] .un-row::before, [data-theme="dark"] #priorities-list [data-priority-id]::before { background: #1C3328; color: #8FD3AE; }
+    [data-theme="dark"] .un-row::after, [data-theme="dark"] #priorities-list [data-priority-id]::after { background: #4A2A1A; color: #F5C8AE; }
+    .undo-bar { white-space: nowrap; position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 120; display: flex; align-items: center; gap: 16px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--text-primary); color: var(--bg-base); font-size: 0.92rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; max-width: calc(100vw - 32px); }
+    .undo-bar.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .undo-bar button { min-height: 40px; padding: 0 14px; border-radius: 12px; border: none; background: rgba(255,255,255,0.16); color: inherit; font: inherit; font-weight: 700; }
+    @media (prefers-reduced-motion: no-preference) {
+      .modal-backdrop:not(.hidden) { animation: duFade 0.18s ease-out; }
+      .modal-backdrop:not(.hidden) .modal-card { animation: duRise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+      .tab-panel.active { animation: duFade 0.22s ease-out; }
+      #priorities-list > [data-priority-id], .un-row, .rv-bar, .fo-opt { animation: duIn 0.26s ease-out backwards; }
+      .check-box.checked { animation: duPop 0.3s ease-out; }
+    }
+    @keyframes duFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes duRise { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: none; } }
+    @keyframes duIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes duPop { 0% { transform: scale(0.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
     /* ===== Batch two: Focus picker, presets, tidy Wins ===== */
     .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     .sound-btn { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 14px; }
@@ -4424,6 +4453,8 @@
       <div id="people-list" class="stack-sm"></div>
     </div>
   </div>
+
+  <div id="undo-bar" class="undo-bar" role="status" aria-live="polite"><span id="undo-text"></span><button id="undo-btn" type="button">Undo</button></div>
 
   <div id="task-sheet" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="task-sheet-title">
     <div class="card card-lg modal-card stack-md task-sheet-card">
@@ -8604,6 +8635,13 @@
           renderNowCard();
           if (todayListOpen) setTimeout(() => document.getElementById('up-next').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
         });
+        attachSwipe(document.getElementById('un-list'), '.un-row', (row) => (row.querySelector('[data-un-done]') || {}).dataset ? row.querySelector('[data-un-done]').dataset.unDone : '');
+        attachSwipe(document.getElementById('priorities-list'), '[data-priority-id]', (row) => row.dataset.priorityId);
+        document.getElementById('undo-btn').addEventListener('click', () => {
+          const fn = undoFn; undoFn = null;
+          document.getElementById('undo-bar').classList.remove('on');
+          if (fn) { fn(); buzz(8); }
+        });
         document.getElementById('un-list').addEventListener('click', (e) => {
           const tick = e.target.closest('[data-un-done]');
           const pickBtn = e.target.closest('[data-un-pick]');
@@ -11467,11 +11505,96 @@
         `;
       }
 
+      /* ---------- Feel: a small buzz on Android, swipe to finish or park, undo ---------- */
+      const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function buzz(pattern) { try { if (navigator.vibrate && state.soundEnabled !== false) navigator.vibrate(pattern); } catch (e) {} }
+      let undoFn = null; let undoTimer = null;
+      function showUndo(text, fn) {
+        undoFn = fn;
+        document.getElementById('undo-text').textContent = text;
+        const bar = document.getElementById('undo-bar');
+        bar.classList.add('on');
+        clearTimeout(undoTimer);
+        undoTimer = setTimeout(() => { bar.classList.remove('on'); undoFn = null; }, 5000);
+      }
+      function parkTask(item) {
+        const idx = state.priorities.indexOf(item);
+        if (idx < 0) return;
+        const parked = { id: 'k_' + Date.now(), text: item.text, category: 'Later', done: false, createdAt: Date.now(), fromTask: true };
+        state.priorities.splice(idx, 1);
+        state.parkItems = state.parkItems || [];
+        state.parkItems.unshift(parked);
+        if (anchoredPriorityId === item.id) anchoredPriorityId = '';
+        saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard();
+        if (typeof renderParkList === 'function') renderParkList();
+        showUndo('Parked for later', () => {
+          state.parkItems = state.parkItems.filter((k) => k.id !== parked.id);
+          state.priorities.splice(Math.min(idx, state.priorities.length), 0, item);
+          saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard();
+          if (typeof renderParkList === 'function') renderParkList();
+        });
+      }
+      // Swipe right to finish, left to park. Touch only, so mouse clicks and scrolling are untouched.
+      function attachSwipe(container, rowSel, idOf) {
+        if (!container) return;
+        let st = null;
+        const reset = (row, animate) => { row.style.transition = animate ? 'transform 0.22s ease' : ''; row.style.transform = ''; row.classList.remove('sw-done', 'sw-park', 'sw-armed', 'swiping'); setTimeout(() => { row.style.transition = ''; }, 240); };
+        container.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse') return;
+          const row = e.target.closest(rowSel);
+          if (!row || !container.contains(row) || e.target.closest('input, textarea, select, .card-more-panel, .cm-act')) return;
+          const id = idOf(row); const item = state.priorities.find((p) => p.id === id);
+          if (!item || item.done) return;
+          st = { row, item, x: e.clientX, y: e.clientY, dx: 0, mode: null, armed: false, pid: e.pointerId };
+        });
+        container.addEventListener('pointermove', (e) => {
+          if (!st || e.pointerId !== st.pid) return;
+          const dx = e.clientX - st.x; const dy = e.clientY - st.y;
+          if (!st.mode) {
+            if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { st = null; return; }
+            if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+            st.mode = 'x';
+            try { st.row.setPointerCapture(e.pointerId); } catch (err) {}
+            st.row.classList.add('swiping');
+          }
+          st.dx = dx;
+          const w = st.row.offsetWidth; const lim = Math.min(160, w * 0.45);
+          const shown = Math.sign(dx) * Math.min(Math.abs(dx), lim + (Math.abs(dx) - lim) * 0.25);
+          st.row.style.transform = `translateX(${shown}px)`;
+          st.row.classList.toggle('sw-done', dx > 0);
+          st.row.classList.toggle('sw-park', dx < 0);
+          const armed = Math.abs(dx) > Math.min(110, w * 0.3);
+          if (armed !== st.armed) { st.armed = armed; st.row.classList.toggle('sw-armed', armed); if (armed) buzz(8); }
+        });
+        const end = (e) => {
+          if (!st || (e && e.pointerId !== st.pid)) return;
+          const { row, item, armed, dx, mode } = st; st = null;
+          if (!mode) return;
+          container.dataset.justSwiped = '1';
+          setTimeout(() => { delete container.dataset.justSwiped; }, 400);
+          if (!armed) { reset(row, true); return; }
+          row.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+          row.style.transform = `translateX(${dx > 0 ? 110 : -110}%)`;
+          row.style.opacity = '0';
+          setTimeout(() => {
+            if (dx > 0) {
+              setTaskDone(item, true);
+              showUndo('Marked done', () => setTaskDone(item, false));
+            } else parkTask(item);
+          }, reduceMotion() ? 0 : 190);
+        };
+        container.addEventListener('pointerup', end);
+        container.addEventListener('pointercancel', (e) => { if (st && st.row) reset(st.row, true); st = null; });
+        // A swipe shouldn't also count as a tap
+        container.addEventListener('click', (e) => { if (container.dataset.justSwiped) { e.stopPropagation(); e.preventDefault(); } }, true);
+      }
+
       // Tick or untick a Today task (from its card, Up next, or after a focus block)
       function setTaskDone(item, done, fromEl) {
         if (!item || !!item.done === !!done) return;
         item.done = !!done;
         if (item.done) {
+          buzz(14);
           addWin({ type: 'task', text: item.text, taskId: item.id, top: !!item.isPriority });
           sfx('task');
           if (fromEl) confettiFrom(fromEl, { count: item.isPriority ? 60 : 35, power: 0.7 });
@@ -11896,6 +12019,7 @@
             document.getElementById('timer-status-text').textContent = 'Block complete!';
             setStartButton('ready', 'AGAIN!');
             const banked = creditFocus({ complete: true });
+            buzz([30, 60, 30]);
             sfx('fanfare');
             wordBurst('TA-DA!', 'left');
             confetti({ count: 150, power: 1.25 });
