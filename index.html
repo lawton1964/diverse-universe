@@ -1340,6 +1340,7 @@
     .link-row { display: block; }
     :root { --focus-warm-a: #F4C27F; --focus-warm-b: #E08A2E; }
     .orb-fill { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 184, 92, 0.75) 0%, rgba(245, 132, 24, 0.95) 100%); box-shadow: 0 0 0 1px rgba(232, 116, 12, 0.6), 0 0 22px rgba(245, 132, 24, 0.35); transition: transform 0.9s linear; }
+    #drift-modal:not(.after-block) .block-only, #drift-modal.after-block .drift-only { display: none !important; }
     .done-group { display: flex; flex-direction: column; gap: inherit; opacity: 0.72; }
     #print-sheet { display: none; }
     @media print {
@@ -3933,11 +3934,11 @@
     <div class="card card-lg modal-card stack-md">
       <div class="row-between">
         <div>
-          <p style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Circuit Breaker</p>
+          <p id="drift-eyebrow" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Circuit Breaker</p>
           <h2 id="drift-modal-title" style="font-size: 1.35rem; font-weight: 600;">Pause &amp; Check In</h2>
         </div>
         <!-- Friendly Rabbit Peeking Out of a Hole SVG -->
-        <svg width="56" height="46" viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--do-text);" aria-hidden="true">
+        <svg class="drift-only" width="56" height="46" viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--do-text);" aria-hidden="true">
           <path d="M26 23c-2-7-2.5-14 1-15s4 7 3.5 13"></path>
           <path d="M38 23c2-7 2.5-14-1-15s-4 7-3.5 13"></path>
           <path d="M21 36c0-6.5 4.8-12 11-12s11 5.5 11 12"></path>
@@ -3947,22 +3948,24 @@
         </svg>
       </div>
 
-      <div id="drift-done" class="focus-done hidden">
-        <p>Block done. Did you finish <b id="drift-done-text"></b>?</p>
-        <button id="drift-done-yes" type="button" class="btn-primary" style="min-height: 44px; width: 100%;">Yes, mark it done</button>
+      <div class="block-only stack-sm">
+        <p id="drift-done-q" style="font-size: 1rem;">Did you finish <b id="drift-done-text"></b>?</p>
+        <button id="drift-done-yes" type="button" class="btn-primary" style="min-height: 48px; width: 100%;">Yes, mark it done</button>
+        <button id="drift-later" type="button" class="btn-secondary" style="min-height: 48px; width: 100%;">Continue later</button>
+        <button id="drift-again" type="button" class="btn-secondary" style="min-height: 48px; width: 100%;">Keep going: another block</button>
       </div>
 
-      <p style="padding: 14px; border-radius: 12px; background-color: var(--bg-card-elevated); font-size: 0.94rem;">
+      <p class="drift-only" style=""padding: 14px; border-radius: 12px; background-color: var(--bg-card-elevated); font-size: 0.94rem;">
         Is this still the most important thing, and am I doing something I should be delegating or coaching?
       </p>
 
-      <div class="stack-sm">
+      <div class="stack-sm drift-only">
         <button type="button" data-checkin-action="keep" data-checkin-result="Stay on Task" class="checkin-choice-btn chip-btn pill-coach" style="justify-content: flex-start; min-height: 46px;">Stay on Task</button>
         <button type="button" data-checkin-action="park" data-checkin-result="Park Rabbit Hole" class="checkin-choice-btn chip-btn pill-do" style="justify-content: flex-start; min-height: 46px;">Park Rabbit Hole</button>
         <button type="button" data-checkin-action="shift" data-checkin-result="Switch to Delegate/Coach" class="checkin-choice-btn chip-btn pill-delegate" style="justify-content: flex-start; min-height: 46px;">Switch to Delegate / Coach</button>
       </div>
 
-      <button id="close-drift-modal" type="button" class="chip-sm" style="width: 100%; color: var(--text-muted);">Dismiss</button>
+      <button id="close-drift-modal" type="button" class="chip-sm drift-only" style="width: 100%; color: var(--text-muted);">Dismiss</button>
     </div>
   </div>
 
@@ -11376,12 +11379,20 @@
         persistTimer();
       }
 
+      // After a block: a calm "block done" choice. From Check In Now: the circuit-breaker questions.
       const openDriftModal = (afterBlock) => {
-        const t = afterBlock === true ? focusDoneTask() : null;
-        document.getElementById('drift-done').classList.toggle('hidden', !t);
+        const after = afterBlock === true;
+        const t = after ? focusDoneTask() : null;
+        const m = document.getElementById('drift-modal');
+        m.classList.toggle('after-block', after);
+        document.getElementById('drift-eyebrow').textContent = after ? 'Nice work' : 'Circuit Breaker';
+        document.getElementById('drift-modal-title').textContent = after ? 'Block done' : 'Pause & Check In';
+        document.getElementById('drift-done-q').classList.toggle('hidden', !t);
+        document.getElementById('drift-done-yes').classList.toggle('hidden', !t);
+        document.getElementById('drift-later').textContent = t ? 'Continue later' : 'Close';
         if (t) document.getElementById('drift-done-text').textContent = t.text;
-        document.getElementById('drift-modal').classList.remove('hidden');
-        (t ? document.getElementById('drift-done-yes') : document.querySelector('.checkin-choice-btn'))?.focus();
+        m.classList.remove('hidden');
+        (after ? document.getElementById(t ? 'drift-done-yes' : 'drift-again') : document.querySelector('.checkin-choice-btn'))?.focus();
       };
       const closeDriftModal = () => document.getElementById('drift-modal').classList.add('hidden');
       const getTodayCheckinCount = () => state.checkins.filter((c) => c.date === todayKey()).length;
@@ -12796,6 +12807,23 @@ Reply with JSON only, no other text:
 
         document.getElementById('open-checkin-now').addEventListener('click', () => openDriftModal(false));
         document.getElementById('drift-done-yes').addEventListener('click', () => { closeDriftModal(); markFocusTaskDone(); });
+        document.getElementById('drift-later').addEventListener('click', () => {
+          const t = focusDoneTask();
+          closeDriftModal();
+          focusDoneAsk = false;
+          renderFocusDone();
+          if (t) showToast('Saved for later. It stays on your list.');
+        });
+        document.getElementById('drift-again').addEventListener('click', () => {
+          closeDriftModal();
+          focusDoneAsk = false;
+          renderFocusDone();
+          timerRemainingSeconds = timerTotalSeconds;
+          startTimer();
+          sfx('start');
+          renderNowCard();
+          showToast('Another block. You’ve got this.');
+        });
         document.getElementById('focus-done-yes').addEventListener('click', markFocusTaskDone);
         document.getElementById('focus-done-no').addEventListener('click', () => { focusDoneAsk = false; renderFocusDone(); });
         document.getElementById('close-drift-modal').addEventListener('click', closeDriftModal);
