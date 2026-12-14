@@ -41,7 +41,13 @@ function cleanPayload(kind: string, p: any) {
   const steps = (Array.isArray(p?.steps) ? p.steps : []).slice(0, 40)
     .map((s: any) => ({ id: clip(s?.id, 60), text: clip(s?.text, 160), done: !!s?.done }))
     .filter((s: any) => s.id && s.text);
-  return { kind, title: clip(p?.title, 160), due: isDate(p?.due) ? p.due : "", message: clip(p?.message, 600), steps };
+  return { kind, title: clip(p?.title, 160), due: isDate(p?.due) ? p.due : "", message: clip(p?.message, 600), steps, group: cleanGroup(p?.group) };
+}
+// The project or goal something belongs to, so replies and requests file in the right place
+function cleanGroup(g: any) {
+  if (!g || !["project", "goal"].includes(g.kind)) return null;
+  const id = clip(g.id, 80); const name = clip(g.name, 80);
+  return id && name ? { kind: g.kind, id, name } : null;
 }
 
 async function ownerFrom(req: Request) {
@@ -111,11 +117,18 @@ Deno.serve(async (req) => {
       const at = new Date().toISOString();
       const due = isDate(body.due) ? body.due : "";
       const note = clip(body.note, 600);
+      // Only a group that's already on their page can be picked
+      let group = null;
+      const wanted = cleanGroup(body.group);
+      if (wanted) {
+        const mine = await openItems(person.token);
+        if (mine.some((r: any) => r.payload?.group && r.payload.group.kind === wanted.kind && r.payload.group.id === wanted.id)) group = wanted;
+      }
       const tok = newToken();
       const { error } = await db.from("shared_links").insert({
         token: tok, owner: person.owner, kind: "suggest", item_id: "sg_" + tok, person_token: person.token, expires_at: person.expires_at, closed: true,
-        payload: { kind: "suggest", title, due, message: note, steps: [] },
-        reply: { status: "suggest", note, new_date: due, steps_done: [], by: person.name, at }, replied_at: at, reply_count: 1,
+        payload: { kind: "suggest", title, due, message: note, steps: [], group },
+        reply: { status: "suggest", note, new_date: due, steps_done: [], by: person.name, at, group }, replied_at: at, reply_count: 1,
       });
       if (error) return json({ error: "failed" }, 500);
       await pushOwner(person.owner, { title: `${person.name} asked for something`, body: clip(title, 120), url: "#replies", tag: "suggest-" + person.token });
@@ -212,7 +225,7 @@ Deno.serve(async (req) => {
   if (action === "inbox") {
     const { data } = await db.from("shared_links").select("token,kind,item_id,payload,reply,replied_at,applied_at").eq("owner", owner).not("replied_at", "is", null).order("replied_at", { ascending: true }).limit(60);
     const fresh = (data || []).filter((r: any) => !r.applied_at || new Date(r.applied_at) < new Date(r.replied_at));
-    return json({ replies: fresh.map((r: any) => ({ token: r.token, kind: r.kind, item_id: r.item_id, title: r.payload?.title, reply: r.reply })) });
+    return json({ replies: fresh.map((r: any) => ({ token: r.token, kind: r.kind, item_id: r.item_id, title: r.payload?.title, group: r.payload?.group || null, reply: r.reply })) });
   }
 
   if (action === "ack" || action === "close") {

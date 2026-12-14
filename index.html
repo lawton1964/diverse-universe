@@ -1742,6 +1742,7 @@
     .rp-done { background: #E1F0E7; color: #2E6B4F; }
     .rp-more_time { background: #FBE3D6; color: #8A3B12; }
     .rp-cant { background: #F2E7DA; color: #6B4A2E; }
+    .rp-group { font-size: 0.8rem; font-weight: 600; color: var(--accent-primary); margin-top: 2px; }
     .rp-suggest { background: #FDE9D2; color: #8A4A0E; }
     .rp-update { background: var(--accent-primary-soft); color: var(--accent-primary); }
     [data-theme="dark"] .rp-done, [data-theme="twilight"] .rp-done, [data-theme="dusk"] .rp-done { background: #1C3328; color: #8FD3AE; }
@@ -7779,7 +7780,7 @@
         const steps = kind === 'project'
           ? (it.tasks || []).map((t) => ({ id: t.id, text: t.text, done: !!t.done }))
           : (it.steps || []).map((x, i) => ({ id: x.id || `s${i}`, text: x.text, done: !!x.done }));
-        const r = await callShare({ action: 'send', to: name, from: from || myName(), kind, item_id: it.id, payload: { title: sendTitle(it), due: it.due || '', steps } });
+        const r = await callShare({ action: 'send', to: name, from: from || myName(), kind, item_id: it.id, payload: { title: sendTitle(it), due: it.due || '', steps, group: groupFor(kind, it) } });
         sharesMap()[it.id] = { kind, item_token: r.item_token, person_token: r.person_token, name: r.name, expires_at: r.expires_at };
         if (kind === 'task' && !it.owner) it.owner = name;
         saveState();
@@ -7844,13 +7845,13 @@
       function applyReply(r) {
         const rep = r.reply || {};
         if (r.kind === 'suggest') {
-          const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: 'suggest', item_id: '', title: r.title || '', by: rep.by || '', status: 'suggest', note: rep.note || '', new_date: rep.new_date || '', at: rep.at };
+          const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: 'suggest', item_id: '', title: r.title || '', by: rep.by || '', status: 'suggest', note: rep.note || '', new_date: rep.new_date || '', at: rep.at, group: rep.group || r.group || null };
           state.replies = [...(state.replies || []).filter((x) => x.token !== r.token), entry].slice(-30);
           return;
         }
         const it = findShared(r.kind, r.item_id);
         const steps = (rep.steps_done || []).map(String);
-        const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: r.kind, item_id: r.item_id, title: r.title || (it && (it.text || it.name)) || '', by: rep.by || '', status: rep.status, note: rep.note || '', new_date: rep.new_date || '', at: rep.at, steps_done: steps, pending: rep.status === 'done' || steps.length > 0 };
+        const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: r.kind, item_id: r.item_id, title: r.title || (it && (it.text || it.name)) || '', by: rep.by || '', status: rep.status, note: rep.note || '', new_date: rep.new_date || '', at: rep.at, steps_done: steps, pending: rep.status === 'done' || steps.length > 0, group: r.group || groupFor(r.kind, it) };
         if (it) {
           if (r.kind !== 'project' && rep.status === 'cant') it.tags = (it.tags || []).filter((t) => t !== 'waiting');
           it.lastReply = { by: entry.by, status: entry.status, note: entry.note, at: entry.at };
@@ -7908,8 +7909,9 @@
             const nSteps = (x.steps_done || []).length;
             return `<div class="sg-row" data-reply="${escapeHtml(x.id)}">
               <div class="sg-text"><span><b>${escapeHtml(x.by || 'Someone')}:</b> ${escapeHtml(x.title)}</span><span class="tag-pill rp-${escapeHtml(x.status || 'update')}">${STATUS_WORD[x.status] || 'Update'}</span></div>
+              ${x.group ? `<p class="rp-group">${escapeHtml(groupLabel(x.group))}</p>` : ''}
               ${x.note ? `<p class="rp-note">“${escapeHtml(x.note)}”</p>` : ''}
-              ${isAsk ? `${x.new_date ? `<p class="rp-ask">Wanted by ${whenLabel(x.new_date, '')}</p>` : ''}<div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">No thanks</button><button type="button" class="btn-primary sg-add" data-rp-add="${escapeHtml(x.id)}">Add to Today</button></div>` : `
+              ${isAsk ? `${x.new_date ? `<p class="rp-ask">Wanted by ${whenLabel(x.new_date, '')}</p>` : ''}<div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">No thanks</button><button type="button" class="btn-primary sg-add" data-rp-add="${escapeHtml(x.id)}">${x.group && x.group.kind === 'project' && pjGet(x.group.id) ? 'Add to project' : 'Add to Today'}</button></div>` : `
               ${x.new_date && !x.gone ? `<div class="sg-acts"><span class="rp-ask">Asks for ${whenLabel(x.new_date, '')}</span><button type="button" class="btn-primary sg-add" data-rp-date="${escapeHtml(x.id)}">Use new date</button></div>` : ''}
               ${x.pending ? `<div class="sg-acts"><button type="button" class="sg-skip" data-rp-no="${escapeHtml(x.id)}">Not yet</button><button type="button" class="btn-primary sg-add" data-rp-accept="${escapeHtml(x.id)}">${x.status === 'done' ? 'Accept: mark done' : `Accept: tick ${nSteps} step${nSteps === 1 ? '' : 's'}`}</button></div>` : `<div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">Got it</button></div>`}`}
             </div>`;
@@ -7937,11 +7939,22 @@
           return;
         }
         if (t.dataset.rpAdd) {
-          state.priorities.push({ id: 'p_' + Date.now(), text: x.title.slice(0, 120), role: 'Do', isPriority: false, done: false, date: todayKey(), due: x.new_date || '', askedBy: x.by || '', askNote: x.note || '' });
+          const task = { id: 'p_' + Date.now(), text: x.title.slice(0, 120), role: 'Do', isPriority: false, done: false, date: todayKey(), due: x.new_date || '', askedBy: x.by || '', askNote: x.note || '' };
+          const pr = x.group && x.group.kind === 'project' ? pjGet(x.group.id) : null;
+          const gl = x.group && x.group.kind === 'goal' ? (state.goals || []).find((g) => g.id === x.group.id) : null;
+          if (pr) {
+            // Filed as a step in that project, and put on Today
+            const step = { id: 'pt_' + Date.now(), text: task.text, done: false };
+            if (task.due) step.due = task.due;
+            pr.tasks = [...(pr.tasks || []), step];
+            pr.done = false;
+            task.projectId = pr.id; task.projTaskId = step.id;
+          } else if (gl) task.goalId = gl.id;
+          state.priorities.push(task);
           state.replies = state.replies.filter((r) => r.id !== id);
-          saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); renderReplies();
+          saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); renderPlans(); renderReplies();
           sfx('task');
-          showToast(`Added to Today: ${x.title}`);
+          showToast(pr ? `Added to ${pr.name} and Today` : gl ? `Added to Today under ${gl.text}` : `Added to Today: ${x.title}`);
           return;
         }
         if (t.dataset.rpDate) {
@@ -8005,12 +8018,29 @@
           renderPeople(people);
         } catch (err) { showToast('Couldn’t change that right now'); t.disabled = false; }
       });
+      // Which project or goal something belongs to, so replies and requests come back filed in the right place
+      const openGoals = () => (state.goals || []).filter((g) => g.status === 'active' && !g.done);
+      function groupFor(kind, it) {
+        if (!it) return null;
+        if (kind === 'project') return { kind: 'project', id: it.id, name: (it.name || '').slice(0, 80) };
+        const pr = it.projectId && pjGet(it.projectId);
+        if (pr) return { kind: 'project', id: pr.id, name: pr.name.slice(0, 80) };
+        const g = it.goalId && (state.goals || []).find((x) => x.id === it.goalId);
+        if (g) return { kind: 'goal', id: g.id, name: g.text.slice(0, 80) };
+        return null;
+      }
+      function groupLabel(gr) {
+        if (!gr) return '';
+        const live = gr.kind === 'project' ? pjGet(gr.id) : (state.goals || []).find((x) => x.id === gr.id);
+        const name = live ? (gr.kind === 'project' ? live.name : live.text) : gr.name;
+        return `${gr.kind === 'project' ? (live && live.emoji ? live.emoji + ' ' : '🗂️ ') : '🎯 '}${name}`;
+      }
       // Keep their page in step after you change the due date or steps
       async function resyncShare(kind, it) {
         const sh = sharesMap()[it.id];
         if (!sh || !signedIn()) return;
         const steps = kind === 'project' ? (it.tasks || []).map((t) => ({ id: t.id, text: t.text, done: !!t.done })) : (it.steps || []).map((x, i) => ({ id: x.id || `s${i}`, text: x.text, done: !!x.done }));
-        try { await callShare({ action: 'send', to: sh.name, from: myName(), kind, item_id: it.id, payload: { title: kind === 'project' ? it.name : it.text, due: it.due || '', steps } }); } catch (e) {}
+        try { await callShare({ action: 'send', to: sh.name, from: myName(), kind, item_id: it.id, payload: { title: kind === 'project' ? it.name : it.text, due: it.due || '', steps, group: groupFor(kind, it) } }); } catch (e) {}
       }
       async function takeOffPage(itemId) {
         const sh = sharesMap()[itemId];
@@ -8137,6 +8167,13 @@
       document.addEventListener('change', (e) => {
         const el = e.target.closest('.cm-due, .cm-owner');
         if (!el) return;
+        if (el.classList.contains('cm-group')) {
+          const card = el.closest('[data-priority-id]');
+          const it = card && state.priorities.find((p) => p.id === card.dataset.priorityId);
+          if (!it) return;
+          setTaskGroup(it, el.value);
+          return;
+        }
         if (el.classList.contains('cm-link')) {
           const card = el.closest('[data-priority-id]');
           const it = card && state.priorities.find((p) => p.id === card.dataset.priorityId);
@@ -9938,7 +9975,9 @@
       const PJ_MAX_ACTIVE = 3;
       function projectTagHtml(item) {
         const p = item && item.projectId && Array.isArray(state.projects) ? state.projects.find((x) => x.id === item.projectId) : null;
-        return p ? `<span class="pj-tag">${escapeHtml(p.emoji || '')} ${escapeHtml(p.name)}</span>` : '';
+        if (p) return `<span class="pj-tag">${escapeHtml(p.emoji || '')} ${escapeHtml(p.name)}</span>`;
+        const g = item && item.goalId && Array.isArray(state.goals) ? state.goals.find((x) => x.id === item.goalId) : null;
+        return g ? `<span class="pj-tag">🎯 ${escapeHtml(g.text)}</span>` : '';
       }
       let pjOpenId = null;
       let pjTpl = 'holiday';
@@ -11135,6 +11174,12 @@
                   <span class="cm-due-row"><input type="date" class="cm-due" value="${item.due || ''}" aria-label="Due date for ${escapeHtml(item.text)}">${item.due ? '<button type="button" class="cm-clear" data-clear-due="1">Clear</button>' : ''}</span></label>
                 ${item.role === 'Delegate' ? `<label class="cm-field"><span class="cm-label">Who owns it <i>optional</i></span>
                   <input type="text" class="cm-owner" maxlength="40" placeholder="e.g. Sam" value="${escapeHtml(item.owner || '')}" aria-label="Owner of ${escapeHtml(item.text)}"></label>` : ''}
+                <label class="cm-field"><span class="cm-label">Part of <i>optional</i></span>
+                  <select class="cm-owner cm-group" aria-label="Project or goal for ${escapeHtml(item.text)}">
+                    <option value="">Nothing, just a task</option>
+                    ${pjActive().length ? `<optgroup label="Projects">${pjActive().map((pr) => `<option value="project:${escapeHtml(pr.id)}" ${item.projectId === pr.id ? 'selected' : ''}>${escapeHtml((pr.emoji || '') + ' ' + pr.name)}</option>`).join('')}</optgroup>` : ''}
+                    ${openGoals().length ? `<optgroup label="Goals">${openGoals().map((g) => `<option value="goal:${escapeHtml(g.id)}" ${item.goalId === g.id && !item.projectId ? 'selected' : ''}>🎯 ${escapeHtml(g.text)}</option>`).join('')}</optgroup>` : ''}
+                  </select></label>
                 <label class="cm-field"><span class="cm-label">Link <i>optional</i></span>
                   <input type="url" inputmode="url" class="cm-owner cm-link" maxlength="500" placeholder="https://" value="${escapeHtml(item.link || '')}" aria-label="Web link for ${escapeHtml(item.text)}"></label>
               </div>
@@ -11191,6 +11236,31 @@
         focusDoneAsk = false;
         if (t) setTaskDone(t, true);
         renderFocusDone();
+      }
+
+      // Put a Today task into a project (as one of its steps) or under a goal, or take it out
+      function setTaskGroup(it, value) {
+        const [kind, id] = String(value || '').split(':');
+        if (it.projTaskId && it.projectId && !(kind === 'project' && id === it.projectId)) {
+          const old = pjGet(it.projectId);
+          if (old && it.addedToProject) old.tasks = (old.tasks || []).filter((t) => t.id !== it.projTaskId);
+        }
+        if (!(kind === 'project' && id === it.projectId)) { delete it.projectId; delete it.projTaskId; delete it.addedToProject; }
+        delete it.goalId;
+        if (kind === 'project') {
+          const pr = pjGet(id);
+          if (pr && it.projectId !== pr.id) {
+            const step = { id: 'pt_' + Date.now(), text: it.text, done: !!it.done };
+            if (it.due) step.due = it.due;
+            if (it.link) step.link = it.link;
+            pr.tasks = [...(pr.tasks || []), step];
+            it.projectId = pr.id; it.projTaskId = step.id; it.addedToProject = true;
+          }
+        } else if (kind === 'goal') it.goalId = id;
+        saveState(); renderPriorities(); renderPlans(); renderNowCard();
+        if (sharesMap()[it.id]) resyncShare('task', it);
+        const gr = groupFor('task', it);
+        showToast(gr ? `Now part of ${gr.name}` : 'Just a task now');
       }
 
       /* ---------- Task details sheet (opened from the one-thing card on Today) ---------- */

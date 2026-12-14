@@ -64,7 +64,7 @@
     .ask { border-color: var(--line); }
     .ask .opt { font-weight: 400; color: var(--muted); }
     .ask-send { min-height: 52px; }
-    input[type=text], input[type=date], textarea { font: inherit; font-size: 1rem; color: var(--text); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 48px; }
+    input[type=text], input[type=date], textarea, select { font: inherit; font-size: 1rem; color: var(--text); background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 48px; }
     textarea { resize: vertical; min-height: 80px; }
     .linkbtn { align-self: flex-start; min-height: 44px; padding: 0; background: none; border: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
     .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
@@ -113,6 +113,7 @@
         <h2 class="title" id="ask-title">Need something from them?</h2>
         <p class="msg" id="ask-lead">Ask for something new. It goes to their list to review. Nothing is added until they say yes.</p>
         <label class="f">What do you need?<input id="ask-text" type="text" maxlength="160" placeholder="e.g. Sign off the budget" autocomplete="off" /></label>
+        <label class="f hidden" id="ask-group-wrap"><span>This is about <span class="opt">(optional)</span></span><select id="ask-group"></select></label>
         <label class="f"><span>By when <span class="opt">(optional)</span></span><input id="ask-due" type="date" /></label>
         <label class="f"><span>Note <span class="opt">(optional)</span></span><textarea id="ask-note" maxlength="600" placeholder="Anything that helps"></textarea></label>
         <button id="ask-send" type="button" class="send ask-send" disabled>Send request</button>
@@ -157,6 +158,7 @@
       if (token && !location.hash) history.replaceState(null, '', '#p=' + token);
 
       let data = null;
+      let askGroups = [];
       const edits = {}; // id -> { status, note, new_date, steps: Set }
 
       function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
@@ -186,7 +188,7 @@
         return `<section class="card ${e.touched ? 'changed' : ''}" data-id="${esc(it.id)}">
           <h2 class="title">${esc(it.title)}</h2>
           <div class="meta">
-            ${it.kind === 'project' ? '<span class="pill">Project</span>' : ''}
+            ${it.kind === 'project' ? '<span class="pill">Project</span>' : it.group ? `<span class="pill">${it.group.kind === 'goal' ? 'Goal' : 'Project'}: ${esc(it.group.name)}</span>` : ''}
             ${it.due ? `<span class="pill ${late ? 'late' : ''}">${late ? 'Was due' : 'Due'} ${nice(it.due)}</span>` : ''}
             ${sentLabel ? `<span class="pill sent">${sentLabel}</span>` : ''}
           </div>
@@ -217,6 +219,12 @@
         $('ask-title').textContent = `Need something from ${from}?`;
         $('ask-lead').textContent = `Ask ${from} for something new. It goes to their list to review. Nothing is added until they say yes.`;
         $('ask-due').min = today();
+        // Requests can be filed under a project or goal already on this page
+        const groups = []; const seen = new Set();
+        items.forEach((it) => { const g = it.group; if (g && !seen.has(g.kind + g.id)) { seen.add(g.kind + g.id); groups.push(g); } });
+        $('ask-group-wrap').classList.toggle('hidden', !groups.length);
+        $('ask-group').innerHTML = '<option value="">Something new</option>' + groups.map((g, i) => `<option value="${i}">${g.kind === 'goal' ? 'Goal' : 'Project'}: ${esc(g.name)}</option>`).join('');
+        askGroups = groups;
         updateBar();
       }
 
@@ -301,7 +309,8 @@
         if (!title) return;
         $('ask-send').disabled = true; $('ask-send').textContent = 'Sending…';
         try {
-          await call({ action: 'suggest', token, title, due: $('ask-due').value || '', note: $('ask-note').value.trim() });
+          const gi = $('ask-group').value;
+          await call({ action: 'suggest', token, title, due: $('ask-due').value || '', note: $('ask-note').value.trim(), group: gi === '' ? null : askGroups[Number(gi)] || null });
           $('ask-text').value = ''; $('ask-due').value = ''; $('ask-note').value = '';
           $('ask-done').textContent = `Sent to ${data.from || 'them'}. They'll see it on their list to review.`;
           $('ask-done').classList.remove('hidden');
