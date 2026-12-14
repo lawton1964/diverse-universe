@@ -1335,6 +1335,9 @@
     .focus-done { margin-top: 16px; padding: 14px; border-radius: 14px; background: var(--accent-primary-soft); border: 1px solid var(--accent-primary-border); display: flex; flex-direction: column; gap: 10px; }
     .focus-done.hidden { display: none; }
     .focus-done p { font-size: 0.95rem; color: var(--text-primary); }
+    .link-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin-top: 4px; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; text-decoration: none !important; color: var(--accent-primary); background: var(--accent-primary-soft); border: 1px solid var(--accent-primary-border); vertical-align: middle; }
+    .link-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+    .link-row { display: block; }
     .done-group { display: flex; flex-direction: column; gap: inherit; opacity: 0.72; }
     #print-sheet { display: none; }
     @media print {
@@ -3294,6 +3297,7 @@
                 <div style="flex: 1; min-width: 0;">
                   <h3 id="pj-d-name" class="pj-title"></h3>
                   <p id="pj-d-meta" class="pj-meta"></p>
+                  <span id="pj-d-link"></span>
                 </div>
                 <button id="pj-menu" type="button" class="icon-sm-btn" aria-label="Project options"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
               </div>
@@ -3313,6 +3317,8 @@
               <div id="pj-menu-box" class="pj-menu-box hidden">
                 <label class="field-label" for="pj-d-due" style="margin: 0;">Due date (optional)</label>
                 <input id="pj-d-due" type="date" class="input-field" />
+                <label class="field-label" for="pj-d-linkin" style="margin: 0;">Link (optional)</label>
+                <input id="pj-d-linkin" type="url" inputmode="url" maxlength="500" class="input-field" placeholder="https://" />
                 <button id="pj-send" type="button" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4z"></path></svg><span>Send to someone</span></button>
                 <button id="pj-export-one" type="button" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 12l4 5M13 12l-4 5"></path></svg><span>Export this project to Excel</span></button>
                 <div class="grid-2">
@@ -6244,6 +6250,30 @@
         return state.goals.filter((g) => g.status === 'active' && !g.done && g.periodKey < currentKey(g.period));
       }
 
+      /* ---------- Optional web link on a task, step, project or goal ---------- */
+      function normLink(v) {
+        let u = String(v || '').trim().slice(0, 500);
+        if (!u) return '';
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) {
+          if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)) u = 'mailto:' + u;
+          else if (/^[^\s]+\.[^\s]{2,}/.test(u)) u = 'https://' + u;
+          else return '';
+        }
+        try { const x = new URL(u); return ['http:', 'https:', 'mailto:', 'tel:'].includes(x.protocol) ? x.href : ''; } catch (e) { return ''; }
+      }
+      function linkLabel(u) {
+        try { const x = new URL(u); if (x.protocol === 'mailto:') return x.pathname; if (x.protocol === 'tel:') return x.pathname; return x.hostname.replace(/^www\./, ''); } catch (e) { return 'Link'; }
+      }
+      const LINK_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg>';
+      const linkChip = (u) => (u ? `<a class="link-chip" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(u)}">${LINK_ICON}<span>${escapeHtml(linkLabel(u))}</span></a>` : '');
+      function askLink(current) {
+        const v = window.prompt('Paste a web link (leave empty to remove it)', current || '');
+        if (v === null) return null;
+        if (!v.trim()) return '';
+        const u = normLink(v);
+        if (!u) { showToast('That doesn’t look like a web link. Try one starting with https://'); return null; }
+        return u;
+      }
       const ICON_REFLECT = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"></path><path d="M12 8v4"></path><circle cx="12" cy="15.5" r="0.6" fill="currentColor"></circle></svg>';
       const ICON_X = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
       const ICON_TICK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -6271,9 +6301,10 @@
                 <button type="button" class="goal-toggle check-btn" aria-label="${g.done ? 'Mark not done' : 'Mark done'}">
                   <span class="check-box ${g.done ? 'checked' : ''}">${g.done ? ICON_TICK : ''}</span>
                 </button>
-                <p class="item-text ${g.done ? 'done' : ''}">${escapeHtml(g.text)}${g.rolledFrom ? ' <span class="badge pill-neutral" style="font-size: 0.66rem; padding: 1px 6px;">rolled over</span>' : ''}</p>
+                <p class="item-text ${g.done ? 'done' : ''}">${escapeHtml(g.text)}${g.rolledFrom ? ' <span class="badge pill-neutral" style="font-size: 0.66rem; padding: 1px 6px;">rolled over</span>' : ''}${g.link ? `<span class="link-row">${linkChip(g.link)}</span>` : ''}</p>
                 <div class="goal-actions">
                   ${g.done ? '' : `<button type="button" class="goal-reflect icon-sm-btn" aria-label="Something got in the way? Reflect" title="Something got in the way?">${ICON_REFLECT}</button>`}
+                  <button type="button" class="goal-link icon-sm-btn" aria-label="${g.link ? 'Change link' : 'Add a link'}" title="${g.link ? 'Change link' : 'Add a link'}">${LINK_ICON}</button>
                   <button type="button" class="goal-delete icon-sm-btn" aria-label="Remove goal">${ICON_X}</button>
                 </div>
               </div>
@@ -6599,6 +6630,11 @@
               g.progress = Math.max(0, g.progress - 1);
               if (g.done && g.progress < g.target) setGoalDone(g, false);
               else { saveState(); renderGoals(); }
+            } else if (e.target.closest('.goal-link')) {
+              const u = askLink(g.link);
+              if (u === null) return;
+              g.link = u; saveState(); renderGoals();
+              showToast(u ? 'Link added' : 'Link removed');
             } else if (e.target.closest('.goal-reflect')) {
               openReflection({ type: 'goal', id: g.id, past: false });
             } else if (e.target.closest('.goal-delete')) {
@@ -8015,6 +8051,17 @@
       document.addEventListener('change', (e) => {
         const el = e.target.closest('.cm-due, .cm-owner');
         if (!el) return;
+        if (el.classList.contains('cm-link')) {
+          const card = el.closest('[data-priority-id]');
+          const it = card && state.priorities.find((p) => p.id === card.dataset.priorityId);
+          if (!it) return;
+          const u = normLink(el.value);
+          if (el.value.trim() && !u) { showToast('That doesn’t look like a web link. Try one starting with https://'); return; }
+          it.link = u;
+          saveState(); renderPriorities();
+          showToast(u ? 'Link added' : 'Link removed');
+          return;
+        }
         const card = el.closest('[data-priority-id]');
         const item = card && state.priorities.find((p) => p.id === card.dataset.priorityId);
         if (!item) return;
@@ -9937,6 +9984,8 @@
         document.getElementById('pj-d-meta').textContent = [g.n ? `${g.d} of ${g.n} done` : 'No steps yet', pjDueLabel(p.due)].filter(Boolean).join(' · ');
         document.getElementById('pj-d-bar').style.width = `${g.pct}%`;
         document.getElementById('pj-d-due').value = p.due || '';
+        document.getElementById('pj-d-linkin').value = p.link || '';
+        document.getElementById('pj-d-link').innerHTML = linkChip(p.link);
         const next = pjNext(p);
         const onToday = new Set(state.priorities.filter((x) => !x.done && x.projTaskId).map((x) => x.projTaskId));
         const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
@@ -9951,7 +10000,7 @@
           ${i === firstDone && i > 0 ? `<p class="pj-done-label">Done (${all.length - i})</p>` : ''}
           <div class="pj-task ${t.done ? 'done' : ''}">
             <button type="button" class="pj-tick" data-pj-tick="${escapeHtml(t.id)}" aria-pressed="${!!t.done}" aria-label="${t.done ? 'Undo' : 'Done'}: ${escapeHtml(t.text)}">${t.done ? TICK : ''}</button>
-            <span class="pj-text"><button type="button" class="pj-text-btn" data-pj-edit="${escapeHtml(t.id)}" aria-expanded="${pjEditId === t.id}" title="Tap to add dates and an owner">${escapeHtml(t.text)}</button>${next && next.id === t.id ? '<span class="pj-next">next</span>' : ''}${pjTaskSub(t)}</span>
+            <span class="pj-text"><button type="button" class="pj-text-btn" data-pj-edit="${escapeHtml(t.id)}" aria-expanded="${pjEditId === t.id}" title="Tap to add dates and an owner">${escapeHtml(t.text)}</button>${next && next.id === t.id ? '<span class="pj-next">next</span>' : ''}${pjTaskSub(t)}${t.link ? `<span class="link-row">${linkChip(t.link)}</span>` : ''}</span>
             ${t.done ? '' : `<button type="button" class="pj-today ${onToday.has(t.id) ? 'on' : ''}" data-pj-today="${escapeHtml(t.id)}">${onToday.has(t.id) ? 'On Today' : 'Today'}</button>`}
             ${t.done ? '' : `<button type="button" class="pj-del" data-pj-cal="${escapeHtml(t.id)}" aria-label="Add to calendar: ${escapeHtml(t.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button>`}
             <button type="button" class="pj-del" data-pj-del="${escapeHtml(t.id)}" aria-label="Delete ${escapeHtml(t.text)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
@@ -9960,6 +10009,7 @@
             <label>Start<input type="date" class="input-field" data-pj-field="start" value="${escapeHtml(t.start || '')}" aria-label="Start date for ${escapeHtml(t.text)}"></label>
             <label>Due<input type="date" class="input-field" data-pj-field="due" value="${escapeHtml(t.due || '')}" aria-label="Due date for ${escapeHtml(t.text)}"></label>
             <label class="wide">Owner or lead<input type="text" class="input-field" maxlength="40" placeholder="e.g. Me, Sam" data-pj-field="owner" value="${escapeHtml(t.owner || '')}" aria-label="Owner of ${escapeHtml(t.text)}"></label>
+            <label class="wide">Link<input type="url" inputmode="url" class="input-field" maxlength="500" placeholder="https://" data-pj-field="link" value="${escapeHtml(t.link || '')}" aria-label="Web link for ${escapeHtml(t.text)}"></label>
             <p class="wide help-text" style="margin: 0;">All optional. A due date with no start shows as a milestone on the timeline.</p>
           </div>` : ''}`).join('') || '<p class="help-text" style="padding: 6px 0;">Add the first small step below, or let me break it down.</p>';
         document.getElementById('pj-finish').classList.toggle('hidden', !(g.n && g.d === g.n));
@@ -10005,7 +10055,7 @@
           return;
         }
         const delegated = t.owner && !/^(me|i|myself)$/i.test(t.owner.trim());
-        state.priorities.push({ id: 'p_' + Date.now(), text: t.text, role: delegated ? 'Delegate' : 'Do', owner: delegated ? t.owner : '', due: t.due || '', isPriority: false, done: false, date: todayKey(), projTaskId: t.id, projectId: p.id });
+        state.priorities.push({ id: 'p_' + Date.now(), text: t.text, role: delegated ? 'Delegate' : 'Do', owner: delegated ? t.owner : '', due: t.due || '', link: t.link || '', isPriority: false, done: false, date: todayKey(), projTaskId: t.id, projectId: p.id });
         saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); renderPlans();
         showToast(`On Today: ${t.text}`);
       }
@@ -10073,6 +10123,13 @@
         document.getElementById('pj-back').addEventListener('click', () => { pjOpenId = null; renderPlans(); });
         document.getElementById('pj-menu').addEventListener('click', () => document.getElementById('pj-menu-box').classList.toggle('hidden'));
         document.getElementById('pj-d-due').addEventListener('change', (e) => { const p = pjGet(pjOpenId); if (!p) return; p.due = e.target.value || ''; saveState(); renderPlans(); resyncShare('project', p); });
+        document.getElementById('pj-d-linkin').addEventListener('change', (e) => {
+          const p = pjGet(pjOpenId); if (!p) return;
+          const u = normLink(e.target.value);
+          if (e.target.value.trim() && !u) { showToast('That doesn’t look like a web link. Try one starting with https://'); return; }
+          p.link = u; saveState(); renderPlans();
+          showToast(u ? 'Link added' : 'Link removed');
+        });
         document.getElementById('pj-rename').addEventListener('click', () => {
           const p = pjGet(pjOpenId); if (!p) return;
           const v = window.prompt('Project name', p.name);
@@ -10122,10 +10179,12 @@
           const panel = f.closest('[data-pj-edit-panel]');
           const t = (p.tasks || []).find((x) => x.id === (panel && panel.dataset.pjEditPanel)); if (!t) return;
           const key = f.dataset.pjField;
-          const v = f.value.trim().slice(0, key === 'owner' ? 40 : 10);
+          let v = f.value.trim().slice(0, key === 'owner' ? 40 : key === 'link' ? 500 : 10);
+          if (key === 'link') { v = normLink(v); if (f.value.trim() && !v) { showToast('That doesn’t look like a web link. Try one starting with https://'); return; } }
           if (v) t[key] = v; else delete t[key];
           const linked = state.priorities.find((x) => x.projTaskId === t.id && !x.done);
           if (linked && key === 'due') linked.due = t.due || '';
+          if (linked && key === 'link') linked.link = t.link || '';
           saveState(); renderPlans(); renderPriorities();
           resyncShare('project', p);
         });
@@ -10258,6 +10317,7 @@
               t ? (t.done ? 'Done' : 'To do') : '',
               t && !t.done && onToday.has(t.id) ? 'Yes' : '',
               `${g.d} of ${g.n}`,
+              t && t.link ? t.link : '',
               ...weeks.map((w) => {
                 if (!sp || sp.b < w || sp.a > w + 6) return { fill: 7 };
                 return { fill: t.done ? 5 : sp.ms ? 4 : 3 };
@@ -10265,10 +10325,10 @@
             ]);
           });
         });
-        const base = ['Project', 'Project due', 'Step', 'Task', 'Owner', 'Start', 'Due', 'Status', 'On Today', 'Progress'];
+        const base = ['Project', 'Project due', 'Step', 'Task', 'Owner', 'Start', 'Due', 'Status', 'On Today', 'Progress', 'Link'];
         const blob = buildXlsx(only ? only.name : 'Projects',
           [...base, ...weeks.map((w) => ({ date: pjIsoFromDay(w), style: 6 }))],
-          rows, [24, 13, 6, 40, 14, 13, 13, 9, 9, 10, ...weeks.map(() => 3.4)],
+          rows, [24, 13, 6, 40, 14, 13, 13, 9, 9, 10, 28, ...weeks.map(() => 3.4)],
           { freezeCols: weeks.length ? 4 : 0, filterCols: base.length, headHeight: weeks.length ? 48 : 0 });
         const fname = `${(only ? only.name : 'Diverse Universe projects').replace(/[^\p{L}\p{N} _.-]+/gu, ' ').replace(/\s+/g, ' ').trim()} ${todayKey()}.xlsx`;
         const url = URL.createObjectURL(blob);
@@ -10381,6 +10441,7 @@
           start: ['start', 'start date', 'begin', 'from', 'planned start'],
           due: ['due', 'due date', 'end', 'end date', 'finish', 'finish date', 'deadline', 'date', 'to', 'planned finish', 'target date'],
           status: ['status', 'task status', 'done', 'complete', 'completed', 'state'],
+          link: ['link', 'links', 'url', 'website', 'web link', 'hyperlink', 'reference', 'ref', 'source'],
         };
         const names = header.map((h) => (typeof h === 'string' ? h.trim().toLowerCase().replace(/\s+/g, ' ') : ''));
         Object.entries(exact).forEach(([k, list]) => { const i = names.findIndex((n) => list.includes(n)); if (i >= 0) map[k] = i; });
@@ -10432,6 +10493,8 @@
           if (start) t.start = start;
           if (due) t.due = due;
           if (owner) t.owner = owner;
+          const link = cols.link != null ? normLink(r[cols.link]) : '';
+          if (link) t.link = link;
           if (cols.status != null && cellStr(r, 'status')) t.done = isDone(cellStr(r, 'status'));
           touched.add(p.id);
         });
@@ -10918,7 +10981,7 @@
                   ${item.done ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                 </span>
               </button>
-              <p class="item-text ${item.done ? 'done' : ''}">${escapeHtml(item.text)}${projectTagHtml(item)}${tagPills(item) ? `<span class="tag-row">${tagPills(item)}</span>` : ''}</p>
+              <p class="item-text ${item.done ? 'done' : ''}">${escapeHtml(item.text)}${projectTagHtml(item)}${tagPills(item) ? `<span class="tag-row">${tagPills(item)}</span>` : ''}${item.link ? `<span class="link-row">${linkChip(item.link)}</span>` : ''}</p>
               <button type="button" class="toggle-priority-flag del-btn" style="color: ${item.isPriority ? 'var(--accent-primary)' : 'var(--text-muted)'}; margin-right: 0;" aria-label="${item.isPriority ? 'Remove Top Priority flag' : 'Flag as Top Priority'}" title="${item.isPriority ? 'Unflag Top Priority' : 'Flag as Top Priority (max 5/day)'}">
                 ${flagIcon}
               </button>
@@ -10943,6 +11006,8 @@
                   <span class="cm-due-row"><input type="date" class="cm-due" value="${item.due || ''}" aria-label="Due date for ${escapeHtml(item.text)}">${item.due ? '<button type="button" class="cm-clear" data-clear-due="1">Clear</button>' : ''}</span></label>
                 ${item.role === 'Delegate' ? `<label class="cm-field"><span class="cm-label">Who owns it <i>optional</i></span>
                   <input type="text" class="cm-owner" maxlength="40" placeholder="e.g. Sam" value="${escapeHtml(item.owner || '')}" aria-label="Owner of ${escapeHtml(item.text)}"></label>` : ''}
+                <label class="cm-field"><span class="cm-label">Link <i>optional</i></span>
+                  <input type="url" inputmode="url" class="cm-owner cm-link" maxlength="500" placeholder="https://" value="${escapeHtml(item.link || '')}" aria-label="Web link for ${escapeHtml(item.text)}"></label>
               </div>
               ${sharesMap()[item.id] ? `<p class="share-line">On ${escapeHtml(sharesMap()[item.id].name)}'s page${item.lastReply ? ` · last reply: ${STATUS_WORD[item.lastReply.status] || 'update'}` : ''} <button type="button" class="sg-skip" data-take-off="${item.id}">Take it off</button></p>` : ''}
               ${item.lastReply && item.lastReply.note ? `<p class="rp-note">${escapeHtml(item.lastReply.by || '')}: “${escapeHtml(item.lastReply.note)}”</p>` : ''}
