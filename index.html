@@ -3104,12 +3104,12 @@
           <button type="submit" class="btn-primary qa-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add</span></button>
         </form>
         <div id="qa-follow" class="qa-follow hidden" role="status">
-          <p><b>Added.</b> Need a due date or someone else on it?</p>
+          <p><b>Added.</b> Add a due date, or send it to someone?</p>
           <div class="qa-chips">
             <button type="button" class="chip-sm pill-neutral" data-qf="today">Due today</button>
             <button type="button" class="chip-sm pill-neutral" data-qf="tomorrow">Tomorrow</button>
             <button type="button" class="chip-sm pill-neutral" data-qf="pick">Pick a date</button>
-            <button type="button" class="chip-sm pill-neutral" data-qf="who">With someone</button>
+            <button type="button" class="chip-sm pill-neutral" data-qf="send">Send</button>
             <button type="button" class="chip-sm" data-qf="skip" style="color: var(--text-muted);">No thanks</button>
           </div>
         </div>
@@ -7579,7 +7579,7 @@
         el.innerHTML = `
           <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>
           <p class="now-title">${escapeHtml(item.text)}</p>${tagPills(item) ? `<p class="now-tags">${tagPills(item)}</p>` : ''}${proj ? `<p class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</p>` : ''}${item.link ? `<p class="now-tags">${linkChip(item.link)}</p>` : ''}
-          <button type="button" class="nc-details" data-now="details"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>${item.due || item.owner || item.link ? 'Edit due date, who, link, send' : 'Add due date, who, link or send'}</button>
+          <button type="button" class="nc-details" data-now="details"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>${item.due ? 'Change due date or send' : 'Add due date or send'}</button>
           <div class="orb ${running ? 'running' : ''}">
             ${orbRingHtml(running || paused ? (timerTotalSeconds ? 1 - timerRemainingSeconds / timerTotalSeconds : 0) : 0)}
             <button type="button" class="orb-btn" data-now="${running ? 'pause' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Pause` : paused ? `Resume focus, ${left} left` : `Begin a ${mins} minute focus block`}">
@@ -8331,11 +8331,8 @@
           } else if (act === 'pick') {
             openTaskSheet(item.id);
             setTimeout(() => { const f = document.querySelector('#task-sheet-body .cm-due'); if (f) { f.focus(); try { f.showPicker(); } catch (err) {} } }, 120);
-          } else if (act === 'who') {
-            item.role = 'Delegate';
-            saveState(); renderPriorities(); renderTimerAnchorOptions();
-            openTaskSheet(item.id);
-            setTimeout(() => { const f = document.querySelector('#task-sheet-body .cm-owner:not(.cm-link)'); if (f) f.focus(); }, 120);
+          } else if (act === 'send') {
+            openSend(item);
           }
         });
         document.getElementById('et-type').addEventListener('click', openDump);
