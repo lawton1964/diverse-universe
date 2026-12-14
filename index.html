@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Diverse Universe" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="Calm focus, priorities and an AI coach for ADHD and dyslexic leaders. Works offline." />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://*.supabase.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://*.supabase.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/rabbit-favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/rabbit-apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -1753,6 +1753,14 @@
     .ts-row .muted { color: var(--text-muted); font-size: 0.84rem; }
     .ts-steps { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
     .ts-steps span.done { color: var(--text-muted); text-decoration: line-through; }
+    .ph-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ph { position: relative; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; background: var(--bg-card-elevated); flex-shrink: 0; border: 1px solid var(--border-subtle); }
+    .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ph a { display: block; width: 100%; height: 100%; }
+    .ph-x { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 50%; background: rgba(15, 25, 35, 0.7); color: #fff; display: grid; place-items: center; font-size: 15px; line-height: 1; border: none; }
+    .ph-add { width: 72px; height: 72px; border-radius: 12px; border: 1.5px dashed var(--accent-primary-border); color: var(--accent-primary); background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.72rem; font-weight: 700; }
+    .ph-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+    .ph-row.small .ph { width: 56px; height: 56px; }
     .rp-suggest { background: #FDE9D2; color: #8A4A0E; }
     .rp-update { background: var(--accent-primary-soft); color: var(--accent-primary); }
     [data-theme="dark"] .rp-done, [data-theme="twilight"] .rp-done, [data-theme="dusk"] .rp-done { background: #1C3328; color: #8FD3AE; }
@@ -4393,6 +4401,11 @@
       </label>
       <div id="send-from-wrap" class="hidden"><label for="send-from" class="field-label">Your name (shown on their page)</label><input id="send-from" type="text" maxlength="40" autocomplete="given-name" class="input-field" placeholder="e.g. Chris" /></div>
       <div><label for="send-to" class="field-label">Their email (optional)</label><input id="send-to" type="email" inputmode="email" autocomplete="email" class="input-field" placeholder="name@example.com" /></div>
+      <div id="send-photos-wrap">
+        <span class="field-label">Photos <i style="font-weight: 400; color: var(--text-muted);">optional, up to 4</i></span>
+        <div id="send-photos" class="ph-row"></div>
+        <input id="send-photo-input" type="file" accept="image/*" multiple class="hidden" hidden />
+      </div>
       <div><label for="send-msg" class="field-label">Message</label><textarea id="send-msg" rows="4" class="input-field" style="resize: vertical; min-height: 110px;"></textarea></div>
       <div class="send-btns">
         <button id="send-email" type="button" class="btn-primary">Email it</button>
@@ -7727,6 +7740,65 @@
         const tail = link ? `\n\nTick it off and send it back here, no app needed:\n${link}` : '';
         return `Hi${name ? ' ' + name : ''},\n\n${ask}\n\n${what}${tail}\n\nThanks!`;
       }
+      /* ---------- Photos with a task (private bucket, viewed through short-lived links) ---------- */
+      let sendNewPhotos = []; // [{ blob, url }] picked in the Send screen, uploaded when sent
+      async function compressImage(file, max = 1600) {
+        const bmp = await (window.createImageBitmap ? createImageBitmap(file) : new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }));
+        const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        return await new Promise((res) => c.toBlob((b) => res(b), 'image/jpeg', 0.82));
+      }
+      async function putPhoto(slot, blob) {
+        const fd = new FormData();
+        fd.append('cacheControl', '3600');
+        fd.append('', blob, 'photo.jpg');
+        const r = await fetch(slot.url, { method: 'PUT', body: fd, headers: { 'x-upsert': 'false' } });
+        if (!r.ok) throw new Error('upload_failed');
+        return slot.path;
+      }
+      const photoCache = {}; // path -> { url, exp }
+      async function hydratePhotos(root) {
+        if (!root || !signedIn()) return;
+        const imgs = [...root.querySelectorAll('img[data-photo]')];
+        const need = [...new Set(imgs.map((i) => i.dataset.photo).filter((p) => !(photoCache[p] && photoCache[p].exp > Date.now())))];
+        if (need.length) {
+          try {
+            const { urls = {} } = await callShare({ action: 'photo_urls', paths: need });
+            Object.entries(urls).forEach(([p, u]) => { photoCache[p] = { url: u, exp: Date.now() + 50 * 60000 }; });
+          } catch (e) { return; }
+        }
+        imgs.forEach((i) => { const c = photoCache[i.dataset.photo]; if (c) { i.src = c.url; const a = i.closest('a'); if (a) a.href = c.url; } });
+      }
+      const photoThumbs = (paths, small) => (paths && paths.length ? `<div class="ph-row ${small ? 'small' : ''}">${paths.map((p) => `<span class="ph"><a href="#" target="_blank" rel="noopener" aria-label="Open photo"><img data-photo="${escapeHtml(p)}" alt="Photo" loading="lazy" /></a></span>`).join('')}</div>` : '');
+      function renderSendPhotos() {
+        const wrap = document.getElementById('send-photos-wrap');
+        const on = document.getElementById('send-page').checked && signedIn();
+        wrap.classList.toggle('hidden', !on);
+        if (!on) return;
+        const it = sendItem();
+        const kept = (it && it.photos) || [];
+        const room = 4 - kept.length - sendNewPhotos.length;
+        document.getElementById('send-photos').innerHTML =
+          kept.map((p, i) => `<span class="ph"><img data-photo="${escapeHtml(p)}" alt="Photo" /><button type="button" class="ph-x" data-ph-kept="${i}" aria-label="Remove photo">×</button></span>`).join('')
+          + sendNewPhotos.map((x, i) => `<span class="ph"><img src="${x.url}" alt="New photo" /><button type="button" class="ph-x" data-ph-new="${i}" aria-label="Remove photo">×</button></span>`).join('')
+          + (room > 0 ? `<button type="button" class="ph-add" id="send-photo-add"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Add photo</button>` : '');
+        hydratePhotos(document.getElementById('send-photos'));
+      }
+      async function uploadSendPhotos(it) {
+        if (!sendNewPhotos.length) return;
+        const paths = [];
+        for (const x of sendNewPhotos) {
+          const slot = await callShare({ action: 'photo_upload' });
+          paths.push(await putPhoto(slot, x.blob));
+        }
+        it.photos = [...(it.photos || []), ...paths].slice(0, 4);
+        sendNewPhotos.forEach((x) => URL.revokeObjectURL(x.url));
+        sendNewPhotos = [];
+        saveState();
+      }
+
       // Short and friendly for Messenger, WhatsApp and texts: one small paragraph, link last so it previews
       function sendChatBody(it, name, link) {
         const due = it.due ? ` by ${whenLabel(it.due, it.dueTime || '')}` : '';
@@ -7764,6 +7836,8 @@
       function openSendFor(kind, it) {
         sendTarget = { kind, id: it.id };
         sendMsgEdited = false;
+        sendNewPhotos.forEach((x) => URL.revokeObjectURL(x.url));
+        sendNewPhotos = [];
         const sh = sharesMap()[it.id];
         sendLink = sh && sh.person_token ? pageUrl(sh.person_token) : '';
         let last = '';
@@ -7775,6 +7849,7 @@
         document.getElementById('send-title').textContent = kind === 'project' ? 'Send this project' : 'Send to someone';
         updateSendPage();
         refreshSendMsg();
+        renderSendPhotos();
         const canShare = !!navigator.share;
         const shareBtn = document.getElementById('send-share'), mailBtn = document.getElementById('send-email');
         shareBtn.classList.toggle('hidden', !canShare);
@@ -7811,7 +7886,8 @@
         const steps = kind === 'project'
           ? (it.tasks || []).map((t) => ({ id: t.id, text: t.text, done: !!t.done }))
           : (it.steps || []).map((x, i) => ({ id: x.id || `s${i}`, text: x.text, done: !!x.done }));
-        const r = await callShare({ action: 'send', to: name, from: from || myName(), kind, item_id: it.id, payload: { title: sendTitle(it), due: it.due || '', steps, group: groupFor(kind, it) } });
+        await uploadSendPhotos(it);
+        const r = await callShare({ action: 'send', to: name, from: from || myName(), kind, item_id: it.id, payload: { title: sendTitle(it), due: it.due || '', steps, group: groupFor(kind, it), photos: it.photos || [] } });
         sharesMap()[it.id] = { kind, item_token: r.item_token, person_token: r.person_token, name: r.name, expires_at: r.expires_at };
         if (kind === 'task' && !it.owner) it.owner = name;
         saveState();
@@ -7825,7 +7901,7 @@
           if (document.getElementById('send-page').checked && signedIn()) { btn.disabled = true; btn.textContent = 'Making their page…'; await ensureSendLink(); }
           return true;
         } catch (err) {
-          if (err.message !== 'no_name') showToast(err.status === 401 ? 'Sign in again to add a reply page' : 'Couldn’t make their page. Sending without it');
+          if (err.message !== 'no_name') showToast(err.status === 401 ? 'Sign in again to add a reply page' : err.message === 'upload_failed' ? 'A photo didn’t upload. Sending without their page' : 'Couldn’t make their page. Sending without it');
           if (err.message === 'no_name') return false;
           document.getElementById('send-page').checked = false; sendLink = ''; refreshSendMsg();
           return true;
@@ -7877,16 +7953,16 @@
       function applyReply(r) {
         const rep = r.reply || {};
         if (r.kind === 'suggest') {
-          const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: 'suggest', item_id: '', title: r.title || '', by: rep.by || '', status: 'suggest', note: rep.note || '', new_date: rep.new_date || '', at: rep.at, group: rep.group || r.group || null };
+          const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: 'suggest', item_id: '', title: r.title || '', by: rep.by || '', status: 'suggest', note: rep.note || '', new_date: rep.new_date || '', at: rep.at, group: rep.group || r.group || null, photos: rep.photos || [] };
           state.replies = [...(state.replies || []).filter((x) => x.token !== r.token), entry].slice(-30);
           return;
         }
         const it = findShared(r.kind, r.item_id);
         const steps = (rep.steps_done || []).map(String);
-        const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: r.kind, item_id: r.item_id, title: r.title || (it && (it.text || it.name)) || '', by: rep.by || '', status: rep.status, note: rep.note || '', new_date: rep.new_date || '', at: rep.at, steps_done: steps, pending: rep.status === 'done' || steps.length > 0, group: r.group || groupFor(r.kind, it) };
+        const entry = { id: 'r_' + r.token + '_' + (rep.at || ''), token: r.token, kind: r.kind, item_id: r.item_id, title: r.title || (it && (it.text || it.name)) || '', by: rep.by || '', status: rep.status, note: rep.note || '', new_date: rep.new_date || '', at: rep.at, steps_done: steps, pending: rep.status === 'done' || steps.length > 0, group: r.group || groupFor(r.kind, it), photos: rep.photos || [] };
         if (it) {
           if (r.kind !== 'project' && rep.status === 'cant') it.tags = (it.tags || []).filter((t) => t !== 'waiting');
-          it.lastReply = { by: entry.by, status: entry.status, note: entry.note, at: entry.at };
+          it.lastReply = { by: entry.by, status: entry.status, note: entry.note, at: entry.at, photos: entry.photos };
         } else { entry.gone = true; entry.pending = false; }
         state.replies = [...(state.replies || []).filter((x) => x.token !== r.token), entry].slice(-30);
       }
@@ -7944,12 +8020,14 @@
               ${!isAsk && !x.gone ? `<button type="button" class="sg-text rp-open" data-rp-open="${escapeHtml(x.id)}" aria-label="Open ${escapeHtml(x.title)}"><span><b>${escapeHtml(x.by || 'Someone')}:</b> ${escapeHtml(x.title)}</span><span class="tag-pill rp-${escapeHtml(x.status || 'update')}">${STATUS_WORD[x.status] || 'Update'}</span><svg class="rp-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>` : `<div class="sg-text"><span><b>${escapeHtml(x.by || 'Someone')}:</b> ${escapeHtml(x.title)}</span><span class="tag-pill rp-${escapeHtml(x.status || 'update')}">${STATUS_WORD[x.status] || 'Update'}</span></div>`}
               ${x.group ? `<p class="rp-group">${escapeHtml(groupLabel(x.group))}</p>` : ''}
               ${x.note ? `<p class="rp-note">“${escapeHtml(x.note)}”</p>` : ''}
+              ${photoThumbs(x.photos, true)}
               ${isAsk ? `${x.new_date ? `<p class="rp-ask">Wanted by ${whenLabel(x.new_date, '')}</p>` : ''}<div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">No thanks</button><button type="button" class="btn-primary sg-add" data-rp-add="${escapeHtml(x.id)}">${x.group && x.group.kind === 'project' && pjGet(x.group.id) ? 'Add to project' : 'Add to Today'}</button></div>` : `
               ${x.new_date && !x.gone ? `<div class="sg-acts"><span class="rp-ask">Asks for ${whenLabel(x.new_date, '')}</span><button type="button" class="btn-primary sg-add" data-rp-date="${escapeHtml(x.id)}">Use new date</button></div>` : ''}
               ${x.pending ? `<div class="sg-acts"><button type="button" class="sg-skip" data-rp-no="${escapeHtml(x.id)}">Not yet</button><button type="button" class="btn-primary sg-add" data-rp-accept="${escapeHtml(x.id)}">${x.status === 'done' ? 'Accept: mark done' : `Accept: tick ${nSteps} step${nSteps === 1 ? '' : 's'}`}</button></div>` : `<div class="sg-acts"><button type="button" class="sg-skip" data-rp-ok="${escapeHtml(x.id)}">Got it</button></div>`}`}
             </div>`;
           }).join('')}
           ${list.length > 1 ? '<div class="sg-foot"><span></span><button type="button" class="sg-skip" data-rp-all="1">Clear all</button></div>' : ''}`;
+        hydratePhotos(card);
       }
       document.addEventListener('click', (e) => {
         if (e.target.closest('[data-rp-all]')) { state.replies = []; saveState(); renderReplies(); return; }
@@ -7978,7 +8056,7 @@
           return;
         }
         if (t.dataset.rpAdd) {
-          const task = { id: 'p_' + Date.now(), text: x.title.slice(0, 120), role: 'Do', isPriority: false, done: false, date: todayKey(), due: x.new_date || '', askedBy: x.by || '', askNote: x.note || '' };
+          const task = { id: 'p_' + Date.now(), text: x.title.slice(0, 120), role: 'Do', isPriority: false, done: false, date: todayKey(), due: x.new_date || '', askedBy: x.by || '', askNote: x.note || '', askPhotos: x.photos || [] };
           const pr = x.group && x.group.kind === 'project' ? pjGet(x.group.id) : null;
           const gl = x.group && x.group.kind === 'goal' ? (state.goals || []).find((g) => g.id === x.group.id) : null;
           if (pr) {
@@ -8079,7 +8157,7 @@
         const sh = sharesMap()[it.id];
         if (!sh || !signedIn()) return;
         const steps = kind === 'project' ? (it.tasks || []).map((t) => ({ id: t.id, text: t.text, done: !!t.done })) : (it.steps || []).map((x, i) => ({ id: x.id || `s${i}`, text: x.text, done: !!x.done }));
-        try { await callShare({ action: 'send', to: sh.name, from: myName(), kind, item_id: it.id, payload: { title: kind === 'project' ? it.name : it.text, due: it.due || '', steps, group: groupFor(kind, it) } }); } catch (e) {}
+        try { await callShare({ action: 'send', to: sh.name, from: myName(), kind, item_id: it.id, payload: { title: kind === 'project' ? it.name : it.text, due: it.due || '', steps, group: groupFor(kind, it), photos: it.photos || [] } }); } catch (e) {}
       }
       async function takeOffPage(itemId) {
         const sh = sharesMap()[itemId];
@@ -8465,6 +8543,23 @@
         document.getElementById('send-email').addEventListener('click', sendEmail);
         document.getElementById('send-name').addEventListener('input', refreshSendMsg);
         document.getElementById('send-msg').addEventListener('input', () => { sendMsgEdited = true; });
+        document.getElementById('send-photos').addEventListener('click', (e) => {
+          if (e.target.closest('#send-photo-add')) { document.getElementById('send-photo-input').click(); return; }
+          const nb = e.target.closest('[data-ph-new]'); const kb = e.target.closest('[data-ph-kept]');
+          if (nb) { const x = sendNewPhotos.splice(Number(nb.dataset.phNew), 1)[0]; if (x) URL.revokeObjectURL(x.url); renderSendPhotos(); }
+          else if (kb) { const it = sendItem(); if (it && it.photos) { it.photos.splice(Number(kb.dataset.phKept), 1); saveState(); } renderSendPhotos(); }
+        });
+        document.getElementById('send-photo-input').addEventListener('change', async (e) => {
+          const files = [...(e.target.files || [])]; e.target.value = '';
+          const it = sendItem();
+          let room = 4 - ((it && it.photos) || []).length - sendNewPhotos.length;
+          for (const f of files) {
+            if (room <= 0) { showToast('Up to 4 photos'); break; }
+            try { const blob = await compressImage(f); if (blob) { sendNewPhotos.push({ blob, url: URL.createObjectURL(blob) }); room--; } } catch (err) { showToast('Couldn’t read that photo'); }
+          }
+          renderSendPhotos();
+        });
+        document.getElementById('send-page').addEventListener('change', () => { renderSendPhotos(); });
         document.getElementById('send-page').addEventListener('change', () => { if (!document.getElementById('send-page').checked) sendLink = ''; else { const sh = sendTarget && sharesMap()[sendTarget.id]; sendLink = sh ? pageUrl(sh.person_token) : ''; } updateSendPage(); refreshSendMsg(); });
         document.getElementById('set-people').addEventListener('click', () => { if (typeof closeSettings === 'function') closeSettings(); openPeople(); });
         document.getElementById('people-close').addEventListener('click', () => document.getElementById('people-modal').classList.add('hidden'));
@@ -11326,6 +11421,7 @@
         openCardId = item.id;
         document.getElementById('task-sheet-body').innerHTML = taskStatusHtml(item) + renderPriorityCard(item);
         openCardId = keep;
+        hydratePhotos(document.getElementById('task-sheet-body'));
       }
       const whenAgo = (iso) => {
         if (!iso) return '';
@@ -11348,7 +11444,9 @@
         rows.push(`<div class="ts-row"><span class="tag-pill ${item.done ? 'rp-done' : 'rp-update'}">${item.done ? 'Done' : 'Open'}</span>${item.due ? `<span class="tag-pill tag-due${!item.done && item.due < todayKey() ? ' tag-late' : ''}">${!item.done && item.due < todayKey() ? 'Was due ' : 'Due '}${whenLabel(item.due, item.dueTime)}</span>` : ''}${gr ? `<span class="pj-tag" style="margin: 0;">${escapeHtml(groupLabel(gr))}</span>` : ''}</div>`);
         if (item.role === 'Delegate' || sh) rows.push(`<div class="ts-row"><b>With ${escapeHtml((sh && sh.name) || item.owner || 'someone')}</b>${sh ? `<span class="muted">· on their reply page${sh.expires_at ? `, open until ${new Date(sh.expires_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : ''}</span>` : '<span class="muted">· not sent yet</span>'}</div>`);
         if (item.askedBy) rows.push(`<div class="ts-row"><b>Asked by ${escapeHtml(item.askedBy)}</b>${item.askNote ? `<span class="muted">· “${escapeHtml(item.askNote)}”</span>` : ''}</div>`);
-        if (lr) rows.push(`<div class="ts-row"><span>Latest from ${escapeHtml(lr.by || 'them')}:</span><span class="tag-pill rp-${escapeHtml(lr.status || 'update')}">${STATUS_WORD[lr.status] || 'Update'}</span><span class="muted">${escapeHtml(whenAgo(lr.at))}</span></div>${lr.note ? `<p class="rp-note" style="margin: 0;">“${escapeHtml(lr.note)}”</p>` : ''}`);
+        if ((item.photos || []).length) rows.push(`<div class="ts-row"><span class="muted">Photos you sent</span></div>${photoThumbs(item.photos, true)}`);
+        if ((item.askPhotos || []).length) rows.push(photoThumbs(item.askPhotos, true));
+        if (lr) rows.push(`<div class="ts-row"><span>Latest from ${escapeHtml(lr.by || 'them')}:</span><span class="tag-pill rp-${escapeHtml(lr.status || 'update')}">${STATUS_WORD[lr.status] || 'Update'}</span><span class="muted">${escapeHtml(whenAgo(lr.at))}</span></div>${lr.note ? `<p class="rp-note" style="margin: 0;">“${escapeHtml(lr.note)}”</p>` : ''}${photoThumbs(lr.photos, true)}`);
         if (steps.length) rows.push(`<div class="ts-steps">${steps.map((st) => `<span class="${st.done ? 'done' : ''}">${st.done ? '✓' : '○'} ${escapeHtml(st.text)}</span>`).join('')}</div>`);
         if (pend && (pend.pending || (pend.new_date && !pend.gone))) {
           rows.push(`<div class="sg-acts" style="margin-top: 4px;">
@@ -11356,7 +11454,7 @@
             ${pend.pending ? `<button type="button" class="sg-skip" data-rp-no="${escapeHtml(pend.id)}">Not yet</button><button type="button" class="btn-primary sg-add" data-rp-accept="${escapeHtml(pend.id)}">${pend.status === 'done' ? 'Accept: mark done' : 'Accept steps'}</button>` : ''}
           </div>`);
         }
-        if (!sh && !lr && !item.askedBy && item.role !== 'Delegate' && !steps.length && !gr && !item.due) return '';
+        if (!sh && !lr && !item.askedBy && item.role !== 'Delegate' && !steps.length && !gr && !item.due && !(item.photos || []).length) return '';
         return `<div class="ts-status"><h3>Status</h3>${rows.join('')}</div>`;
       }
       // Open whatever a reply is about: a task opens its details, a project opens in Plans

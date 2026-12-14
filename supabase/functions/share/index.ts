@@ -3,6 +3,7 @@
 // always shows everything still open from you. They tick steps, mark Done / Need more time /
 // Can't do it, add notes, and tap Send back once. Replies flow back into your app.
 // They can also ask you for something new (a suggestion you approve before it's added).
+// Photos can go both ways. They live in a private bucket and are only ever shown through short-lived signed links.
 // Only this function touches share_people and shared_links (service role, RLS on, no policies).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -12,6 +13,8 @@ const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const db = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 const DAY = 86400000;
+const BUCKET = "share-photos";
+const MAX_PHOTOS = 4;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -37,11 +40,28 @@ function expiryFor(due: string, from = Date.now()) {
 }
 const live = (row: any) => row && !row.revoked && new Date(row.expires_at).getTime() > Date.now();
 
-function cleanPayload(kind: string, p: any) {
+// Only photo paths inside the right folder are accepted
+function cleanPhotos(list: unknown, prefix: string) {
+  return (Array.isArray(list) ? list : []).map(String)
+    .filter((x) => x.startsWith(prefix) && /^[A-Za-z0-9/_-]+\.(jpg|png|webp)$/.test(x) && !x.includes(".."))
+    .slice(0, MAX_PHOTOS);
+}
+async function viewUrls(paths: string[], secs = 86400) {
+  if (!paths.length) return [];
+  const { data } = await db.storage.from(BUCKET).createSignedUrls(paths, secs);
+  return (data || []).map((d: any) => d.signedUrl).filter(Boolean);
+}
+async function uploadSlot(path: string) {
+  const { data, error } = await db.storage.from(BUCKET).createSignedUploadUrl(path);
+  if (error || !data) return null;
+  return { path, url: data.signedUrl };
+}
+
+function cleanPayload(kind: string, p: any, owner = "") {
   const steps = (Array.isArray(p?.steps) ? p.steps : []).slice(0, 40)
     .map((s: any) => ({ id: clip(s?.id, 60), text: clip(s?.text, 160), done: !!s?.done }))
     .filter((s: any) => s.id && s.text);
-  return { kind, title: clip(p?.title, 160), due: isDate(p?.due) ? p.due : "", message: clip(p?.message, 600), steps, group: cleanGroup(p?.group) };
+  return { kind, title: clip(p?.title, 160), due: isDate(p?.due) ? p.due : "", message: clip(p?.message, 600), steps, group: cleanGroup(p?.group), photos: owner ? cleanPhotos(p?.photos, `${owner}/s/`) : [] };
 }
 // The project or goal something belongs to, so replies and requests file in the right place
 function cleanGroup(g: any) {
@@ -94,18 +114,30 @@ Deno.serve(async (req) => {
   const action = String(body?.action || "");
 
   /* ---------- The person's page (no account; the link is the key) ---------- */
-  if (action === "page" || action === "reply" || action === "suggest") {
+  if (action === "page" || action === "reply" || action === "suggest" || action === "reply_photo") {
     if (!isToken(body.token)) return json({ error: "not_found" }, 404);
     const { data: person } = await db.from("share_people").select("*").eq("token", body.token).maybeSingle();
     if (!person) return json({ error: "not_found" }, 404);
     if (!live(person)) return json({ error: "closed", from: person.from_name }, 410);
 
+    const theirFolder = `${person.owner}/r/${person.token}/`;
     if (action === "page") {
       const items = await openItems(person.token);
-      return json({
-        name: person.name, from: person.from_name, expires_at: person.expires_at,
-        items: items.map((r: any) => ({ id: r.token, ...r.payload, reply: r.reply })),
-      });
+      const out = [];
+      for (const r of items) {
+        const photo_urls = await viewUrls(r.payload?.photos || []);
+        const reply = r.reply ? { ...r.reply, photo_urls: await viewUrls(r.reply.photos || []) } : r.reply;
+        out.push({ id: r.token, ...r.payload, photo_urls, reply });
+      }
+      return json({ name: person.name, from: person.from_name, expires_at: person.expires_at, items: out });
+    }
+
+    if (action === "reply_photo") {
+      // A one-time upload link for a photo they're sending back
+      const { count } = await db.from("shared_links").select("token", { count: "exact", head: true }).eq("person_token", person.token).gt("replied_at", new Date(Date.now() - DAY).toISOString());
+      if ((count || 0) >= 60) return json({ error: "too_many" }, 429);
+      const slot = await uploadSlot(`${theirFolder}${newToken()}.jpg`);
+      return slot ? json(slot) : json({ error: "failed" }, 500);
     }
 
     if (action === "suggest") {
@@ -128,7 +160,7 @@ Deno.serve(async (req) => {
       const { error } = await db.from("shared_links").insert({
         token: tok, owner: person.owner, kind: "suggest", item_id: "sg_" + tok, person_token: person.token, expires_at: person.expires_at, closed: true,
         payload: { kind: "suggest", title, due, message: note, steps: [], group },
-        reply: { status: "suggest", note, new_date: due, steps_done: [], by: person.name, at, group }, replied_at: at, reply_count: 1,
+        reply: { status: "suggest", note, new_date: due, steps_done: [], photos: cleanPhotos(body.photos, theirFolder), by: person.name, at, group }, replied_at: at, reply_count: 1,
       });
       if (error) return json({ error: "failed" }, 500);
       await pushOwner(person.owner, { title: `${person.name} asked for something`, body: clip(title, 120), url: "#replies", tag: "suggest-" + person.token });
@@ -152,10 +184,11 @@ Deno.serve(async (req) => {
         note: clip(u.note, 800),
         new_date: status === "more_time" && isDate(u.new_date) ? u.new_date : "",
         steps_done: (Array.isArray(u.steps_done) ? u.steps_done : []).map(String).filter((id: string) => stepIds.has(id)).slice(0, 40),
+        photos: cleanPhotos(u.photos, theirFolder),
         by: person.name,
         at,
       };
-      if (!reply.note && !reply.steps_done.length && status === "update") continue;
+      if (!reply.note && !reply.steps_done.length && !reply.photos.length && status === "update") continue;
       await db.from("shared_links").update({ reply, replied_at: at, applied_at: null, reply_count: (row.reply_count || 0) + 1 }).eq("token", row.token);
       n++;
       const t = clip(row.payload?.title, 50);
@@ -179,7 +212,7 @@ Deno.serve(async (req) => {
     const name = clip(body.to, 40);
     const itemId = clip(body.item_id, 80);
     const kind = body.kind === "project" ? "project" : "task";
-    const payload = cleanPayload(kind, body.payload);
+    const payload = cleanPayload(kind, body.payload, owner);
     if (!name || !itemId || !payload.title) return json({ error: "bad_request" }, 400);
     const fromName = clip(body.from, 40);
 
@@ -210,6 +243,22 @@ Deno.serve(async (req) => {
       if (error) return json({ error: "failed" }, 500);
     }
     return json({ person_token: person.token, item_token: itemToken, name: person.name, expires_at: person.expires_at });
+  }
+
+  if (action === "photo_upload") {
+    // A one-time upload link for a photo you're sending with a task
+    const slot = await uploadSlot(`${owner}/s/${newToken()}.jpg`);
+    return slot ? json(slot) : json({ error: "failed" }, 500);
+  }
+
+  if (action === "photo_urls") {
+    // Fresh short-lived links to view photos, only from your own folder
+    const paths = (Array.isArray(body.paths) ? body.paths : []).map(String)
+      .filter((x: string) => x.startsWith(`${owner}/`) && /^[A-Za-z0-9/_-]+\.(jpg|png|webp)$/.test(x) && !x.includes("..")).slice(0, 24);
+    const { data } = paths.length ? await db.storage.from(BUCKET).createSignedUrls(paths, 3600) : { data: [] };
+    const urls: Record<string, string> = {};
+    (data || []).forEach((d: any) => { if (d.signedUrl && d.path) urls[d.path] = d.signedUrl; });
+    return json({ urls });
   }
 
   if (action === "people") {
