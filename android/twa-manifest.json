@@ -20,9 +20,34 @@
     "path": "./upload-key.jks",
     "alias": "upload"
   },
-  "appVersionName": "1.0.2",
-  "appVersionCode": 3,
-  "shortcuts": [],
+  "appVersionName": "1.0.3",
+  "appVersionCode": 4,
+  "shortcuts": [
+    {
+      "name": "Add a task",
+      "shortName": "Add task",
+      "url": "https://lawton1964.github.io/diverse-universe/?do=add",
+      "chosenIconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-192.png"
+    },
+    {
+      "name": "Brain dump",
+      "shortName": "Brain dump",
+      "url": "https://lawton1964.github.io/diverse-universe/?do=dump",
+      "chosenIconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-192.png"
+    },
+    {
+      "name": "Start focus",
+      "shortName": "Focus",
+      "url": "https://lawton1964.github.io/diverse-universe/?tab=timer&start=1",
+      "chosenIconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-192.png"
+    },
+    {
+      "name": "Talk to Coach",
+      "shortName": "Coach",
+      "url": "https://lawton1964.github.io/diverse-universe/?coach=1",
+      "chosenIconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-192.png"
+    }
+  ],
   "generatorApp": "bubblewrap-cli",
   "fallbackType": "customtabs",
   "features": {},

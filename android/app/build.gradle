@@ -42,7 +42,7 @@ def twaManifest = [
     shortcuts: [
         [name: 'Add a task', short_name: 'Add task', url: 'https://lawton1964.github.io/diverse-universe/?do=add', icon: 'shortcut_add'],
         [name: 'Brain dump', short_name: 'Brain dump', url: 'https://lawton1964.github.io/diverse-universe/?do=dump', icon: 'shortcut_dump'],
-        [name: 'Start focus', short_name: 'Focus', url: 'https://lawton1964.github.io/diverse-universe/?tab=timer', icon: 'shortcut_focus'],
+        [name: 'Start focus', short_name: 'Focus', url: 'https://lawton1964.github.io/diverse-universe/?tab=timer&start=1', icon: 'shortcut_focus'],
         [name: 'Talk to Coach', short_name: 'Coach', url: 'https://lawton1964.github.io/diverse-universe/?coach=1', icon: 'shortcut_coach'],
     ],
     // The duration of fade out animation in milliseconds to be played when removing splash screen.
@@ -62,8 +62,8 @@ android {
         applicationId "io.github.lawton1964.diverseuniverse"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 3
-        versionName "1.0.2"
+        versionCode 4
+        versionName "1.0.3"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
