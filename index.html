@@ -2904,6 +2904,11 @@
     @media (min-width: 1024px) and (max-height: 640px) {
       html body nav.bottom-nav { overflow-y: auto; }
     }
+    /* ===== Next task ===== */
+    .nc-next { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: var(--accent-primary); }
+    @media (prefers-reduced-motion: no-preference) { #now-card.nc-swap .now-title, #now-card.nc-swap .now-tags { animation: duSwap 0.32s ease-out; } }
+    @keyframes duSwap { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
     /* ===== Comments ===== */
     .cm-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.76rem; font-weight: 700; vertical-align: middle; cursor: pointer; text-decoration: none; }
     .cm-chip svg { color: var(--accent-primary); }
@@ -7744,7 +7749,7 @@
             <span class="nc-dot" aria-hidden="true"></span>
             <button type="button" class="nc-link" data-now="stuck">I'm stuck</button>
             <span class="nc-dot" aria-hidden="true"></span>
-            <button type="button" class="nc-link" data-now="next" aria-label="Skip to the next task">Skip</button>
+            <button type="button" class="nc-link nc-next" data-now="next" aria-label="Move to the next task">Next task<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>`;
         renderUpNext(item);
       }
@@ -8641,12 +8646,29 @@
               renderNowCard();
             }
           } else if (action === 'next') {
+            // Move on without starting anything. Same order as Up next: Top Priorities first.
             const open = state.priorities.filter((p) => !p.done);
-            const idx = open.findIndex((p) => p.id === item.id);
-            const next = open[(idx + 1) % open.length];
-            anchoredPriorityId = next ? next.id : '';
+            const ordered = [...open.filter((p) => p.isPriority), ...open.filter((p) => !p.isPriority)];
+            if (ordered.length < 2) { showToast('This is the only task left'); return; }
+            const idx = ordered.findIndex((p) => p.id === item.id);
+            const next = ordered[(idx + 1) % ordered.length];
+            // A block in progress on this task is banked, and the next task gets a fresh one
+            if (timerRunning || (timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds)) {
+              if (timerRunning) stopTimer();
+              const banked = creditFocus({ complete: false });
+              if (banked) { showToast(`${banked} focus minutes banked`); renderWins(); }
+              timerRemainingSeconds = timerTotalSeconds;
+              focusBlockLogged = false;
+              if (typeof persistTimer === 'function') persistTimer();
+            }
+            anchoredPriorityId = next.id;
+            state.nowId = next.id;
+            saveState();
+            buzz(8);
             renderTimerAnchorOptions();
             renderNowCard();
+            const nc = document.getElementById('now-card');
+            if (nc && !reduceMotion()) { nc.classList.remove('nc-swap'); void nc.offsetWidth; nc.classList.add('nc-swap'); }
           }
         });
         document.getElementById('today-stats').addEventListener('click', () => switchTab('pulse'));
