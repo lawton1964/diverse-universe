@@ -1339,7 +1339,7 @@
     .link-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
     .link-row { display: block; }
     :root { --focus-warm-a: #F4C27F; --focus-warm-b: #E08A2E; }
-    .orb-fill { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(244, 194, 127, 0.35) 0%, rgba(224, 138, 46, 0.5) 100%); box-shadow: 0 0 0 1px rgba(224, 138, 46, 0.35); transition: transform 0.9s linear; }
+    .orb-fill { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 184, 92, 0.75) 0%, rgba(245, 132, 24, 0.95) 100%); box-shadow: 0 0 0 1px rgba(232, 116, 12, 0.6), 0 0 22px rgba(245, 132, 24, 0.35); transition: transform 0.9s linear; }
     .done-group { display: flex; flex-direction: column; gap: inherit; opacity: 0.72; }
     #print-sheet { display: none; }
     @media print {
@@ -7549,7 +7549,7 @@
           <p class="now-title">${escapeHtml(item.text)}</p>${tagPills(item) ? `<p class="now-tags">${tagPills(item)}</p>` : ''}${proj ? `<p class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</p>` : ''}
           <div class="orb ${running ? 'running' : ''}">
             ${orbRingHtml(running || paused ? (timerTotalSeconds ? 1 - timerRemainingSeconds / timerTotalSeconds : 0) : 0)}
-            <button type="button" class="orb-btn" data-now="${running ? 'timer' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Open the timer` : paused ? `Resume focus, ${left} left` : `Begin a ${mins} minute focus block`}">
+            <button type="button" class="orb-btn" data-now="${running ? 'pause' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Pause` : paused ? `Resume focus, ${left} left` : `Begin a ${mins} minute focus block`}">
               ${running ? ICON_PAUSE : ICON_PLAY}
               <b>${running ? left : paused ? 'Resume' : 'Begin'}</b>
               <small>${running ? 'left' : paused ? `${left} left` : `${mins} min`}</small>
@@ -8189,13 +8189,25 @@
             return;
           }
           if (action === 'start') {
+            // Start or resume right here on Today, no jump to the Focus page
+            if (anchoredPriorityId !== item.id && timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds) {
+              const banked = creditFocus({ complete: false });
+              if (banked) { showToast(`${banked} focus minutes banked`); renderWins(); }
+              timerRemainingSeconds = timerTotalSeconds;
+              focusBlockLogged = false;
+            }
             anchoredPriorityId = item.id;
             renderTimerAnchorOptions();
-            switchTab('timer');
             const resuming = timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds;
             startTimer();
             sfx(resuming ? 'resume' : 'start');
             setTimeout(() => wordBurst(resuming ? 'BACK IN!' : pick(START_WORDS)), 350);
+            renderNowCard();
+          } else if (action === 'pause') {
+            stopTimer();
+            sfx('pause');
+            wordBurst('PHEW!', 'left');
+            renderNowCard();
           } else if (action === 'timer') {
             switchTab('timer');
           } else if (action === 'done') {
