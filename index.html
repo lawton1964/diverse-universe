@@ -4393,7 +4393,7 @@
       </label>
       <div id="send-from-wrap" class="hidden"><label for="send-from" class="field-label">Your name (shown on their page)</label><input id="send-from" type="text" maxlength="40" autocomplete="given-name" class="input-field" placeholder="e.g. Chris" /></div>
       <div><label for="send-to" class="field-label">Their email (optional)</label><input id="send-to" type="email" inputmode="email" autocomplete="email" class="input-field" placeholder="name@example.com" /></div>
-      <div><label for="send-msg" class="field-label">Message</label><textarea id="send-msg" rows="5" class="input-field" style="resize: vertical; min-height: 130px;"></textarea></div>
+      <div><label for="send-msg" class="field-label">Message</label><textarea id="send-msg" rows="4" class="input-field" style="resize: vertical; min-height: 110px;"></textarea></div>
       <div class="send-btns">
         <button id="send-email" type="button" class="btn-primary">Email it</button>
         <button id="send-share" type="button" class="btn-secondary">Messenger, WhatsApp, text…</button>
@@ -7727,11 +7727,31 @@
         const tail = link ? `\n\nTick it off and send it back here, no app needed:\n${link}` : '';
         return `Hi${name ? ' ' + name : ''},\n\n${ask}\n\n${what}${tail}\n\nThanks!`;
       }
-      function myName() { try { return localStorage.getItem('du_my_name') || ''; } catch (e) { return ''; } }
-      function refreshSendMsg() {
-        const it = sendItem(); if (!it) return;
-        document.getElementById('send-msg').value = sendBody(it, document.getElementById('send-name').value.trim(), sendLink);
+      // Short and friendly for Messenger, WhatsApp and texts: one small paragraph, link last so it previews
+      function sendChatBody(it, name, link) {
+        const due = it.due ? ` by ${whenLabel(it.due, it.dueTime || '')}` : '';
+        const open = sendTarget.kind === 'project' ? (it.tasks || []).filter((t) => !t.done).length : 0;
+        const what = sendTarget.kind === 'project'
+          ? `help with ${it.name}${due}? There ${open === 1 ? 'is 1 step' : `are ${open} steps`} on your list`
+          : `“${it.text}”${due}?`;
+        const ask = sendTarget.kind === 'project' ? `could you ${what}.` : `could you help with ${what}`;
+        return `Hi${name ? ' ' + name : ''}, ${ask}${link ? ` You can tick it off and reply here, no app needed:\n${link}` : ' Thanks!'}`;
       }
+      function myName() { try { return localStorage.getItem('du_my_name') || ''; } catch (e) { return ''; } }
+      let sendMsgEdited = false;
+      const sendStyle = () => (navigator.share ? 'chat' : 'email');
+      function msgFor(style) {
+        const it = sendItem(); if (!it) return '';
+        const name = document.getElementById('send-name').value.trim();
+        return style === 'chat' ? sendChatBody(it, name, sendLink) : sendBody(it, name, sendLink);
+      }
+      function refreshSendMsg() {
+        if (sendMsgEdited) return;
+        const it = sendItem(); if (!it) return;
+        document.getElementById('send-msg').value = msgFor(sendStyle());
+      }
+      // Your own edits win; otherwise each way of sending gets the layout that suits it
+      const messageFor = (style) => (sendMsgEdited ? document.getElementById('send-msg').value : msgFor(style));
       function updateSendPage() {
         const on = document.getElementById('send-page').checked;
         const can = signedIn();
@@ -7743,6 +7763,7 @@
       }
       function openSendFor(kind, it) {
         sendTarget = { kind, id: it.id };
+        sendMsgEdited = false;
         const sh = sharesMap()[it.id];
         sendLink = sh && sh.person_token ? pageUrl(sh.person_token) : '';
         let last = '';
@@ -7829,19 +7850,20 @@
         const to = document.getElementById('send-to').value.trim();
         try { if (to) localStorage.setItem('du_last_send_to', to); } catch (err) {}
         const subject = it ? sendTitle(it).slice(0, 120) : 'A quick favour';
-        window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(document.getElementById('send-msg').value)}`;
+        window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(messageFor('email'))}`;
         afterSend();
       }
       async function sendShare(e) {
         if (!(await prepSend(e.currentTarget))) return;
         const it = sendItem();
-        navigator.share({ title: it ? sendTitle(it) : 'Task', text: document.getElementById('send-msg').value })
+        // Text only: a separate title gets stuck on top as an extra line in chat apps
+        navigator.share({ text: messageFor('chat') })
           .then(afterSend)
           .catch((err) => { if (err && err.name === 'NotAllowedError') showToast('Their page is ready. Tap the button again to share'); });
       }
       async function sendCopy(e) {
         if (!(await prepSend(e.currentTarget))) return;
-        const v = document.getElementById('send-msg').value;
+        const v = messageFor('chat');
         (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { showToast('Copied. Paste it anywhere'); markWaiting(); }).catch(() => showToast('Couldn’t copy. Select the text instead'));
       }
 
@@ -8442,6 +8464,7 @@
         document.getElementById('send-modal').addEventListener('click', (e) => { if (e.target.id === 'send-modal') closeSend(); });
         document.getElementById('send-email').addEventListener('click', sendEmail);
         document.getElementById('send-name').addEventListener('input', refreshSendMsg);
+        document.getElementById('send-msg').addEventListener('input', () => { sendMsgEdited = true; });
         document.getElementById('send-page').addEventListener('change', () => { if (!document.getElementById('send-page').checked) sendLink = ''; else { const sh = sendTarget && sharesMap()[sendTarget.id]; sendLink = sh ? pageUrl(sh.person_token) : ''; } updateSendPage(); refreshSendMsg(); });
         document.getElementById('set-people').addEventListener('click', () => { if (typeof closeSettings === 'function') closeSettings(); openPeople(); });
         document.getElementById('people-close').addEventListener('click', () => document.getElementById('people-modal').classList.add('hidden'));
