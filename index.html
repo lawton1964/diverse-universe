@@ -1346,6 +1346,10 @@
     #task-sheet-body .card { box-shadow: none; border: none; padding: 0; background: transparent; }
     #task-sheet-body .card-more { display: none; }
     #task-sheet-body .row-between.divider-top { justify-content: flex-end; }
+    .qa-follow { margin: 10px 0 4px; padding: 12px 14px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--accent-primary-border); box-shadow: var(--shadow-soft); }
+    .qa-follow.hidden { display: none; }
+    .qa-follow p { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px; }
+    .qa-chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .done-group { display: flex; flex-direction: column; gap: inherit; opacity: 0.72; }
     #print-sheet { display: none; }
     @media print {
@@ -3099,6 +3103,16 @@
           <input id="quick-add-input" type="text" maxlength="120" class="input-field" placeholder="Add a task, e.g. Call the vet" autocomplete="off" />
           <button type="submit" class="btn-primary qa-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add</span></button>
         </form>
+        <div id="qa-follow" class="qa-follow hidden" role="status">
+          <p><b>Added.</b> Need a due date or someone else on it?</p>
+          <div class="qa-chips">
+            <button type="button" class="chip-sm pill-neutral" data-qf="today">Due today</button>
+            <button type="button" class="chip-sm pill-neutral" data-qf="tomorrow">Tomorrow</button>
+            <button type="button" class="chip-sm pill-neutral" data-qf="pick">Pick a date</button>
+            <button type="button" class="chip-sm pill-neutral" data-qf="who">With someone</button>
+            <button type="button" class="chip-sm" data-qf="skip" style="color: var(--text-muted);">No thanks</button>
+          </div>
+        </div>
 
         <!-- Gentle Lantern Nudge if 3+ Top Priorities are all set to Do -->
         <div id="all-do-nudge" class="banner pill-delegate hidden" role="status">
@@ -8289,7 +8303,40 @@
           renderNowCard();
           renderTodayStats();
           document.getElementById('tab-priorities').classList.remove('qa-on');
-          showToast('Added to today');
+          // Gently offer a due date or a collaborator for the task just added
+          const added = state.priorities.filter((p) => p.text === text.slice(0, 120) || p.text === text).sort((a, b) => String(b.id).localeCompare(String(a.id), undefined, { numeric: true }))[0];
+          if (added) showQaFollow(added.id); else showToast('Added to today');
+        });
+        let qaFollowId = '';
+        function showQaFollow(id) {
+          qaFollowId = id;
+          const box = document.getElementById('qa-follow');
+          box.classList.remove('hidden');
+          clearTimeout(showQaFollow.t);
+          showQaFollow.t = setTimeout(hideQaFollow, 15000);
+        }
+        function hideQaFollow() { clearTimeout(showQaFollow.t); qaFollowId = ''; document.getElementById('qa-follow').classList.add('hidden'); }
+        document.getElementById('qa-follow').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-qf]');
+          if (!b) return;
+          const item = state.priorities.find((p) => p.id === qaFollowId);
+          const act = b.dataset.qf;
+          hideQaFollow();
+          if (!item || act === 'skip') return;
+          if (act === 'today' || act === 'tomorrow') {
+            const d = new Date(); if (act === 'tomorrow') d.setDate(d.getDate() + 1);
+            item.due = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            saveState(); renderPriorities(); renderNowCard();
+            showToast(act === 'today' ? 'Due today' : 'Due tomorrow');
+          } else if (act === 'pick') {
+            openTaskSheet(item.id);
+            setTimeout(() => { const f = document.querySelector('#task-sheet-body .cm-due'); if (f) { f.focus(); try { f.showPicker(); } catch (err) {} } }, 120);
+          } else if (act === 'who') {
+            item.role = 'Delegate';
+            saveState(); renderPriorities(); renderTimerAnchorOptions();
+            openTaskSheet(item.id);
+            setTimeout(() => { const f = document.querySelector('#task-sheet-body .cm-owner:not(.cm-link)'); if (f) f.focus(); }, 120);
+          }
         });
         document.getElementById('et-type').addEventListener('click', openDump);
         document.getElementById('mins-close').addEventListener('click', closeMins);
