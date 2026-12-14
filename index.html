@@ -7708,11 +7708,11 @@
       }
 
       /* ---------- Send a task or project to someone (with their reply page) ---------- */
-      const REPLY_PAGE = 'https://lawton1964.github.io/diverse-universe/reply.html';
+      const REPLY_PAGE = 'https://diverseuniverse.org/r';
       let sendTarget = null; // { kind: 'task'|'project', id }
       let sendLink = '';
       const sharesMap = () => (state.shares && typeof state.shares === 'object' ? state.shares : (state.shares = {}));
-      const pageUrl = (t) => `${REPLY_PAGE}#p=${t}`;
+      const pageUrl = (t) => `${REPLY_PAGE}#${t}`;
       function sendItem() {
         if (!sendTarget) return null;
         return sendTarget.kind === 'project' ? pjGet(sendTarget.id) : state.priorities.find((p) => p.id === sendTarget.id) || null;
@@ -7724,7 +7724,7 @@
           ? `${it.name}${due}\n${(it.tasks || []).filter((t) => !t.done).slice(0, 8).map((t) => `• ${t.text}`).join('\n')}`
           : `${it.text}${due}`;
         const ask = sendTarget.kind === 'project' ? 'Could you help with this project?' : 'Could you help with this?';
-        const tail = link ? `\n\nTick it off and send it back here (no app needed):\n${link}` : '';
+        const tail = link ? `\n\nTick it off and send it back here, no app needed:\n${link}` : '';
         return `Hi${name ? ' ' + name : ''},\n\n${ask}\n\n${what}${tail}\n\nThanks!`;
       }
       function myName() { try { return localStorage.getItem('du_my_name') || ''; } catch (e) { return ''; } }
