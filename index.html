@@ -3010,6 +3010,64 @@
     .rv-bar-text small { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .rv-dot { width: 10px; height: 10px; border-radius: 50%; background: #E08A2E; box-shadow: 0 0 0 4px rgba(224, 138, 46, 0.18); flex-shrink: 0; }
     .rv-head { width: 100%; text-align: left; background: none; border: none; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+    /* ===== Life admin: bills, appointments, bookings ===== */
+    .plans-seg.has-admin { grid-template-columns: repeat(3, 1fr); }
+    #tab-goals.show-admin #projects-pane, #tab-goals.show-admin #goals-pane, #tab-goals:not(.show-admin) #la-pane { display: none; }
+    .la-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+    .la-head p { font-size: 0.95rem; color: var(--text-secondary); }
+    .la-head p b { color: var(--text-primary); }
+    .la-add { flex-shrink: 0; min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill); }
+    .la-group { margin: 16px 0 8px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+    .la-group.late { color: var(--rh-sub); }
+    .la-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; margin-bottom: 8px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); scroll-margin-top: 90px; }
+    .la-item.focus { box-shadow: 0 0 0 2px var(--rh-border); border-color: var(--rh-border); }
+    .la-date { width: 42px; flex-shrink: 0; text-align: center; line-height: 1.1; }
+    .la-date small { display: block; font-size: 0.68rem; font-weight: 700; color: var(--rh-sub); letter-spacing: 0.04em; }
+    .la-date b { display: block; font-size: 1.2rem; }
+    .la-body { flex: 1; min-width: 0; }
+    .la-title { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 600; min-height: 24px; }
+    .la-tag { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: 0.68rem; font-weight: 700; vertical-align: 2px; }
+    .la-tag.bill { color: var(--rh-sub); }
+    .la-tag.appt { color: var(--accent-primary); }
+    .la-tag.booking { color: var(--text-secondary); }
+    .la-sub { display: block; font-size: 0.84rem; color: var(--text-secondary); margin-top: 2px; }
+    .la-acts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+    .la-acts button { min-height: 34px; padding: 0; background: none; border: 0; font-size: 0.84rem; font-weight: 700; color: var(--rh-sub); display: inline-flex; align-items: center; gap: 6px; }
+    .la-acts button.quiet { color: var(--text-muted); font-weight: 600; }
+    .la-paid { flex-shrink: 0; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--accent-primary); background: transparent; color: var(--accent-primary); font-weight: 700; font-size: 0.86rem; }
+    .la-empty { padding: 18px; text-align: center; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; }
+    .la-done-wrap { margin-top: 14px; }
+    .la-done-wrap summary { min-height: 44px; display: flex; align-items: center; font-size: 0.9rem; font-weight: 600; color: var(--accent-primary); cursor: pointer; list-style: none; }
+    .la-done-wrap summary::-webkit-details-marker { display: none; }
+    .la-done-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 4px; font-size: 0.9rem; color: var(--text-muted); border-bottom: 1px solid var(--border-subtle); }
+    .la-done-row s { text-decoration-thickness: 1px; }
+    html body #tab-priorities.tab-panel > #la-remind { order: 3; }
+    .la-remind { display: flex; align-items: stretch; margin: 0 0 10px; border-radius: 16px; background: var(--rh-bg); border: 1px solid var(--rh-border); color: var(--rh-text); overflow: hidden; }
+    .la-rm-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 6px 12px 14px; background: none; border: 0; color: inherit; text-align: left; font: inherit; min-height: 56px; }
+    .la-rm-go svg { flex-shrink: 0; color: var(--rh-sub); }
+    .la-rm-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .la-rm-t b { font-size: 0.97rem; }
+    .la-rm-t small { font-size: 0.82rem; font-weight: 700; color: var(--rh-sub); margin-top: 2px; }
+    .la-rm-x { flex-shrink: 0; width: 44px; background: none; border: 0; color: var(--rh-sub); display: flex; align-items: center; justify-content: center; }
+    .la-strip { flex-direction: column; padding: 10px 14px; }
+    .la-strip-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .la-strip-row .lbl { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--rh-sub); }
+    .la-strip-row button { min-height: 40px; background: none; border: 0; color: var(--rh-sub); font-weight: 700; font-size: 0.86rem; }
+    .la-strip-item { font-size: 0.93rem; padding: 2px 0; }
+    .la-strip-item span { opacity: 0.8; }
+    .la-src { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .la-src button { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; }
+    .la-in-row { display: flex; gap: 8px; align-items: center; }
+    .la-in-row .input-field { flex: 1; min-width: 0; }
+    .la-mic { flex-shrink: 0; width: 50px; height: 50px; border-radius: 14px; border: 0; background: var(--accent-primary); color: #fff; display: flex; align-items: center; justify-content: center; }
+    .la-mic.on { animation: laPulse 1.2s ease-in-out infinite; }
+    @keyframes laPulse { 50% { opacity: 0.55; } }
+    .la-kind-seg { grid-template-columns: repeat(3, 1fr); }
+    #la-fields.k-bill .la-f-timewrap, #la-fields.k-bill .la-f-more { display: none; }
+    #la-fields:not(.k-bill) .la-f-amount, #la-fields:not(.k-bill) .la-f-repwrap { display: none; }
+    #la-fields:not(.k-bill) .la-f-amtdate { grid-template-columns: 1fr; }
+    #la-fields:not(.k-booking) .la-f-endwrap { display: none; }
+    .set-sub { margin: -2px 0 6px 18px; padding-left: 10px; border-left: 2px solid var(--border-subtle); }
   </style>
 </head>
 <body>
@@ -3179,6 +3237,7 @@
         <!-- Suggested from something shared: nothing is added until you approve it -->
         <div id="suggest-card" class="suggest-card hidden" aria-live="polite"></div>
         <div id="replies-card" class="suggest-card replies-card hidden" aria-live="polite"></div>
+        <div id="la-remind" class="la-remind hidden" aria-live="polite"></div>
 
         <!-- Rabbit hole: climb out, or take an approved dive -->
         <div id="rabbit-card" class="rabbit-card">
@@ -3427,6 +3486,7 @@
         <div class="seg plans-seg" role="tablist" aria-label="Plans">
           <button type="button" role="tab" data-plans="projects">Projects</button>
           <button type="button" role="tab" data-plans="goals">Goals &amp; habits</button>
+          <button type="button" role="tab" data-plans="admin" class="hidden">Life admin</button>
         </div>
 
         <div id="projects-pane">
@@ -3491,6 +3551,19 @@
               <button id="pj-finish" type="button" class="btn-secondary hidden" style="width: 100%;">Mark project finished</button>
             </div>
           </div>
+        </div>
+
+        <div id="la-pane">
+          <div class="la-head">
+            <p id="la-week"></p>
+            <button id="la-add" type="button" class="btn-primary la-add">+ Add</button>
+          </div>
+          <div id="la-list"></div>
+          <details id="la-done-wrap" class="la-done-wrap hidden">
+            <summary id="la-done-sum">Done and past</summary>
+            <div id="la-done-list"></div>
+          </details>
+          <p class="help-text" style="margin-top: 10px;">Diverse Universe never pays, books or contacts anyone for you.</p>
         </div>
 
         <div id="goals-pane">
@@ -4480,6 +4553,69 @@
 
   <div id="undo-bar" class="undo-bar" role="status" aria-live="polite"><span id="undo-text"></span><button id="undo-btn" type="button">Undo</button></div>
 
+  <div id="la-sheet" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="la-sheet-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="la-sheet-title" style="font-size: 1.2rem; font-weight: 700;">Add to Life admin</h2>
+        <button id="la-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div id="la-src" class="la-src">
+        <button id="la-from-email" type="button" class="btn-secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"></path><path d="M4 7l8 6 8-6"></path></svg><span>From an email</span></button>
+        <button id="la-snap" type="button" class="btn-secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span>Snap a letter</span></button>
+      </div>
+      <input id="la-photo" type="file" accept="image/*" capture="environment" class="hidden" hidden />
+      <div id="la-email-box" class="stack-sm hidden">
+        <p class="help-text">Easiest: in Gmail or Outlook, tap Share, then Diverse Universe. Or paste the email here.</p>
+        <label class="sr-only" for="la-email-text">The email</label>
+        <textarea id="la-email-text" class="input-field" rows="5" maxlength="4000" placeholder="Paste the email…"></textarea>
+        <div class="grid-2">
+          <button id="la-email-tasks" type="button" class="btn-secondary hidden">Add as tasks instead</button>
+          <button id="la-email-read" type="button" class="btn-secondary">Read it</button>
+        </div>
+      </div>
+      <div id="la-type-wrap" class="stack-sm">
+        <label class="field-label" for="la-type-in" style="margin: 0;">Type or say it</label>
+        <div class="la-in-row">
+          <input id="la-type-in" type="text" class="input-field" maxlength="200" placeholder="e.g. car rego $890 due 3 Jan" autocomplete="off" enterkeyhint="done" />
+          <button id="la-mic" type="button" class="la-mic" aria-label="Say it"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+        </div>
+      </div>
+      <p id="la-status" class="help-text hidden" role="status"></p>
+      <div id="la-fields" class="stack-sm hidden k-bill">
+        <span class="field-label" style="margin: 0;">I read that as</span>
+        <div class="seg la-kind-seg" role="radiogroup" aria-label="Type">
+          <button type="button" role="radio" data-la-kind="bill">Bill</button>
+          <button type="button" role="radio" data-la-kind="appt">Appointment</button>
+          <button type="button" role="radio" data-la-kind="booking">Booking</button>
+        </div>
+        <div><label class="field-label" for="la-f-title">What</label><input id="la-f-title" type="text" class="input-field" maxlength="80" /></div>
+        <div class="grid-2 la-f-amtdate">
+          <div class="la-f-amount"><label class="field-label" for="la-f-amount">Amount</label><input id="la-f-amount" type="text" inputmode="decimal" class="input-field" maxlength="12" placeholder="$" /></div>
+          <div><label class="field-label" for="la-f-date" id="la-f-date-l">Due</label><input id="la-f-date" type="date" class="input-field" /></div>
+        </div>
+        <div class="grid-2 la-f-timewrap">
+          <div><label class="field-label" for="la-f-time">Time</label><input id="la-f-time" type="time" class="input-field" /></div>
+          <div class="la-f-endwrap"><label class="field-label" for="la-f-end">Until</label><input id="la-f-end" type="date" class="input-field" /></div>
+        </div>
+        <div class="la-f-repwrap"><label class="field-label" for="la-f-repeat">Repeats</label>
+          <select id="la-f-repeat" class="input-field">
+            <option value="none">Just once</option><option value="weekly">Every week</option><option value="fortnightly">Every 2 weeks</option><option value="monthly">Every month</option><option value="quarterly">Every 3 months</option><option value="yearly">Every year</option>
+          </select>
+        </div>
+        <div class="grid-2 la-f-more">
+          <div><label class="field-label" for="la-f-place">Where</label><input id="la-f-place" type="text" class="input-field" maxlength="80" /></div>
+          <div><label class="field-label" for="la-f-ref">Ref</label><input id="la-f-ref" type="text" class="input-field" maxlength="40" /></div>
+        </div>
+        <div class="grid-2">
+          <button id="la-cancel" type="button" class="btn-secondary">Cancel</button>
+          <button id="la-save" type="button" class="btn-primary">Add</button>
+        </div>
+        <button id="la-delete" type="button" class="btn-secondary hidden" style="color: var(--danger, #B4463C);">Delete</button>
+      </div>
+      <p class="help-text">Nothing is paid, booked or sent. You stay in charge.</p>
+    </div>
+  </div>
+
   <div id="task-sheet" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="task-sheet-title">
     <div class="card card-lg modal-card stack-md task-sheet-card">
       <div class="row-between" style="flex-wrap: nowrap;">
@@ -5033,6 +5169,25 @@
           <span class="set-text"><b>Gentle reminders</b><span>One kind, calm line at the top of Today</span></span>
           <span class="switch" aria-hidden="true"></span>
         </button>
+        <button id="set-admin" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M3.5 10h17M8.5 3v4M15.5 3v4"></path></svg></span>
+          <span class="set-text"><b>Life admin</b><span>Bills, appointments and bookings, in Plans</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <div id="set-admin-more" class="set-sub hidden">
+          <button id="set-admin-remind" type="button" class="set-row" role="switch">
+            <span class="set-text"><b>Reminder on Today</b><span>The day before something is due. Tap it to deal with it in Life admin</span></span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+          <button id="set-admin-strip" type="button" class="set-row" role="switch">
+            <span class="set-text"><b>Show Coming up on Today</b><span>The next 3 days, names only</span></span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+          <button id="set-admin-push" type="button" class="set-row" role="switch">
+            <span class="set-text"><b>Phone reminder</b><span>One a day at most, in the evening, never in quiet hours. Uses Gentle nudges</span></span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </div>
         <button id="set-sound" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></span>
           <span class="set-text"><b>Sounds</b><span>Chimes for focus, wins and timers</span></span>
@@ -5453,6 +5608,8 @@
         sleepLogs: [],
         projects: [],
         plansView: '',
+        lifeAdmin: [],
+        adminPrefs: { on: false, remind: true, strip: false, push: true, hideDay: '' },
         pulseLogs: [],
         checkins: [],
         chatMessages: [],
@@ -7699,6 +7856,7 @@
       let todayListOpen = false;
 
       function renderNowCard() {
+        renderLaRemind();
         const el = document.getElementById('now-card');
         if (!el) return;
         const item = currentOneThing();
@@ -8397,8 +8555,9 @@
         const parts = [params.get('title'), params.get('text'), params.get('url')].map((x) => (x || '').trim()).filter(Boolean);
         return [...new Set(parts)].join('\n').slice(0, 4000);
       }
-      async function addShared(raw, sharedBody = '') {
+      async function addShared(raw, sharedBody = '', skipAdmin = false) {
         if (!raw) return;
+        if (!skipAdmin && laPrefs().on && laLooksAdmin(raw)) { laOpenShared(raw); return; }
         switchTab('priorities');
         suggestBusy = true; renderSuggest();
         const now = new Date();
@@ -10368,14 +10527,24 @@
         const tab = document.getElementById('tab-goals');
         if (!tab) return;
         const hasGoals = (state.goals || []).some((g) => !g.done) || (state.habits || []).length > 0;
-        const view = state.plansView === 'goals' || state.plansView === 'projects' ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
+        let view = state.plansView === 'goals' || state.plansView === 'projects' ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
+        const laOn = laPrefs().on;
+        if (state.plansView === 'admin' && laOn) view = 'admin';
+        const aBtn = document.querySelector('[data-plans="admin"]');
+        if (aBtn) aBtn.classList.toggle('hidden', !laOn);
+        const seg = document.querySelector('.plans-seg');
+        if (seg) seg.classList.toggle('has-admin', laOn);
+        tab.classList.toggle('show-admin', view === 'admin');
         const gBtn = document.querySelector('[data-plans="goals"]');
         if (gBtn && typeof pendingReviews === 'function') gBtn.classList.toggle('has-dot', view !== 'goals' && pendingReviews().length > 0);
         tab.classList.toggle('show-goals', view === 'goals');
         document.querySelectorAll('[data-plans]').forEach((b) => { const on = b.dataset.plans === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-        document.getElementById('plans-sub').textContent = view === 'goals'
+        document.getElementById('plans-sub').textContent = view === 'admin'
+          ? 'Bills, appointments and bookings, in date order. A gentle reminder comes the day before.'
+          : view === 'goals'
           ? "A few things that matter this week and month. If something gets in the way, reflect, don't judge."
           : 'Bigger things, broken into small steps. Send one step to Today when you’re ready.';
+        if (view === 'admin') { renderLaPage(); return; }
         if (view !== 'projects') return;
         const open = pjOpenId && pjGet(pjOpenId);
         document.getElementById('pj-list-view').classList.toggle('hidden', !!open);
@@ -11227,6 +11396,7 @@
         sw('set-sound', state.soundEnabled);
         sw('set-text', state.textSize === 'large');
         sw('set-worksafe', state.workSafeMode);
+        if (typeof renderLaSettings === 'function') renderLaSettings();
         const sg = document.querySelector('.pal-grid[data-scope="settings"]');
         if (sg) sg.innerHTML = paletteGridHtml('settings');
         renderLooks();
@@ -11648,6 +11818,7 @@
           if (idx >= 0) state.wins.splice(idx, 1);
         }
         if (typeof syncProjectsFromToday === 'function') syncProjectsFromToday();
+        if (item.done) laTaskDone(item);
         saveState();
         renderPriorities();
         renderTimerAnchorOptions();
@@ -12800,6 +12971,20 @@ Rules:
 - note: one short, kind sentence.
 Reply with JSON only, no other text:
 {"tasks":[{"text":"","role":"Do","top":false}],"park":[""],"one_thing":"","note":""}`,
+        admin: `You are the AI inside Diverse Universe, a calm focus app. The user has shared an email or typed a note about a bill, an appointment or a booking. It starts with today's date. Pull out the ONE main item.
+Rules:
+- kind: "bill" (money to pay), "appointment" (a time to be somewhere) or "booking" (travel, a stay, a service, tickets, a reservation).
+- title: 1 to 4 plain words people would say, e.g. "Electricity", "Dentist", "Car service", "Beach house".
+- amount: the amount due, number only, for bills. Else "".
+- date: YYYY-MM-DD. The due date of a bill, the day of an appointment, or the first day of a booking. Work out "Friday" or "tomorrow" from today's date. "" if none.
+- end: YYYY-MM-DD, the last day of a booking that runs over several days. Else "".
+- time: HH:MM in 24 hours if stated, else "".
+- place: a short place name if stated, else "".
+- ref: a booking or reference number if stated, else "". Never copy account numbers, card numbers, passwords or codes for logging in.
+- repeat: "monthly", "quarterly", "yearly", "weekly" or "fortnightly" only if the bill clearly repeats, else "none".
+- note: one short, kind sentence. If there is no bill, appointment or booking, say so and leave title "".
+Reply with JSON only, no other text:
+{"kind":"bill","title":"","amount":"","date":"","end":"","time":"","place":"","ref":"","repeat":"none","note":""}`,
         stuck: `You are the AI inside Diverse Universe, a calm focus app for adults with ADHD and dyslexia. The user is stuck starting a task. Break it into tiny, concrete first steps.
 Rules:
 - 3 to 5 steps. Each step: starts with a verb, max 10 words, doable in 2 to 10 minutes.
@@ -13890,6 +14075,652 @@ Reply with JSON only, no other text:
         showToast(message);
       }
 
+      /* ---------- Life admin: bills, appointments and bookings (opt-in, in Plans) ---------- */
+      const LA_TAGS = { bill: 'Bill', appt: 'Appt', booking: 'Booking' };
+      const LA_KIND_WORD = { bill: 'bill', appt: 'appointment', booking: 'booking' };
+      const LA_REPEAT_WORD = { weekly: 'every week', fortnightly: 'every 2 weeks', monthly: 'every month', quarterly: 'every 3 months', yearly: 'every year' };
+      const LA_DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const LA_DAYNAME = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const LA_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const LA_BELL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>';
+      const LA_TARGET = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle></svg>';
+      let laFocusId = '';
+      let laEditId = '';
+      let laKind = 'bill';
+      let laSharedRaw = '';
+      let laRec = null;
+
+      function laPrefs() {
+        if (!state.adminPrefs || typeof state.adminPrefs !== 'object') state.adminPrefs = {};
+        const p = state.adminPrefs;
+        if (typeof p.on !== 'boolean') p.on = false;
+        if (typeof p.remind !== 'boolean') p.remind = true;
+        if (typeof p.strip !== 'boolean') p.strip = false;
+        if (typeof p.push !== 'boolean') p.push = true;
+        return p;
+      }
+      function laList() { if (!Array.isArray(state.lifeAdmin)) state.lifeAdmin = []; return state.lifeAdmin; }
+      const laGet = (id) => laList().find((x) => x.id === id);
+      const laYmd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      const laValidDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+      function laAddDays(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return laYmd(d); }
+      function laDiff(iso) { if (!laValidDate(iso)) return 9999; return Math.round((new Date(iso + 'T12:00:00') - new Date(todayKey() + 'T12:00:00')) / 86400000); }
+      function laIsPast(x) { return x.kind !== 'bill' && laValidDate(x.date) && laDiff(x.end || x.date) < 0; }
+      function laActive() {
+        return laList().filter((x) => !x.done && !laIsPast(x)).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '').localeCompare(b.time || ''));
+      }
+      function laTime(t) {
+        if (!/^\d{2}:\d{2}$/.test(t || '')) return '';
+        const [h, m] = t.split(':').map(Number);
+        return `${((h + 11) % 12) + 1}${m ? ':' + pad2(m) : ''}${h < 12 ? 'am' : 'pm'}`;
+      }
+      function laShort(iso) { if (!laValidDate(iso)) return ''; const d = new Date(iso + 'T12:00:00'); return `${LA_DAYNAME[d.getDay()]} ${d.getDate()} ${LA_MON[d.getMonth()]}`; }
+      function laWhen(iso) {
+        const n = laDiff(iso);
+        if (n === 0) return 'today';
+        if (n === 1) return 'tomorrow';
+        if (n > 1 && n < 7) return LA_DAYNAME[new Date(iso + 'T12:00:00').getDay()];
+        return laShort(iso);
+      }
+      function laMoney(a) {
+        const s = String(a || '').replace(/[$,\s]/g, '');
+        if (!s) return '';
+        const n = Number(s);
+        return Number.isFinite(n) ? '$' + n.toFixed(2) : '$' + s;
+      }
+      function laRange(x) {
+        if (!x.end || x.end === x.date) return '';
+        const a = new Date(x.date + 'T12:00:00'), b = new Date(x.end + 'T12:00:00');
+        return a.getMonth() === b.getMonth() ? `${a.getDate()} to ${b.getDate()} ${LA_MON[b.getMonth()]}` : `${a.getDate()} ${LA_MON[a.getMonth()]} to ${b.getDate()} ${LA_MON[b.getMonth()]}`;
+      }
+      function laSub(x) {
+        const bits = [];
+        if (x.kind === 'bill') {
+          if (x.amount) bits.push(laMoney(x.amount));
+          if (x.repeat && LA_REPEAT_WORD[x.repeat]) bits.push(LA_REPEAT_WORD[x.repeat]);
+        } else {
+          const r = laRange(x);
+          if (r) bits.push(r);
+          if (x.time) bits.push(laTime(x.time));
+          if (x.place) bits.push(x.place);
+          if (x.ref) bits.push('ref ' + x.ref);
+        }
+        return bits.join(' · ');
+      }
+      function laNextDate(iso, rep) {
+        const d = new Date(iso + 'T12:00:00');
+        const day = d.getDate();
+        if (rep === 'weekly') d.setDate(day + 7);
+        else if (rep === 'fortnightly') d.setDate(day + 14);
+        else {
+          const add = rep === 'monthly' ? 1 : rep === 'quarterly' ? 3 : rep === 'yearly' ? 12 : 0;
+          if (!add) return iso;
+          d.setDate(1); d.setMonth(d.getMonth() + add);
+          d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+        }
+        return laYmd(d);
+      }
+
+      /* Which items should remind today: the day before, the day itself, or an unpaid bill */
+      function laRemindsToday(x) {
+        if (x.done || laIsPast(x) || !laValidDate(x.date)) return false;
+        const t = todayKey();
+        if (x.hideDay === t) return false;
+        if (x.remindDay) return x.remindDay <= t;
+        return laDiff(x.date) <= 1;
+      }
+      function laRemindLine(x) {
+        const n = laDiff(x.date);
+        if (x.kind === 'bill') {
+          if (n < 0) return `Still to pay? ${x.title} was due ${laShort(x.date)}`;
+          return `${x.title} is due ${n === 0 ? 'today' : n === 1 ? 'tomorrow' : laWhen(x.date)}`;
+        }
+        const when = n === 0 ? 'today' : n === 1 ? 'tomorrow' : laWhen(x.date);
+        const tm = x.time ? ` at ${laTime(x.time)}` : '';
+        if (x.kind === 'booking' && x.end && x.end !== x.date) return `${x.title} starts ${when}`;
+        return `${x.title} is ${when}${tm}`;
+      }
+
+      /* Today: a reminder you act on in Life admin (or the optional Coming up strip) */
+      function renderLaRemind() {
+        const el = document.getElementById('la-remind');
+        if (!el) return;
+        const pr = laPrefs();
+        const t = todayKey();
+        let html = '', strip = false;
+        if (pr.on && pr.hideDay !== t) {
+          if (pr.strip) {
+            const up = laActive().filter((x) => x.hideDay !== t && laValidDate(x.date) && laDiff(x.date) <= 3).slice(0, 3);
+            if (up.length) {
+              strip = true;
+              html = `<div class="la-strip-row"><span class="lbl">Coming up</span><button type="button" data-la-go="${escapeHtml(up[0].id)}">Life admin ›</button></div>` +
+                up.map((x) => `<div class="la-strip-item"><b>${escapeHtml(x.title)}</b> <span>· ${escapeHtml(x.kind === 'bill' ? (laDiff(x.date) < 0 ? 'still to pay' : 'due ' + laWhen(x.date)) : laWhen(x.date) + (x.time ? ' ' + laTime(x.time) : ''))}</span></div>`).join('');
+            }
+          } else if (pr.remind) {
+            const due = laActive().filter(laRemindsToday);
+            if (due.length) {
+              const x = due[0];
+              const more = due.length > 1 ? ` · ${due.length - 1} more` : '';
+              html = `<button type="button" class="la-rm-go" data-la-go="${escapeHtml(x.id)}">${LA_BELL}<span class="la-rm-t"><b>${escapeHtml(laRemindLine(x))}</b><small>Open in Life admin${more} ›</small></span></button>
+                <button type="button" class="la-rm-x" data-la-hide="1" aria-label="Hide until tomorrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>`;
+            }
+          }
+        }
+        el.innerHTML = html;
+        el.classList.toggle('hidden', !html);
+        el.classList.toggle('la-strip', strip);
+      }
+
+      function laOpenPage(id) {
+        laFocusId = id || '';
+        state.plansView = 'admin';
+        saveState();
+        switchTab('goals');
+        renderPlans();
+        if (laFocusId) setTimeout(() => {
+          const row = document.querySelector(`.la-item[data-la-id="${CSS.escape(laFocusId)}"]`);
+          if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }, 120);
+      }
+
+      /* Plans › Life admin page, grouped by date */
+      function renderLaPage() {
+        const list = document.getElementById('la-list');
+        if (!list) return;
+        const act = laActive();
+        const wk = act.filter((x) => laValidDate(x.date) && laDiff(x.date) <= 6);
+        const count = (k) => wk.filter((x) => x.kind === k).length;
+        const parts = [['bill', 'bill', 'bills'], ['appt', 'appointment', 'appointments'], ['booking', 'booking', 'bookings']]
+          .map(([k, one, many]) => { const n = count(k); return n ? `${n} ${n === 1 ? one : many}` : ''; }).filter(Boolean);
+        document.getElementById('la-week').innerHTML = parts.length ? `This week: <b>${escapeHtml(parts.join(', '))}</b>` : (act.length ? 'Nothing due this week' : 'Bills, appointments and bookings');
+        const groups = [['late', 'Still to pay'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'This week'], ['next', 'Next week'], ['later', 'Later'], ['nodate', 'No date yet']];
+        const groupOf = (x) => {
+          if (!laValidDate(x.date)) return 'nodate';
+          const n = laDiff(x.date);
+          return n < 0 ? 'late' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : n <= 6 ? 'week' : n <= 13 ? 'next' : 'later';
+        };
+        let html = '';
+        groups.forEach(([g, label]) => {
+          const items = act.filter((x) => groupOf(x) === g);
+          if (!items.length) return;
+          html += `<div class="la-group${g === 'late' ? ' late' : ''}">${label}</div>` + items.map(laItemHtml).join('');
+        });
+        list.innerHTML = html || `<div class="card la-empty">Nothing here yet.<br/>Add a bill, an appointment or a booking, and you'll get a gentle reminder the day before.</div>`;
+        const past = laList().filter((x) => x.done || laIsPast(x)).sort((a, b) => (b.doneAt || b.date || '').localeCompare(a.doneAt || a.date || '')).slice(0, 12);
+        const wrap = document.getElementById('la-done-wrap');
+        wrap.classList.toggle('hidden', !past.length);
+        document.getElementById('la-done-sum').textContent = `Done and past (${past.length})`;
+        document.getElementById('la-done-list').innerHTML = past.map((x) => `<div class="la-done-row"><s>${escapeHtml(x.title)}</s><span>${escapeHtml(laShort(x.doneAt || x.date))}</span></div>`).join('');
+        laFocusId = laFocusId && laGet(laFocusId) ? laFocusId : '';
+      }
+      function laItemHtml(x) {
+        const n = laDiff(x.date);
+        const near = laValidDate(x.date) && n <= 1;
+        const d = laValidDate(x.date) ? new Date(x.date + 'T12:00:00') : null;
+        const id = escapeHtml(x.id);
+        const sub = laSub(x);
+        const acts = (near || x.id === laFocusId)
+          ? `<div class="la-acts"><button type="button" data-la-one="${id}">${LA_TARGET}Make it my one thing</button>${n >= 0 && n <= 1 ? `<button type="button" class="quiet" data-la-snooze="${id}">Remind me tomorrow</button>` : ''}</div>`
+          : '';
+        return `<div class="la-item${x.id === laFocusId ? ' focus' : ''}" data-la-id="${id}">
+          <div class="la-date">${d ? `<small>${LA_DOW[d.getDay()]}</small><b>${d.getDate()}</b>` : '<b>·</b>'}</div>
+          <div class="la-body">
+            <button type="button" class="la-title" data-la-edit="${id}" aria-label="Edit ${escapeHtml(x.title)}">${escapeHtml(x.title)}<span class="la-tag ${x.kind}">${LA_TAGS[x.kind] || 'Bill'}</span></button>
+            ${sub ? `<span class="la-sub">${escapeHtml(sub)}</span>` : ''}
+            ${acts}
+          </div>
+          ${x.kind === 'bill' ? `<button type="button" class="la-paid" data-la-paid="${id}">Paid</button>` : ''}
+        </div>`;
+      }
+      function laRenderAll() {
+        renderLaRemind();
+        if (typeof renderPlans === 'function') renderPlans();
+      }
+
+      /* Actions (all here in Life admin, never on Today) */
+      function laSnapshotUndo(id, text) {
+        const i = laList().findIndex((y) => y.id === id);
+        const snap = i >= 0 ? JSON.parse(JSON.stringify(laList()[i])) : null;
+        return () => {
+          if (!snap) return;
+          const j = laList().findIndex((y) => y.id === id);
+          if (j >= 0) laList()[j] = snap; else laList().push(snap);
+          saveState(); laRenderAll();
+          showToast(text);
+        };
+      }
+      let laClosing = false;
+      function laPaid(id, fromTask) {
+        const x = laGet(id);
+        if (!x) return;
+        const undo = laSnapshotUndo(id, 'Back as it was');
+        let msg;
+        if (x.repeat && x.repeat !== 'none' && laValidDate(x.date)) {
+          x.lastPaid = todayKey();
+          x.date = laNextDate(x.date, x.repeat);
+          msg = `Paid. Next one ${laShort(x.date)}`;
+        } else {
+          x.done = true; x.doneAt = todayKey();
+          msg = `${x.title}: paid`;
+        }
+        x.remindDay = ''; x.hideDay = '';
+        if (!fromTask) {
+          const p = state.priorities.find((q) => q.adminId === id && !q.done);
+          if (p) { laClosing = true; try { setTaskDone(p, true); } finally { laClosing = false; } }
+        }
+        saveState();
+        laRenderAll();
+        buzz(14);
+        showUndo(msg, undo);
+      }
+      function laTaskDone(task) {
+        if (laClosing || !task || !task.adminId) return;
+        const x = laGet(task.adminId);
+        if (!x || x.done) return;
+        if (x.kind === 'bill' && (!task.adminDate || task.adminDate === x.date)) laPaid(x.id, true);
+        else { x.hideDay = todayKey(); saveState(); renderLaRemind(); }
+      }
+      function laMakeOne(id) {
+        const x = laGet(id);
+        if (!x) return;
+        let p = state.priorities.find((q) => q.adminId === id && !q.done);
+        if (!p) {
+          const nm = /[A-Z]/.test(x.title.slice(1)) ? x.title : x.title.charAt(0).toLowerCase() + x.title.slice(1);
+          const text = x.kind === 'bill' ? `Pay ${nm}` : `Get ready for ${nm}`;
+          p = { id: 'p_' + Date.now(), text: text.slice(0, 160), role: 'Do', isPriority: true, done: false, date: todayKey(), adminId: id, adminDate: x.date || '' };
+          if (laValidDate(x.date)) p.due = x.date;
+          state.priorities.unshift(p);
+        }
+        state.nowId = p.id;
+        if (!timerRunning) anchoredPriorityId = p.id;
+        x.hideDay = todayKey();
+        saveState();
+        switchTab('priorities');
+        renderPriorities();
+        renderTimerAnchorOptions();
+        renderNowCard();
+        renderLaRemind();
+        showToast('Your one thing now. Nothing else to think about.');
+      }
+      function laSnooze(id) {
+        const x = laGet(id);
+        if (!x) return;
+        const undo = laSnapshotUndo(id, 'Reminder back on');
+        x.remindDay = laAddDays(todayKey(), 1);
+        x.hideDay = todayKey();
+        saveState();
+        laRenderAll();
+        showUndo(`I'll remind you tomorrow`, undo);
+      }
+
+      /* ---- Add / edit sheet ---- */
+      function laSetKind(k) {
+        laKind = LA_TAGS[k] ? k : 'bill';
+        const f = document.getElementById('la-fields');
+        f.classList.remove('k-bill', 'k-appt', 'k-booking');
+        f.classList.add('k-' + laKind);
+        document.querySelectorAll('[data-la-kind]').forEach((b) => { const on = b.dataset.laKind === laKind; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+        document.getElementById('la-f-date-l').textContent = laKind === 'bill' ? 'Due' : laKind === 'booking' ? 'From' : 'Date';
+      }
+      function laStatus(msg) {
+        const el = document.getElementById('la-status');
+        el.textContent = msg || '';
+        el.classList.toggle('hidden', !msg);
+      }
+      function laFill(r, keepTitle) {
+        document.getElementById('la-fields').classList.remove('hidden');
+        laSetKind(r.kind || laKind);
+        const set = (id, v) => { document.getElementById(id).value = v || ''; };
+        if (!keepTitle || r.title) set('la-f-title', r.title);
+        set('la-f-amount', r.amount ? String(r.amount).replace(/[$,\s]/g, '') : '');
+        set('la-f-date', laValidDate(r.date) ? r.date : '');
+        set('la-f-end', laValidDate(r.end) ? r.end : '');
+        set('la-f-time', /^\d{2}:\d{2}$/.test(r.time || '') ? r.time : '');
+        set('la-f-place', r.place);
+        set('la-f-ref', r.ref);
+        document.getElementById('la-f-repeat').value = LA_REPEAT_WORD[r.repeat] ? r.repeat : 'none';
+        laUpdateSave();
+      }
+      function laUpdateSave() {
+        document.getElementById('la-save').disabled = !document.getElementById('la-f-title').value.trim();
+      }
+      function laOpenSheet(id) {
+        laEditId = id && laGet(id) ? id : '';
+        const x = laEditId ? laGet(laEditId) : null;
+        document.getElementById('la-sheet-title').textContent = x ? `Edit ${LA_KIND_WORD[x.kind] || 'item'}` : 'Add to Life admin';
+        document.getElementById('la-src').classList.toggle('hidden', !!x);
+        document.getElementById('la-type-wrap').classList.toggle('hidden', !!x);
+        document.getElementById('la-email-box').classList.add('hidden');
+        document.getElementById('la-email-tasks').classList.add('hidden');
+        document.getElementById('la-email-text').value = '';
+        document.getElementById('la-type-in').value = '';
+        document.getElementById('la-delete').classList.toggle('hidden', !x);
+        document.getElementById('la-save').textContent = x ? 'Save' : 'Add';
+        laSharedRaw = '';
+        laStatus('');
+        if (x) laFill(x);
+        else { document.getElementById('la-fields').classList.add('hidden'); laFill({ kind: 'bill' }); document.getElementById('la-fields').classList.add('hidden'); }
+        document.getElementById('la-sheet').classList.remove('hidden');
+        if (!x) setTimeout(() => { const i = document.getElementById('la-type-in'); if (i.offsetParent) i.focus({ preventScroll: true }); }, 80);
+      }
+      function laCloseSheet() {
+        laStopMic();
+        document.getElementById('la-sheet').classList.add('hidden');
+        laEditId = '';
+      }
+      function laSave() {
+        const title = document.getElementById('la-f-title').value.trim().slice(0, 80);
+        if (!title) { document.getElementById('la-f-title').focus(); return; }
+        const v = (id) => document.getElementById(id).value.trim();
+        const item = {
+          kind: laKind, title,
+          amount: laKind === 'bill' ? v('la-f-amount').replace(/[$,\s]/g, '').slice(0, 12) : '',
+          date: laValidDate(v('la-f-date')) ? v('la-f-date') : '',
+          end: laKind === 'booking' && laValidDate(v('la-f-end')) ? v('la-f-end') : '',
+          time: laKind !== 'bill' ? v('la-f-time') : '',
+          place: laKind !== 'bill' ? v('la-f-place').slice(0, 80) : '',
+          ref: laKind !== 'bill' ? v('la-f-ref').slice(0, 40) : '',
+          repeat: laKind === 'bill' ? document.getElementById('la-f-repeat').value : 'none'
+        };
+        if (item.end && item.date && item.end < item.date) item.end = '';
+        if (laEditId) {
+          const x = laGet(laEditId);
+          if (x) { const dateMoved = x.date !== item.date; Object.assign(x, item); if (dateMoved) { x.remindDay = ''; x.hideDay = ''; } }
+          showToast('Saved');
+        } else {
+          laList().push({ id: 'la_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: Date.now(), done: false, remindDay: '', hideDay: '', ...item });
+          const n = laValidDate(item.date) ? laDiff(item.date) : 99;
+          showToast(n <= 1 && n >= 0 ? `Added. It's ${laWhen(item.date)}` : laValidDate(item.date) ? `Added. I'll remind you the day before` : 'Added');
+        }
+        saveState();
+        laCloseSheet();
+        laRenderAll();
+      }
+      function laDelete() {
+        const id = laEditId;
+        const i = laList().findIndex((y) => y.id === id);
+        if (i < 0) return;
+        const snap = laList()[i];
+        laList().splice(i, 1);
+        saveState();
+        laCloseSheet();
+        laRenderAll();
+        showUndo(`Deleted ${snap.title}`, () => { laList().splice(Math.min(i, laList().length), 0, snap); saveState(); laRenderAll(); });
+      }
+
+      /* Read plain words: "car rego $890 due 3 Jan", "dentist fri 3pm", "beach house 9 to 12 Jan ref BH4821" */
+      function laGuessDate(text) {
+        const low = ' ' + text.toLowerCase() + ' ';
+        const now = new Date(); now.setHours(12, 0, 0, 0);
+        let m;
+        if ((m = low.match(/\b(today|tonight)\b/))) return { iso: laYmd(now), hit: m[0] };
+        if ((m = low.match(/\b(tomorrow|tmrw|tmr)\b/))) { const d = new Date(now); d.setDate(d.getDate() + 1); return { iso: laYmd(d), hit: m[0] }; }
+        const mon = 'janfebmaraprmayjunjulaugsepoctnovdec';
+        const mk = (day, mi, y) => {
+          const d = new Date(y || now.getFullYear(), mi, day, 12);
+          if (!y && d < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7, 12)) d.setFullYear(d.getFullYear() + 1);
+          return laYmd(d);
+        };
+        if ((m = low.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+(20\d{2}))?/))) return { iso: mk(+m[1], mon.indexOf(m[2]) / 3, m[3] && +m[3]), hit: m[0] };
+        if ((m = low.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s+(20\d{2}))?/))) return { iso: mk(+m[2], mon.indexOf(m[1]) / 3, m[3] && +m[3]), hit: m[0] };
+        if ((m = low.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/))) return { iso: mk(+m[1], +m[2] - 1, m[3] ? +(m[3].length === 2 ? '20' + m[3] : m[3]) : 0), hit: m[0] };
+        const days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+        if ((m = low.match(/\b(?:(next|this)\s+)?(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/))) {
+          const i = days.indexOf(m[2]);
+          const d = new Date(now); let add = (i - d.getDay() + 7) % 7;
+          if (add === 0) add = 7;
+          if (m[1] === 'next' && add < 7) add += 7;
+          d.setDate(d.getDate() + add);
+          return { iso: laYmd(d), hit: m[0] };
+        }
+        return null;
+      }
+      function laParse(raw) {
+        let t = ' ' + String(raw || '').replace(/\s+/g, ' ') + ' ';
+        const out = { kind: '', title: '', amount: '', date: '', end: '', time: '', place: '', ref: '', repeat: 'none' };
+        const cut = (s) => { t = t.replace(s, ' '); };
+        let m;
+        if ((m = t.match(/\$\s?(\d[\d,]*(?:\.\d{1,2})?)/) || t.match(/\b(\d[\d,]*\.\d{2})\b/))) { out.amount = m[1].replace(/,/g, ''); cut(m[0]); }
+        if ((m = t.match(/\b(?:ref(?:erence)?|booking|conf(?:irmation)?)\s*(?:no\.?|number|#|:)?\s*([A-Za-z0-9][A-Za-z0-9-]{3,})\b/i)) && /\d/.test(m[1])) { out.ref = m[1].toUpperCase(); cut(m[0]); }
+        if ((m = t.match(/\b(?:at\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/i))) {
+          let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12;
+          out.time = `${pad2(h)}:${m[2] || '00'}`; cut(m[0]);
+        }
+        const mon = 'janfebmaraprmayjunjulaugsepoctnovdec';
+        if ((m = t.match(/\b(\d{1,2})\s*(?:to|-|–|until|till)\s*(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i))) {
+          const mi = mon.indexOf(m[3].toLowerCase()) / 3;
+          const a = laGuessDate(`${m[1]} ${LA_MON[mi]}`), b = laGuessDate(`${m[2]} ${LA_MON[mi]}`);
+          if (a && b) { out.date = a.iso; out.end = b.iso < a.iso ? laAddDays(b.iso, 365) : b.iso; cut(m[0]); }
+        }
+        if (!out.date) { const g = laGuessDate(t); if (g) { out.date = g.iso; t = t.replace(new RegExp(g.hit.trim().replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'), 'i'), ' '); } }
+        if (out.date) t = t.replace(/\b(?:next\s+|this\s+)?(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?\b\.?/gi, ' ');
+        const low = t.toLowerCase();
+        if (/\b(weekly|every week)\b/.test(low)) out.repeat = 'weekly';
+        else if (/\b(fortnightly|every (2|two) weeks|every fortnight)\b/.test(low)) out.repeat = 'fortnightly';
+        else if (/\b(monthly|every month|per month|a month)\b/.test(low)) out.repeat = 'monthly';
+        else if (/\b(quarterly|every (3|three) months|every quarter)\b/.test(low)) out.repeat = 'quarterly';
+        else if (/\b(yearly|annual|annually|every year|per year|rego|registration)\b/.test(low)) out.repeat = 'yearly';
+        if (/\b(dentist|doctor|dr|gp|appointment|appt|physio|vet|haircut|hair|optometrist|specialist|check-?up|interview|meeting|counsell?or|therapist|clinic|scan|x-?ray|blood test)\b/.test(low)) out.kind = 'appt';
+        else if (out.end || out.ref || /\b(booking|booked|flight|hotel|stay|reservation|reserved|tickets?|accommodation|holiday|car service|service|table for|check-?in)\b/.test(low)) out.kind = 'booking';
+        else if (out.amount || /\b(bill|pay|invoice|rego|renewal|insurance|rent|fees?|subscription|due|electricity|gas|water|phone|internet|council rates|rates)\b/.test(low)) out.kind = 'bill';
+        else out.kind = out.time ? 'appt' : 'bill';
+        if (out.kind !== 'bill') out.repeat = 'none';
+        if ((m = t.match(/\b(?:at|@)\s+([A-Z][\w'&.-]*(?:\s+[A-Z][\w'&.-]*)*)/))) { out.place = m[1].trim(); cut(m[0]); }
+        let title = t
+          .replace(/\b(weekly|every week|fortnightly|every (2|two) weeks|every fortnight|monthly|every month|per month|quarterly|every (3|three) months|every quarter|yearly|annually|every year|per year)\b/gi, ' ')
+          .replace(/\b(is due|due on|due by|due|on|by|at|from|until|starts?|starting|pay|paid|for|of|the|my|a|an)\b(?=\s*$)/gi, ' ')
+          .replace(/^\s*(pay|paying|remind me (to|about)|remember( to)?|add)\b/i, ' ')
+          .replace(/\b(due|on|by|is)\s*$/i, ' ')
+          .replace(/\s+/g, ' ').replace(/^[\s,.:;-]+|[\s,.:;-]+$/g, '').trim();
+        for (let i = 0; i < 3; i++) title = title.replace(/\s+(due|on|by|at|is|for|from|until)$/i, '').trim();
+        out.title = title ? title.charAt(0).toUpperCase() + title.slice(1) : '';
+        return out;
+      }
+      function laFromAi(r) {
+        const k = String(r.kind || '').toLowerCase();
+        return {
+          kind: k.startsWith('appoint') || k === 'appt' ? 'appt' : k === 'booking' ? 'booking' : 'bill',
+          title: String(r.title || '').trim().slice(0, 80),
+          amount: String(r.amount || '').replace(/[^\d.]/g, '').slice(0, 12),
+          date: laValidDate(r.date) ? r.date : '',
+          end: laValidDate(r.end) ? r.end : '',
+          time: /^\d{2}:\d{2}$/.test(r.time || '') ? r.time : '',
+          place: String(r.place || '').trim().slice(0, 80),
+          ref: String(r.ref || '').trim().slice(0, 40),
+          repeat: LA_REPEAT_WORD[r.repeat] ? r.repeat : 'none'
+        };
+      }
+      function laEmailTitle(text) {
+        const low = String(text || '').toLowerCase();
+        const known = ['electricity', 'gas', 'water', 'internet', 'phone', 'mobile', 'rent', 'insurance', 'car rego', 'rego', 'council rates', 'rates', 'credit card', 'dentist', 'doctor', 'physio', 'vet', 'optometrist', 'haircut', 'car service', 'flight', 'hotel', 'tickets', 'school fees', 'gym'];
+        const hit = known.find((w) => new RegExp('\\b' + w + '\\b').test(low));
+        if (hit) return hit.charAt(0).toUpperCase() + hit.slice(1);
+        const first = String(text || '').split(/\n/)[0].replace(/\b(your|the|is ready|now|available|reminder|re|fwd?)\b:?/gi, ' ').replace(/\s+/g, ' ').trim();
+        return first.split(' ').slice(0, 4).join(' ').slice(0, 40);
+      }
+      async function laReadEmail(text) {
+        text = String(text || '').trim().slice(0, 4000);
+        if (!text) { laStatus('Paste the email first.'); return; }
+        if (!aiReady()) {
+          const r = laParse(text.split(/\n/).slice(0, 8).join(' ').slice(0, 400));
+          r.title = laEmailTitle(text) || r.title.split(/\s+/).slice(0, 4).join(' ');
+          laFill(r);
+          laStatus(state.workSafeMode ? 'Work-Safe is on, so nothing went to AI. Check the boxes and fix anything.' : 'Read simply, offline. Check the boxes and fix anything.');
+          return;
+        }
+        laStatus('Reading it…');
+        try {
+          const r = await aiJson('admin', `Today is ${new Date().toDateString()} (${todayKey()}).\n\n${text}`, '');
+          laFill(laFromAi(r));
+          laStatus(r.note ? String(r.note).slice(0, 160) : 'Check the boxes, then add.');
+        } catch (err) {
+          laFill(laParse(text.slice(0, 400)));
+          laStatus(`${describeAiError(err).replace(/\. Using.*$/, '')}. I read it simply instead. Check the boxes.`);
+        }
+      }
+      async function laReadPhoto(file) {
+        document.getElementById('la-photo').value = '';
+        if (!file) return;
+        let dataUrl;
+        try { dataUrl = await shrinkPhoto(file); } catch (e) { laStatus('Couldn’t open that photo. Try another.'); return; }
+        laStatus('Reading your letter…');
+        try {
+          await ensureFreshSession();
+          const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ mode: 'admin_photo', input: `Today is ${new Date().toDateString()} (${todayKey()}).`, image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
+          }, 60000);
+          let data = null;
+          try { data = await res.json(); } catch (e) {}
+          if (!res.ok || !data || !data.text) { const err = new CoachApiError((data && data.error) || `HTTP ${res.status}`, res.status); err.code = data && data.error; throw err; }
+          const raw = data.text;
+          const r = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+          laFill(laFromAi(r));
+          laStatus(r.note ? String(r.note).slice(0, 160) : 'Check the boxes, then add.');
+        } catch (err) {
+          const msg = err && err.code === 'image_too_big' ? 'That photo is too big. Try again a bit further away' : describeAiError(err).replace(/\. Using.*$/, '');
+          laStatus(`Couldn’t read the photo: ${msg}.`);
+        }
+      }
+      function laLooksAdmin(raw) {
+        return /\b(amount due|total due|balance due|payment due|due date|due by|your bill|bill is ready|invoice|direct debit|renewal notice|registration|appointment|booking (is )?confirm|booking reference|reservation|confirmation (number|code)|itinerary|check-?in)\b/i.test(raw || '');
+      }
+      function laOpenShared(raw) {
+        laOpenSheet('');
+        laSharedRaw = raw;
+        document.getElementById('la-email-box').classList.remove('hidden');
+        document.getElementById('la-email-tasks').classList.remove('hidden');
+        document.getElementById('la-email-text').value = raw.slice(0, 4000);
+        laReadEmail(raw);
+      }
+
+      /* Say it: one short phrase with the phone's speech recognition */
+      function laStopMic() {
+        if (laRec) { try { laRec.abort(); } catch (e) {} laRec = null; }
+        const b = document.getElementById('la-mic');
+        if (b) b.classList.remove('on');
+      }
+      function laMic() {
+        if (laRec) { laStopMic(); return; }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (state.workSafeMode) { laStatus('Work-Safe is on, so voice is off here. Your keyboard’s own mic still works.'); return; }
+        if (!SR) { laStatus('Use the mic on your keyboard to say it.'); return; }
+        try {
+          laRec = new SR();
+          laRec.lang = navigator.language || 'en-AU';
+          laRec.interimResults = true;
+          laRec.maxAlternatives = 1;
+          const input = document.getElementById('la-type-in');
+          laRec.onresult = (e) => {
+            const txt = Array.from(e.results).map((r) => r[0].transcript).join(' ');
+            input.value = txt;
+            laFill(laParse(txt));
+          };
+          laRec.onerror = () => { laStatus('Couldn’t hear that. Try again, or type it.'); laStopMic(); };
+          laRec.onend = () => laStopMic();
+          laRec.start();
+          document.getElementById('la-mic').classList.add('on');
+          laStatus('Listening…');
+          setTimeout(() => { if (document.getElementById('la-status').textContent === 'Listening…') laStatus(''); }, 4000);
+        } catch (e) { laStatus('Couldn’t start the mic. Your keyboard’s mic still works.'); laStopMic(); }
+      }
+
+      function renderLaSettings() {
+        const pr = laPrefs();
+        const sw = (id, on) => { const el = document.getElementById(id); if (!el) return; el.querySelector('.switch').classList.toggle('on', !!on); el.setAttribute('aria-checked', String(!!on)); };
+        sw('set-admin', pr.on);
+        sw('set-admin-remind', pr.remind);
+        sw('set-admin-strip', pr.strip);
+        sw('set-admin-push', pr.push);
+        const more = document.getElementById('set-admin-more');
+        if (more) more.classList.toggle('hidden', !pr.on);
+      }
+
+      function bindLifeAdmin() {
+        document.getElementById('la-remind').addEventListener('click', (e) => {
+          const hide = e.target.closest('[data-la-hide]');
+          if (hide) {
+            laPrefs().hideDay = todayKey();
+            saveState(); renderLaRemind();
+            showUndo('Hidden until tomorrow', () => { laPrefs().hideDay = ''; saveState(); renderLaRemind(); });
+            return;
+          }
+          const go = e.target.closest('[data-la-go]');
+          if (go) laOpenPage(go.dataset.laGo);
+        });
+        document.getElementById('la-add').addEventListener('click', () => laOpenSheet(''));
+        document.getElementById('la-list').addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          if (b.dataset.laPaid) laPaid(b.dataset.laPaid);
+          else if (b.dataset.laOne) laMakeOne(b.dataset.laOne);
+          else if (b.dataset.laSnooze) laSnooze(b.dataset.laSnooze);
+          else if (b.dataset.laEdit) laOpenSheet(b.dataset.laEdit);
+        });
+        document.getElementById('la-close').addEventListener('click', laCloseSheet);
+        document.getElementById('la-cancel').addEventListener('click', laCloseSheet);
+        document.getElementById('la-sheet').addEventListener('click', (e) => { if (e.target.id === 'la-sheet') laCloseSheet(); });
+        document.getElementById('la-save').addEventListener('click', laSave);
+        document.getElementById('la-delete').addEventListener('click', laDelete);
+        document.getElementById('la-f-title').addEventListener('input', laUpdateSave);
+        document.querySelectorAll('[data-la-kind]').forEach((b) => b.addEventListener('click', () => laSetKind(b.dataset.laKind)));
+        let typeTimer = null;
+        document.getElementById('la-type-in').addEventListener('input', (e) => {
+          clearTimeout(typeTimer);
+          const v = e.target.value;
+          typeTimer = setTimeout(() => { if (v.trim()) { laFill(laParse(v)); laStatus(''); } else document.getElementById('la-fields').classList.add('hidden'); }, 250);
+        });
+        document.getElementById('la-type-in').addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          const v = e.target.value.trim();
+          if (!v) return;
+          laFill(laParse(v));
+          if (document.getElementById('la-f-title').value.trim()) laSave();
+        });
+        document.getElementById('la-mic').addEventListener('click', laMic);
+        document.getElementById('la-from-email').addEventListener('click', () => {
+          const box = document.getElementById('la-email-box');
+          box.classList.toggle('hidden');
+          if (!box.classList.contains('hidden')) setTimeout(() => document.getElementById('la-email-text').focus({ preventScroll: true }), 60);
+        });
+        document.getElementById('la-email-read').addEventListener('click', () => laReadEmail(document.getElementById('la-email-text').value));
+        document.getElementById('la-email-tasks').addEventListener('click', () => {
+          const raw = laSharedRaw || document.getElementById('la-email-text').value;
+          laCloseSheet();
+          if (raw.trim()) addShared(raw, raw, true);
+        });
+        document.getElementById('la-snap').addEventListener('click', () => {
+          const why = photoBlockedReason().replace(/your notes/g, 'a letter').replace('Reading handwriting', 'Reading a letter');
+          if (why) { laStatus(why); return; }
+          document.getElementById('la-photo').click();
+        });
+        document.getElementById('la-photo').addEventListener('change', (e) => laReadPhoto(e.target.files && e.target.files[0]));
+
+        document.getElementById('set-admin').addEventListener('click', () => {
+          const pr = laPrefs();
+          pr.on = !pr.on;
+          if (!pr.on && state.plansView === 'admin') state.plansView = '';
+          saveState();
+          renderLaSettings();
+          laRenderAll();
+          showToast(pr.on ? 'Life admin is on. You’ll find it in Plans.' : 'Life admin is off. Nothing is deleted.');
+        });
+        [['set-admin-remind', 'remind'], ['set-admin-strip', 'strip'], ['set-admin-push', 'push']].forEach(([id, key]) => {
+          document.getElementById(id).addEventListener('click', () => {
+            const pr = laPrefs();
+            pr[key] = !pr[key];
+            saveState();
+            renderLaSettings();
+            renderLaRemind();
+            if (key === 'push' && pr.push && !(nudgePrefs && nudgePrefs.enabled)) showToast('Turn on Gentle nudges too, so your phone can remind you.');
+          });
+        });
+        renderLaSettings();
+        renderLaRemind();
+      }
+
       function renderAll() {
         applyThemeAndPrefs();
         renderNewRoleButtons();
@@ -13938,6 +14769,7 @@ Reply with JSON only, no other text:
         bindPlus();
         bindSleep();
         bindProjects();
+        bindLifeAdmin();
         renderGreeting();
         renderNowCard();
         renderTodayStats();
@@ -13954,6 +14786,7 @@ Reply with JSON only, no other text:
         const params = new URLSearchParams(window.location.search);
         const startTab = params.get('tab');
         if (['priorities', 'timer', 'goals', 'park', 'feelings', 'sleep', 'pulse'].includes(startTab)) switchTab(startTab);
+        if (params.get('plans') === 'admin' && laPrefs().on) laOpenPage(params.get('item') || '');
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
         handleLaunchParams(params);
@@ -13974,6 +14807,8 @@ Reply with JSON only, no other text:
           renderCarryOverBanner();
           renderCheckinCard();
           renderPaperSnap();
+          renderLaRemind();
+          if (state.plansView === 'admin') renderPlans();
           setTimeout(maybeShowCheckinPopup, 800);
           if (timerRunning) {
             timerRemainingSeconds = Math.max(0, Math.round((timerEndsAt - Date.now()) / 1000));

@@ -23,6 +23,21 @@ const GUARD = [
   "If someone seems in crisis or at risk of harm, gently encourage them to contact Lifeline (13 11 14 in Australia) or local emergency services.",
 ].join("\n");
 
+const ADMIN_RULES = `Pull out the ONE main item.
+Rules:
+- kind: "bill" (money to pay), "appointment" (a time to be somewhere) or "booking" (travel, a stay, a service, tickets, a reservation).
+- title: 1 to 4 plain words people would say, e.g. "Electricity", "Dentist", "Car service", "Beach house".
+- amount: the amount due, number only, for bills. Else "".
+- date: YYYY-MM-DD. The due date of a bill, the day of an appointment, or the first day of a booking. Work out "Friday" or "tomorrow" from today's date. "" if none.
+- end: YYYY-MM-DD, the last day of a booking that runs over several days. Else "".
+- time: HH:MM in 24 hours if stated, else "".
+- place: a short place name if stated, else "".
+- ref: a booking or reference number if stated, else "". Never copy account numbers, card numbers, passwords or codes for logging in.
+- repeat: "monthly", "quarterly", "yearly", "weekly" or "fortnightly" only if the bill clearly repeats, else "none".
+- note: one short, kind sentence. If there is no bill, appointment or booking, say so and leave title "".
+Reply with JSON only, no other text:
+{"kind":"bill","title":"","amount":"","date":"","end":"","time":"","place":"","ref":"","repeat":"none","note":""}`;
+
 const MODES: Record<string, { system: string; maxTokens: number }> = {
   chat: { system: "", maxTokens: 700 },
   dump: {
@@ -69,6 +84,16 @@ Rules:
 - note: one short, kind sentence. If there is nothing to do, say so and return an empty list.
 Reply with JSON only, no other text:
 {"items":[{"text":"","kind":"task","date":"","time":""}],"note":""}`,
+  },
+  admin: {
+    maxTokens: 400,
+    system: `The user has shared an email or typed a note about a bill, an appointment or a booking. It starts with today's date.
+${ADMIN_RULES}`,
+  },
+  admin_photo: {
+    maxTokens: 400,
+    system: `The user has sent a photo of a letter, a bill, an appointment card or a booking confirmation. Their message starts with today's date.
+${ADMIN_RULES}`,
   },
   stuck: {
     maxTokens: 500,
@@ -131,7 +156,7 @@ Deno.serve(async (req) => {
       .map((m: any) => ({ role: m?.role === "user" ? "user" : "assistant", content: clip(m?.text, 2000) }))
       .filter((m: any) => m.content.trim());
     while (messages.length && messages[0].role !== "user") messages.shift();
-  } else if (mode === "photo") {
+  } else if (mode === "photo" || mode === "admin_photo") {
     const img = body.image || {};
     const type = ["image/jpeg", "image/png", "image/webp"].includes(img.media_type) ? img.media_type : null;
     const data = typeof img.data === "string" ? img.data : "";
@@ -142,7 +167,7 @@ Deno.serve(async (req) => {
       role: "user",
       content: [
         { type: "image", source: { type: "base64", media_type: type, data } },
-        { type: "text", text: typed ? `Here are my handwritten notes. I also typed this:\n${typed}` : "Here are my handwritten notes." },
+        { type: "text", text: mode === "admin_photo" ? `${typed}\nHere is the letter.`.trim() : typed ? `Here are my handwritten notes. I also typed this:\n${typed}` : "Here are my handwritten notes." },
       ],
     }];
   } else {

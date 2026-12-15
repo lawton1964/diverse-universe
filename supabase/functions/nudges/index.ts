@@ -123,6 +123,29 @@ function weekSummary(data: any, day: string) {
   return `Your week: ${bits.join(", ")}.${best ? ` Best day: ${best}.` : ""} Pick one thing for Monday.`;
 }
 
+// Life admin: the day-before reminder (names only, never amounts, on a lock screen)
+function adminLine(data: any, day: string): string | null {
+  const ap = data?.adminPrefs || {};
+  if (!ap.on || ap.remind === false || ap.push === false || ap.hideDay === day) return null;
+  const toNum = (iso: string) => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000);
+  const today = toNum(day);
+  const ok = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  const items = (Array.isArray(data?.lifeAdmin) ? data.lifeAdmin : []).filter((x: any) => {
+    if (!x || x.done || !ok(x.date) || !x.title || x.hideDay === day) return false;
+    if (x.kind !== "bill" && toNum(x.end && ok(x.end) ? x.end : x.date) < today) return false;
+    const n = toNum(x.date) - today;
+    if (ok(x.remindDay)) return toNum(x.remindDay) <= today;
+    return n === 1 || (x.kind === "bill" && n <= 0 && n >= -7);
+  });
+  if (!items.length) return null;
+  const x = items[0];
+  const n = toNum(x.date) - today;
+  const t = String(x.title).slice(0, 40);
+  const first = x.kind === "bill" ? (n < 0 ? `Still to pay: ${t}.` : n === 0 ? `${t} is due today.` : `${t} is due tomorrow.`) : `${t} is ${n === 0 ? "today" : "tomorrow"}.`;
+  const more = items.length > 1 ? ` And ${items.length - 1} more.` : "";
+  return `${first}${more} Open Life admin when you're ready.`;
+}
+
 async function sweep() {
   const out = { queued: 0, daily: 0 };
   // 1) Timer and rabbit-hole nudges the person scheduled themselves
@@ -158,6 +181,13 @@ async function sweep() {
     if (p.weekly !== false && dow === 7 && !sentKinds.has("weekly") && inWindow(mins, "17:30", 180)) {
       const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "weekly" });
       if (!error) { out.daily += await sendToUser(p.user_id, { title: "Your week", body: weekSummary(data, day), tag: "weekly", url: APP_URL + "#pulse" }); continue; }
+    }
+    if (!sentKinds.has("admin") && inWindow(mins, "18:30", 150)) {
+      const line = adminLine(data, day);
+      if (line) {
+        const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "admin" });
+        if (!error) { out.daily += await sendToUser(p.user_id, { title: "Life admin", body: line, tag: "admin", url: APP_URL + "?plans=admin" }); continue; }
+      }
     }
     if ([...sentKinds].filter((k) => ["morning", "midday", "evening", "comeback"].includes(k as string)).length >= 2) continue;
     const thing = p.show_task ? oneThing(data) : null;
