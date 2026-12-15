@@ -4566,7 +4566,8 @@
       </div>
       <input id="la-photo" type="file" accept="image/*" capture="environment" class="hidden" hidden />
       <div id="la-email-box" class="stack-sm hidden">
-        <p class="help-text">Easiest: in Gmail or Outlook, tap Share, then Diverse Universe. Or paste the email here.</p>
+        <button id="la-email-paste" type="button" class="btn-primary" style="width: 100%; min-height: 48px;">Paste the email I copied</button>
+        <p class="help-text">In Gmail: press and hold on the email text, tap <b>Select all</b>, then <b>Copy</b>. Come back and tap Paste. Or choose <b>Share</b> instead of Copy, then Diverse Universe.</p>
         <label class="sr-only" for="la-email-text">The email</label>
         <textarea id="la-email-text" class="input-field" rows="5" maxlength="4000" placeholder="Paste the email…"></textarea>
         <div class="grid-2">
@@ -14706,21 +14707,30 @@ Reply with JSON only, no other text:
         document.getElementById('la-type-wrap').classList.add('hidden');
         if (document.activeElement && document.activeElement.id === 'la-type-in') document.activeElement.blur();
       }
-      async function laEmailButton() {
-        laEmailMode();
-        const box = document.getElementById('la-email-box');
+      async function laReadClipboard(timeoutMs) {
+        if (!navigator.clipboard || !navigator.clipboard.readText) return '';
+        try {
+          return (await Promise.race([navigator.clipboard.readText(), new Promise((r) => setTimeout(() => r(''), timeoutMs))])) || '';
+        } catch (e) { return ''; }
+      }
+      async function laPasteEmail() {
         const area = document.getElementById('la-email-text');
-        box.classList.remove('hidden');
-        let clip = '';
-        try { if (navigator.clipboard && navigator.clipboard.readText) clip = (await navigator.clipboard.readText()) || ''; } catch (e) {}
-        if (clip.trim().length > 25 && !area.value.trim()) {
+        laStatus('');
+        const clip = await laReadClipboard(4000);
+        if (clip.trim().length > 15) {
           area.value = clip.slice(0, 6000);
           laReadEmail(area.value);
-        } else if (!area.value.trim()) {
-          laStatus('Copy the email in Gmail or Outlook, then paste it here. Or share it straight to Diverse Universe.');
-          setTimeout(() => area.focus({ preventScroll: true }), 60);
+        } else {
+          laStatus('Nothing copied yet, or your phone blocked it. Press and hold in the box below, tap Paste, and I’ll read it.');
+          area.focus({ preventScroll: false });
         }
       }
+      function laEmailButton() {
+        laEmailMode();
+        const area = document.getElementById('la-email-text');
+        if (!area.value.trim()) laStatus('Copy the email first, then tap Paste.');
+      }
+
       async function laReadPhoto(file) {
         document.getElementById('la-photo').value = '';
         if (!file) return;
@@ -14846,7 +14856,10 @@ Reply with JSON only, no other text:
         });
         document.getElementById('la-mic').addEventListener('click', laMic);
         document.getElementById('la-from-email').addEventListener('click', laEmailButton);
+        document.getElementById('la-email-paste').addEventListener('click', laPasteEmail);
         document.getElementById('la-email-text').addEventListener('paste', () => setTimeout(() => laReadEmail(document.getElementById('la-email-text').value), 50));
+        let emTimer = null;
+        document.getElementById('la-email-text').addEventListener('input', (e) => { clearTimeout(emTimer); const v = e.target.value; if (v.trim().length > 40) emTimer = setTimeout(() => laReadEmail(v), 900); });
         document.getElementById('la-email-ai').addEventListener('click', () => laReadEmail(document.getElementById('la-email-text').value, true));
         document.getElementById('la-email-read').addEventListener('click', () => laReadEmail(document.getElementById('la-email-text').value));
         document.getElementById('la-email-tasks').addEventListener('click', () => {
