@@ -3067,6 +3067,7 @@
     #la-fields:not(.k-bill) .la-f-amount, #la-fields:not(.k-bill) .la-f-repwrap { display: none; }
     #la-fields:not(.k-bill) .la-f-amtdate { grid-template-columns: 1fr; }
     #la-fields:not(.k-booking) .la-f-endwrap { display: none; }
+    #la-fields .input-field { min-width: 0; width: 100%; box-sizing: border-box; }
     .set-sub { margin: -2px 0 6px 18px; padding-left: 10px; border-left: 2px solid var(--border-subtle); }
   </style>
 </head>
@@ -4572,6 +4573,7 @@
           <button id="la-email-tasks" type="button" class="btn-secondary hidden">Add as tasks instead</button>
           <button id="la-email-read" type="button" class="btn-secondary">Read it</button>
         </div>
+        <button id="la-email-ai" type="button" class="btn-secondary hidden">Read it with AI instead (just this email)</button>
       </div>
       <div id="la-type-wrap" class="stack-sm">
         <label class="field-label" for="la-type-in" style="margin: 0;">Type or say it</label>
@@ -14401,7 +14403,7 @@ Reply with JSON only, no other text:
         if (x) laFill(x);
         else { document.getElementById('la-fields').classList.add('hidden'); laFill({ kind: 'bill' }); document.getElementById('la-fields').classList.add('hidden'); }
         document.getElementById('la-sheet').classList.remove('hidden');
-        if (!x) setTimeout(() => { const i = document.getElementById('la-type-in'); if (i.offsetParent) i.focus({ preventScroll: true }); }, 80);
+        if (!x) setTimeout(() => { const i = document.getElementById('la-type-in'); if (i.offsetParent && document.getElementById('la-email-box').classList.contains('hidden')) i.focus({ preventScroll: true }); }, 80);
       }
       function laCloseSheet() {
         laStopMic();
@@ -14530,6 +14532,134 @@ Reply with JSON only, no other text:
           repeat: LA_REPEAT_WORD[r.repeat] ? r.repeat : 'none'
         };
       }
+      /* Read a whole email offline: works with Work-Safe on, nothing leaves the phone */
+      function laParseEmail(raw) {
+        const text = String(raw || '').replace(/\r/g, '').replace(/[  ]/g, ' ').slice(0, 8000);
+        const low = text.toLowerCase();
+        const lines = text.split('\n').map((s) => s.trim()).filter(Boolean);
+        const subject = ((text.match(/^\s*subject:\s*(.+)$/im) || [])[1] || lines.find((l) => !/^(from|to|date|sent|cc|hi|hello|dear)\b/i.test(l)) || '').trim();
+        const fromName = ((text.match(/^\s*from:\s*"?([^<"\n]+?)"?\s*(?:<|$)/im) || [])[1] || '').trim();
+        const out = { kind: 'bill', title: '', amount: '', date: '', end: '', time: '', place: '', ref: '', repeat: 'none' };
+        const count = (re) => (low.match(re) || []).length;
+        const billS = count(/\b(amount due|total due|balance due|due date|pay by|payment due|amount payable|invoice|your bill|bill is|bpay|direct debit|renewal|renew|registration|premium|rates notice|fee)\b/g);
+        const apptS = count(/\b(appointment|dr\.?\s|doctor|dentist|dental|clinic|consult|physio|vet|reschedule|arrive \d+ minutes|check-?up|optometrist)\b/g);
+        const bookS = count(/\b(booking|booked|reservation|reserved|confirmation|check-?in|check-?out|itinerary|flight|guests|tickets?|service is booked|your stay)\b/g);
+        if (apptS > 0 && apptS >= bookS && apptS >= billS) out.kind = 'appt';
+        else if (bookS > 0 && bookS >= billS) out.kind = 'booking';
+        else out.kind = 'bill';
+
+        /* Every date in the email, with where it sits */
+        const mons = 'janfebmaraprmayjunjulaugsepoctnovdec';
+        const now = new Date(); now.setHours(12, 0, 0, 0);
+        const mk = (day, mi, y) => {
+          if (!(day >= 1 && day <= 31 && mi >= 0 && mi <= 11)) return '';
+          const d = new Date(y || now.getFullYear(), mi, day, 12);
+          if (!y && d < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 14, 12)) d.setFullYear(d.getFullYear() + 1);
+          return laYmd(d);
+        };
+        const dates = [];
+        const add = (iso, m) => { if (iso) dates.push({ iso, at: m.index, len: m[0].length }); };
+        let m;
+        const reA = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?(?:\s+(20\d{2}))?/gi;
+        while ((m = reA.exec(text))) add(mk(+m[1], mons.indexOf(m[2].toLowerCase()) / 3, m[3] && +m[3]), m);
+        const reB = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b,?(?:\s+(20\d{2}))?/gi;
+        while ((m = reB.exec(text))) add(mk(+m[2], mons.indexOf(m[1].toLowerCase()) / 3, m[3] && +m[3]), m);
+        const reC = /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})\b/g;
+        while ((m = reC.exec(text))) add(mk(+m[1], +m[2] - 1, +(m[3].length === 2 ? '20' + m[3] : m[3])), m);
+        const reD = /\b(today|tomorrow)\b/gi;
+        while ((m = reD.exec(text))) { const d = new Date(now); if (/tomorrow/i.test(m[1])) d.setDate(d.getDate() + 1); add(laYmd(d), m); }
+        dates.sort((a, b) => a.at - b.at);
+        const before = (d, n = 45) => low.slice(Math.max(0, d.at - n), d.at);
+        const after = (d, n = 12) => low.slice(d.at + d.len, d.at + d.len + n);
+        const inRange = (d) => /\b(to|until|-|–)\s*$/.test(before(d, 6)) || /^\s*(to|until|-|–)\s/.test(after(d, 8));
+        const scoreDate = (d) => {
+          const b = before(d);
+          let s = 0;
+          if (out.kind === 'bill') {
+            if (/(due|pay by|payable by|expir|renew by|due date|before)\W*$/.test(b) || /(due|pay by|expir|renew)/.test(b)) s += 5;
+            if (/(previous|received|issued|bill date|statement date|period)/.test(b)) s -= 4;
+            if (inRange(d)) s -= 4;
+          } else if (out.kind === 'appt') {
+            if (/(appointment|on|booked for|see you|at)\W*(\w+\W*){0,6}$/.test(b)) s += 3;
+            if (/(reschedule|cancel)/.test(b)) s -= 3;
+          } else {
+            if (/(check-?in|arriv|booked for|depart|from|start|on)\W*(\w+\W*){0,3}$/.test(b)) s += 4;
+            if (/(check-?out|until|leav)/.test(before(d, 20))) s -= 2;
+          }
+          if (d.iso < todayKey()) s -= 6;
+          return s - d.at / 10000;
+        };
+        if (dates.length) {
+          const best = dates.slice().sort((a, b) => scoreDate(b) - scoreDate(a))[0];
+          out.date = best.iso;
+          if (out.kind === 'booking') {
+            const co = dates.find((d) => /(check-?out|until|depart|leav|return|to)\W*(\w+\W*){0,2}$/.test(before(d, 25)) && d.iso > best.iso);
+            if (co) out.end = co.iso;
+          }
+          if (out.kind !== 'bill') {
+            const seg = text.slice(best.at, best.at + best.len + 60);
+            const t = seg.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/i) || seg.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+            if (t) {
+              let h = +t[1];
+              if (t[3]) { h %= 12; if (/pm/i.test(t[3])) h += 12; }
+              out.time = `${pad2(h)}:${t[2] || '00'}`;
+            }
+          }
+          /* A bill period like "1 Sep to 30 Nov" says how often it repeats */
+          if (out.kind === 'bill') {
+            const r = dates.find((d, i) => i + 1 < dates.length && /^\s*(to|until|-|–)\s/.test(after(d, 8)) && dates[i + 1].at - (d.at + d.len) < 12);
+            if (r) {
+              const r2 = dates[dates.indexOf(r) + 1];
+              let span = Math.round((new Date(r2.iso + 'T12:00:00') - new Date(r.iso + 'T12:00:00')) / 86400000) % 365;
+              if (span < 0) span += 365;
+              if (span >= 80 && span <= 100) out.repeat = 'quarterly';
+              else if (span >= 26 && span <= 33) out.repeat = 'monthly';
+              else if (span >= 55 && span <= 65) out.repeat = 'monthly';
+            }
+          }
+        }
+        if (out.kind === 'bill') {
+          if (/\b(monthly|every month|per month|each month)\b/.test(low)) out.repeat = 'monthly';
+          else if (/\b(quarterly|every (3|three) months|each quarter)\b/.test(low)) out.repeat = 'quarterly';
+          else if (/\b(12 months|annual|annually|yearly|every year|registration)\b/.test(low)) out.repeat = 'yearly';
+          /* The amount to pay, not the previous balance or a payment received */
+          const amts = [];
+          const reM = /\$\s?(\d{1,3}(?:,\d{3})*(?:\.\d{2})?|\d+(?:\.\d{2})?)/g;
+          while ((m = reM.exec(text))) amts.push({ v: m[1].replace(/,/g, ''), at: m.index });
+          if (amts.length) {
+            const sc = (a) => {
+              const b = low.slice(Math.max(0, a.at - 40), a.at);
+              let s = 0;
+              if (/(amount due|total due|balance due|amount payable|to pay|pay|due|fee|total|owing)/.test(b)) s += 5;
+              if (/(previous|received|paid|credit|discount|saved|thank)/.test(b)) s -= 6;
+              return s - a.at / 10000;
+            };
+            out.amount = amts.slice().sort((a, b) => sc(b) - sc(a))[0].v;
+          }
+        }
+        const ref = text.match(/\b(?:booking (?:reference|ref|number|id|code)|reservation (?:number|code|id)|confirmation (?:number|code)|reference(?: number)?|ref(?:\.|erence)?)\s*(?:no\.?|number|#)?\s*[:#-]?\s*([A-Z0-9][A-Z0-9-]{3,})\b/i);
+        if (ref && out.kind !== 'bill' && /\d/.test(ref[1])) out.ref = ref[1].toUpperCase();
+        if (out.kind === 'appt') {
+          const pl = text.match(/\b(?:at|with)\s+((?:[A-Z][\w'&.-]*)(?:\s+(?:[A-Z][\w'&.-]*|St|Rd|of|&)){0,4})(?=\s+(?:on|at|for|from|this|next|tomorrow|today|is|in)\b|[.,\n])/g);
+          const place = (pl || []).map((s) => s.replace(/^(at|with)\s+/i, '')).find((s) => !/^Dr\b/.test(s) && !/^\d/.test(s));
+          if (place) out.place = place.slice(0, 60);
+        }
+
+        /* A short name people would say */
+        const KNOWN = [['car service', 'Car service'], ['registration', 'Car rego'], ['rego', 'Car rego'], ['electricity', 'Electricity'], ['energy bill', 'Energy'], ['gas bill', 'Gas'], ['water', 'Water'], ['internet', 'Internet'], ['nbn', 'Internet'], ['mobile', 'Phone'], ['phone', 'Phone'], ['council rates', 'Council rates'], ['rates notice', 'Council rates'], ['car insurance', 'Car insurance'], ['home insurance', 'Home insurance'], ['health insurance', 'Health insurance'], ['insurance', 'Insurance'], ['rent', 'Rent'], ['school fees', 'School fees'], ['gym', 'Gym'], ['dentist', 'Dentist'], ['dental', 'Dentist'], ['physio', 'Physio'], ['optometrist', 'Optometrist'], ['vet', 'Vet'], ['haircut', 'Haircut'], ['hair', 'Haircut'], ['doctor', 'Doctor'], ['gp', 'Doctor'], ['flight', 'Flight']];
+        const findKnown = (s) => { const l = s.toLowerCase(); const k = KNOWN.find(([w]) => new RegExp('\\b' + w + '\\b').test(l)); return k ? k[1] : ''; };
+        const afterColon = (subject.match(/:\s*(.+)$/) || [])[1] || '';
+        if (out.kind === 'booking' && afterColon && !findKnown(afterColon)) out.title = afterColon.replace(/^(your|the)\s+/i, '');
+        if (!out.title) out.title = findKnown(subject) || findKnown(text.slice(0, 600));
+        const signOff = (text.match(/(?:[Tt]hanks|[Tt]hank you|[Kk]ind regards|[Rr]egards|[Cc]heers|[Ss]incerely)\s*,?\s*\n?\s*(?:the\s+)?([A-Z][\w&'.-]*(?:\s+[A-Z][\w&'.-]*){0,2})\s*$/m) || [])[1] || '';
+        if (!out.title && fromName) out.title = fromName.replace(/\b(pty|ltd|limited|billing|accounts|no-?reply|team)\b/gi, '').trim();
+        if (!out.title && signOff && !/^(chris|me)$/i.test(signOff)) out.title = signOff;
+        if (!out.title && !/^subject:/im.test(text)) out.title = LA_TAGS[out.kind] === 'Bill' ? 'Bill' : out.kind === 'appt' ? 'Appointment' : 'Booking';
+        if (!out.title) out.title = subject.replace(/^(re|fwd?):\s*/i, '').replace(/\b(your|the|is ready|is now available|reminder|notice|confirmed|confirmation)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+        out.title = out.title.split(/\s+/).slice(0, 4).join(' ').replace(/[\s,.:;-]+$/, '').slice(0, 40);
+        if (out.title) out.title = out.title.charAt(0).toUpperCase() + out.title.slice(1);
+        return out;
+      }
       function laEmailTitle(text) {
         const low = String(text || '').toLowerCase();
         const known = ['electricity', 'gas', 'water', 'internet', 'phone', 'mobile', 'rent', 'insurance', 'car rego', 'rego', 'council rates', 'rates', 'credit card', 'dentist', 'doctor', 'physio', 'vet', 'optometrist', 'haircut', 'car service', 'flight', 'hotel', 'tickets', 'school fees', 'gym'];
@@ -14538,24 +14668,57 @@ Reply with JSON only, no other text:
         const first = String(text || '').split(/\n/)[0].replace(/\b(your|the|is ready|now|available|reminder|re|fwd?)\b:?/gi, ' ').replace(/\s+/g, ' ').trim();
         return first.split(' ').slice(0, 4).join(' ').slice(0, 40);
       }
-      async function laReadEmail(text) {
-        text = String(text || '').trim().slice(0, 4000);
+      function laMerge(primary, backup) {
+        const out = { ...backup };
+        Object.keys(primary).forEach((k) => { if (primary[k] && primary[k] !== 'none') out[k] = primary[k]; });
+        if (primary.kind) out.kind = primary.kind;
+        return out;
+      }
+      const laCanAiOnce = () => navigator.onLine && (!!getApiKey() || (signedIn() && cloudReady()));
+      function laShowFields() { setTimeout(() => { const f = document.getElementById('la-fields'); if (f && !f.classList.contains('hidden')) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
+      async function laReadEmail(text, forceAi) {
+        text = String(text || '').trim().slice(0, 6000);
+        const aiBtn = document.getElementById('la-email-ai');
+        aiBtn.classList.add('hidden');
         if (!text) { laStatus('Paste the email first.'); return; }
-        if (!aiReady()) {
-          const r = laParse(text.split(/\n/).slice(0, 8).join(' ').slice(0, 400));
-          r.title = laEmailTitle(text) || r.title.split(/\s+/).slice(0, 4).join(' ');
-          laFill(r);
-          laStatus(state.workSafeMode ? 'Work-Safe is on, so nothing went to AI. Check the boxes and fix anything.' : 'Read simply, offline. Check the boxes and fix anything.');
+        const local = laParseEmail(text);
+        if (!aiReady() && !forceAi) {
+          laFill(local);
+          laStatus(state.workSafeMode ? 'Read on your phone. Work-Safe keeps email away from AI. Check the boxes, then add.' : 'Read on your phone. Check the boxes, then add.');
+          if (laCanAiOnce()) aiBtn.classList.remove('hidden');
+          laShowFields();
           return;
         }
-        laStatus('Reading it…');
+        laFill(local);
+        laStatus('Reading it with AI…');
         try {
-          const r = await aiJson('admin', `Today is ${new Date().toDateString()} (${todayKey()}).\n\n${text}`, '');
-          laFill(laFromAi(r));
-          laStatus(r.note ? String(r.note).slice(0, 160) : 'Check the boxes, then add.');
+          const r = laFromAi(await aiJson('admin', `Today is ${new Date().toDateString()} (${todayKey()}).\n\n${text.slice(0, 4000)}`, ''));
+          laFill(r.title ? laMerge(r, local) : local);
+          laStatus(r.title ? 'Check the boxes, then add.' : 'AI didn’t find a bill or booking. Here’s what I read instead.');
+          laShowFields();
         } catch (err) {
-          laFill(laParse(text.slice(0, 400)));
-          laStatus(`${describeAiError(err).replace(/\. Using.*$/, '')}. I read it simply instead. Check the boxes.`);
+          laFill(local);
+          laStatus(`${describeAiError(err).replace(/\. Using.*$/, '')}. I read it on your phone instead.`);
+        }
+      }
+      function laEmailMode() {
+        document.getElementById('la-email-box').classList.remove('hidden');
+        document.getElementById('la-type-wrap').classList.add('hidden');
+        if (document.activeElement && document.activeElement.id === 'la-type-in') document.activeElement.blur();
+      }
+      async function laEmailButton() {
+        laEmailMode();
+        const box = document.getElementById('la-email-box');
+        const area = document.getElementById('la-email-text');
+        box.classList.remove('hidden');
+        let clip = '';
+        try { if (navigator.clipboard && navigator.clipboard.readText) clip = (await navigator.clipboard.readText()) || ''; } catch (e) {}
+        if (clip.trim().length > 25 && !area.value.trim()) {
+          area.value = clip.slice(0, 6000);
+          laReadEmail(area.value);
+        } else if (!area.value.trim()) {
+          laStatus('Copy the email in Gmail or Outlook, then paste it here. Or share it straight to Diverse Universe.');
+          setTimeout(() => area.focus({ preventScroll: true }), 60);
         }
       }
       async function laReadPhoto(file) {
@@ -14584,12 +14747,14 @@ Reply with JSON only, no other text:
         }
       }
       function laLooksAdmin(raw) {
-        return /\b(amount due|total due|balance due|payment due|due date|due by|your bill|bill is ready|invoice|direct debit|renewal notice|registration|appointment|booking (is )?confirm|booking reference|reservation|confirmation (number|code)|itinerary|check-?in)\b/i.test(raw || '');
+        const t = String(raw || '');
+        if (/\b(amount due|total due|balance due|payment due|due date|due by|due on|pay by|your bill|bill is ready|bill for|invoice|direct debit|renewal|registration|appointment|booking|booked for|reservation|confirmation (number|code)|itinerary|check-?in)\b/i.test(t)) return true;
+        return /\$\s?\d/.test(t) && /\bdue\b/i.test(t);
       }
       function laOpenShared(raw) {
         laOpenSheet('');
         laSharedRaw = raw;
-        document.getElementById('la-email-box').classList.remove('hidden');
+        laEmailMode();
         document.getElementById('la-email-tasks').classList.remove('hidden');
         document.getElementById('la-email-text').value = raw.slice(0, 4000);
         laReadEmail(raw);
@@ -14680,11 +14845,9 @@ Reply with JSON only, no other text:
           if (document.getElementById('la-f-title').value.trim()) laSave();
         });
         document.getElementById('la-mic').addEventListener('click', laMic);
-        document.getElementById('la-from-email').addEventListener('click', () => {
-          const box = document.getElementById('la-email-box');
-          box.classList.toggle('hidden');
-          if (!box.classList.contains('hidden')) setTimeout(() => document.getElementById('la-email-text').focus({ preventScroll: true }), 60);
-        });
+        document.getElementById('la-from-email').addEventListener('click', laEmailButton);
+        document.getElementById('la-email-text').addEventListener('paste', () => setTimeout(() => laReadEmail(document.getElementById('la-email-text').value), 50));
+        document.getElementById('la-email-ai').addEventListener('click', () => laReadEmail(document.getElementById('la-email-text').value, true));
         document.getElementById('la-email-read').addEventListener('click', () => laReadEmail(document.getElementById('la-email-text').value));
         document.getElementById('la-email-tasks').addEventListener('click', () => {
           const raw = laSharedRaw || document.getElementById('la-email-text').value;
