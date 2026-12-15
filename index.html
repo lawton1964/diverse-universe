@@ -3079,6 +3079,8 @@
     .la-addform { display: flex; gap: 8px; }
     .la-addform .input-field { flex: 1; min-width: 0; }
     .la-add-btn { min-height: 48px; padding: 0 18px; }
+    .la-mic { flex-shrink: 0; width: 48px; min-height: 48px; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--accent-primary); display: inline-flex; align-items: center; justify-content: center; }
+    .la-mic.on { background: var(--accent-primary); color: #fff; animation: laPulse 1.2s ease-in-out infinite; }
     .la-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
     .la-kinds .tag-chip[aria-pressed="false"] { opacity: 0.55; }
     .la-snap { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -3580,7 +3582,8 @@
           <p id="la-week" class="la-week"></p>
           <form id="la-add" class="la-addform" autocomplete="off">
             <label class="sr-only" for="la-add-in">Add a bill, appointment or booking</label>
-            <input id="la-add-in" type="text" class="input-field" maxlength="160" placeholder="e.g. Pay car rego $890 due 3 Jan" enterkeyhint="done" />
+            <input id="la-add-in" type="text" class="input-field" maxlength="160" placeholder="Type or say: dentist Fri 3pm" enterkeyhint="done" />
+            <button id="la-mic" type="button" class="la-mic" aria-label="Say it"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
             <button type="submit" class="btn-primary la-add-btn">Add</button>
           </form>
           <div class="la-kinds" role="group" aria-label="Type">
@@ -8629,7 +8632,11 @@
           switchTab('priorities');
           if (dumpLooksSingle(add)) {
             let t = add.replace(/[.\s]+$/, ''); t = t.charAt(0).toUpperCase() + t.slice(1);
-            state.priorities.push({ id: 'p_' + Date.now(), text: t.slice(0, 160), role: 'Do', isPriority: !state.priorities.some((p) => !p.done), done: false, date: todayKey() });
+            const sm = laSmart(t);
+            const tagged = sm.kind && (sm.date || sm.time);
+            const np = { id: 'p_' + Date.now(), text: (tagged ? sm.text.charAt(0).toUpperCase() + sm.text.slice(1) : t).slice(0, 160), role: 'Do', isPriority: !state.priorities.some((p) => !p.done), done: false, date: todayKey() };
+            if (tagged) { np.tags = [sm.kind]; if (sm.date) np.due = sm.date; if (sm.time) np.dueTime = sm.time; t = np.text; }
+            state.priorities.push(np);
             saveState(); renderPriorities(); renderTimerAnchorOptions();
             showToast(`Added: ${t.slice(0, 40)}`);
           } else {
@@ -14176,6 +14183,24 @@ Reply with JSON only, no other text:
         if (k === 'booking' && r.ref) text += ` (ref ${r.ref})`;
         return text.slice(0, 160);
       }
+      /* Typed or spoken words -> tidy task text, tag, date and time */
+      function laSmart(raw) {
+        const v = String(raw || '').trim()
+          .replace(/\b(\d{1,2})(?:[:.](\d{2}))?\s*([ap])\.?\s?m\b\.?/gi, (m, h, mm, ap) => `${h}${mm ? ':' + mm : ''}${ap.toLowerCase()}m`)
+          .replace(/\b(\d{1,2})\s*o'?\s?clock\b/gi, (m, h) => `${h}${+h >= 7 && +h <= 11 ? 'am' : 'pm'}`)
+          .replace(/[.\s]+$/, '');
+        const r = laParse(v);
+        let clean = v;
+        if (r.time) clean = clean.replace(/\b(?:at\s+)?\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)\b/i, ' ');
+        if (r.date) {
+          const g = laGuessDate(clean.replace(/\$\s?[\d,.]+/g, ' '));
+          if (g) clean = clean.replace(new RegExp(g.hit.trim().replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'), 'i'), ' ');
+          clean = clean.replace(/\b(?:on|this|next)?\s*(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?\b\.?/gi, ' ');
+        }
+        clean = clean.replace(/\s+(?:due|on|by|at|is)\s*$/i, '').replace(/\s+(?:due|on|by|at|is)\s+(?=\$)/i, ' ').replace(/\s+/g, ' ').trim();
+        for (let i = 0; i < 4; i++) clean = clean.replace(/\s+(?:due|on|by|at|is|for|the)$/i, '').trim();
+        return { text: clean || v, kind: r.kind, date: r.date, time: r.time };
+      }
       function laAddTask(text, kind, due, time) {
         const p = { id: 'p_' + Date.now(), text: text.charAt(0).toUpperCase() + text.slice(1), role: 'Do', isPriority: false, done: false, date: todayKey(), tags: [kind] };
         if (laValidDate(due)) p.due = due;
@@ -14266,6 +14291,40 @@ Reply with JSON only, no other text:
         } finally { laBusy = false; }
       }
 
+      let laRec = null;
+      function laStopMic() { if (laRec) { try { laRec.abort(); } catch (e) {} laRec = null; } const b = document.getElementById('la-mic'); if (b) b.classList.remove('on'); }
+      function laMic() {
+        if (laRec) { laStopMic(); return; }
+        const inp = document.getElementById('la-add-in');
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (state.workSafeMode || !SR) {
+          inp.focus();
+          laStatus(state.workSafeMode ? 'Work-Safe keeps the app’s own mic off. Tap the mic on your keyboard and say it, like “dentist Friday 3pm”, then Add.' : 'Tap the mic on your keyboard and say it, then Add.');
+          return;
+        }
+        let finalText = '';
+        try {
+          laRec = new SR();
+          laRec.lang = navigator.language || 'en-AU';
+          laRec.interimResults = true;
+          laRec.maxAlternatives = 1;
+          laRec.onresult = (e) => {
+            const all = Array.from(e.results);
+            inp.value = all.map((r) => r[0].transcript).join(' ').trim();
+            finalText = all.filter((r) => r.isFinal).map((r) => r[0].transcript).join(' ').trim();
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          };
+          laRec.onerror = (e) => { laStatus(e && e.error === 'not-allowed' ? 'The app needs microphone permission. Or tap the mic on your keyboard.' : 'Couldn’t hear that. Try again, or type it.'); laStopMic(); };
+          laRec.onend = () => {
+            const said = (finalText || inp.value).trim();
+            laStopMic();
+            if (said) { laStatus(''); document.getElementById('la-add').requestSubmit(); }
+          };
+          laRec.start();
+          document.getElementById('la-mic').classList.add('on');
+          laStatus('Listening… say it like “pay water bill Thursday”.');
+        } catch (e) { laStopMic(); laStatus('Couldn’t start the mic. Tap the mic on your keyboard instead.'); }
+      }
       function bindLifeAdmin() {
         laMigrate();
         document.getElementById('la-add').addEventListener('submit', (e) => {
@@ -14273,17 +14332,8 @@ Reply with JSON only, no other text:
           const inp = document.getElementById('la-add-in');
           const v = inp.value.trim();
           if (!v) { inp.focus(); return; }
-          const r = laParse(v);
-          let clean = v;
-          if (r.time) clean = clean.replace(/\b(?:at\s+)?\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)\b/i, ' ');
-          if (r.date) {
-            const g = laGuessDate(clean.replace(/\$\s?[\d,.]+/g, ' '));
-            if (g) clean = clean.replace(new RegExp(g.hit.trim().replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'), 'i'), ' ');
-            clean = clean.replace(/\b(?:on|this|next)?\s*(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?\b\.?/gi, ' ');
-          }
-          clean = clean.replace(/\s+(?:due|on|by|at|is)\s*$/i, '').replace(/\s+(?:due|on|by|at|is)\s+(?=\$)/i, ' ').replace(/\s+/g, ' ').trim();
-          for (let i = 0; i < 3; i++) clean = clean.replace(/\s+(?:due|on|by|at|is|for)$/i, '').trim();
-          const p = laAddTask(clean || v, laPick || r.kind || 'bill', r.date, r.time);
+          const r = laSmart(v);
+          const p = laAddTask(r.text, laPick || r.kind || 'bill', r.date, r.time);
           inp.value = '';
           laSetPick('');
           const when = laValidDate(p.due) ? ` · due ${laShort(p.due)}${p.dueTime ? ' ' + laTime(p.dueTime) : ''}` : '';
@@ -14301,6 +14351,7 @@ Reply with JSON only, no other text:
           laSetPick(was ? '' : b.dataset.laK);
           if (!was) b.setAttribute('data-chosen', '1');
         }));
+        document.getElementById('la-mic').addEventListener('click', laMic);
         document.getElementById('la-snap').addEventListener('click', () => document.getElementById('la-photo').click());
         document.getElementById('la-photo').addEventListener('change', (e) => laFromImage(e.target.files && e.target.files[0]));
         document.getElementById('la-list').addEventListener('click', (e) => {
