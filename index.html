@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Diverse Universe" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="Calm focus, priorities and an AI coach for ADHD and dyslexic leaders. Works offline." />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://*.supabase.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://*.supabase.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/rabbit-favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/rabbit-apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -1849,6 +1849,12 @@
     .tag-urgent { background: #FDE2D2; color: #8A3A0E; }
     .tag-quick { background: #D9F0EC; color: #145A4E; }
     .tag-waiting { background: #E6E0F7; color: #46377A; }
+    .tag-bill { background: #FCE9D4; color: #7A3D0C; }
+    .tag-appt { background: #DCE8F7; color: #1F4572; }
+    .tag-booking { background: #E2EEDC; color: #2F5A26; }
+    [data-theme="dark"] .tag-bill, [data-theme="twilight"] .tag-bill, [data-theme="dusk"] .tag-bill { background: #4A321A; color: #FFD2A6; }
+    [data-theme="dark"] .tag-appt, [data-theme="twilight"] .tag-appt, [data-theme="dusk"] .tag-appt { background: #1C3150; color: #BBD3F5; }
+    [data-theme="dark"] .tag-booking, [data-theme="twilight"] .tag-booking, [data-theme="dusk"] .tag-booking { background: #22381D; color: #C4E5B8; }
     [data-theme="dark"] .tag-urgent, [data-theme="twilight"] .tag-urgent, [data-theme="dusk"] .tag-urgent { background: #4A2A1A; color: #FFC9A6; }
     [data-theme="dark"] .tag-quick, [data-theme="twilight"] .tag-quick, [data-theme="dusk"] .tag-quick { background: #183A35; color: #A6E3D7; }
     [data-theme="dark"] .tag-waiting, [data-theme="twilight"] .tag-waiting, [data-theme="dusk"] .tag-waiting { background: #2E2850; color: #D3C8F5; }
@@ -3068,6 +3074,20 @@
     #la-fields:not(.k-bill) .la-f-amtdate { grid-template-columns: 1fr; }
     #la-fields:not(.k-booking) .la-f-endwrap { display: none; }
     #la-fields .input-field { min-width: 0; width: 100%; box-sizing: border-box; }
+    .la-week { font-size: 0.95rem; color: var(--text-secondary); margin: 0 0 10px; }
+    .la-week b { color: var(--text-primary); }
+    .la-addform { display: flex; gap: 8px; }
+    .la-addform .input-field { flex: 1; min-width: 0; }
+    .la-add-btn { min-height: 48px; padding: 0 18px; }
+    .la-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .la-kinds .tag-chip[aria-pressed="false"] { opacity: 0.55; }
+    .la-snap { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .la-check { flex-shrink: 0; width: 34px; height: 44px; background: none; border: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .la-check span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); }
+    .la-item { padding-left: 6px; gap: 8px; }
+    .la-item .tag-pill { margin-left: 6px; vertical-align: 2px; }
+    .la-isone { font-size: 0.84rem; font-weight: 700; color: var(--accent-primary); min-height: 34px; display: inline-flex; align-items: center; }
+    .la-done-row button { background: none; border: 0; color: var(--accent-primary); font-weight: 600; min-height: 36px; }
     .set-sub { margin: -2px 0 6px 18px; padding-left: 10px; border-left: 2px solid var(--border-subtle); }
   </style>
 </head>
@@ -3238,7 +3258,6 @@
         <!-- Suggested from something shared: nothing is added until you approve it -->
         <div id="suggest-card" class="suggest-card hidden" aria-live="polite"></div>
         <div id="replies-card" class="suggest-card replies-card hidden" aria-live="polite"></div>
-        <div id="la-remind" class="la-remind hidden" aria-live="polite"></div>
 
         <!-- Rabbit hole: climb out, or take an approved dive -->
         <div id="rabbit-card" class="rabbit-card">
@@ -3296,12 +3315,15 @@
           <button type="submit" class="btn-primary qa-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add</span></button>
         </form>
         <div id="qa-follow" class="qa-follow hidden" role="status">
-          <p><b>Added.</b> Add a due date, or send it to someone?</p>
+          <p><b>Added.</b> Add a due date, a type, or send it to someone?</p>
           <div class="qa-chips">
             <button type="button" class="chip-sm pill-neutral" data-qf="today">Due today</button>
             <button type="button" class="chip-sm pill-neutral" data-qf="tomorrow">Tomorrow</button>
             <button type="button" class="chip-sm pill-neutral" data-qf="pick">Pick a date</button>
             <button type="button" class="chip-sm pill-neutral" data-qf="send">Send</button>
+            <button type="button" class="chip-sm tag-chip tag-bill" data-qf="tag:bill">Bill</button>
+            <button type="button" class="chip-sm tag-chip tag-appt" data-qf="tag:appt">Appointment</button>
+            <button type="button" class="chip-sm tag-chip tag-booking" data-qf="tag:booking">Booking</button>
             <button type="button" class="chip-sm" data-qf="skip" style="color: var(--text-muted);">No thanks</button>
           </div>
         </div>
@@ -3555,16 +3577,26 @@
         </div>
 
         <div id="la-pane">
-          <div class="la-head">
-            <p id="la-week"></p>
-            <button id="la-add" type="button" class="btn-primary la-add">+ Add</button>
+          <p id="la-week" class="la-week"></p>
+          <form id="la-add" class="la-addform" autocomplete="off">
+            <label class="sr-only" for="la-add-in">Add a bill, appointment or booking</label>
+            <input id="la-add-in" type="text" class="input-field" maxlength="160" placeholder="e.g. Pay car rego $890 due 3 Jan" enterkeyhint="done" />
+            <button type="submit" class="btn-primary la-add-btn">Add</button>
+          </form>
+          <div class="la-kinds" role="group" aria-label="Type">
+            <button type="button" class="chip-sm tag-chip tag-bill" data-la-k="bill" aria-pressed="false">Bill</button>
+            <button type="button" class="chip-sm tag-chip tag-appt" data-la-k="appt" aria-pressed="false">Appointment</button>
+            <button type="button" class="chip-sm tag-chip tag-booking" data-la-k="booking" aria-pressed="false">Booking</button>
           </div>
+          <button id="la-snap" type="button" class="btn-secondary la-snap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span>From a photo or screenshot</span></button>
+          <input id="la-photo" type="file" accept="image/*" class="hidden" hidden />
+          <p id="la-status" class="help-text hidden" role="status"></p>
           <div id="la-list"></div>
           <details id="la-done-wrap" class="la-done-wrap hidden">
-            <summary id="la-done-sum">Done and past</summary>
+            <summary id="la-done-sum">Done</summary>
             <div id="la-done-list"></div>
           </details>
-          <p class="help-text" style="margin-top: 10px;">Diverse Universe never pays, books or contacts anyone for you.</p>
+          <p class="help-text" style="margin-top: 10px;">These are ordinary tasks, so they're on Today too. Tag any task as Bill, Appointment or Booking to see it here.</p>
         </div>
 
         <div id="goals-pane">
@@ -4554,71 +4586,6 @@
 
   <div id="undo-bar" class="undo-bar" role="status" aria-live="polite"><span id="undo-text"></span><button id="undo-btn" type="button">Undo</button></div>
 
-  <div id="la-sheet" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="la-sheet-title">
-    <div class="card card-lg modal-card stack-md">
-      <div class="row-between" style="flex-wrap: nowrap;">
-        <h2 id="la-sheet-title" style="font-size: 1.2rem; font-weight: 700;">Add to Life admin</h2>
-        <button id="la-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-      </div>
-      <div id="la-src" class="la-src">
-        <button id="la-from-email" type="button" class="btn-secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"></path><path d="M4 7l8 6 8-6"></path></svg><span>From an email</span></button>
-        <button id="la-snap" type="button" class="btn-secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span>Snap a letter</span></button>
-      </div>
-      <input id="la-photo" type="file" accept="image/*" capture="environment" class="hidden" hidden />
-      <div id="la-email-box" class="stack-sm hidden">
-        <button id="la-email-paste" type="button" class="btn-primary" style="width: 100%; min-height: 48px;">Paste the email I copied</button>
-        <p class="help-text">In Gmail: press and hold on the email text, tap <b>Select all</b>, then <b>Copy</b>. Come back and tap Paste. Or choose <b>Share</b> instead of Copy, then Diverse Universe.</p>
-        <label class="sr-only" for="la-email-text">The email</label>
-        <textarea id="la-email-text" class="input-field" rows="5" maxlength="4000" placeholder="Paste the email…"></textarea>
-        <div class="grid-2">
-          <button id="la-email-tasks" type="button" class="btn-secondary hidden">Add as tasks instead</button>
-          <button id="la-email-read" type="button" class="btn-secondary">Read it</button>
-        </div>
-        <button id="la-email-ai" type="button" class="btn-secondary hidden">Read it with AI instead (just this email)</button>
-      </div>
-      <div id="la-type-wrap" class="stack-sm">
-        <label class="field-label" for="la-type-in" style="margin: 0;">Type or say it</label>
-        <div class="la-in-row">
-          <input id="la-type-in" type="text" class="input-field" maxlength="200" placeholder="e.g. car rego $890 due 3 Jan" autocomplete="off" enterkeyhint="done" />
-          <button id="la-mic" type="button" class="la-mic" aria-label="Say it"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
-        </div>
-      </div>
-      <p id="la-status" class="help-text hidden" role="status"></p>
-      <div id="la-fields" class="stack-sm hidden k-bill">
-        <span class="field-label" style="margin: 0;">I read that as</span>
-        <div class="seg la-kind-seg" role="radiogroup" aria-label="Type">
-          <button type="button" role="radio" data-la-kind="bill">Bill</button>
-          <button type="button" role="radio" data-la-kind="appt">Appointment</button>
-          <button type="button" role="radio" data-la-kind="booking">Booking</button>
-        </div>
-        <div><label class="field-label" for="la-f-title">What</label><input id="la-f-title" type="text" class="input-field" maxlength="80" /></div>
-        <div class="grid-2 la-f-amtdate">
-          <div class="la-f-amount"><label class="field-label" for="la-f-amount">Amount</label><input id="la-f-amount" type="text" inputmode="decimal" class="input-field" maxlength="12" placeholder="$" /></div>
-          <div><label class="field-label" for="la-f-date" id="la-f-date-l">Due</label><input id="la-f-date" type="date" class="input-field" /></div>
-        </div>
-        <div class="grid-2 la-f-timewrap">
-          <div><label class="field-label" for="la-f-time">Time</label><input id="la-f-time" type="time" class="input-field" /></div>
-          <div class="la-f-endwrap"><label class="field-label" for="la-f-end">Until</label><input id="la-f-end" type="date" class="input-field" /></div>
-        </div>
-        <div class="la-f-repwrap"><label class="field-label" for="la-f-repeat">Repeats</label>
-          <select id="la-f-repeat" class="input-field">
-            <option value="none">Just once</option><option value="weekly">Every week</option><option value="fortnightly">Every 2 weeks</option><option value="monthly">Every month</option><option value="quarterly">Every 3 months</option><option value="yearly">Every year</option>
-          </select>
-        </div>
-        <div class="grid-2 la-f-more">
-          <div><label class="field-label" for="la-f-place">Where</label><input id="la-f-place" type="text" class="input-field" maxlength="80" /></div>
-          <div><label class="field-label" for="la-f-ref">Ref</label><input id="la-f-ref" type="text" class="input-field" maxlength="40" /></div>
-        </div>
-        <div class="grid-2">
-          <button id="la-cancel" type="button" class="btn-secondary">Cancel</button>
-          <button id="la-save" type="button" class="btn-primary">Add</button>
-        </div>
-        <button id="la-delete" type="button" class="btn-secondary hidden" style="color: var(--danger, #B4463C);">Delete</button>
-      </div>
-      <p class="help-text">Nothing is paid, booked or sent. You stay in charge.</p>
-    </div>
-  </div>
-
   <div id="task-sheet" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="task-sheet-title">
     <div class="card card-lg modal-card stack-md task-sheet-card">
       <div class="row-between" style="flex-wrap: nowrap;">
@@ -5172,25 +5139,6 @@
           <span class="set-text"><b>Gentle reminders</b><span>One kind, calm line at the top of Today</span></span>
           <span class="switch" aria-hidden="true"></span>
         </button>
-        <button id="set-admin" type="button" class="set-row" role="switch">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M3.5 10h17M8.5 3v4M15.5 3v4"></path></svg></span>
-          <span class="set-text"><b>Life admin</b><span>Bills, appointments and bookings, in Plans</span></span>
-          <span class="switch" aria-hidden="true"></span>
-        </button>
-        <div id="set-admin-more" class="set-sub hidden">
-          <button id="set-admin-remind" type="button" class="set-row" role="switch">
-            <span class="set-text"><b>Reminder on Today</b><span>The day before something is due. Tap it to deal with it in Life admin</span></span>
-            <span class="switch" aria-hidden="true"></span>
-          </button>
-          <button id="set-admin-strip" type="button" class="set-row" role="switch">
-            <span class="set-text"><b>Show Coming up on Today</b><span>The next 3 days, names only</span></span>
-            <span class="switch" aria-hidden="true"></span>
-          </button>
-          <button id="set-admin-push" type="button" class="set-row" role="switch">
-            <span class="set-text"><b>Phone reminder</b><span>One a day at most, in the evening, never in quiet hours. Uses Gentle nudges</span></span>
-            <span class="switch" aria-hidden="true"></span>
-          </button>
-        </div>
         <button id="set-sound" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></span>
           <span class="set-text"><b>Sounds</b><span>Chimes for focus, wins and timers</span></span>
@@ -5611,8 +5559,6 @@
         sleepLogs: [],
         projects: [],
         plansView: '',
-        lifeAdmin: [],
-        adminPrefs: { on: false, remind: true, strip: false, push: true, hideDay: '' },
         pulseLogs: [],
         checkins: [],
         chatMessages: [],
@@ -7859,7 +7805,6 @@
       let todayListOpen = false;
 
       function renderNowCard() {
-        renderLaRemind();
         const el = document.getElementById('now-card');
         if (!el) return;
         const item = currentOneThing();
@@ -8560,7 +8505,6 @@
       }
       async function addShared(raw, sharedBody = '', skipAdmin = false) {
         if (!raw) return;
-        if (!skipAdmin && laPrefs().on && laLooksAdmin(raw)) { laOpenShared(raw); return; }
         switchTab('priorities');
         suggestBusy = true; renderSuggest();
         const now = new Date();
@@ -8881,6 +8825,7 @@
         let qaFollowId = '';
         function showQaFollow(id) {
           qaFollowId = id;
+          document.querySelectorAll('#qa-follow [data-qf^="tag:"]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
           const box = document.getElementById('qa-follow');
           box.classList.remove('hidden');
           clearTimeout(showQaFollow.t);
@@ -8892,6 +8837,15 @@
           if (!b) return;
           const item = state.priorities.find((p) => p.id === qaFollowId);
           const act = b.dataset.qf;
+          if (item && act.startsWith('tag:')) {
+            const tg = act.slice(4);
+            item.tags = (item.tags || []).filter((t) => !['bill', 'appt', 'booking'].includes(t) || t === tg);
+            if (item.tags.includes(tg)) item.tags = item.tags.filter((t) => t !== tg); else item.tags.push(tg);
+            document.querySelectorAll('#qa-follow [data-qf^="tag:"]').forEach((x) => x.setAttribute('aria-pressed', String(item.tags.includes(x.dataset.qf.slice(4)))));
+            saveState(); renderPriorities(); renderNowCard(); renderPlans();
+            clearTimeout(showQaFollow.t); showQaFollow.t = setTimeout(hideQaFollow, 15000);
+            return;
+          }
           hideQaFollow();
           if (!item || act === 'skip') return;
           if (act === 'today' || act === 'tomorrow') {
@@ -10531,7 +10485,7 @@
         if (!tab) return;
         const hasGoals = (state.goals || []).some((g) => !g.done) || (state.habits || []).length > 0;
         let view = state.plansView === 'goals' || state.plansView === 'projects' ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
-        const laOn = laPrefs().on;
+        const laOn = true;
         if (state.plansView === 'admin' && laOn) view = 'admin';
         const aBtn = document.querySelector('[data-plans="admin"]');
         if (aBtn) aBtn.classList.toggle('hidden', !laOn);
@@ -10543,7 +10497,7 @@
         tab.classList.toggle('show-goals', view === 'goals');
         document.querySelectorAll('[data-plans]').forEach((b) => { const on = b.dataset.plans === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
         document.getElementById('plans-sub').textContent = view === 'admin'
-          ? 'Bills, appointments and bookings, in date order. A gentle reminder comes the day before.'
+          ? 'Tasks tagged Bill, Appointment or Booking, in date order. Tick them off here or on Today.'
           : view === 'goals'
           ? "A few things that matter this week and month. If something gets in the way, reflect, don't judge."
           : 'Bigger things, broken into small steps. Send one step to Today when you’re ready.';
@@ -11399,7 +11353,6 @@
         sw('set-sound', state.soundEnabled);
         sw('set-text', state.textSize === 'large');
         sw('set-worksafe', state.workSafeMode);
-        if (typeof renderLaSettings === 'function') renderLaSettings();
         const sg = document.querySelector('.pal-grid[data-scope="settings"]');
         if (sg) sg.innerHTML = paletteGridHtml('settings');
         renderLooks();
@@ -11659,7 +11612,7 @@
           : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path></svg><span>${flaggedCount >= MAX_PRIORITY_FLAGS ? 'Top 5 Full' : 'Regular Task'}</span>`;
       }
 
-      const TAGS = { urgent: 'Urgent', quick: 'Quick win', waiting: 'Waiting on someone' };
+      const TAGS = { urgent: 'Urgent', quick: 'Quick win', waiting: 'Waiting on someone', bill: 'Bill', appt: 'Appointment', booking: 'Booking' };
       const tagPills = (item) => (item.askedBy && !item.done ? `<span class="tag-pill tag-owner">From ${escapeHtml(item.askedBy)}</span>` : '') + (item.lastReply && !item.done && item.lastReply.status !== 'update' ? `<span class="tag-pill rp-${item.lastReply.status}">${escapeHtml(item.lastReply.by || '')}: ${STATUS_WORD[item.lastReply.status]}</span>` : '') + (item.owner && item.role === 'Delegate' ? `<span class="tag-pill tag-owner">With ${escapeHtml(item.owner)}</span>` : '') + (item.due || item.dueTime ? `<span class="tag-pill tag-due${item.due && item.due < todayKey() && !item.done ? ' tag-late' : ''}">${item.due && item.due < todayKey() && !item.done ? 'Was due ' : 'Due '}${whenLabel(item.due, item.dueTime)}</span>` : '') + (item.tags || []).filter((t) => TAGS[t]).map((t) => `<span class="tag-pill tag-${t}">${TAGS[t]}</span>`).join('');
       let openCardId = '';
       function renderPriorityCard(item) {
@@ -11821,7 +11774,6 @@
           if (idx >= 0) state.wins.splice(idx, 1);
         }
         if (typeof syncProjectsFromToday === 'function') syncProjectsFromToday();
-        if (item.done) laTaskDone(item);
         saveState();
         renderPriorities();
         renderTimerAnchorOptions();
@@ -14078,380 +14030,103 @@ Reply with JSON only, no other text:
         showToast(message);
       }
 
-      /* ---------- Life admin: bills, appointments and bookings (opt-in, in Plans) ---------- */
-      const LA_TAGS = { bill: 'Bill', appt: 'Appt', booking: 'Booking' };
-      const LA_KIND_WORD = { bill: 'bill', appt: 'appointment', booking: 'booking' };
-      const LA_REPEAT_WORD = { weekly: 'every week', fortnightly: 'every 2 weeks', monthly: 'every month', quarterly: 'every 3 months', yearly: 'every year' };
+      /* ---------- Life admin: a Plans view of tasks tagged Bill, Appointment or Booking ---------- */
+      const LA_KINDS = ['bill', 'appt', 'booking'];
+      const LA_TAGS = { bill: 'Bill', appt: 'Appointment', booking: 'Booking' };
       const LA_DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
       const LA_DAYNAME = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const LA_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const LA_BELL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>';
       const LA_TARGET = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle></svg>';
-      let laFocusId = '';
-      let laEditId = '';
-      let laKind = 'bill';
-      let laSharedRaw = '';
-      let laRec = null;
-
-      function laPrefs() {
-        if (!state.adminPrefs || typeof state.adminPrefs !== 'object') state.adminPrefs = {};
-        const p = state.adminPrefs;
-        if (typeof p.on !== 'boolean') p.on = false;
-        if (typeof p.remind !== 'boolean') p.remind = true;
-        if (typeof p.strip !== 'boolean') p.strip = false;
-        if (typeof p.push !== 'boolean') p.push = true;
-        return p;
-      }
-      function laList() { if (!Array.isArray(state.lifeAdmin)) state.lifeAdmin = []; return state.lifeAdmin; }
-      const laGet = (id) => laList().find((x) => x.id === id);
+      let laPick = '';
+      let laBusy = false;
       const laYmd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
       const laValidDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
       function laAddDays(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return laYmd(d); }
       function laDiff(iso) { if (!laValidDate(iso)) return 9999; return Math.round((new Date(iso + 'T12:00:00') - new Date(todayKey() + 'T12:00:00')) / 86400000); }
-      function laIsPast(x) { return x.kind !== 'bill' && laValidDate(x.date) && laDiff(x.end || x.date) < 0; }
-      function laActive() {
-        return laList().filter((x) => !x.done && !laIsPast(x)).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || (a.time || '').localeCompare(b.time || ''));
-      }
+      const laKindOf = (p) => LA_KINDS.find((k) => (p.tags || []).includes(k)) || '';
+      const laTasks = () => state.priorities.filter((p) => laKindOf(p));
       function laTime(t) {
         if (!/^\d{2}:\d{2}$/.test(t || '')) return '';
         const [h, m] = t.split(':').map(Number);
         return `${((h + 11) % 12) + 1}${m ? ':' + pad2(m) : ''}${h < 12 ? 'am' : 'pm'}`;
       }
       function laShort(iso) { if (!laValidDate(iso)) return ''; const d = new Date(iso + 'T12:00:00'); return `${LA_DAYNAME[d.getDay()]} ${d.getDate()} ${LA_MON[d.getMonth()]}`; }
-      function laWhen(iso) {
-        const n = laDiff(iso);
-        if (n === 0) return 'today';
-        if (n === 1) return 'tomorrow';
-        if (n > 1 && n < 7) return LA_DAYNAME[new Date(iso + 'T12:00:00').getDay()];
-        return laShort(iso);
-      }
-      function laMoney(a) {
-        const s = String(a || '').replace(/[$,\s]/g, '');
-        if (!s) return '';
-        const n = Number(s);
-        return Number.isFinite(n) ? '$' + n.toFixed(2) : '$' + s;
-      }
-      function laRange(x) {
-        if (!x.end || x.end === x.date) return '';
-        const a = new Date(x.date + 'T12:00:00'), b = new Date(x.end + 'T12:00:00');
-        return a.getMonth() === b.getMonth() ? `${a.getDate()} to ${b.getDate()} ${LA_MON[b.getMonth()]}` : `${a.getDate()} ${LA_MON[a.getMonth()]} to ${b.getDate()} ${LA_MON[b.getMonth()]}`;
-      }
-      function laSub(x) {
-        const bits = [];
-        if (x.kind === 'bill') {
-          if (x.amount) bits.push(laMoney(x.amount));
-          if (x.repeat && LA_REPEAT_WORD[x.repeat]) bits.push(LA_REPEAT_WORD[x.repeat]);
-        } else {
-          const r = laRange(x);
-          if (r) bits.push(r);
-          if (x.time) bits.push(laTime(x.time));
-          if (x.place) bits.push(x.place);
-          if (x.ref) bits.push('ref ' + x.ref);
-        }
-        return bits.join(' · ');
-      }
-      function laNextDate(iso, rep) {
-        const d = new Date(iso + 'T12:00:00');
-        const day = d.getDate();
-        if (rep === 'weekly') d.setDate(day + 7);
-        else if (rep === 'fortnightly') d.setDate(day + 14);
-        else {
-          const add = rep === 'monthly' ? 1 : rep === 'quarterly' ? 3 : rep === 'yearly' ? 12 : 0;
-          if (!add) return iso;
-          d.setDate(1); d.setMonth(d.getMonth() + add);
-          d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
-        }
-        return laYmd(d);
-      }
 
-      /* Which items should remind today: the day before, the day itself, or an unpaid bill */
-      function laRemindsToday(x) {
-        if (x.done || laIsPast(x) || !laValidDate(x.date)) return false;
-        const t = todayKey();
-        if (x.hideDay === t) return false;
-        if (x.remindDay) return x.remindDay <= t;
-        return laDiff(x.date) <= 1;
-      }
-      function laRemindLine(x) {
-        const n = laDiff(x.date);
-        if (x.kind === 'bill') {
-          if (n < 0) return `Still to pay? ${x.title} was due ${laShort(x.date)}`;
-          return `${x.title} is due ${n === 0 ? 'today' : n === 1 ? 'tomorrow' : laWhen(x.date)}`;
-        }
-        const when = n === 0 ? 'today' : n === 1 ? 'tomorrow' : laWhen(x.date);
-        const tm = x.time ? ` at ${laTime(x.time)}` : '';
-        if (x.kind === 'booking' && x.end && x.end !== x.date) return `${x.title} starts ${when}`;
-        return `${x.title} is ${when}${tm}`;
-      }
-
-      /* Today: a reminder you act on in Life admin (or the optional Coming up strip) */
-      function renderLaRemind() {
-        const el = document.getElementById('la-remind');
-        if (!el) return;
-        const pr = laPrefs();
-        const t = todayKey();
-        let html = '', strip = false;
-        if (pr.on && pr.hideDay !== t) {
-          if (pr.strip) {
-            const up = laActive().filter((x) => x.hideDay !== t && laValidDate(x.date) && laDiff(x.date) <= 3).slice(0, 3);
-            if (up.length) {
-              strip = true;
-              html = `<div class="la-strip-row"><span class="lbl">Coming up</span><button type="button" data-la-go="${escapeHtml(up[0].id)}">Life admin ›</button></div>` +
-                up.map((x) => `<div class="la-strip-item"><b>${escapeHtml(x.title)}</b> <span>· ${escapeHtml(x.kind === 'bill' ? (laDiff(x.date) < 0 ? 'still to pay' : 'due ' + laWhen(x.date)) : laWhen(x.date) + (x.time ? ' ' + laTime(x.time) : ''))}</span></div>`).join('');
-            }
-          } else if (pr.remind) {
-            const due = laActive().filter(laRemindsToday);
-            if (due.length) {
-              const x = due[0];
-              const more = due.length > 1 ? ` · ${due.length - 1} more` : '';
-              html = `<button type="button" class="la-rm-go" data-la-go="${escapeHtml(x.id)}">${LA_BELL}<span class="la-rm-t"><b>${escapeHtml(laRemindLine(x))}</b><small>Open in Life admin${more} ›</small></span></button>
-                <button type="button" class="la-rm-x" data-la-hide="1" aria-label="Hide until tomorrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>`;
-            }
-          }
-        }
-        el.innerHTML = html;
-        el.classList.toggle('hidden', !html);
-        el.classList.toggle('la-strip', strip);
-      }
-
-      function laOpenPage(id) {
-        laFocusId = id || '';
-        state.plansView = 'admin';
+      /* Older versions kept bills in their own list: turn them into tagged tasks, once */
+      function laMigrate() {
+        if (!Array.isArray(state.lifeAdmin)) { delete state.adminPrefs; return; }
+        state.lifeAdmin.filter((x) => x && !x.done && x.title).forEach((x, i) => {
+          const k = LA_KINDS.includes(x.kind) ? x.kind : 'bill';
+          const nm = /[A-Z]/.test(x.title.slice(1)) ? x.title : x.title.charAt(0).toLowerCase() + x.title.slice(1);
+          let text = k === 'bill' ? `Pay ${nm}` : x.title;
+          if (k === 'bill' && x.amount && Number.isFinite(Number(x.amount))) text += ` $${Number(x.amount).toFixed(2)}`;
+          if (k === 'appt' && x.place) text += ` at ${x.place}`;
+          if (k === 'booking' && x.ref) text += ` (ref ${x.ref})`;
+          state.priorities.push({ id: `p_la${Date.now().toString(36)}${i}`, text: text.slice(0, 160), role: 'Do', isPriority: false, done: false, date: todayKey(), due: laValidDate(x.date) ? x.date : '', dueTime: /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '', tags: [k] });
+        });
+        delete state.lifeAdmin;
+        delete state.adminPrefs;
         saveState();
-        switchTab('goals');
-        renderPlans();
-        if (laFocusId) setTimeout(() => {
-          const row = document.querySelector(`.la-item[data-la-id="${CSS.escape(laFocusId)}"]`);
-          if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        }, 120);
       }
 
-      /* Plans › Life admin page, grouped by date */
       function renderLaPage() {
         const list = document.getElementById('la-list');
         if (!list) return;
-        const act = laActive();
-        const wk = act.filter((x) => laValidDate(x.date) && laDiff(x.date) <= 6);
-        const count = (k) => wk.filter((x) => x.kind === k).length;
+        const all = laTasks();
+        const open = all.filter((p) => !p.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (a.dueTime || '').localeCompare(b.dueTime || ''));
+        const wk = open.filter((p) => laValidDate(p.due) && laDiff(p.due) <= 6);
         const parts = [['bill', 'bill', 'bills'], ['appt', 'appointment', 'appointments'], ['booking', 'booking', 'bookings']]
-          .map(([k, one, many]) => { const n = count(k); return n ? `${n} ${n === 1 ? one : many}` : ''; }).filter(Boolean);
-        document.getElementById('la-week').innerHTML = parts.length ? `This week: <b>${escapeHtml(parts.join(', '))}</b>` : (act.length ? 'Nothing due this week' : 'Bills, appointments and bookings');
-        const groups = [['late', 'Still to pay'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'This week'], ['next', 'Next week'], ['later', 'Later'], ['nodate', 'No date yet']];
-        const groupOf = (x) => {
-          if (!laValidDate(x.date)) return 'nodate';
-          const n = laDiff(x.date);
+          .map(([k, one, many]) => { const n = wk.filter((p) => laKindOf(p) === k).length; return n ? `${n} ${n === 1 ? one : many}` : ''; }).filter(Boolean);
+        document.getElementById('la-week').innerHTML = parts.length ? `This week: <b>${escapeHtml(parts.join(', '))}</b>` : (open.length ? 'Nothing due this week' : 'Your bills, appointments and bookings');
+        const groupOf = (p) => {
+          if (!laValidDate(p.due)) return 'nodate';
+          const n = laDiff(p.due);
           return n < 0 ? 'late' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : n <= 6 ? 'week' : n <= 13 ? 'next' : 'later';
         };
+        const groups = [['late', 'Still to do'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'This week'], ['next', 'Next week'], ['later', 'Later'], ['nodate', 'No date yet']];
         let html = '';
         groups.forEach(([g, label]) => {
-          const items = act.filter((x) => groupOf(x) === g);
-          if (!items.length) return;
-          html += `<div class="la-group${g === 'late' ? ' late' : ''}">${label}</div>` + items.map(laItemHtml).join('');
+          const items = open.filter((p) => groupOf(p) === g);
+          if (items.length) html += `<div class="la-group${g === 'late' ? ' late' : ''}">${label}</div>` + items.map(laItemHtml).join('');
         });
-        list.innerHTML = html || `<div class="card la-empty">Nothing here yet.<br/>Add a bill, an appointment or a booking, and you'll get a gentle reminder the day before.</div>`;
-        const past = laList().filter((x) => x.done || laIsPast(x)).sort((a, b) => (b.doneAt || b.date || '').localeCompare(a.doneAt || a.date || '')).slice(0, 12);
-        const wrap = document.getElementById('la-done-wrap');
-        wrap.classList.toggle('hidden', !past.length);
-        document.getElementById('la-done-sum').textContent = `Done and past (${past.length})`;
-        document.getElementById('la-done-list').innerHTML = past.map((x) => `<div class="la-done-row"><s>${escapeHtml(x.title)}</s><span>${escapeHtml(laShort(x.doneAt || x.date))}</span></div>`).join('');
-        laFocusId = laFocusId && laGet(laFocusId) ? laFocusId : '';
+        list.innerHTML = html || `<div class="card la-empty">Nothing here yet.<br/>Add one above, or tag any task as <b>Bill</b>, <b>Appointment</b> or <b>Booking</b> and it shows up here.</div>`;
+        const done = all.filter((p) => p.done).slice(-10).reverse();
+        document.getElementById('la-done-wrap').classList.toggle('hidden', !done.length);
+        document.getElementById('la-done-sum').textContent = `Done (${done.length})`;
+        document.getElementById('la-done-list').innerHTML = done.map((p) => `<div class="la-done-row"><s>${escapeHtml(p.text)}</s><button type="button" data-la-undo="${escapeHtml(p.id)}">Undo</button></div>`).join('');
       }
-      function laItemHtml(x) {
-        const n = laDiff(x.date);
-        const near = laValidDate(x.date) && n <= 1;
-        const d = laValidDate(x.date) ? new Date(x.date + 'T12:00:00') : null;
-        const id = escapeHtml(x.id);
-        const sub = laSub(x);
-        const acts = (near || x.id === laFocusId)
-          ? `<div class="la-acts"><button type="button" data-la-one="${id}">${LA_TARGET}Make it my one thing</button>${n >= 0 && n <= 1 ? `<button type="button" class="quiet" data-la-snooze="${id}">Remind me tomorrow</button>` : ''}</div>`
-          : '';
-        return `<div class="la-item${x.id === laFocusId ? ' focus' : ''}" data-la-id="${id}">
+      function laItemHtml(p) {
+        const k = laKindOf(p);
+        const n = laDiff(p.due);
+        const d = laValidDate(p.due) ? new Date(p.due + 'T12:00:00') : null;
+        const id = escapeHtml(p.id);
+        const sub = [p.dueTime ? laTime(p.dueTime) : '', d && n < 0 ? `was due ${laShort(p.due)}` : ''].filter(Boolean).join(' · ');
+        const isOne = currentOneThing() && currentOneThing().id === p.id;
+        const acts = (n <= 1 && !isOne) ? `<div class="la-acts"><button type="button" data-la-one="${id}">${LA_TARGET}Make it my one thing</button></div>` : (isOne ? '<div class="la-acts"><span class="la-isone">Your one thing now</span></div>' : '');
+        return `<div class="la-item" data-la-id="${id}">
+          <button type="button" class="la-check" data-la-done="${id}" aria-label="Mark ${escapeHtml(p.text)} done"><span></span></button>
           <div class="la-date">${d ? `<small>${LA_DOW[d.getDay()]}</small><b>${d.getDate()}</b>` : '<b>·</b>'}</div>
           <div class="la-body">
-            <button type="button" class="la-title" data-la-edit="${id}" aria-label="Edit ${escapeHtml(x.title)}">${escapeHtml(x.title)}<span class="la-tag ${x.kind}">${LA_TAGS[x.kind] || 'Bill'}</span></button>
+            <button type="button" class="la-title" data-la-open="${id}">${escapeHtml(p.text)}<span class="tag-pill tag-${k}">${LA_TAGS[k]}</span></button>
             ${sub ? `<span class="la-sub">${escapeHtml(sub)}</span>` : ''}
             ${acts}
           </div>
-          ${x.kind === 'bill' ? `<button type="button" class="la-paid" data-la-paid="${id}">Paid</button>` : ''}
         </div>`;
       }
-      function laRenderAll() {
-        renderLaRemind();
-        if (typeof renderPlans === 'function') renderPlans();
-      }
-
-      /* Actions (all here in Life admin, never on Today) */
-      function laSnapshotUndo(id, text) {
-        const i = laList().findIndex((y) => y.id === id);
-        const snap = i >= 0 ? JSON.parse(JSON.stringify(laList()[i])) : null;
-        return () => {
-          if (!snap) return;
-          const j = laList().findIndex((y) => y.id === id);
-          if (j >= 0) laList()[j] = snap; else laList().push(snap);
-          saveState(); laRenderAll();
-          showToast(text);
-        };
-      }
-      let laClosing = false;
-      function laPaid(id, fromTask) {
-        const x = laGet(id);
-        if (!x) return;
-        const undo = laSnapshotUndo(id, 'Back as it was');
-        let msg;
-        if (x.repeat && x.repeat !== 'none' && laValidDate(x.date)) {
-          x.lastPaid = todayKey();
-          x.date = laNextDate(x.date, x.repeat);
-          msg = `Paid. Next one ${laShort(x.date)}`;
-        } else {
-          x.done = true; x.doneAt = todayKey();
-          msg = `${x.title}: paid`;
-        }
-        x.remindDay = ''; x.hideDay = '';
-        if (!fromTask) {
-          const p = state.priorities.find((q) => q.adminId === id && !q.done);
-          if (p) { laClosing = true; try { setTaskDone(p, true); } finally { laClosing = false; } }
-        }
-        saveState();
-        laRenderAll();
-        buzz(14);
-        showUndo(msg, undo);
-      }
-      function laTaskDone(task) {
-        if (laClosing || !task || !task.adminId) return;
-        const x = laGet(task.adminId);
-        if (!x || x.done) return;
-        if (x.kind === 'bill' && (!task.adminDate || task.adminDate === x.date)) laPaid(x.id, true);
-        else { x.hideDay = todayKey(); saveState(); renderLaRemind(); }
-      }
       function laMakeOne(id) {
-        const x = laGet(id);
-        if (!x) return;
-        let p = state.priorities.find((q) => q.adminId === id && !q.done);
-        if (!p) {
-          const nm = /[A-Z]/.test(x.title.slice(1)) ? x.title : x.title.charAt(0).toLowerCase() + x.title.slice(1);
-          const text = x.kind === 'bill' ? `Pay ${nm}` : `Get ready for ${nm}`;
-          p = { id: 'p_' + Date.now(), text: text.slice(0, 160), role: 'Do', isPriority: true, done: false, date: todayKey(), adminId: id, adminDate: x.date || '' };
-          if (laValidDate(x.date)) p.due = x.date;
-          state.priorities.unshift(p);
-        }
+        const p = state.priorities.find((q) => q.id === id);
+        if (!p || p.done) return;
         state.nowId = p.id;
         if (!timerRunning) anchoredPriorityId = p.id;
-        x.hideDay = todayKey();
         saveState();
         switchTab('priorities');
         renderPriorities();
         renderTimerAnchorOptions();
         renderNowCard();
-        renderLaRemind();
         showToast('Your one thing now. Nothing else to think about.');
       }
-      function laSnooze(id) {
-        const x = laGet(id);
-        if (!x) return;
-        const undo = laSnapshotUndo(id, 'Reminder back on');
-        x.remindDay = laAddDays(todayKey(), 1);
-        x.hideDay = todayKey();
-        saveState();
-        laRenderAll();
-        showUndo(`I'll remind you tomorrow`, undo);
-      }
 
-      /* ---- Add / edit sheet ---- */
-      function laSetKind(k) {
-        laKind = LA_TAGS[k] ? k : 'bill';
-        const f = document.getElementById('la-fields');
-        f.classList.remove('k-bill', 'k-appt', 'k-booking');
-        f.classList.add('k-' + laKind);
-        document.querySelectorAll('[data-la-kind]').forEach((b) => { const on = b.dataset.laKind === laKind; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
-        document.getElementById('la-f-date-l').textContent = laKind === 'bill' ? 'Due' : laKind === 'booking' ? 'From' : 'Date';
-      }
-      function laStatus(msg) {
-        const el = document.getElementById('la-status');
-        el.textContent = msg || '';
-        el.classList.toggle('hidden', !msg);
-      }
-      function laFill(r, keepTitle) {
-        document.getElementById('la-fields').classList.remove('hidden');
-        laSetKind(r.kind || laKind);
-        const set = (id, v) => { document.getElementById(id).value = v || ''; };
-        if (!keepTitle || r.title) set('la-f-title', r.title);
-        set('la-f-amount', r.amount ? String(r.amount).replace(/[$,\s]/g, '') : '');
-        set('la-f-date', laValidDate(r.date) ? r.date : '');
-        set('la-f-end', laValidDate(r.end) ? r.end : '');
-        set('la-f-time', /^\d{2}:\d{2}$/.test(r.time || '') ? r.time : '');
-        set('la-f-place', r.place);
-        set('la-f-ref', r.ref);
-        document.getElementById('la-f-repeat').value = LA_REPEAT_WORD[r.repeat] ? r.repeat : 'none';
-        laUpdateSave();
-      }
-      function laUpdateSave() {
-        document.getElementById('la-save').disabled = !document.getElementById('la-f-title').value.trim();
-      }
-      function laOpenSheet(id) {
-        laEditId = id && laGet(id) ? id : '';
-        const x = laEditId ? laGet(laEditId) : null;
-        document.getElementById('la-sheet-title').textContent = x ? `Edit ${LA_KIND_WORD[x.kind] || 'item'}` : 'Add to Life admin';
-        document.getElementById('la-src').classList.toggle('hidden', !!x);
-        document.getElementById('la-type-wrap').classList.toggle('hidden', !!x);
-        document.getElementById('la-email-box').classList.add('hidden');
-        document.getElementById('la-email-tasks').classList.add('hidden');
-        document.getElementById('la-email-text').value = '';
-        document.getElementById('la-type-in').value = '';
-        document.getElementById('la-delete').classList.toggle('hidden', !x);
-        document.getElementById('la-save').textContent = x ? 'Save' : 'Add';
-        laSharedRaw = '';
-        laStatus('');
-        if (x) laFill(x);
-        else { document.getElementById('la-fields').classList.add('hidden'); laFill({ kind: 'bill' }); document.getElementById('la-fields').classList.add('hidden'); }
-        document.getElementById('la-sheet').classList.remove('hidden');
-        if (!x) setTimeout(() => { const i = document.getElementById('la-type-in'); if (i.offsetParent && document.getElementById('la-email-box').classList.contains('hidden')) i.focus({ preventScroll: true }); }, 80);
-      }
-      function laCloseSheet() {
-        laStopMic();
-        document.getElementById('la-sheet').classList.add('hidden');
-        laEditId = '';
-      }
-      function laSave() {
-        const title = document.getElementById('la-f-title').value.trim().slice(0, 80);
-        if (!title) { document.getElementById('la-f-title').focus(); return; }
-        const v = (id) => document.getElementById(id).value.trim();
-        const item = {
-          kind: laKind, title,
-          amount: laKind === 'bill' ? v('la-f-amount').replace(/[$,\s]/g, '').slice(0, 12) : '',
-          date: laValidDate(v('la-f-date')) ? v('la-f-date') : '',
-          end: laKind === 'booking' && laValidDate(v('la-f-end')) ? v('la-f-end') : '',
-          time: laKind !== 'bill' ? v('la-f-time') : '',
-          place: laKind !== 'bill' ? v('la-f-place').slice(0, 80) : '',
-          ref: laKind !== 'bill' ? v('la-f-ref').slice(0, 40) : '',
-          repeat: laKind === 'bill' ? document.getElementById('la-f-repeat').value : 'none'
-        };
-        if (item.end && item.date && item.end < item.date) item.end = '';
-        if (laEditId) {
-          const x = laGet(laEditId);
-          if (x) { const dateMoved = x.date !== item.date; Object.assign(x, item); if (dateMoved) { x.remindDay = ''; x.hideDay = ''; } }
-          showToast('Saved');
-        } else {
-          laList().push({ id: 'la_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), createdAt: Date.now(), done: false, remindDay: '', hideDay: '', ...item });
-          const n = laValidDate(item.date) ? laDiff(item.date) : 99;
-          showToast(n <= 1 && n >= 0 ? `Added. It's ${laWhen(item.date)}` : laValidDate(item.date) ? `Added. I'll remind you the day before` : 'Added');
-        }
-        saveState();
-        laCloseSheet();
-        laRenderAll();
-      }
-      function laDelete() {
-        const id = laEditId;
-        const i = laList().findIndex((y) => y.id === id);
-        if (i < 0) return;
-        const snap = laList()[i];
-        laList().splice(i, 1);
-        saveState();
-        laCloseSheet();
-        laRenderAll();
-        showUndo(`Deleted ${snap.title}`, () => { laList().splice(Math.min(i, laList().length), 0, snap); saveState(); laRenderAll(); });
-      }
-
-      /* Read plain words: "car rego $890 due 3 Jan", "dentist fri 3pm", "beach house 9 to 12 Jan ref BH4821" */
+      /* Read plain words: "pay car rego $890 due 3 Jan", "dentist fri 3pm", "beach house 9 to 12 Jan ref BH4821" */
       function laGuessDate(text) {
         const low = ' ' + text.toLowerCase() + ' ';
         const now = new Date(); now.setHours(12, 0, 0, 0);
@@ -14479,60 +14154,173 @@ Reply with JSON only, no other text:
         return null;
       }
       function laParse(raw) {
-        let t = ' ' + String(raw || '').replace(/\s+/g, ' ') + ' ';
-        const out = { kind: '', title: '', amount: '', date: '', end: '', time: '', place: '', ref: '', repeat: 'none' };
-        const cut = (s) => { t = t.replace(s, ' '); };
-        let m;
-        if ((m = t.match(/\$\s?(\d[\d,]*(?:\.\d{1,2})?)/) || t.match(/\b(\d[\d,]*\.\d{2})\b/))) { out.amount = m[1].replace(/,/g, ''); cut(m[0]); }
-        if ((m = t.match(/\b(?:ref(?:erence)?|booking|conf(?:irmation)?)\s*(?:no\.?|number|#|:)?\s*([A-Za-z0-9][A-Za-z0-9-]{3,})\b/i)) && /\d/.test(m[1])) { out.ref = m[1].toUpperCase(); cut(m[0]); }
-        if ((m = t.match(/\b(?:at\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/i))) {
-          let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12;
-          out.time = `${pad2(h)}:${m[2] || '00'}`; cut(m[0]);
-        }
-        const mon = 'janfebmaraprmayjunjulaugsepoctnovdec';
-        if ((m = t.match(/\b(\d{1,2})\s*(?:to|-|–|until|till)\s*(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i))) {
-          const mi = mon.indexOf(m[3].toLowerCase()) / 3;
-          const a = laGuessDate(`${m[1]} ${LA_MON[mi]}`), b = laGuessDate(`${m[2]} ${LA_MON[mi]}`);
-          if (a && b) { out.date = a.iso; out.end = b.iso < a.iso ? laAddDays(b.iso, 365) : b.iso; cut(m[0]); }
-        }
-        if (!out.date) { const g = laGuessDate(t); if (g) { out.date = g.iso; t = t.replace(new RegExp(g.hit.trim().replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'), 'i'), ' '); } }
-        if (out.date) t = t.replace(/\b(?:next\s+|this\s+)?(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?\b\.?/gi, ' ');
+        const t = ' ' + String(raw || '').replace(/\s+/g, ' ') + ' ';
         const low = t.toLowerCase();
-        if (/\b(weekly|every week)\b/.test(low)) out.repeat = 'weekly';
-        else if (/\b(fortnightly|every (2|two) weeks|every fortnight)\b/.test(low)) out.repeat = 'fortnightly';
-        else if (/\b(monthly|every month|per month|a month)\b/.test(low)) out.repeat = 'monthly';
-        else if (/\b(quarterly|every (3|three) months|every quarter)\b/.test(low)) out.repeat = 'quarterly';
-        else if (/\b(yearly|annual|annually|every year|per year|rego|registration)\b/.test(low)) out.repeat = 'yearly';
-        if (/\b(dentist|doctor|dr|gp|appointment|appt|physio|vet|haircut|hair|optometrist|specialist|check-?up|interview|meeting|counsell?or|therapist|clinic|scan|x-?ray|blood test)\b/.test(low)) out.kind = 'appt';
-        else if (out.end || out.ref || /\b(booking|booked|flight|hotel|stay|reservation|reserved|tickets?|accommodation|holiday|car service|service|table for|check-?in)\b/.test(low)) out.kind = 'booking';
-        else if (out.amount || /\b(bill|pay|invoice|rego|renewal|insurance|rent|fees?|subscription|due|electricity|gas|water|phone|internet|council rates|rates)\b/.test(low)) out.kind = 'bill';
-        else out.kind = out.time ? 'appt' : 'bill';
-        if (out.kind !== 'bill') out.repeat = 'none';
-        if ((m = t.match(/\b(?:at|@)\s+([A-Z][\w'&.-]*(?:\s+[A-Z][\w'&.-]*)*)/))) { out.place = m[1].trim(); cut(m[0]); }
-        let title = t
-          .replace(/\b(weekly|every week|fortnightly|every (2|two) weeks|every fortnight|monthly|every month|per month|quarterly|every (3|three) months|every quarter|yearly|annually|every year|per year)\b/gi, ' ')
-          .replace(/\b(is due|due on|due by|due|on|by|at|from|until|starts?|starting|pay|paid|for|of|the|my|a|an)\b(?=\s*$)/gi, ' ')
-          .replace(/^\s*(pay|paying|remind me (to|about)|remember( to)?|add)\b/i, ' ')
-          .replace(/\b(due|on|by|is)\s*$/i, ' ')
-          .replace(/\s+/g, ' ').replace(/^[\s,.:;-]+|[\s,.:;-]+$/g, '').trim();
-        for (let i = 0; i < 3; i++) title = title.replace(/\s+(due|on|by|at|is|for|from|until)$/i, '').trim();
-        out.title = title ? title.charAt(0).toUpperCase() + title.slice(1) : '';
+        const out = { kind: '', date: '', time: '' };
+        let m;
+        if ((m = t.match(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/i))) { let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; out.time = `${pad2(h)}:${m[2] || '00'}`; }
+        const g = laGuessDate(t.replace(/\$\s?[\d,.]+/g, ' '));
+        if (g) out.date = g.iso;
+        if (/\b(dentist|doctor|dr|gp|appointment|appt|physio|vet|haircut|hair|optometrist|specialist|check-?up|interview|counsell?or|therapist|clinic|scan|x-?ray|blood test)\b/.test(low)) out.kind = 'appt';
+        else if (/\b(booking|booked|flight|hotel|stay|reservation|reserved|tickets?|accommodation|holiday|car service|check-?in|ref\b)/.test(low)) out.kind = 'booking';
+        else if (/\$\s?\d|\b(bill|pay|invoice|rego|renewal|insurance|rent|fees?|subscription|electricity|gas|water|phone|internet|council rates|rates)\b/.test(low)) out.kind = 'bill';
         return out;
       }
-      function laFromAi(r) {
-        const k = String(r.kind || '').toLowerCase();
-        return {
-          kind: k.startsWith('appoint') || k === 'appt' ? 'appt' : k === 'booking' ? 'booking' : 'bill',
-          title: String(r.title || '').trim().slice(0, 80),
-          amount: String(r.amount || '').replace(/[^\d.]/g, '').slice(0, 12),
-          date: laValidDate(r.date) ? r.date : '',
-          end: laValidDate(r.end) ? r.end : '',
-          time: /^\d{2}:\d{2}$/.test(r.time || '') ? r.time : '',
-          place: String(r.place || '').trim().slice(0, 80),
-          ref: String(r.ref || '').trim().slice(0, 40),
-          repeat: LA_REPEAT_WORD[r.repeat] ? r.repeat : 'none'
-        };
+      function laTextFromRead(r) {
+        const k = r.kind || 'bill';
+        const nm = r.title ? (/[A-Z]/.test(r.title.slice(1)) ? r.title : r.title.charAt(0).toLowerCase() + r.title.slice(1)) : '';
+        let text = k === 'bill' ? (nm ? `Pay ${nm}` : 'Pay bill') : (r.title || (k === 'appt' ? 'Appointment' : 'Booking'));
+        if (k === 'bill' && r.amount && Number.isFinite(Number(r.amount))) text += ` $${Number(r.amount).toFixed(2)}`;
+        if (k === 'appt' && r.place) text += ` at ${r.place}`;
+        if (k === 'booking' && r.end && r.end !== r.date) text += ` until ${laShort(r.end)}`;
+        if (k === 'booking' && r.ref) text += ` (ref ${r.ref})`;
+        return text.slice(0, 160);
       }
+      function laAddTask(text, kind, due, time) {
+        const p = { id: 'p_' + Date.now(), text: text.charAt(0).toUpperCase() + text.slice(1), role: 'Do', isPriority: false, done: false, date: todayKey(), tags: [kind] };
+        if (laValidDate(due)) p.due = due;
+        if (/^\d{2}:\d{2}$/.test(time || '')) p.dueTime = time;
+        state.priorities.push(p);
+        saveState();
+        renderPriorities();
+        renderTimerAnchorOptions();
+        renderNowCard();
+        renderPlans();
+        return p;
+      }
+      function laSetPick(k) {
+        laPick = LA_KINDS.includes(k) ? k : '';
+        document.querySelectorAll('[data-la-k]').forEach((b) => { const on = b.dataset.laK === laPick; b.setAttribute('aria-pressed', String(on)); });
+      }
+      function laStatus(msg) {
+        const el = document.getElementById('la-status');
+        el.textContent = msg || '';
+        el.classList.toggle('hidden', !msg);
+      }
+
+      /* Photo or screenshot: AI when it's allowed, otherwise read on the phone (nothing leaves it) */
+      let laOcrLoading = null;
+      function laLoadOcr() {
+        if (window.Tesseract) return Promise.resolve();
+        if (laOcrLoading) return laOcrLoading;
+        laOcrLoading = new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = 'ocr/tesseract.min.js';
+          s.onload = () => res();
+          s.onerror = () => { laOcrLoading = null; rej(new Error('ocr_load')); };
+          document.head.appendChild(s);
+        });
+        return laOcrLoading;
+      }
+      async function laOcr(file) {
+        await laLoadOcr();
+        const base = new URL('ocr/', location.href).href;
+        const worker = await window.Tesseract.createWorker('eng', 1, {
+          workerPath: base + 'worker.min.js', corePath: base + 'core', langPath: base + 'lang', workerBlobURL: false, gzip: true,
+          logger: (m) => { if (m.status === 'recognizing text') laStatus(`Reading it on your phone… ${Math.round((m.progress || 0) * 100)}%`); }
+        });
+        try { const r = await worker.recognize(file); return (r && r.data && r.data.text) || ''; }
+        finally { try { await worker.terminate(); } catch (e) {} }
+      }
+      async function laAiPhoto(file) {
+        const dataUrl = await shrinkPhoto(file);
+        await ensureFreshSession();
+        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ mode: 'admin_photo', input: `Today is ${new Date().toDateString()} (${todayKey()}).`, image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
+        }, 60000);
+        let data = null;
+        try { data = await res.json(); } catch (e) {}
+        if (!res.ok || !data || !data.text) { const err = new CoachApiError((data && data.error) || `HTTP ${res.status}`, res.status); err.code = data && data.error; throw err; }
+        const raw = data.text;
+        const r = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+        const k = String(r.kind || '').toLowerCase();
+        return { kind: k.startsWith('appoint') || k === 'appt' ? 'appt' : k === 'booking' ? 'booking' : 'bill', title: String(r.title || '').trim().slice(0, 60), amount: String(r.amount || '').replace(/[^\d.]/g, ''), date: laValidDate(r.date) ? r.date : '', end: laValidDate(r.end) ? r.end : '', time: /^\d{2}:\d{2}$/.test(r.time || '') ? r.time : '', place: String(r.place || '').trim().slice(0, 60), ref: String(r.ref || '').trim().slice(0, 30) };
+      }
+      async function laFromImage(file) {
+        document.getElementById('la-photo').value = '';
+        if (!file || laBusy) return;
+        if (!/^image\//.test(file.type || 'image/')) { laStatus('That isn’t a photo or screenshot.'); return; }
+        laBusy = true;
+        let r = null, how = '';
+        try {
+          if (aiReady() && usingCloudAi() && cloudReady()) {
+            laStatus('Reading it…');
+            try { r = await laAiPhoto(file); how = 'ai'; } catch (e) { r = null; }
+          }
+          if (!r || !r.title) {
+            laStatus('Reading it on your phone…');
+            const text = await laOcr(file);
+            if (text.replace(/\s/g, '').length < 12) { laStatus('I couldn’t read any words in that. Try a clearer photo, or a screenshot.'); return; }
+            r = laParseEmail(text); how = 'phone';
+          }
+          if (laPick) r.kind = laPick;
+          const p = laAddTask(laTextFromRead(r), r.kind || 'bill', r.date, r.time);
+          laStatus('');
+          const when = laValidDate(p.due) ? ` · due ${laShort(p.due)}${p.dueTime ? ' ' + laTime(p.dueTime) : ''}` : ' · no date found';
+          showUndo(`Added${when}`, () => { state.priorities = state.priorities.filter((q) => q.id !== p.id); saveState(); renderPriorities(); renderNowCard(); renderPlans(); });
+          if (how === 'phone' && !laValidDate(p.due)) setTimeout(() => openTaskSheet(p.id), 400);
+        } catch (err) {
+          laStatus(err && err.message === 'ocr_load' ? 'Couldn’t load the reader. Check you’re online the first time you use it, then it works offline.' : 'Couldn’t read that one. Try again, or type it in.');
+        } finally { laBusy = false; }
+      }
+
+      function bindLifeAdmin() {
+        laMigrate();
+        document.getElementById('la-add').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('la-add-in');
+          const v = inp.value.trim();
+          if (!v) { inp.focus(); return; }
+          const r = laParse(v);
+          let clean = v;
+          if (r.time) clean = clean.replace(/\b(?:at\s+)?\d{1,2}(?:[:.]\d{2})?\s*(?:am|pm)\b/i, ' ');
+          if (r.date) {
+            const g = laGuessDate(clean.replace(/\$\s?[\d,.]+/g, ' '));
+            if (g) clean = clean.replace(new RegExp(g.hit.trim().replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'), 'i'), ' ');
+            clean = clean.replace(/\b(?:on|this|next)?\s*(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?\b\.?/gi, ' ');
+          }
+          clean = clean.replace(/\s+(?:due|on|by|at|is)\s*$/i, '').replace(/\s+(?:due|on|by|at|is)\s+(?=\$)/i, ' ').replace(/\s+/g, ' ').trim();
+          for (let i = 0; i < 3; i++) clean = clean.replace(/\s+(?:due|on|by|at|is|for)$/i, '').trim();
+          const p = laAddTask(clean || v, laPick || r.kind || 'bill', r.date, r.time);
+          inp.value = '';
+          laSetPick('');
+          const when = laValidDate(p.due) ? ` · due ${laShort(p.due)}${p.dueTime ? ' ' + laTime(p.dueTime) : ''}` : '';
+          showUndo(`Added${when}`, () => { state.priorities = state.priorities.filter((q) => q.id !== p.id); saveState(); renderPriorities(); renderNowCard(); renderPlans(); });
+        });
+        document.getElementById('la-add-in').addEventListener('input', (e) => {
+          if (document.querySelector('[data-la-k][aria-pressed="true"][data-chosen="1"]')) return;
+          const k = e.target.value.trim() ? laParse(e.target.value).kind : '';
+          document.querySelectorAll('[data-la-k]').forEach((b) => b.setAttribute('aria-pressed', String(!!k && b.dataset.laK === k)));
+          laPick = '';
+        });
+        document.querySelectorAll('[data-la-k]').forEach((b) => b.addEventListener('click', () => {
+          const was = laPick === b.dataset.laK;
+          document.querySelectorAll('[data-la-k]').forEach((x) => x.removeAttribute('data-chosen'));
+          laSetPick(was ? '' : b.dataset.laK);
+          if (!was) b.setAttribute('data-chosen', '1');
+        }));
+        document.getElementById('la-snap').addEventListener('click', () => document.getElementById('la-photo').click());
+        document.getElementById('la-photo').addEventListener('change', (e) => laFromImage(e.target.files && e.target.files[0]));
+        document.getElementById('la-list').addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b) return;
+          const id = b.dataset.laDone || b.dataset.laOne || b.dataset.laOpen;
+          const p = state.priorities.find((q) => q.id === id);
+          if (!p) return;
+          if (b.dataset.laDone) { setTaskDone(p, true, b); showUndo('Done', () => setTaskDone(p, false)); }
+          else if (b.dataset.laOne) laMakeOne(id);
+          else if (b.dataset.laOpen) openTaskSheet(id);
+        });
+        document.getElementById('la-done-list').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-la-undo]');
+          if (!b) return;
+          const p = state.priorities.find((q) => q.id === b.dataset.laUndo);
+          if (p) setTaskDone(p, false);
+        });
+      }
+
       /* Read a whole email offline: works with Work-Safe on, nothing leaves the phone */
       function laParseEmail(raw) {
         const text = String(raw || '').replace(/\r/g, '').replace(/[  ]/g, ' ').slice(0, 8000);
@@ -14661,242 +14449,6 @@ Reply with JSON only, no other text:
         if (out.title) out.title = out.title.charAt(0).toUpperCase() + out.title.slice(1);
         return out;
       }
-      function laEmailTitle(text) {
-        const low = String(text || '').toLowerCase();
-        const known = ['electricity', 'gas', 'water', 'internet', 'phone', 'mobile', 'rent', 'insurance', 'car rego', 'rego', 'council rates', 'rates', 'credit card', 'dentist', 'doctor', 'physio', 'vet', 'optometrist', 'haircut', 'car service', 'flight', 'hotel', 'tickets', 'school fees', 'gym'];
-        const hit = known.find((w) => new RegExp('\\b' + w + '\\b').test(low));
-        if (hit) return hit.charAt(0).toUpperCase() + hit.slice(1);
-        const first = String(text || '').split(/\n/)[0].replace(/\b(your|the|is ready|now|available|reminder|re|fwd?)\b:?/gi, ' ').replace(/\s+/g, ' ').trim();
-        return first.split(' ').slice(0, 4).join(' ').slice(0, 40);
-      }
-      function laMerge(primary, backup) {
-        const out = { ...backup };
-        Object.keys(primary).forEach((k) => { if (primary[k] && primary[k] !== 'none') out[k] = primary[k]; });
-        if (primary.kind) out.kind = primary.kind;
-        return out;
-      }
-      const laCanAiOnce = () => navigator.onLine && (!!getApiKey() || (signedIn() && cloudReady()));
-      function laShowFields() { setTimeout(() => { const f = document.getElementById('la-fields'); if (f && !f.classList.contains('hidden')) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
-      async function laReadEmail(text, forceAi) {
-        text = String(text || '').trim().slice(0, 6000);
-        const aiBtn = document.getElementById('la-email-ai');
-        aiBtn.classList.add('hidden');
-        if (!text) { laStatus('Paste the email first.'); return; }
-        const local = laParseEmail(text);
-        if (!aiReady() && !forceAi) {
-          laFill(local);
-          laStatus(state.workSafeMode ? 'Read on your phone. Work-Safe keeps email away from AI. Check the boxes, then add.' : 'Read on your phone. Check the boxes, then add.');
-          if (laCanAiOnce()) aiBtn.classList.remove('hidden');
-          laShowFields();
-          return;
-        }
-        laFill(local);
-        laStatus('Reading it with AI…');
-        try {
-          const r = laFromAi(await aiJson('admin', `Today is ${new Date().toDateString()} (${todayKey()}).\n\n${text.slice(0, 4000)}`, ''));
-          laFill(r.title ? laMerge(r, local) : local);
-          laStatus(r.title ? 'Check the boxes, then add.' : 'AI didn’t find a bill or booking. Here’s what I read instead.');
-          laShowFields();
-        } catch (err) {
-          laFill(local);
-          laStatus(`${describeAiError(err).replace(/\. Using.*$/, '')}. I read it on your phone instead.`);
-        }
-      }
-      function laEmailMode() {
-        document.getElementById('la-email-box').classList.remove('hidden');
-        document.getElementById('la-type-wrap').classList.add('hidden');
-        if (document.activeElement && document.activeElement.id === 'la-type-in') document.activeElement.blur();
-      }
-      async function laReadClipboard(timeoutMs) {
-        if (!navigator.clipboard || !navigator.clipboard.readText) return '';
-        try {
-          return (await Promise.race([navigator.clipboard.readText(), new Promise((r) => setTimeout(() => r(''), timeoutMs))])) || '';
-        } catch (e) { return ''; }
-      }
-      async function laPasteEmail() {
-        const area = document.getElementById('la-email-text');
-        laStatus('');
-        const clip = await laReadClipboard(4000);
-        if (clip.trim().length > 15) {
-          area.value = clip.slice(0, 6000);
-          laReadEmail(area.value);
-        } else {
-          laStatus('Nothing copied yet, or your phone blocked it. Press and hold in the box below, tap Paste, and I’ll read it.');
-          area.focus({ preventScroll: false });
-        }
-      }
-      function laEmailButton() {
-        laEmailMode();
-        const area = document.getElementById('la-email-text');
-        if (!area.value.trim()) laStatus('Copy the email first, then tap Paste.');
-      }
-
-      async function laReadPhoto(file) {
-        document.getElementById('la-photo').value = '';
-        if (!file) return;
-        let dataUrl;
-        try { dataUrl = await shrinkPhoto(file); } catch (e) { laStatus('Couldn’t open that photo. Try another.'); return; }
-        laStatus('Reading your letter…');
-        try {
-          await ensureFreshSession();
-          const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
-            body: JSON.stringify({ mode: 'admin_photo', input: `Today is ${new Date().toDateString()} (${todayKey()}).`, image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
-          }, 60000);
-          let data = null;
-          try { data = await res.json(); } catch (e) {}
-          if (!res.ok || !data || !data.text) { const err = new CoachApiError((data && data.error) || `HTTP ${res.status}`, res.status); err.code = data && data.error; throw err; }
-          const raw = data.text;
-          const r = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-          laFill(laFromAi(r));
-          laStatus(r.note ? String(r.note).slice(0, 160) : 'Check the boxes, then add.');
-        } catch (err) {
-          const msg = err && err.code === 'image_too_big' ? 'That photo is too big. Try again a bit further away' : describeAiError(err).replace(/\. Using.*$/, '');
-          laStatus(`Couldn’t read the photo: ${msg}.`);
-        }
-      }
-      function laLooksAdmin(raw) {
-        const t = String(raw || '');
-        if (/\b(amount due|total due|balance due|payment due|due date|due by|due on|pay by|your bill|bill is ready|bill for|invoice|direct debit|renewal|registration|appointment|booking|booked for|reservation|confirmation (number|code)|itinerary|check-?in)\b/i.test(t)) return true;
-        return /\$\s?\d/.test(t) && /\bdue\b/i.test(t);
-      }
-      function laOpenShared(raw) {
-        laOpenSheet('');
-        laSharedRaw = raw;
-        laEmailMode();
-        document.getElementById('la-email-tasks').classList.remove('hidden');
-        document.getElementById('la-email-text').value = raw.slice(0, 4000);
-        laReadEmail(raw);
-      }
-
-      /* Say it: one short phrase with the phone's speech recognition */
-      function laStopMic() {
-        if (laRec) { try { laRec.abort(); } catch (e) {} laRec = null; }
-        const b = document.getElementById('la-mic');
-        if (b) b.classList.remove('on');
-      }
-      function laMic() {
-        if (laRec) { laStopMic(); return; }
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (state.workSafeMode) { laStatus('Work-Safe is on, so voice is off here. Your keyboard’s own mic still works.'); return; }
-        if (!SR) { laStatus('Use the mic on your keyboard to say it.'); return; }
-        try {
-          laRec = new SR();
-          laRec.lang = navigator.language || 'en-AU';
-          laRec.interimResults = true;
-          laRec.maxAlternatives = 1;
-          const input = document.getElementById('la-type-in');
-          laRec.onresult = (e) => {
-            const txt = Array.from(e.results).map((r) => r[0].transcript).join(' ');
-            input.value = txt;
-            laFill(laParse(txt));
-          };
-          laRec.onerror = () => { laStatus('Couldn’t hear that. Try again, or type it.'); laStopMic(); };
-          laRec.onend = () => laStopMic();
-          laRec.start();
-          document.getElementById('la-mic').classList.add('on');
-          laStatus('Listening…');
-          setTimeout(() => { if (document.getElementById('la-status').textContent === 'Listening…') laStatus(''); }, 4000);
-        } catch (e) { laStatus('Couldn’t start the mic. Your keyboard’s mic still works.'); laStopMic(); }
-      }
-
-      function renderLaSettings() {
-        const pr = laPrefs();
-        const sw = (id, on) => { const el = document.getElementById(id); if (!el) return; el.querySelector('.switch').classList.toggle('on', !!on); el.setAttribute('aria-checked', String(!!on)); };
-        sw('set-admin', pr.on);
-        sw('set-admin-remind', pr.remind);
-        sw('set-admin-strip', pr.strip);
-        sw('set-admin-push', pr.push);
-        const more = document.getElementById('set-admin-more');
-        if (more) more.classList.toggle('hidden', !pr.on);
-      }
-
-      function bindLifeAdmin() {
-        document.getElementById('la-remind').addEventListener('click', (e) => {
-          const hide = e.target.closest('[data-la-hide]');
-          if (hide) {
-            laPrefs().hideDay = todayKey();
-            saveState(); renderLaRemind();
-            showUndo('Hidden until tomorrow', () => { laPrefs().hideDay = ''; saveState(); renderLaRemind(); });
-            return;
-          }
-          const go = e.target.closest('[data-la-go]');
-          if (go) laOpenPage(go.dataset.laGo);
-        });
-        document.getElementById('la-add').addEventListener('click', () => laOpenSheet(''));
-        document.getElementById('la-list').addEventListener('click', (e) => {
-          const b = e.target.closest('button');
-          if (!b) return;
-          if (b.dataset.laPaid) laPaid(b.dataset.laPaid);
-          else if (b.dataset.laOne) laMakeOne(b.dataset.laOne);
-          else if (b.dataset.laSnooze) laSnooze(b.dataset.laSnooze);
-          else if (b.dataset.laEdit) laOpenSheet(b.dataset.laEdit);
-        });
-        document.getElementById('la-close').addEventListener('click', laCloseSheet);
-        document.getElementById('la-cancel').addEventListener('click', laCloseSheet);
-        document.getElementById('la-sheet').addEventListener('click', (e) => { if (e.target.id === 'la-sheet') laCloseSheet(); });
-        document.getElementById('la-save').addEventListener('click', laSave);
-        document.getElementById('la-delete').addEventListener('click', laDelete);
-        document.getElementById('la-f-title').addEventListener('input', laUpdateSave);
-        document.querySelectorAll('[data-la-kind]').forEach((b) => b.addEventListener('click', () => laSetKind(b.dataset.laKind)));
-        let typeTimer = null;
-        document.getElementById('la-type-in').addEventListener('input', (e) => {
-          clearTimeout(typeTimer);
-          const v = e.target.value;
-          typeTimer = setTimeout(() => { if (v.trim()) { laFill(laParse(v)); laStatus(''); } else document.getElementById('la-fields').classList.add('hidden'); }, 250);
-        });
-        document.getElementById('la-type-in').addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter') return;
-          e.preventDefault();
-          const v = e.target.value.trim();
-          if (!v) return;
-          laFill(laParse(v));
-          if (document.getElementById('la-f-title').value.trim()) laSave();
-        });
-        document.getElementById('la-mic').addEventListener('click', laMic);
-        document.getElementById('la-from-email').addEventListener('click', laEmailButton);
-        document.getElementById('la-email-paste').addEventListener('click', laPasteEmail);
-        document.getElementById('la-email-text').addEventListener('paste', () => setTimeout(() => laReadEmail(document.getElementById('la-email-text').value), 50));
-        let emTimer = null;
-        document.getElementById('la-email-text').addEventListener('input', (e) => { clearTimeout(emTimer); const v = e.target.value; if (v.trim().length > 40) emTimer = setTimeout(() => laReadEmail(v), 900); });
-        document.getElementById('la-email-ai').addEventListener('click', () => laReadEmail(document.getElementById('la-email-text').value, true));
-        document.getElementById('la-email-read').addEventListener('click', () => laReadEmail(document.getElementById('la-email-text').value));
-        document.getElementById('la-email-tasks').addEventListener('click', () => {
-          const raw = laSharedRaw || document.getElementById('la-email-text').value;
-          laCloseSheet();
-          if (raw.trim()) addShared(raw, raw, true);
-        });
-        document.getElementById('la-snap').addEventListener('click', () => {
-          const why = photoBlockedReason().replace(/your notes/g, 'a letter').replace('Reading handwriting', 'Reading a letter');
-          if (why) { laStatus(why); return; }
-          document.getElementById('la-photo').click();
-        });
-        document.getElementById('la-photo').addEventListener('change', (e) => laReadPhoto(e.target.files && e.target.files[0]));
-
-        document.getElementById('set-admin').addEventListener('click', () => {
-          const pr = laPrefs();
-          pr.on = !pr.on;
-          if (!pr.on && state.plansView === 'admin') state.plansView = '';
-          saveState();
-          renderLaSettings();
-          laRenderAll();
-          showToast(pr.on ? 'Life admin is on. You’ll find it in Plans.' : 'Life admin is off. Nothing is deleted.');
-        });
-        [['set-admin-remind', 'remind'], ['set-admin-strip', 'strip'], ['set-admin-push', 'push']].forEach(([id, key]) => {
-          document.getElementById(id).addEventListener('click', () => {
-            const pr = laPrefs();
-            pr[key] = !pr[key];
-            saveState();
-            renderLaSettings();
-            renderLaRemind();
-            if (key === 'push' && pr.push && !(nudgePrefs && nudgePrefs.enabled)) showToast('Turn on Gentle nudges too, so your phone can remind you.');
-          });
-        });
-        renderLaSettings();
-        renderLaRemind();
-      }
-
       function renderAll() {
         applyThemeAndPrefs();
         renderNewRoleButtons();
@@ -14962,7 +14514,7 @@ Reply with JSON only, no other text:
         const params = new URLSearchParams(window.location.search);
         const startTab = params.get('tab');
         if (['priorities', 'timer', 'goals', 'park', 'feelings', 'sleep', 'pulse'].includes(startTab)) switchTab(startTab);
-        if (params.get('plans') === 'admin' && laPrefs().on) laOpenPage(params.get('item') || '');
+        if (params.get('plans') === 'admin') { state.plansView = 'admin'; switchTab('goals'); renderPlans(); }
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
         handleLaunchParams(params);
@@ -14983,7 +14535,6 @@ Reply with JSON only, no other text:
           renderCarryOverBanner();
           renderCheckinCard();
           renderPaperSnap();
-          renderLaRemind();
           if (state.plansView === 'admin') renderPlans();
           setTimeout(maybeShowCheckinPopup, 800);
           if (timerRunning) {
