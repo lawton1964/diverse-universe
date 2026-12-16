@@ -572,6 +572,18 @@
       border-radius: var(--radius-lg);
       color: var(--text-primary);
     }
+    .stuck-ten { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 16px; border: 1.5px solid rgba(242, 155, 60, 0.55); background: linear-gradient(135deg, rgba(246, 182, 74, 0.18), rgba(242, 155, 60, 0.08)); color: var(--text); cursor: pointer; font: inherit; }
+    .stuck-ten:active { transform: scale(0.98); }
+    .stuck-ten-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #F29B3C; color: #fff; flex-shrink: 0; box-shadow: 0 0 0 6px rgba(242, 155, 60, 0.18); }
+    .stuck-ten-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .stuck-ten-txt b { font-size: 1rem; }
+    .stuck-ten-txt small { font-size: 0.82rem; color: var(--text-muted); }
+    .stuck-or { font-size: 0.8rem; color: var(--text-muted); text-align: center; margin: -4px 0 0; }
+    .du-star { position: fixed; z-index: 9999; pointer-events: none; width: 30px; height: 30px; color: #F6B64A; filter: drop-shadow(0 0 8px rgba(242, 155, 60, 0.75)); }
+    .wins-pulse { animation: winsPulse 0.65s ease-out; }
+    .wins-pulse b, .wins-pulse .wins-strip-item:first-child { display: inline-block; animation: winsTick 0.65s ease-out; }
+    @keyframes winsPulse { 0% { box-shadow: 0 0 0 0 rgba(242, 155, 60, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(242, 155, 60, 0); } }
+    @keyframes winsTick { 0% { transform: scale(1); color: inherit; } 35% { transform: scale(1.18); color: #D97E1C; } 100% { transform: scale(1); } }
     .wins-strip-items {
       flex: 1;
       display: flex;
@@ -4725,6 +4737,8 @@
         </div>
         <button id="stuck-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
+      <button id="stuck-ten" type="button" class="stuck-ten"><span class="stuck-ten-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg></span><span class="stuck-ten-txt"><b>Just 10 minutes</b><small>Start now on this task. Stop any time, no guilt.</small></span><span aria-hidden="true">›</span></button>
+      <p class="stuck-or">or break it into tiny steps</p>
       <div id="stuck-loading" class="ai-loading hidden"><span class="ai-dots"><i></i><i></i><i></i></span><span>Making it smaller…</span></div>
       <div id="stuck-result" class="stack-md hidden">
         <p id="stuck-note" class="ai-note"></p>
@@ -6064,6 +6078,48 @@
       function addWin(win) {
         state.wins.push({ id: 'w_' + Date.now() + Math.random().toString(36).slice(2, 6), date: todayKey(), time: nowTime(), ...win });
         if (state.wins.length > 1500) state.wins = state.wins.slice(-1500);
+        if (win && win.type === 'task') setTimeout(flyStarToWins, 60);
+      }
+
+      /* A small gold star flies from the finished task to today's count, which then pulses */
+      let lastTapPoint = null;
+      let lastStarAt = 0;
+      document.addEventListener('pointerdown', (e) => { lastTapPoint = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+      function flyStarToWins() {
+        if (reducedMotion() || Date.now() - lastStarAt < 350) return;
+        const seen = (el) => {
+          if (!el || !el.offsetParent) return null;
+          const r = el.getBoundingClientRect();
+          return r.width && r.bottom > 0 && r.top < window.innerHeight ? r : null;
+        };
+        const target = ['today-stats', 'wins-strip', 'timer-today-focus'].map((id) => document.getElementById(id)).find((el) => seen(el));
+        if (!target) return;
+        lastStarAt = Date.now();
+        const tr = target.getBoundingClientRect();
+        const from = lastTapPoint && Date.now() - lastTapPoint.t < 4000 ? lastTapPoint : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        const tx = tr.left + Math.min(tr.width / 2, 40), ty = tr.top + tr.height / 2;
+        const star = document.createElement('div');
+        star.className = 'du-star';
+        star.setAttribute('aria-hidden', 'true');
+        star.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" stroke="#B86A12" stroke-width="1.2" stroke-linejoin="round" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+        star.style.left = (from.x - 15) + 'px';
+        star.style.top = (from.y - 15) + 'px';
+        document.body.appendChild(star);
+        const dx = tx - from.x, dy = ty - from.y;
+        const lift = Math.min(120, Math.abs(dy) * 0.5 + 40);
+        const anim = star.animate([
+          { transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 0 },
+          { transform: `translate(${dx * 0.15}px, ${-lift * 0.6}px) scale(1.35) rotate(40deg)`, opacity: 1, offset: 0.25 },
+          { transform: `translate(${dx * 0.55}px, ${dy * 0.45 - lift}px) scale(1.1) rotate(160deg)`, opacity: 1, offset: 0.6 },
+          { transform: `translate(${dx}px, ${dy}px) scale(.45) rotate(300deg)`, opacity: 0.9 }
+        ], { duration: 820, easing: 'cubic-bezier(.4,0,.2,1)' });
+        anim.onfinish = () => {
+          star.remove();
+          target.classList.remove('wins-pulse');
+          void target.offsetWidth;
+          target.classList.add('wins-pulse');
+          setTimeout(() => target.classList.remove('wins-pulse'), 700);
+        };
       }
 
       const BADGE_ICONS = {
@@ -9001,7 +9057,37 @@
         document.getElementById('dump-loading').classList.toggle('hidden', stage !== 'loading');
         document.getElementById('dump-result-stage').classList.toggle('hidden', stage !== 'result');
         if (stage !== 'loading') document.getElementById('dump-photo-prev').classList.add('hidden');
+        if (stage === 'result') requestAnimationFrame(animateDumpSort);
       };
+
+      /* Brain dump: the items start as a messy pile, then each one slides into its place and gets its role */
+      function animateDumpSort() {
+        if (reducedMotion()) return;
+        const stage = document.getElementById('dump-result-stage');
+        const box = document.getElementById('dump-tasks');
+        if (!stage || stage.classList.contains('hidden') || !box) return;
+        const rows = [...stage.querySelectorAll('.dump-row')];
+        if (!rows.length) return;
+        const br = box.getBoundingClientRect();
+        const px = br.left + br.width / 2, py = br.top + 24;
+        rows.forEach((row, i) => {
+          const r = row.getBoundingClientRect();
+          const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
+          const rot = (i % 2 ? 1 : -1) * (4 + (i * 7) % 9);
+          const delay = 120 + Math.min(i, 10) * 110;
+          row.animate([
+            { transform: `translate(${dx * 0.9}px, ${dy}px) rotate(${rot}deg) scale(.92)`, opacity: 0 },
+            { transform: `translate(${dx * 0.9}px, ${dy}px) rotate(${rot}deg) scale(.92)`, opacity: 1, offset: 0.2 },
+            { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1 }
+          ], { duration: 620, delay, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+          const pill = row.querySelector('.dump-role, .badge');
+          if (pill) pill.animate([
+            { transform: 'scale(0)', opacity: 0 },
+            { transform: 'scale(1.2)', opacity: 1, offset: 0.6 },
+            { transform: 'scale(1)', opacity: 1 }
+          ], { duration: 340, delay: delay + 520, easing: 'ease-out', fill: 'backwards' });
+        });
+      }
 
       function openDump() {
         showDumpStage('input');
@@ -9492,6 +9578,18 @@
         document.getElementById('stuck-again').addEventListener('click', () => {
           stuckRound += 1;
           if (stuckId) openStuck(stuckId, true);
+        });
+        document.getElementById('stuck-ten').addEventListener('click', () => {
+          const item = state.priorities.find((p) => p.id === stuckId);
+          closeStuck();
+          if (!item) return;
+          anchoredPriorityId = item.id;
+          if (!timerRunning) setTimerDuration(10 * 60, 10);
+          renderTimerAnchorOptions();
+          renderNowCard();
+          if (!timerRunning) { startTimer(); sfx('start'); }
+          renderNowCard();
+          showToast('10 minutes. Just start, and stop whenever you like.');
         });
         document.getElementById('stuck-start').addEventListener('click', () => {
           const item = state.priorities.find((p) => p.id === stuckId);
