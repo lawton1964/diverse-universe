@@ -3366,10 +3366,9 @@
 
         <!-- New-Day Carry-Over Banner -->
         <div id="carryover-banner" class="banner pill-primary hidden" role="status" style="flex-direction: column; align-items: stretch;">
-          <p id="carryover-text">New day. You have unfinished tasks from before.</p>
+          <p id="carryover-text">New day. Your unfinished tasks came with you.</p>
           <div class="row-wrap">
-            <button id="carryover-keep" type="button" class="chip-sm pill-primary">Carry over</button>
-            <button id="carryover-clear" type="button" class="chip-sm pill-neutral">Start fresh</button>
+            <button id="carryover-keep" type="button" class="chip-sm pill-primary">Got it</button>
           </div>
         </div>
 
@@ -14112,12 +14111,9 @@ Reply with JSON only, no other text:
 
         // New-day carry-over
         document.getElementById('carryover-keep').addEventListener('click', () => {
-          state.priorities = state.priorities.filter((p) => !p.done).map((p) => ({ ...p, date: todayKey() }));
-          finishCarryOver('Unfinished tasks carried into today');
-        });
-        document.getElementById('carryover-clear').addEventListener('click', () => {
-          state.priorities = state.priorities.filter((p) => p.date === todayKey());
-          finishCarryOver('Fresh runway for today');
+          if (state.carryNote) state.carryNote.seen = true;
+          saveState();
+          renderCarryOverBanner();
         });
       }
 
@@ -14125,22 +14121,29 @@ Reply with JSON only, no other text:
         return state.priorities.filter((p) => p.date && p.date !== todayKey());
       }
 
+      /* Unfinished tasks always come with you into the new day. Finished ones from before are already wins, so they are tidied away. */
       function renderCarryOverBanner() {
-        let stale = getStaleTasks();
-        const open = stale.filter((p) => !p.done).length;
-        if (stale.length && open === 0) {
-          // all done: they already count as wins, so just tidy them away
-          const ids = new Set(stale.map((p) => p.id));
-          state.priorities = state.priorities.filter((p) => !ids.has(p.id));
-          saveState();
-          stale = [];
-        }
-        const banner = document.getElementById('carryover-banner');
-        banner.classList.toggle('hidden', stale.length === 0);
+        const today = todayKey();
+        const stale = getStaleTasks();
         if (stale.length) {
-          document.getElementById('carryover-text').textContent = open > 0
-            ? `New day. ${open} unfinished task${open === 1 ? '' : 's'} from before. Carry ${open === 1 ? 'it' : 'them'} over or start fresh?`
-            : 'New day. Yesterday\'s tasks are all done. Clear them and start fresh?';
+          const carried = stale.filter((p) => !p.done).length;
+          state.priorities = state.priorities
+            .filter((p) => !(p.date && p.date !== today && p.done))
+            .map((p) => (p.date && p.date !== today ? { ...p, date: today, carriedFrom: p.carriedFrom || p.date } : p));
+          if (carried) {
+            const prev = state.carryNote && state.carryNote.day === today && !state.carryNote.seen ? state.carryNote.count : 0;
+            state.carryNote = { day: today, count: prev + carried, seen: false };
+          }
+          saveState();
+          if (typeof renderPriorities === 'function' && document.getElementById('priorities-list')) { try { renderPriorities(); renderTimerAnchorOptions(); } catch (e) {} }
+        }
+        const note = state.carryNote;
+        const show = !!(note && note.day === today && !note.seen && note.count > 0);
+        const banner = document.getElementById('carryover-banner');
+        banner.classList.toggle('hidden', !show);
+        if (show) {
+          document.getElementById('carryover-text').textContent =
+            `New day. ${note.count} unfinished task${note.count === 1 ? '' : 's'} came with you. No need to start over: pick your one thing when you're ready.`;
         }
       }
 
