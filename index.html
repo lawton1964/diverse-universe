@@ -776,7 +776,9 @@
     .rabbit-hole-btn .mini-rabbit, .emblem-rabbit .mini-rabbit { flex-shrink: 0; overflow: visible; }
     .emblem-rabbit { background: none !important; border: 0 !important; box-shadow: none !important; }
     .nav-btn.active .nav-ring { stroke: #F29B3C; filter: drop-shadow(0 0 3px rgba(242, 155, 60, 0.75)); }
-    .qa-dump { background: linear-gradient(150deg, var(--bg-card) 30%, rgba(246, 182, 74, 0.18)); border-color: rgba(242, 155, 60, 0.4); box-shadow: 0 4px 14px rgba(242, 155, 60, 0.14); }
+    #qa-dump.qa-dump { background: linear-gradient(150deg, #2E5274 0%, #172A44 100%); color: #FFFFFF; border: 2px solid #F3A54A; box-shadow: 0 0 0 4px rgba(242, 155, 60, 0.16), 0 8px 18px rgba(242, 155, 60, 0.30); animation: dumpGlow 3.6s ease-in-out infinite; }
+    @keyframes dumpGlow { 0%, 100% { box-shadow: 0 0 0 4px rgba(242, 155, 60, 0.14), 0 8px 18px rgba(242, 155, 60, 0.26); } 50% { box-shadow: 0 0 0 6px rgba(242, 155, 60, 0.22), 0 8px 22px rgba(242, 155, 60, 0.42); } }
+    @media (prefers-reduced-motion: reduce) { #qa-dump.qa-dump { animation: none; } }
     .qa-dump .brain-spark { transform-box: fill-box; transform-origin: center; animation: brainSpark 3.6s ease-in-out infinite; }
     @keyframes brainSpark { 0%, 70%, 100% { transform: scale(1); opacity: 1; } 80% { transform: scale(1.5) rotate(45deg); opacity: 0.8; } }
     @media (prefers-reduced-motion: reduce) { .qa-dump .brain-spark { animation: none; } }
@@ -1229,7 +1231,16 @@
     .pj-text-btn { text-align: left; color: inherit; font: inherit; padding: 0; background: none; border: 0; }
     .pj-sub { display: block; margin-top: 2px; font-size: 0.76rem; color: var(--text-muted); text-decoration: none; }
     .pj-sub.late { color: #B4612B; }
-    .pj-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px 12px; margin: 0 0 6px 36px; border-radius: 12px; background: var(--bg-card-elevated); min-width: 0; }
+    .pj-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; padding: 14px; margin: 4px 0 12px; border-radius: 18px; background: var(--bg-card); border: 1px solid rgba(242, 155, 60, 0.4); box-shadow: 0 8px 22px rgba(242, 155, 60, 0.12); min-width: 0; }
+    .pj-edit-h { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-primary); }
+    .pj-edit-row { display: flex; flex-direction: column; gap: 6px; }
+    .pj-edit-lbl { font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); }
+    .pj-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pj-q { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .pj-q.on { background: #F29B3C; border-color: #F29B3C; color: #fff; box-shadow: 0 0 0 3px rgba(242, 155, 60, 0.2); }
+    .pj-edit label small { font-weight: 500; color: var(--text-muted); }
+    .pj-edit-acts { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+    .pj-update { min-height: 44px; padding: 0 26px; border-radius: 14px; }
     .pj-edit > * { min-width: 0; }
     .pj-edit label { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); }
     .pj-edit .wide { grid-column: 1 / -1; }
@@ -3027,7 +3038,7 @@
     html body #tab-priorities.tab-panel > #dump-open, html body #mot { display: none !important; }
     .qa-dump { width: 52px; min-height: 52px; flex-shrink: 0; border-radius: 16px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--accent-primary); display: inline-flex; align-items: center; justify-content: center; }
     .qa-dump:active { transform: scale(0.96); }
-    .qa-dump svg { width: 27px; height: 27px; }
+    .qa-dump svg { width: 24px; height: 24px; }
     .park-empty-art { overflow: visible; margin-bottom: 6px; }
     .un-row { flex-wrap: wrap; row-gap: 0; }
     .un-tags { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px 34px; margin-top: -6px; }
@@ -3277,7 +3288,7 @@
 
         <!-- Brain dump: first thing on Today -->
         <button id="dump-open" type="button" class="dump-btn">
-          <span class="ai-spark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 5.3C10.5 4.2 8.5 4.1 7.5 5.4 5.9 5.2 4.6 6.6 4.9 8.2 3.6 8.9 3.3 10.9 4.3 11.9 3.4 13.1 3.8 15 5.2 15.6 5.2 17.3 6.8 18.6 8.4 18.2 9.2 19.3 10.6 19.5 11.4 18.8Z"></path><path d="M12.6 5.3C13.5 4.2 15.5 4.1 16.5 5.4 18.1 5.2 19.4 6.6 19.1 8.2 20.4 8.9 20.7 10.9 19.7 11.9 20.6 13.1 20.2 15 18.8 15.6 18.8 17.3 17.2 18.6 15.6 18.2 14.8 19.3 13.4 19.5 12.6 18.8Z"></path><path d="M7.6 9.1c1 .2 1.7 1 1.7 1.9M7.2 13.4c1-.4 2.1 0 2.5 1M16.4 9.1c-1 .2-1.7 1-1.7 1.9M16.8 13.4c-1-.4-2.1 0-2.5 1" stroke-width="1.5"></path><path class="brain-spark" d="M20.2 1.6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="#F29B3C" stroke="none"></path></svg></span>
+          <span class="ai-spark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.1 6.6 6.9 2.4-6.9 2.4L12 20.5l-2.1-6.6L3 11.5l6.9-2.4z" fill="currentColor" stroke="none"></path><path class="brain-spark" d="M19.4 1.8l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z" fill="#F6B35E" stroke="none"></path></svg></span>
           <span><b>Brain dump</b><small>Type, talk or snap your notes</small></span>
         </button>
 
@@ -3326,7 +3337,7 @@
         <div id="empty-today" class="empty-today hidden">
           <p class="et-or">or get it all out at once</p>
           <div class="et-card">
-            <div class="et-head"><span class="et-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 5.3C10.5 4.2 8.5 4.1 7.5 5.4 5.9 5.2 4.6 6.6 4.9 8.2 3.6 8.9 3.3 10.9 4.3 11.9 3.4 13.1 3.8 15 5.2 15.6 5.2 17.3 6.8 18.6 8.4 18.2 9.2 19.3 10.6 19.5 11.4 18.8Z"></path><path d="M12.6 5.3C13.5 4.2 15.5 4.1 16.5 5.4 18.1 5.2 19.4 6.6 19.1 8.2 20.4 8.9 20.7 10.9 19.7 11.9 20.6 13.1 20.2 15 18.8 15.6 18.8 17.3 17.2 18.6 15.6 18.2 14.8 19.3 13.4 19.5 12.6 18.8Z"></path><path d="M7.6 9.1c1 .2 1.7 1 1.7 1.9M7.2 13.4c1-.4 2.1 0 2.5 1M16.4 9.1c-1 .2-1.7 1-1.7 1.9M16.8 13.4c-1-.4-2.1 0-2.5 1" stroke-width="1.5"></path><path class="brain-spark" d="M20.2 1.6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="#F29B3C" stroke="none"></path></svg></span><span><b>Brain dump</b><small>Messy is fine. I'll sort it into today.</small></span></div>
+            <div class="et-head"><span class="et-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.1 6.6 6.9 2.4-6.9 2.4L12 20.5l-2.1-6.6L3 11.5l6.9-2.4z" fill="currentColor" stroke="none"></path><path class="brain-spark" d="M19.4 1.8l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z" fill="#F6B35E" stroke="none"></path></svg></span><span><b>Brain dump</b><small>Messy is fine. I'll sort it into today.</small></span></div>
             <div class="et-opts">
               <button id="et-type" type="button" class="et-opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg><span>Type</span></button>
               <button id="et-talk" type="button" class="et-opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4"></path></svg><span>Talk</span></button>
@@ -3347,7 +3358,7 @@
         <form id="quick-add" class="quick-add">
           <label for="quick-add-input" class="sr-only">Add a task</label>
           <input id="quick-add-input" type="text" maxlength="120" class="input-field" placeholder="Add a task…" autocomplete="off" />
-          <button type="button" id="qa-dump" class="qa-dump" aria-label="Brain dump: type, talk or snap your notes" title="Brain dump"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 5.3C10.5 4.2 8.5 4.1 7.5 5.4 5.9 5.2 4.6 6.6 4.9 8.2 3.6 8.9 3.3 10.9 4.3 11.9 3.4 13.1 3.8 15 5.2 15.6 5.2 17.3 6.8 18.6 8.4 18.2 9.2 19.3 10.6 19.5 11.4 18.8Z"></path><path d="M12.6 5.3C13.5 4.2 15.5 4.1 16.5 5.4 18.1 5.2 19.4 6.6 19.1 8.2 20.4 8.9 20.7 10.9 19.7 11.9 20.6 13.1 20.2 15 18.8 15.6 18.8 17.3 17.2 18.6 15.6 18.2 14.8 19.3 13.4 19.5 12.6 18.8Z"></path><path d="M7.6 9.1c1 .2 1.7 1 1.7 1.9M7.2 13.4c1-.4 2.1 0 2.5 1M16.4 9.1c-1 .2-1.7 1-1.7 1.9M16.8 13.4c-1-.4-2.1 0-2.5 1" stroke-width="1.5"></path><path class="brain-spark" d="M20.2 1.6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="#F29B3C" stroke="none"></path></svg></button>
+          <button type="button" id="qa-dump" class="qa-dump" aria-label="Brain dump: type, talk or snap your notes" title="Brain dump"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.1 6.6 6.9 2.4-6.9 2.4L12 20.5l-2.1-6.6L3 11.5l6.9-2.4z" fill="currentColor" stroke="none"></path><path class="brain-spark" d="M19.4 1.8l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z" fill="#F6B35E" stroke="none"></path></svg></button>
           <button type="submit" class="btn-primary qa-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add</span></button>
         </form>
         <div id="qa-follow" class="qa-follow hidden" role="status">
@@ -10767,6 +10778,22 @@
         const go = () => setTimeout(() => window.print(), 60);
         if (img && !img.complete) { img.onload = go; img.onerror = go; } else go();
       }
+      function pjQuickDate(k) {
+        const d = new Date(); d.setHours(12, 0, 0, 0);
+        if (k === 'tomorrow') d.setDate(d.getDate() + 1);
+        else if (k === 'fri') d.setDate(d.getDate() + (((5 - d.getDay()) + 7) % 7 || 7));
+        else if (k === 'nextweek') d.setDate(d.getDate() + (((8 - d.getDay()) % 7) || 7));
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function pjApplyField(p, t, key, raw) {
+        let v = String(raw || '').trim().slice(0, key === 'owner' ? 40 : key === 'link' ? 500 : 10);
+        if (key === 'link') { v = normLink(v); if (String(raw || '').trim() && !v) { showToast('That doesn’t look like a web link. Try one starting with https://'); return false; } }
+        if (v) t[key] = v; else delete t[key];
+        const linked = state.priorities.find((x) => x.projTaskId === t.id && !x.done);
+        if (linked && key === 'due') linked.due = t.due || '';
+        if (linked && key === 'link') linked.link = t.link || '';
+        return true;
+      }
       function renderProjectDetail(p) {
         const g = pjProgress(p);
         document.getElementById('pj-d-emoji').textContent = p.emoji || '✨';
@@ -10796,11 +10823,15 @@
             <button type="button" class="pj-del" data-pj-del="${escapeHtml(t.id)}" aria-label="Delete ${escapeHtml(t.text)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
           </div>
           ${pjEditId === t.id ? `<div class="pj-edit" data-pj-edit-panel="${escapeHtml(t.id)}">
+            <p class="pj-edit-h wide">Step details</p>
+            <div class="wide pj-edit-row"><span class="pj-edit-lbl">Due</span>
+              <div class="pj-quick">${[['today', 'Today'], ['tomorrow', 'Tomorrow'], ['fri', 'Friday'], ['nextweek', 'Next week']].map(([k, l]) => `<button type="button" class="pj-q ${t.due && t.due === pjQuickDate(k) ? 'on' : ''}" data-pj-quick="${k}">${l}</button>`).join('')}</div>
+            </div>
+            <label>Due date<input type="date" class="input-field" data-pj-field="due" value="${escapeHtml(t.due || '')}" aria-label="Due date for ${escapeHtml(t.text)}"></label>
             <label>Start<input type="date" class="input-field" data-pj-field="start" value="${escapeHtml(t.start || '')}" aria-label="Start date for ${escapeHtml(t.text)}"></label>
-            <label>Due<input type="date" class="input-field" data-pj-field="due" value="${escapeHtml(t.due || '')}" aria-label="Due date for ${escapeHtml(t.text)}"></label>
-            <label class="wide">Owner or lead<input type="text" class="input-field" maxlength="40" placeholder="e.g. Me, Sam" data-pj-field="owner" value="${escapeHtml(t.owner || '')}" aria-label="Owner of ${escapeHtml(t.text)}"></label>
-            <label class="wide">Link<input type="url" inputmode="url" class="input-field" maxlength="500" placeholder="https://" data-pj-field="link" value="${escapeHtml(t.link || '')}" aria-label="Web link for ${escapeHtml(t.text)}"></label>
-            <p class="wide help-text" style="margin: 0;">All optional. A due date with no start shows as a milestone on the timeline.</p>
+            <label class="wide">Owner<input type="text" class="input-field" maxlength="40" placeholder="Me, or someone's name" data-pj-field="owner" value="${escapeHtml(t.owner || '')}" aria-label="Owner of ${escapeHtml(t.text)}"></label>
+            <label class="wide">Link<input type="url" inputmode="url" class="input-field" maxlength="500" placeholder="Paste a web link" data-pj-field="link" value="${escapeHtml(t.link || '')}" aria-label="Web link for ${escapeHtml(t.text)}"></label>
+            <div class="wide pj-edit-acts"><button type="button" class="sg-skip" data-pj-clear="${escapeHtml(t.id)}">Clear all</button><button type="button" class="btn-primary pj-update" data-pj-update="${escapeHtml(t.id)}">Update</button></div>
           </div>` : ''}`).join('') || '<p class="help-text" style="padding: 6px 0;">Add the first small step below, or let me break it down.</p>';
         document.getElementById('pj-finish').classList.toggle('hidden', !(g.n && g.d === g.n));
         const psh = sharesMap()[p.id];
@@ -10947,7 +10978,29 @@
         document.getElementById('pj-tasks').addEventListener('click', (e) => {
           const p = pjGet(pjOpenId); if (!p) return;
           const b = e.target.closest('button'); if (!b) return;
-          if (b.dataset.pjEdit) { pjEditId = pjEditId === b.dataset.pjEdit ? '' : b.dataset.pjEdit; renderPlans(); const inp = document.querySelector(`[data-pj-edit-panel="${CSS.escape(b.dataset.pjEdit)}"] input`); if (inp) inp.focus({ preventScroll: true }); return; }
+          if (b.dataset.pjEdit) { pjEditId = pjEditId === b.dataset.pjEdit ? '' : b.dataset.pjEdit; renderPlans(); return; }
+          const panel = b.closest('[data-pj-edit-panel]');
+          if (panel) {
+            const t = (p.tasks || []).find((x) => x.id === panel.dataset.pjEditPanel); if (!t) return;
+            if (b.dataset.pjQuick) {
+              const v = pjQuickDate(b.dataset.pjQuick);
+              panel.querySelector('[data-pj-field="due"]').value = v;
+              panel.querySelectorAll('[data-pj-quick]').forEach((q) => q.classList.toggle('on', q === b));
+              return;
+            }
+            if (b.dataset.pjClear) { panel.querySelectorAll('[data-pj-field]').forEach((f) => { f.value = ''; }); panel.querySelectorAll('[data-pj-quick]').forEach((q) => q.classList.remove('on')); return; }
+            if (b.dataset.pjUpdate) {
+              let ok = true;
+              panel.querySelectorAll('[data-pj-field]').forEach((f) => { if (!pjApplyField(p, t, f.dataset.pjField, f.value)) ok = false; });
+              if (!ok) return;
+              pjEditId = '';
+              saveState(); renderPlans(); renderPriorities();
+              resyncShare('project', p);
+              showToast('Step updated');
+              return;
+            }
+            return;
+          }
           const id = b.dataset.pjTick || b.dataset.pjToday || b.dataset.pjDel || b.dataset.pjCal;
           const t = (p.tasks || []).find((x) => x.id === id); if (!t) return;
           if (b.dataset.pjCal) openCal(t.text, `Part of my project: ${p.name}`, t.due || p.due || '');
@@ -10964,19 +11017,9 @@
         document.getElementById('pj-tl-print').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) printProjectTimeline(p); });
         document.getElementById('pj-tl-xlsx').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) exportProjectsXlsx(p); });
         document.getElementById('pj-tasks').addEventListener('change', (e) => {
-          const f = e.target.closest('[data-pj-field]'); if (!f) return;
-          const p = pjGet(pjOpenId); if (!p) return;
-          const panel = f.closest('[data-pj-edit-panel]');
-          const t = (p.tasks || []).find((x) => x.id === (panel && panel.dataset.pjEditPanel)); if (!t) return;
-          const key = f.dataset.pjField;
-          let v = f.value.trim().slice(0, key === 'owner' ? 40 : key === 'link' ? 500 : 10);
-          if (key === 'link') { v = normLink(v); if (f.value.trim() && !v) { showToast('That doesn’t look like a web link. Try one starting with https://'); return; } }
-          if (v) t[key] = v; else delete t[key];
-          const linked = state.priorities.find((x) => x.projTaskId === t.id && !x.done);
-          if (linked && key === 'due') linked.due = t.due || '';
-          if (linked && key === 'link') linked.link = t.link || '';
-          saveState(); renderPlans(); renderPriorities();
-          resyncShare('project', p);
+          const f = e.target.closest('[data-pj-field="due"]'); if (!f) return;
+          const panel = f.closest('[data-pj-edit-panel]'); if (!panel) return;
+          panel.querySelectorAll('[data-pj-quick]').forEach((q) => q.classList.toggle('on', pjQuickDate(q.dataset.pjQuick) === f.value));
         });
         document.getElementById('pj-import').addEventListener('click', () => document.getElementById('pj-import-file').click());
         document.getElementById('pj-import-file').addEventListener('change', async (e) => {
