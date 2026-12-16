@@ -742,7 +742,8 @@
     .rabbit-card-top { display: flex; align-items: center; gap: 12px; }
     .rabbit-card-top strong { display: block; font-size: 0.94rem; }
     .rabbit-card-sub { font-size: 0.84rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-    .mini-hole { width: 60px; height: 44px; flex-shrink: 0; }
+    .climb-scene, .rv-scene { --scene-a: #22405A; --scene-b: #0F1C30; --scene-ground: #172A44; --scene-line: #2B4160; --scene-hole: #0A1424; --scene-star: #FFF3DC; --scene-fill: #FFFFFF; --neon-a: #FFE9C4; --neon-b: #F29B3C; }
+    .mini-hole { width: 60px; height: 44px; flex-shrink: 0; overflow: visible; }
     .mini-ears { animation: miniPeek 4s ease-in-out infinite; }
     @keyframes miniPeek { 0%, 20% { transform: translateY(6px); } 35%, 75% { transform: translateY(0); } 90%, 100% { transform: translateY(6px); } }
     .mini-rope { display: none; }
@@ -3279,17 +3280,27 @@
           <div class="rabbit-card-top">
           <svg class="mini-hole" viewBox="0 0 60 44" aria-hidden="true">
             <defs>
-              <clipPath id="mini-clip"><rect x="0" y="0" width="60" height="33"></rect></clipPath>
-              <linearGradient id="mini-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--neon-a)"></stop><stop offset="1" style="stop-color: var(--neon-b)"></stop></linearGradient>
+              <clipPath id="mini-clip"><circle cx="30" cy="22" r="17.5"></circle></clipPath>
+              <linearGradient id="mini-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9C4"></stop><stop offset=".5" stop-color="#F6B35E"></stop><stop offset="1" stop-color="#F29B3C"></stop></linearGradient>
+              <filter id="mini-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"></feGaussianBlur></filter>
             </defs>
+            <circle cx="30" cy="22" r="20" fill="none" stroke="#F6A24A" stroke-width="5" opacity=".55" filter="url(#mini-glow)"></circle>
+            <circle cx="30" cy="22" r="17.5" fill="#132238"></circle>
             <g clip-path="url(#mini-clip)">
-              <g class="mini-ears" fill="none" stroke="url(#mini-grad)" stroke-width="2.2" stroke-linecap="round">
-                <path d="M26 34 C 21 22, 22 12, 26 12 C 30 12, 30 23, 29 34"></path>
-                <path d="M32 34 C 33 23, 36 13, 40 14 C 44 15, 41 25, 36 35"></path>
+              <g class="mini-ears" stroke="#0F1C30" stroke-width="1.4" stroke-linejoin="round">
+                <path d="M25.6 23 C 22.6 17, 22.4 9.5, 25.2 9.2 C 28 9, 28.4 16, 28 22 Z" fill="#FFFFFF"></path>
+                <path d="M34.4 23 C 37.4 17, 37.6 9.5, 34.8 9.2 C 32 9, 31.6 16, 32 22 Z" fill="#FFFFFF"></path>
+                <path d="M25.9 20.5 C 24.4 16, 24.4 11.5, 25.4 11.4 C 26.4 11.3, 26.8 16, 26.6 20.5 Z" fill="#F7B6C8" stroke="none"></path>
+                <path d="M34.1 20.5 C 35.6 16, 35.6 11.5, 34.6 11.4 C 33.6 11.3, 33.2 16, 33.4 20.5 Z" fill="#F7B6C8" stroke="none"></path>
+                <ellipse cx="30" cy="31" rx="10.5" ry="9.6" fill="#FFFFFF"></ellipse>
+                <circle cx="26.6" cy="29.4" r="1.5" fill="#0F1C30" stroke="none"></circle>
+                <circle cx="33.4" cy="29.4" r="1.5" fill="#0F1C30" stroke="none"></circle>
+                <ellipse cx="24.2" cy="32.6" rx="1.8" ry="1.1" fill="#F7B6C8" stroke="none"></ellipse>
+                <ellipse cx="35.8" cy="32.6" rx="1.8" ry="1.1" fill="#F7B6C8" stroke="none"></ellipse>
               </g>
             </g>
-            <ellipse cx="30" cy="34" rx="25" ry="7" fill="var(--scene-hole)" stroke="url(#mini-grad)" stroke-width="1.8"></ellipse>
-            <path class="mini-rope" d="M30 2 q-3 8 0 16 q3 8 0 16" fill="none" stroke="var(--coach-text)" stroke-width="2.2" stroke-linecap="round"></path>
+            <circle cx="30" cy="22" r="17.5" fill="none" stroke="url(#mini-grad)" stroke-width="2.6"></circle>
+            <path class="mini-rope" d="M30 2 q-3 8 0 16 q3 8 0 16" fill="none" stroke="#F6B35E" stroke-width="2.2" stroke-linecap="round"></path>
           </svg>
             <div style="flex: 1; min-width: 0;">
               <strong id="rabbit-card-title">Fell down a rabbit hole?</strong>
@@ -4197,15 +4208,7 @@
           <p id="drift-eyebrow" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Quick check-in</p>
           <h2 id="drift-modal-title" style="font-size: 1.35rem; font-weight: 600;">How’s it going?</h2>
         </div>
-        <!-- Friendly Rabbit Peeking Out of a Hole SVG -->
-        <svg class="drift-only" width="56" height="46" viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--do-text);" aria-hidden="true">
-          <path d="M26 23c-2-7-2.5-14 1-15s4 7 3.5 13"></path>
-          <path d="M38 23c2-7 2.5-14-1-15s-4 7-3.5 13"></path>
-          <path d="M21 36c0-6.5 4.8-12 11-12s11 5.5 11 12"></path>
-          <circle cx="28.5" cy="30" r="1.2" fill="currentColor" stroke="none"></circle>
-          <circle cx="35.5" cy="30" r="1.2" fill="currentColor" stroke="none"></circle>
-          <ellipse cx="32" cy="40" rx="22" ry="5.5" style="color: var(--text-muted);" stroke="currentColor"></ellipse>
-        </svg>
+        <img class="drift-only" src="icons/rabbit-icon-192.png" alt="" width="50" height="50" style="border-radius: 14px; box-shadow: 0 4px 12px rgba(242, 155, 60, 0.28); flex-shrink: 0;" />
       </div>
 
       <div class="block-only stack-sm">
@@ -4304,16 +4307,23 @@
           <g id="climb-rabbit-clip" clip-path="url(#climb-hole-clip)"><g id="climb-rabbit" style="transform: translate(0px, 104px);">
 <g id="rabbit-body">
   <g id="rabbit-ears">
-    <path d="M137 89.6 C 126.6 63.6, 129.2 42.8, 138.3 42.8 C 147.4 42.8, 147.4 66.2, 144.8 89.6" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
-    <path d="M155.2 89.6 C 157.8 66.2, 164.3 45.4, 173.4 48 C 182.5 50.6, 176 71.4, 165.6 92.2" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
+    <path d="M137 89.6 C 126.6 63.6, 129.2 42.8, 138.3 42.8 C 147.4 42.8, 147.4 66.2, 144.8 89.6" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M155.2 89.6 C 157.8 66.2, 164.3 45.4, 173.4 48 C 182.5 50.6, 176 71.4, 165.6 92.2" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  
+    <path d="M139.2 86 C 133.5 67, 134.2 51, 138.4 51 C 142.4 51, 142.9 67, 142.2 86 Z" fill="#F7B6C8"/>
+    <path d="M158.2 87 C 160.2 70, 164.2 56.5, 169.8 58 C 175 59.5, 171.6 72.5, 164.8 88 Z" fill="#F7B6C8"/>
   </g>
-  <circle cx="191" cy="178" r="6" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/><ellipse cx="174" cy="196" rx="17" ry="4.2" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/><path d="M141 126 C 135 140, 135 158, 137 176 C 138 186, 137 192, 139 196 L 178 196 C 189 193, 192 180, 186 166 C 180 150, 170 138, 160 126 Z" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/><path d="M160 158 C 175 160, 184 174, 181 190" fill="none" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/><path d="M143 152 C 142.5 168, 142 182, 142.5 193 M152 154 C 152 168, 152 182, 152.5 193" fill="none" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/><ellipse cx="142" cy="195.5" rx="5.5" ry="3.2" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/><ellipse cx="152.5" cy="195.5" rx="5.5" ry="3.2" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
-  <circle cx="150" cy="107.8" r="22.1" fill="var(--scene-fill)" stroke="url(#neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)"/>
+  <circle cx="191" cy="178" r="6" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="174" cy="196" rx="17" ry="4.2" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M141 126 C 135 140, 135 158, 137 176 C 138 186, 137 192, 139 196 L 178 196 C 189 193, 192 180, 186 166 C 180 150, 170 138, 160 126 Z" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 158 C 175 160, 184 174, 181 190" fill="none" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 152 C 142.5 168, 142 182, 142.5 193 M152 154 C 152 168, 152 182, 152.5 193" fill="none" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="142" cy="195.5" rx="5.5" ry="3.2" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="152.5" cy="195.5" rx="5.5" ry="3.2" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="150" cy="107.8" r="22.1" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   <g id="rabbit-eyes">
-    <circle cx="142.2" cy="106.5" r="2.6" fill="var(--text-primary)"/>
-    <circle cx="157.8" cy="106.5" r="2.6" fill="var(--text-primary)"/>
+    <circle cx="142.2" cy="106.5" r="3.4" fill="#0F1C30"/>
+    <circle cx="157.8" cy="106.5" r="3.4" fill="#0F1C30"/>
+    <circle cx="143.4" cy="105.2" r="1.1" fill="#FFFFFF"/>
+    <circle cx="159" cy="105.2" r="1.1" fill="#FFFFFF"/>
   </g>
-  <path d="M146 115.5 q4 3.2 8 0" fill="none" stroke="var(--text-primary)" stroke-width="1.8" stroke-linecap="round"/>
+  <ellipse cx="136.5" cy="113.5" rx="4.2" ry="2.6" fill="#F7B6C8" opacity=".85"/>
+  <ellipse cx="163.5" cy="113.5" rx="4.2" ry="2.6" fill="#F7B6C8" opacity=".85"/>
+  <path d="M146 115.5 q4 3.2 8 0" fill="none" stroke="#0F1C30" stroke-width="1.8" stroke-linecap="round"/>
 </g>
           </g></g>
           <path d="M88 172 A 62 16 0 0 0 212 172 A 62 10 0 0 1 88 172 Z" fill="var(--scene-ground)" stroke="url(#neon-grad)" stroke-width="2.5" stroke-linejoin="round"/>
@@ -5358,16 +5368,23 @@
           <g  clip-path="url(#rv-hole-clip)"><g class="rv-rabbit">
 <g class="rv-r-body">
   <g class="rv-r-ears">
-    <path d="M137 89.6 C 126.6 63.6, 129.2 42.8, 138.3 42.8 C 147.4 42.8, 147.4 66.2, 144.8 89.6" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
-    <path d="M155.2 89.6 C 157.8 66.2, 164.3 45.4, 173.4 48 C 182.5 50.6, 176 71.4, 165.6 92.2" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
+    <path d="M137 89.6 C 126.6 63.6, 129.2 42.8, 138.3 42.8 C 147.4 42.8, 147.4 66.2, 144.8 89.6" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M155.2 89.6 C 157.8 66.2, 164.3 45.4, 173.4 48 C 182.5 50.6, 176 71.4, 165.6 92.2" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  
+    <path d="M139.2 86 C 133.5 67, 134.2 51, 138.4 51 C 142.4 51, 142.9 67, 142.2 86 Z" fill="#F7B6C8"/>
+    <path d="M158.2 87 C 160.2 70, 164.2 56.5, 169.8 58 C 175 59.5, 171.6 72.5, 164.8 88 Z" fill="#F7B6C8"/>
   </g>
-  <circle cx="191" cy="178" r="6" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/><ellipse cx="174" cy="196" rx="17" ry="4.2" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/><path d="M141 126 C 135 140, 135 158, 137 176 C 138 186, 137 192, 139 196 L 178 196 C 189 193, 192 180, 186 166 C 180 150, 170 138, 160 126 Z" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/><path d="M160 158 C 175 160, 184 174, 181 190" fill="none" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/><path d="M143 152 C 142.5 168, 142 182, 142.5 193 M152 154 C 152 168, 152 182, 152.5 193" fill="none" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/><ellipse cx="142" cy="195.5" rx="5.5" ry="3.2" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/><ellipse cx="152.5" cy="195.5" rx="5.5" ry="3.2" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
-  <circle cx="150" cy="107.8" r="22.1" fill="var(--scene-fill)" stroke="url(#rv-neon-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#rv-neon-glow)"/>
+  <circle cx="191" cy="178" r="6" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="174" cy="196" rx="17" ry="4.2" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M141 126 C 135 140, 135 158, 137 176 C 138 186, 137 192, 139 196 L 178 196 C 189 193, 192 180, 186 166 C 180 150, 170 138, 160 126 Z" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 158 C 175 160, 184 174, 181 190" fill="none" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 152 C 142.5 168, 142 182, 142.5 193 M152 154 C 152 168, 152 182, 152.5 193" fill="none" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="142" cy="195.5" rx="5.5" ry="3.2" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="152.5" cy="195.5" rx="5.5" ry="3.2" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="150" cy="107.8" r="22.1" fill="#FFFFFF" stroke="#0F1C30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   <g class="rv-r-eyes">
-    <circle cx="142.2" cy="106.5" r="2.6" fill="var(--text-primary)"/>
-    <circle cx="157.8" cy="106.5" r="2.6" fill="var(--text-primary)"/>
+    <circle cx="142.2" cy="106.5" r="3.4" fill="#0F1C30"/>
+    <circle cx="157.8" cy="106.5" r="3.4" fill="#0F1C30"/>
+    <circle cx="143.4" cy="105.2" r="1.1" fill="#FFFFFF"/>
+    <circle cx="159" cy="105.2" r="1.1" fill="#FFFFFF"/>
   </g>
-  <path d="M146 115.5 q4 3.2 8 0" fill="none" stroke="var(--text-primary)" stroke-width="1.8" stroke-linecap="round"/>
+  <ellipse cx="136.5" cy="113.5" rx="4.2" ry="2.6" fill="#F7B6C8" opacity=".85"/>
+  <ellipse cx="163.5" cy="113.5" rx="4.2" ry="2.6" fill="#F7B6C8" opacity=".85"/>
+  <path d="M146 115.5 q4 3.2 8 0" fill="none" stroke="#0F1C30" stroke-width="1.8" stroke-linecap="round"/>
 </g>
           </g></g>
           <path d="M88 172 A 62 16 0 0 0 212 172 A 62 10 0 0 1 88 172 Z" fill="var(--scene-ground)" stroke="url(#rv-neon-grad)" stroke-width="2.5" stroke-linejoin="round"/>
