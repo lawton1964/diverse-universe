@@ -3168,7 +3168,6 @@
     .tp-pill[data-pill="rabbit"] { border-color: rgba(242, 155, 60, 0.45); background: linear-gradient(135deg, rgba(246, 182, 74, 0.16), rgba(242, 155, 60, 0.05)), var(--bg-card); }
     .tp-brain { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: linear-gradient(150deg, #2E5274, #172A44); box-shadow: 0 0 0 2px #F3A54A, 0 0 10px rgba(242, 155, 60, 0.45); }
     .tp-rabbit { flex-shrink: 0; filter: drop-shadow(0 0 4px rgba(242, 155, 60, 0.45)); }
-    .tp-pill[data-pill="park"] svg { width: 30px; height: 30px; padding: 4px; color: var(--accent-primary); }
     #tab-priorities .un-all { font-weight: 700; }
     .un-up { width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--accent-primary); font-size: 1rem; font-weight: 800; cursor: pointer; }
     .un-row { align-items: center; }
@@ -3365,7 +3364,6 @@
         <div id="today-pills" class="today-pills" role="group" aria-label="Quick tools">
           <button type="button" class="tp-pill" data-pill="dump"><span class="tp-brain" aria-hidden="true">🧠</span><b>Brain dump</b><small>Capture it, sort it, get it done</small></button>
           <button type="button" class="tp-pill" data-pill="rabbit"><svg class="tp-rabbit" width="30" height="30" viewBox="10 2 40 40" aria-hidden="true"><defs><clipPath id="tp-clip"><circle cx="30" cy="22" r="17.5"></circle></clipPath><linearGradient id="tp-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9C4"></stop><stop offset="1" stop-color="#F29B3C"></stop></linearGradient></defs><circle cx="30" cy="22" r="17.5" fill="#132238"></circle><g clip-path="url(#tp-clip)" stroke="#0F1C30" stroke-width="1.4"><path d="M25.6 23C22.6 17 22.4 9.5 25.2 9.2 28 9 28.4 16 28 22Z" fill="#fff"></path><path d="M34.4 23C37.4 17 37.6 9.5 34.8 9.2 32 9 31.6 16 32 22Z" fill="#fff"></path><path d="M25.9 20.5C24.4 16 24.4 11.5 25.4 11.4 26.4 11.3 26.8 16 26.6 20.5Z" fill="#F7B6C8" stroke="none"></path><path d="M34.1 20.5C35.6 16 35.6 11.5 34.6 11.4 33.6 11.3 33.2 16 33.4 20.5Z" fill="#F7B6C8" stroke="none"></path><ellipse cx="30" cy="31" rx="10.5" ry="9.6" fill="#fff"></ellipse><circle cx="26.6" cy="29.4" r="1.5" fill="#0F1C30" stroke="none"></circle><circle cx="33.4" cy="29.4" r="1.5" fill="#0F1C30" stroke="none"></circle></g><circle cx="30" cy="22" r="17.5" fill="none" stroke="url(#tp-grad)" stroke-width="2.6"></circle></svg><b>Rabbit hole?</b><small>Drifted? Climb out, no guilt</small></button>
-          <button type="button" class="tp-pill" data-pill="park"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"></path></svg><b>Park it</b><small>Save a thought for later</small></button>
         </div>
 
         <!-- The rest of today, tucked away until you want it -->
@@ -9117,7 +9115,6 @@
           const b = e.target.closest('[data-pill]'); if (!b) return;
           if (b.dataset.pill === 'dump') openDump();
           else if (b.dataset.pill === 'rabbit') { const t = document.querySelector('#rabbit-card .rabbit-card-top'); if (t) t.click(); }
-          else if (b.dataset.pill === 'park') switchTab('park');
         });
         attachSwipe(document.getElementById('un-list'), '.un-row', (row) => (row.querySelector('[data-un-done]') || {}).dataset ? row.querySelector('[data-un-done]').dataset.unDone : '');
         attachSwipe(document.getElementById('priorities-list'), '[data-priority-id]', (row) => row.dataset.priorityId);
