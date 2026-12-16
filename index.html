@@ -3131,6 +3131,77 @@
     .la-isone { font-size: 0.84rem; font-weight: 700; color: var(--accent-primary); min-height: 34px; display: inline-flex; align-items: center; }
     .la-done-row button { background: none; border: 0; color: var(--accent-primary); font-weight: 600; min-height: 36px; }
     .set-sub { margin: -2px 0 6px 18px; padding-left: 10px; border-left: 2px solid var(--border-subtle); }
+
+    /* ===== Today B2: progress head, navy hero, quick pills, bottom add dock, Tasks page ===== */
+    html body #tab-priorities.tab-panel > #today-stats { order: 1; }
+    html body #tab-priorities.tab-panel > #now-card { order: 2; }
+    html body #tab-priorities.tab-panel > #replies-card, html body #tab-priorities.tab-panel > #suggest-card { order: 3; }
+    html body #tab-priorities.tab-panel > #today-pills { order: 4; }
+    html body #tab-priorities.tab-panel > #up-next { order: 5; }
+    html body #tab-priorities.tab-panel > #rabbit-card { order: 6; }
+    html body #tab-priorities.tab-panel > #rabbit-card:not(.diving):not(.time-up) { display: none !important; }
+    #today-stats.today-stats { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 4px 4px 0; background: none; border: 0; box-shadow: none; text-align: left !important; color: var(--text-secondary); font-size: 0.92rem; }
+    #today-stats .ts-text b { color: var(--text-primary); }
+    .ts-ring { --p: 0%; width: 54px; height: 54px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#F29B3C 0 var(--p), var(--ring-track) var(--p) 100%); box-shadow: 0 0 16px rgba(242, 155, 60, 0.25); }
+    .ts-ring b { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-base); color: var(--text-primary); font-size: 0.86rem; font-weight: 800; }
+    #now-card.nc-hero { align-items: stretch !important; text-align: left !important; padding: 20px !important; border-radius: 26px !important; background: linear-gradient(155deg, #2E5274 0%, #172A44 100%) !important; color: #fff !important; border: 0 !important; box-shadow: 0 0 0 2px rgba(243, 165, 74, 0.55), 0 16px 32px rgba(23, 42, 68, 0.28) !important; }
+    #now-card.nc-hero .eyebrow { color: #F6B35E !important; text-align: left; letter-spacing: 0.08em; }
+    #now-card.nc-hero .now-title { text-align: left; margin: 6px 0 4px; font-size: 1.55rem; line-height: 1.15; }
+    #now-card.nc-hero .now-title-btn { color: #fff !important; text-align: left; }
+    #now-card.nc-hero .hero-meta { margin: 0; font-size: 0.86rem; color: rgba(255, 255, 255, 0.82); }
+    #now-card.nc-hero .hero-acts { display: flex; gap: 8px; margin-top: 16px; }
+    #now-card.nc-hero .hero-begin { flex: 1.5; min-height: 52px; border-radius: 15px; border: 0; background: #F29B3C; color: #1A1206; font-weight: 800; font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 20px rgba(242, 155, 60, 0.35); }
+    #now-card.nc-hero .hero-begin svg { width: 16px; height: 16px; fill: currentColor; }
+    #now-card.nc-hero .hero-stuck { flex: 1; min-height: 52px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.35); background: transparent; color: #fff; font-weight: 600; font-size: 0.95rem; }
+    #now-card.nc-hero .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 12px 0 0; font-size: 0.86rem; color: rgba(255, 255, 255, 0.55); }
+    #now-card.nc-hero .hero-links button { background: none; border: 0; padding: 6px 2px; min-height: 36px; color: rgba(255, 255, 255, 0.9); font: inherit; font-weight: 600; cursor: pointer; }
+    #now-card.nc-hero .next-step, #now-card.nc-hero [class*="next-step"] { color: #fff; }
+    .today-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 4px; }
+    .tp-pill { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px; padding: 8px 4px; border-radius: 20px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.84rem; font-weight: 700; box-shadow: var(--shadow-soft); cursor: pointer; }
+    .tp-pill:active { transform: scale(0.97); }
+    html body #tab-priorities.tab-panel.is-empty > #today-pills { display: none !important; }
+    .tp-brain { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; background: linear-gradient(150deg, #2E5274, #172A44); box-shadow: 0 0 0 2px #F3A54A, 0 0 10px rgba(242, 155, 60, 0.45); }
+    .tp-rabbit { flex-shrink: 0; filter: drop-shadow(0 0 4px rgba(242, 155, 60, 0.45)); }
+    .tp-pill[data-pill="park"] svg { width: 30px; height: 30px; padding: 4px; color: var(--accent-primary); }
+    #tab-priorities .un-all { font-weight: 700; }
+    .un-up { width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--accent-primary); font-size: 1rem; font-weight: 800; cursor: pointer; }
+    .un-row { align-items: center; }
+    html body #tab-priorities.tab-panel > #quick-add { order: 20; position: fixed !important; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 40; display: flex !important; gap: 8px; align-items: center; margin: 0 auto !important; max-width: 560px; padding: 7px 7px 7px 10px; border-radius: 22px; background: var(--nav-bg); border: 1px solid var(--border-subtle); box-shadow: 0 10px 26px rgba(44, 79, 124, 0.14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    html body #tab-priorities.tab-panel > #quick-add .input-field { border: 0 !important; background: transparent !important; box-shadow: none !important; min-height: 46px; }
+    html body #tab-priorities.tab-panel > #quick-add #qa-dump { display: none !important; }
+    html.keyboard-open body #tab-priorities.tab-panel > #quick-add { bottom: 10px; }
+    #tab-priorities.tab-panel.active { padding-bottom: 96px; }
+    html body #tab-priorities.tab-panel > #qa-open { display: none !important; }
+    .nav-btn { position: relative; }
+    .nav-count { position: absolute; top: 2px; left: 54%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #F29B3C; color: #1A1206; font-size: 0.68rem; font-weight: 800; font-style: normal; display: grid; place-items: center; line-height: 1; }
+    .nav-count.hidden { display: none; }
+    .tk-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
+    .tk-dump { width: 50px; height: 50px; flex-shrink: 0; border-radius: 16px; border: 2px solid #F3A54A; background: linear-gradient(150deg, #2E5274, #172A44); font-size: 24px; box-shadow: 0 0 0 4px rgba(242, 155, 60, 0.16), 0 8px 18px rgba(242, 155, 60, 0.28); cursor: pointer; }
+    .tk-form { display: flex; gap: 8px; }
+    .tk-form .input-field { flex: 1; min-width: 0; min-height: 48px; }
+    .tk-add { min-height: 48px; padding: 0 18px; border-radius: 14px; }
+    .tk-filters { display: flex; gap: 8px; margin: 12px -2px 4px; padding: 0 2px 4px; overflow-x: auto; scrollbar-width: none; }
+    .tk-filters::-webkit-scrollbar { display: none; }
+    .tk-chip { flex-shrink: 0; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+    .tk-chip b { font-weight: 600; color: var(--text-muted); margin-left: 2px; }
+    .tk-chip.on { background: #F29B3C; border-color: #F29B3C; color: #1A1206; box-shadow: 0 0 0 3px rgba(242, 155, 60, 0.18); }
+    .tk-chip.on b { color: #1A1206; }
+    .tk-group { margin-top: 16px; }
+    .tk-gh { margin: 0 0 2px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+    .tk-gh span { color: var(--text-muted); font-weight: 600; }
+    .tk-gh.late { color: #B4463C; }
+    .tk-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); }
+    .tk-row.is-one { background: linear-gradient(90deg, rgba(242, 155, 60, 0.12), transparent); border-radius: 12px; padding-left: 8px; }
+    .tk-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; background: none; border: 0; padding: 4px 0; text-align: left; color: var(--text-primary); font: inherit; cursor: pointer; }
+    .tk-text > span { font-size: 1rem; font-weight: 500; }
+    .tk-text small { font-size: 0.8rem; color: var(--text-muted); }
+    .tk-text small.late { color: #B4463C; font-weight: 600; }
+    .tk-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tk-tags .tag-pill, .tk-tags .pj-tag { margin: 0; }
+    .tk-empty { padding: 24px 8px; text-align: center; color: var(--text-secondary); }
+    .tk-done { margin: 16px 0 0; text-align: center; font-size: 0.86rem; color: var(--text-muted); }
+    .et-emoji { font-size: 22px; background: linear-gradient(150deg, #2E5274, #172A44) !important; box-shadow: 0 0 0 2px #F3A54A; }
+    .tk-hint { margin: 14px 0 0; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
   </style>
 </head>
 <body>
@@ -3283,6 +3354,13 @@
         <!-- Your one thing now (ADHD: one clear next action) -->
         <div id="now-card" class="now-card" aria-live="polite"></div>
 
+        <!-- Quick tools: brain dump, rabbit hole, park -->
+        <div id="today-pills" class="today-pills" role="group" aria-label="Quick tools">
+          <button type="button" class="tp-pill" data-pill="dump"><span class="tp-brain" aria-hidden="true">🧠</span>Brain dump</button>
+          <button type="button" class="tp-pill" data-pill="rabbit"><svg class="tp-rabbit" width="30" height="30" viewBox="10 2 40 40" aria-hidden="true"><defs><clipPath id="tp-clip"><circle cx="30" cy="22" r="17.5"></circle></clipPath><linearGradient id="tp-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9C4"></stop><stop offset="1" stop-color="#F29B3C"></stop></linearGradient></defs><circle cx="30" cy="22" r="17.5" fill="#132238"></circle><g clip-path="url(#tp-clip)" stroke="#0F1C30" stroke-width="1.4"><path d="M25.6 23C22.6 17 22.4 9.5 25.2 9.2 28 9 28.4 16 28 22Z" fill="#fff"></path><path d="M34.4 23C37.4 17 37.6 9.5 34.8 9.2 32 9 31.6 16 32 22Z" fill="#fff"></path><path d="M25.9 20.5C24.4 16 24.4 11.5 25.4 11.4 26.4 11.3 26.8 16 26.6 20.5Z" fill="#F7B6C8" stroke="none"></path><path d="M34.1 20.5C35.6 16 35.6 11.5 34.6 11.4 33.6 11.3 33.2 16 33.4 20.5Z" fill="#F7B6C8" stroke="none"></path><ellipse cx="30" cy="31" rx="10.5" ry="9.6" fill="#fff"></ellipse><circle cx="26.6" cy="29.4" r="1.5" fill="#0F1C30" stroke="none"></circle><circle cx="33.4" cy="29.4" r="1.5" fill="#0F1C30" stroke="none"></circle></g><circle cx="30" cy="22" r="17.5" fill="none" stroke="url(#tp-grad)" stroke-width="2.6"></circle></svg>Rabbit hole</button>
+          <button type="button" class="tp-pill" data-pill="park"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16l-7-4-7 4z"></path></svg>Park</button>
+        </div>
+
         <!-- The rest of today, tucked away until you want it -->
         <button id="today-more" type="button" class="today-more" aria-expanded="false" aria-controls="priorities-list">
           <span class="tm-label">More today</span><span class="dots" aria-hidden="true"></span>
@@ -3342,7 +3420,7 @@
         <div id="empty-today" class="empty-today hidden">
           <p class="et-or">or get it all out at once</p>
           <div class="et-card">
-            <div class="et-head"><span class="et-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.3 4.6c-.9-1-2.6-1.2-3.8-.4-1.4-.1-2.7 1-2.8 2.4-1.3.5-2.1 1.9-1.8 3.3-.9.8-1.2 2.2-.6 3.3-.5 1.2-.1 2.6 1 3.3.1 1.5 1.3 2.7 2.8 2.8.8 1 2.2 1.4 3.4.9.6.5 1.2.7 1.8.7V5.2c0-.2 0-.4 0-.6z" fill="currentColor" stroke="none"></path><path d="M 12.7 4.6 c 0.9 -1 2.6 -1.2 3.8 -0.4 1.4 -0.1 2.7 1 2.8 2.4 1.3 0.5 2.1 1.9 1.8 3.3 0.9 0.8 1.2 2.2 0.6 3.3 0.5 1.2 0.1 2.6 -1 3.3 -0.1 1.5 -1.3 2.7 -2.8 2.8 -0.8 1 -2.2 1.4 -3.4 0.9 -0.6 0.5 -1.2 0.7 -1.8 0.7 V 5.2 c -0 -0.2 -0 -0.4 -0 -0.6 z" fill="currentColor" stroke="none"></path><path d="M8.3 7.6c1 .3 1.6 1.2 1.6 2.2M6.2 11.4c1.2-.1 2.3.6 2.7 1.7M7.9 15.6c.9-.6 2.2-.5 3 .3 M 15.7 7.6 c -1 0.3 -1.6 1.2 -1.6 2.2 M 17.8 11.4 c -1.2 -0.1 -2.3 0.6 -2.7 1.7 M 16.1 15.6 c -0.9 -0.6 -2.2 -0.5 -3 0.3" fill="none" stroke="var(--brain-fold, var(--bg-card))" stroke-width="1.3" stroke-linecap="round"></path><path class="brain-spark" d="M20.4 1.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z" fill="#F6B35E" stroke="none"></path></svg></span><span><b>Brain dump</b><small>Messy is fine. I'll sort it into today.</small></span></div>
+            <div class="et-head"><span class="et-ico et-emoji" aria-hidden="true">🧠</span><span><b>Brain dump</b><small>Messy is fine. I'll sort it into today.</small></span></div>
             <div class="et-opts">
               <button id="et-type" type="button" class="et-opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg><span>Type</span></button>
               <button id="et-talk" type="button" class="et-opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4"></path></svg><span>Talk</span></button>
@@ -3363,7 +3441,7 @@
         <form id="quick-add" class="quick-add">
           <label for="quick-add-input" class="sr-only">Add a task</label>
           <input id="quick-add-input" type="text" maxlength="120" class="input-field" placeholder="Add a task…" autocomplete="off" />
-          <button type="button" id="qa-dump" class="qa-dump" aria-label="Brain dump: type, talk or snap your notes" title="Brain dump"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.3 4.6c-.9-1-2.6-1.2-3.8-.4-1.4-.1-2.7 1-2.8 2.4-1.3.5-2.1 1.9-1.8 3.3-.9.8-1.2 2.2-.6 3.3-.5 1.2-.1 2.6 1 3.3.1 1.5 1.3 2.7 2.8 2.8.8 1 2.2 1.4 3.4.9.6.5 1.2.7 1.8.7V5.2c0-.2 0-.4 0-.6z" fill="currentColor" stroke="none"></path><path d="M 12.7 4.6 c 0.9 -1 2.6 -1.2 3.8 -0.4 1.4 -0.1 2.7 1 2.8 2.4 1.3 0.5 2.1 1.9 1.8 3.3 0.9 0.8 1.2 2.2 0.6 3.3 0.5 1.2 0.1 2.6 -1 3.3 -0.1 1.5 -1.3 2.7 -2.8 2.8 -0.8 1 -2.2 1.4 -3.4 0.9 -0.6 0.5 -1.2 0.7 -1.8 0.7 V 5.2 c -0 -0.2 -0 -0.4 -0 -0.6 z" fill="currentColor" stroke="none"></path><path d="M8.3 7.6c1 .3 1.6 1.2 1.6 2.2M6.2 11.4c1.2-.1 2.3.6 2.7 1.7M7.9 15.6c.9-.6 2.2-.5 3 .3 M 15.7 7.6 c -1 0.3 -1.6 1.2 -1.6 2.2 M 17.8 11.4 c -1.2 -0.1 -2.3 0.6 -2.7 1.7 M 16.1 15.6 c -0.9 -0.6 -2.2 -0.5 -3 0.3" fill="none" stroke="var(--brain-fold, var(--bg-card))" stroke-width="1.3" stroke-linecap="round"></path><path class="brain-spark" d="M20.4 1.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z" fill="#F6B35E" stroke="none"></path></svg></button>
+          <button type="button" id="qa-dump" class="qa-dump" aria-label="Brain dump: type, talk or snap your notes" title="Brain dump"><span aria-hidden="true" style="font-size: 22px; line-height: 1">🧠</span></button>
           <button type="submit" class="btn-primary qa-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add</span></button>
         </form>
         <div id="qa-follow" class="qa-follow hidden" role="status">
@@ -3717,6 +3795,24 @@
       </section>
 
       <!-- TAB 3: PARK (Rabbit-Hole Burrow) -->
+      <section id="tab-tasks" class="tab-panel" aria-labelledby="tasks-heading">
+        <div class="tk-head">
+          <div>
+            <h2 id="tasks-heading" class="section-title">Tasks</h2>
+            <p id="tk-sub" class="section-sub">Pick one. The rest can wait.</p>
+          </div>
+          <button id="tk-dump" type="button" class="tk-dump" aria-label="Brain dump"><span aria-hidden="true">🧠</span></button>
+        </div>
+        <form id="tk-form" class="tk-form" autocomplete="off">
+          <label for="tk-search" class="sr-only">Search or add a task</label>
+          <input id="tk-search" type="search" maxlength="120" class="input-field" placeholder="Search or add a task…" enterkeyhint="done" />
+          <button type="submit" class="btn-primary tk-add" aria-label="Add as a new task">Add</button>
+        </form>
+        <div id="tk-filters" class="tk-filters" role="group" aria-label="Show"></div>
+        <div id="tk-list" class="tk-list"></div>
+        <p class="tk-hint">Tap ↑ to make it your one thing on Today.</p>
+      </section>
+
       <section id="tab-park" class="tab-panel" aria-labelledby="park-heading">
         <div class="section-head">
           <div>
@@ -4122,9 +4218,9 @@
         <span>Today</span>
       </button>
 
-      <button type="button" data-tab="timer" class="nav-btn">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg>
-        <span>Focus</span>
+      <button type="button" data-tab="tasks" class="nav-btn">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"></path><path d="M4 6l1.2 1.2L7.5 5M4 12l1.2 1.2L7.5 11M4 18l1.2 1.2 2.3-2.2"></path></svg>
+        <span>Tasks</span><i id="nav-tasks-count" class="nav-count hidden"></i>
       </button>
 
       <button type="button" data-tab="goals" class="nav-btn">
@@ -7918,6 +8014,97 @@
 
       let todayListOpen = false;
 
+
+      /* ---------- Tasks page: every open task, grouped, searchable ---------- */
+      let tkFilter = 'all';
+      const TK_LA = ['bill', 'appt', 'booking'];
+      function tkDays(due) { return due ? Math.round((new Date(due + 'T12:00:00') - new Date(todayKey() + 'T12:00:00')) / 86400000) : null; }
+      function tkWaiting(p) { return (p.tags || []).includes('waiting') || p.role === 'Delegate' || !!(typeof sharesMap === 'function' && sharesMap()[p.id]); }
+      function renderTasksPage() {
+        const list = document.getElementById('tk-list'); if (!list) return;
+        const q = (document.getElementById('tk-search').value || '').trim().toLowerCase();
+        const open = state.priorities.filter((p) => !p.done);
+        const one = currentOneThing();
+        const counts = {
+          all: open.length,
+          top: open.filter((p) => p.isPriority).length,
+          soon: open.filter((p) => { const d = tkDays(p.due); return d !== null && d <= 3; }).length,
+          waiting: open.filter(tkWaiting).length,
+          admin: open.filter((p) => (p.tags || []).some((t) => TK_LA.includes(t))).length
+        };
+        const F = [['all', 'All'], ['top', 'Top priority'], ['soon', 'Due soon'], ['waiting', 'Waiting'], ['admin', 'Life admin']];
+        document.getElementById('tk-filters').innerHTML = F.map(([k, l]) => `<button type="button" class="tk-chip ${tkFilter === k ? 'on' : ''}" data-tk-filter="${k}" aria-pressed="${tkFilter === k}">${l} <b>${counts[k]}</b></button>`).join('');
+        document.getElementById('tk-sub').textContent = open.length ? `${open.length} open. Pick one, the rest can wait.` : 'Nothing open. Lovely.';
+        let items = open.filter((p) => {
+          if (q && !p.text.toLowerCase().includes(q)) return false;
+          if (tkFilter === 'top') return p.isPriority;
+          if (tkFilter === 'soon') { const d = tkDays(p.due); return d !== null && d <= 3; }
+          if (tkFilter === 'waiting') return tkWaiting(p);
+          if (tkFilter === 'admin') return (p.tags || []).some((t) => TK_LA.includes(t));
+          return true;
+        });
+        const groups = [['late', 'Overdue', []], ['today', 'Today', []], ['week', 'This week', []], ['waiting', 'Waiting on someone', []], ['later', 'Later', []]];
+        const G = Object.fromEntries(groups.map((g) => [g[0], g[2]]));
+        items.forEach((p) => {
+          const d = tkDays(p.due);
+          if (d !== null && d < 0) G.late.push(p);
+          else if (tkWaiting(p)) G.waiting.push(p);
+          else if (d === null || d === 0) G.today.push(p);
+          else if (d <= 7) G.week.push(p);
+          else G.later.push(p);
+        });
+        Object.values(G).forEach((arr) => arr.sort((a, b) => (b.isPriority - a.isPriority) || (a.due || '9999').localeCompare(b.due || '9999')));
+        const row = (p) => {
+          const d = tkDays(p.due);
+          const sub = [p.dueTime ? laTime(p.dueTime) : '', one && one.id === p.id ? 'Your one thing' : ''].filter(Boolean).join(' · ');
+          return `<div class="tk-row ${one && one.id === p.id ? 'is-one' : ''}">
+            <button type="button" class="un-tick" data-tk-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
+            <button type="button" class="tk-text" data-tk-open="${p.id}"><span>${escapeHtml(p.text)}</span>${sub ? `<small class="${d !== null && d < 0 ? 'late' : ''}">${escapeHtml(sub)}</small>` : ''}${tagPills(p) || projectTagHtml(p) ? `<span class="tk-tags">${tagPills(p) || projectTagHtml(p)}</span>` : ''}</button>
+            ${one && one.id === p.id ? '' : `<button type="button" class="un-up" data-tk-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>`}
+          </div>`;
+        };
+        const html = groups.filter((g) => g[2].length).map((g) => `<section class="tk-group"><h3 class="tk-gh ${g[0] === 'late' ? 'late' : ''}">${g[1]} <span>${g[2].length}</span></h3>${g[2].map(row).join('')}</section>`).join('');
+        const doneToday = state.priorities.filter((p) => p.done).length;
+        list.innerHTML = (html || `<p class="tk-empty">${q ? `Nothing matches “${escapeHtml(q)}”. Tap Add to make it a task.` : tkFilter === 'all' ? 'No open tasks. Enjoy the space.' : 'Nothing here right now.'}</p>`) + (doneToday ? `<p class="tk-done">${doneToday} done today ✔</p>` : '');
+      }
+      function bindTasksPage() {
+        document.getElementById('tk-filters').addEventListener('click', (e) => { const b = e.target.closest('[data-tk-filter]'); if (!b) return; tkFilter = b.dataset.tkFilter; renderTasksPage(); });
+        document.getElementById('tk-search').addEventListener('input', renderTasksPage);
+        document.getElementById('tk-dump').addEventListener('click', () => openDump());
+        document.getElementById('tk-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('tk-search');
+          const text = inp.value.trim(); if (!text) { inp.focus(); return; }
+          document.getElementById('priority-input').value = text;
+          document.getElementById('priority-form').requestSubmit();
+          inp.value = '';
+          renderTasksPage();
+          showToast('Added to your tasks');
+        });
+        document.getElementById('tk-list').addEventListener('click', (e) => {
+          const done = e.target.closest('[data-tk-done]'), pick = e.target.closest('[data-tk-pick]'), open = e.target.closest('[data-tk-open]');
+          if (done) {
+            const toggle = document.querySelector(`#priorities-list [data-priority-id="${done.dataset.tkDone}"] .toggle-priority-done`);
+            if (toggle) toggle.click();
+            renderNowCard(); renderTodayStats(); renderTasksPage();
+          } else if (pick) {
+            anchoredPriorityId = pick.dataset.tkPick;
+            state.nowId = pick.dataset.tkPick; saveState();
+            renderTimerAnchorOptions(); renderNowCard();
+            switchTab('priorities');
+            showToast('That’s your one thing now');
+          } else if (open) openTaskSheet(open.dataset.tkOpen);
+        });
+      }
+
+      function dueLabelFor(due) {
+        const d = Math.round((new Date(due + 'T12:00:00') - new Date(todayKey() + 'T12:00:00')) / 86400000);
+        if (d < 0) return d === -1 ? 'Was due yesterday' : `Was due ${-d} days ago`;
+        if (d === 0) return 'Due today';
+        if (d === 1) return 'Due tomorrow';
+        const dt = new Date(due + 'T12:00:00');
+        return `Due ${dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}`;
+      }
       function renderNowCard() {
         const el = document.getElementById('now-card');
         if (!el) return;
@@ -7950,6 +8137,22 @@
         const paused = !timerRunning && timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds && anchoredPriorityId === item.id;
         const left = `${String(Math.floor(timerRemainingSeconds / 60)).padStart(2, '0')}:${String(timerRemainingSeconds % 60).padStart(2, '0')}`;
         const proj = item.projectId && pjGet(item.projectId);
+        el.classList.toggle('nc-hero', !running && !paused);
+        if (!running && !paused) {
+          const meta = [item.due ? dueLabelFor(item.due) : '', (item.comments || []).length ? `${item.comments.length} note${item.comments.length === 1 ? '' : 's'}` : '', proj ? `${proj.emoji || ''} ${proj.name}`.trim() : ''].filter(Boolean).join(' · ');
+          el.innerHTML = `
+          <span class="eyebrow">Your one thing</span>
+          <p class="now-title"><button type="button" class="now-title-btn" data-now="details" aria-label="Open details: ${escapeHtml(item.text)}">${escapeHtml(item.text)}</button></p>
+          ${meta ? `<p class="hero-meta">${escapeHtml(meta)}</p>` : ''}
+          <div class="hero-acts">
+            <button type="button" class="hero-begin" data-now="start" aria-label="Begin a ${mins} minute focus block">${ICON_PLAY}<span>Begin ${mins} min</span></button>
+            <button type="button" class="hero-stuck" data-now="stuck">I'm stuck</button>
+          </div>
+          ${nextStepHtml(item)}
+          <p class="hero-links"><button type="button" data-now="done">Done</button><span aria-hidden="true">·</span><button type="button" data-now="next">Next task</button><span aria-hidden="true">·</span><button type="button" data-now="details">Edit task</button><span aria-hidden="true">·</span><button type="button" data-now="mins" aria-label="Focus length ${mins} minutes. Change it">${mins} min</button></p>`;
+          renderUpNext(item);
+          return;
+        }
         el.innerHTML = `
           <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>
           <p class="now-title"><button type="button" class="now-title-btn" data-now="details" aria-label="Open details: ${escapeHtml(item.text)}">${escapeHtml(item.text)}</button></p>${tagPills(item) || (item.comments || []).length ? `<p class="now-tags">${tagPills(item)}${commentChip(item)}</p>` : ''}${proj ? `<p class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</p>` : ''}${item.link ? `<p class="now-tags">${linkChip(item.link)}</p>` : ''}
@@ -8796,15 +8999,18 @@
         const open = state.priorities.filter((p) => !p.done && (!item || p.id !== item.id));
         const urgent = (p) => (p.tags || []).includes('urgent');
         const sorted = [...open.filter(urgent), ...open.filter((p) => !urgent(p) && p.isPriority), ...open.filter((p) => !urgent(p) && !p.isPriority)];
-        list.innerHTML = sorted.length ? sorted.slice(0, 3).map((p) => `
+        list.innerHTML = sorted.length ? sorted.slice(0, 2).map((p) => `
           <div class="un-row">
             <button type="button" class="un-tick" data-un-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
             <button type="button" class="un-pick" data-un-pick="${p.id}" title="Make this my one thing">${escapeHtml(p.text)}</button>
+            <button type="button" class="un-up" data-un-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>
             ${tagPills(p) || projectTagHtml(p) ? `<span class="un-tags">${tagPills(p) || projectTagHtml(p)}</span>` : ''}
           </div>`).join('') : '<p class="un-none">Nothing else yet. Add one below, or brain dump.</p>';
-        const total = state.priorities.length;
-        all.textContent = todayListOpen ? 'Show less' : `See all ${total}`;
-        all.setAttribute('aria-expanded', String(todayListOpen));
+        const openCount = state.priorities.filter((p) => !p.done).length;
+        all.textContent = `All ${openCount} ›`;
+        all.removeAttribute('aria-expanded');
+        const nc = document.getElementById('nav-tasks-count');
+        if (nc) { nc.textContent = openCount > 99 ? '99+' : String(openCount); nc.classList.toggle('hidden', !openCount); }
       }
 
       function renderTodayStats() {
@@ -8815,7 +9021,8 @@
         const t = statsFor(todayKey());
         const streak = getStreak();
         const pct = total ? Math.round((done / total) * 100) : 0;
-        el.innerHTML = `<span class="tsl-bar" aria-hidden="true"><i style="width: ${pct}%"></i></span><span class="tsl-text"><b>${done} of ${total} tasks</b> done today · ${formatMinutes(t.focusMin)} focused${streak > 1 ? ` · ${streak}-day streak` : ''}</span>`;
+        el.innerHTML = `<span class="ts-text"><b>${done} of ${total} done</b> · ${formatMinutes(t.focusMin)} focused${streak > 1 ? ` · ${streak}-day streak` : ''}</span><span class="ts-ring" style="--p: ${pct}%" aria-hidden="true"><b>${done}/${total}</b></span>`;
+        if (false) el.innerHTML = `<span class="tsl-bar" aria-hidden="true"><i style="width: ${pct}%"></i></span><span class="tsl-text"><b>${done} of ${total} tasks</b> done today · ${formatMinutes(t.focusMin)} focused${streak > 1 ? ` · ${streak}-day streak` : ''}</span>`;
         el.setAttribute('aria-label', `${done} of today's ${total} tasks done, ${formatMinutes(t.focusMin)} focused${streak > 1 ? `, ${streak} day streak` : ''}. Open Wins`);
       }
 
@@ -8896,10 +9103,12 @@
           }
         });
         document.getElementById('today-stats').addEventListener('click', () => switchTab('pulse'));
-        document.getElementById('un-all').addEventListener('click', () => {
-          todayListOpen = !todayListOpen;
-          renderNowCard();
-          if (todayListOpen) setTimeout(() => document.getElementById('up-next').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+        document.getElementById('un-all').addEventListener('click', () => switchTab('tasks'));
+        document.getElementById('today-pills').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-pill]'); if (!b) return;
+          if (b.dataset.pill === 'dump') openDump();
+          else if (b.dataset.pill === 'rabbit') { const t = document.querySelector('#rabbit-card .rabbit-card-top'); if (t) t.click(); }
+          else if (b.dataset.pill === 'park') switchTab('park');
         });
         attachSwipe(document.getElementById('un-list'), '.un-row', (row) => (row.querySelector('[data-un-done]') || {}).dataset ? row.querySelector('[data-un-done]').dataset.unDone : '');
         attachSwipe(document.getElementById('priorities-list'), '[data-priority-id]', (row) => row.dataset.priorityId);
@@ -11780,6 +11989,7 @@
         if (tabName === 'pulse' || tabName === 'priorities' || tabName === 'timer') renderWins();
         if (tabName === 'goals') { renderGoals(); renderPlans(); }
         if (tabName === 'sleep') renderSleep();
+        if (tabName === 'tasks') renderTasksPage();
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (tabName === 'timer') {
           // Bring the FOCUS-O-MATIC fully into view above the bottom bar
@@ -12171,6 +12381,7 @@
       }
 
       function renderPriorities() {
+        if (document.getElementById('tab-tasks') && document.getElementById('tab-tasks').classList.contains('active')) renderTasksPage();
         if (typeof renderNowCard === 'function') { renderNowCard(); renderTodayStats(); }
         const listEl = document.getElementById('priorities-list');
         const emptyEl = document.getElementById('priorities-empty');
@@ -14752,6 +14963,7 @@ Reply with JSON only, no other text:
         bindGoals();
         bindCloud();
         bindToday();
+        bindTasksPage();
         bindSettings();
         bindDump();
         bindStuck();
