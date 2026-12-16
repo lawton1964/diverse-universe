@@ -1353,6 +1353,18 @@
     .plus-price b { display: block; font-size: 1.15rem; }
     .plus-price small { font-size: 0.78rem; color: var(--text-muted); }
     .plus-price.best { border-color: var(--accent-primary-border); background: var(--accent-primary-soft); }
+    .plan-cards { display: flex; flex-direction: column; gap: 10px; }
+    .plan-card { border: 1px solid var(--border-subtle); border-radius: 18px; padding: 14px 16px; background: var(--bg-card-elevated); }
+    .plan-card.best { border: 2px solid #F29B3C; background: linear-gradient(135deg, rgba(246, 182, 74, 0.14), rgba(242, 155, 60, 0.04)), var(--bg-card); }
+    .plan-card.on { box-shadow: 0 0 0 3px var(--accent-primary-soft); border-color: var(--accent-primary); }
+    .plan-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .plan-top h3 { font-size: 1.1rem; font-weight: 700; }
+    .plan-top p { font-size: 0.86rem; color: var(--text-secondary); }
+    .plan-top b { font-size: 1.15rem; color: var(--text-primary); }
+    .plan-card ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+    .plan-card li { display: flex; gap: 9px; font-size: 0.9rem; line-height: 1.4; }
+    .plan-card svg { flex-shrink: 0; margin-top: 2px; color: var(--accent-primary); }
+    .plus-why { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--accent-primary-soft); font-size: 0.92rem; line-height: 1.45; text-align: center; }
     .plus-note { font-size: 0.82rem; color: var(--text-muted); text-align: center; line-height: 1.45; }
 
     /* ======================= PAPER: printable Today sheet + evening snap ======================= */
@@ -1755,6 +1767,8 @@
     .cm-fields { display: flex; flex-direction: column; gap: 10px; }
     .cm-field { display: flex; flex-direction: column; gap: 6px; }
     .cm-field i { font-style: normal; font-weight: 500; color: var(--text-muted); }
+    .cm-remind { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--text-secondary); }
+    .cm-remind button { min-height: 44px; padding: 0; background: none; border: none; font: inherit; font-weight: 700; color: var(--accent-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .cm-due-row { display: flex; gap: 8px; align-items: center; }
     .cm-due, .cm-owner { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 1rem; }
     .cm-owner { width: 100%; box-sizing: border-box; }
@@ -2019,6 +2033,7 @@
     .nudge-row { border-top: 1px solid var(--border-subtle); }
     .nudge-row .set-row { border-top: none; width: 100%; }
     .nudge-row .nudge-time { display: block; width: 132px !important; max-width: 132px; margin: -4px 0 10px auto; min-height: 40px; padding: 6px 10px; font-size: 0.92rem; }
+    .nudge-row .nudge-lead { width: 168px !important; max-width: 168px; }
     .nudge-row.off .nudge-time { display: none; }
     .nudge-quiet-times .nudge-time { width: 134px !important; min-height: 40px; padding: 6px 10px; font-size: 0.92rem; }
     .nudge-quiet { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 2px 4px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; }
@@ -4927,26 +4942,27 @@
   <div id="plus-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plus-title">
     <div class="card card-lg modal-card stack-md">
       <div class="row-between" style="flex-wrap: nowrap;">
-        <span class="plus-badge">PLUS</span>
+        <span class="plus-badge">PLANS</span>
         <button id="plus-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
+      <p id="plus-why" class="plus-why hidden" role="status"></p>
       <div class="plus-hero">
-        <h2 id="plus-title">Diverse Universe Plus</h2>
-        <span id="plus-status" class="plus-status">Free for 14 days</span>
+        <h2 id="plus-title">Pick what you need</h2>
+        <span id="plus-status" class="plus-status">7 days free, everything on</span>
       </div>
-      <p id="plus-lead" style="font-size: 0.9rem; color: var(--text-secondary); text-align: center;">The core app is always free: your list, focus timer, Park, Mood and Wins.</p>
-      <div class="plus-list">
-        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>AI help<small>Coach chat, Brain dump sorting, I'm stuck and reading photos of your notes</small></span></div>
-        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Sync<small>Your phone and PC stay in step</small></span></div>
-        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Goals, habits and reflections</span></div>
-        <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Colours, fun mode and extra reminders</span></div>
-      </div>
-      <div class="plus-prices">
-        <div class="plus-price"><b>A$2.99</b><small>a month</small></div>
-        <div class="plus-price best"><b>A$24</b><small>a year · save 33%</small></div>
+      <div class="plan-cards">
+        <section id="plan-base" class="plan-card" aria-label="Base, 2 dollars 49 a month">
+          <div class="plan-top"><h3>Base</h3><p><b>A$2.49</b> a month</p></div>
+          <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Your tasks, one thing at a time</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Focus timer, Park and Rabbit hole</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Mood, Sleep and Wins</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Reminders, and sync between phone and PC</span></li></ul>
+        </section>
+        <section id="plan-all" class="plan-card best" aria-label="Everything, 5 dollars 99 a month">
+          <div class="plan-top"><h3>Everything</h3><p><b>A$5.99</b> a month</p></div>
+          <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>All of Base</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>AI help: Brain dump sorting, I&#39;m stuck, photo notes and the coach</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Projects, Life admin, goals and habits</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Send a task and get the reply back</span></li></ul>
+        </section>
       </div>
       <button id="plus-buy" type="button" class="btn-primary" style="width: 100%;" disabled>Coming soon on Google Play</button>
-      <p id="plus-note" class="plus-note">While we get ready, everything is free. No card needed for the trial.</p>
+      <p id="plus-note" class="plus-note">While we get ready, everything is free.</p>
+      <p class="plus-note">Your list is always yours. Even without a plan you can see it, tick things off and export it.</p>
     </div>
   </div>
 
@@ -5144,7 +5160,7 @@
         <h2 id="nudge-title" style="font-size: 1.25rem; font-weight: 700;">Gentle nudges</h2>
         <button id="nudge-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
-      <p style="font-size: 0.88rem; color: var(--text-secondary);">A few kind notifications to help you start and to notice your wins. Never more than 2 a day, never during quiet hours.</p>
+      <p style="font-size: 0.88rem; color: var(--text-secondary);">A few kind notifications to help you start and to notice your wins. At most 2 of the daily ones, never during quiet hours. Reminders for things you gave a time always come through.</p>
       <div id="nudge-note" class="dump-mic-help hidden" role="status"><p id="nudge-note-text"></p></div>
       <button id="nudge-master" type="button" class="set-row" role="switch" aria-checked="false" style="border-top: none;">
         <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
@@ -5152,6 +5168,23 @@
         <span class="switch" aria-hidden="true"></span>
       </button>
       <div id="nudge-options" class="hidden">
+        <div class="nudge-row">
+          <button id="nudge-tasktime" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
+            <span class="set-text"><b>Tasks with a time</b><span>A reminder before anything you gave a time to</span></span>
+            <span class="switch on" aria-hidden="true"></span>
+          </button>
+          <select id="nudge-lead" class="input-field nudge-time nudge-lead" aria-label="How early to remind you">
+            <option value="0">At the time</option><option value="10">10 min before</option><option value="30">30 min before</option><option value="60">1 hour before</option><option value="120">2 hours before</option>
+          </select>
+        </div>
+
+        <div class="nudge-row">
+          <button id="nudge-admin" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
+            <span class="set-text"><b>Bills and appointments</b><span>6:30pm the evening before. Amounts are never shown</span></span>
+            <span class="switch on" aria-hidden="true"></span>
+          </button>
+        </div>
+
         
         <div class="nudge-row">
           <button id="nudge-morning" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
@@ -5273,7 +5306,7 @@
         </button>
         <button id="set-plus" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path></svg></span>
-          <span class="set-text"><b>Diverse Universe Plus</b><span id="set-plus-sub">Free trial with an account</span></span>
+          <span class="set-text"><b>Your plan</b><span id="set-plus-sub">7 days free with an account</span></span>
           <span class="chev-r">›</span>
         </button>
         <button id="set-print" type="button" class="set-row">
@@ -5298,7 +5331,7 @@
         </button>
         <button id="set-nudges" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
-          <span class="set-text"><b>Gentle nudges</b><span id="set-nudges-sub">Kind notifications, never more than 2 a day</span></span>
+          <span class="set-text"><b>Gentle nudges</b><span id="set-nudges-sub">Reminders for your tasks, and a few kind nudges</span></span>
           <span class="chev-r">›</span>
         </button>
         <button id="set-mot" type="button" class="set-row" role="switch">
@@ -8393,6 +8426,7 @@
         document.getElementById('send-from-wrap').classList.toggle('hidden', !(on && can) || !!myName());
       }
       function openSendFor(kind, it) {
+        if (!planGuard('all')) return;
         sendTarget = { kind, id: it.id };
         sendMsgEdited = false;
         sendNewPhotos.forEach((x) => URL.revokeObjectURL(x.url));
@@ -8926,11 +8960,18 @@
         const card = el.closest('[data-priority-id]');
         const item = card && state.priorities.find((p) => p.id === card.dataset.priorityId);
         if (!item) return;
-        if (el.classList.contains('cm-due')) { item.due = el.value || ''; if (!item.due) item.dueTime = ''; }
+        if (el.classList.contains('cm-time')) { item.dueTime = /^\d{2}:\d{2}$/.test(el.value) ? el.value : ''; if (item.dueTime && !item.due) item.due = todayKey(); }
+        else if (el.classList.contains('cm-due')) { item.due = el.value || ''; if (!item.due) item.dueTime = ''; }
         else item.owner = el.value.trim().slice(0, 40);
         saveState(); renderPriorities();
         if (el.classList.contains('cm-due')) resyncShare('task', item);
         if (typeof renderUpNext === 'function') renderUpNext();
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-remind-on]')) return;
+        e.preventDefault();
+        closeTaskSheet();
+        openNudges();
       });
       document.addEventListener('click', (e) => {
         const b = e.target.closest('[data-clear-due]');
@@ -9991,7 +10032,7 @@
       /* ----------------------------------------------------------------------
          GENTLE NUDGES (web push via the 'nudges' server function)
          ---------------------------------------------------------------------- */
-      const NUDGE_DEFAULTS = { enabled: false, morning: true, morning_at: '08:30', midday: true, midday_at: '12:30', evening: true, evening_at: '18:30', comeback: true, weekly: true, timer: true, show_task: false, quiet_from: '21:30', quiet_to: '07:00', checkin: false, checkin_at: '18:00', checkin_days: '1234567' };
+      const NUDGE_DEFAULTS = { enabled: false, morning: true, morning_at: '08:30', midday: true, midday_at: '12:30', evening: true, evening_at: '18:30', comeback: true, weekly: true, timer: true, task_time: true, task_lead: 60, admin: true, show_task: false, quiet_from: '21:30', quiet_to: '07:00', checkin: false, checkin_at: '18:00', checkin_days: '1234567' };
       let nudgePrefs = null;
       let nudgeSaveTimer = null;
       let nudgeDeviceOn = false; // is THIS phone signed up for nudges?
@@ -10020,6 +10061,11 @@
         return text ? JSON.parse(text) : null;
       }
 
+      const LEADS = { 0: 'at the time', 10: '10 minutes before', 30: '30 minutes before', 60: '1 hour before', 120: '2 hours before' };
+      function nudgeLeadLine() {
+        if (nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn && nudgePrefs.task_time !== false) return `You’ll get a reminder ${LEADS[nudgePrefs.task_lead] || LEADS[60]}.`;
+        return 'Reminders are off on this device. <button type="button" data-remind-on="1">Turn them on</button>';
+      }
       const hhmm = (t) => String(t || '').slice(0, 5);
 
       async function loadNudgePrefs() {
@@ -10038,7 +10084,7 @@
         const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'Australia/Melbourne';
         await nudgeApi('/rest/v1/nudge_prefs?on_conflict=user_id', {
           method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
-          body: { user_id: session.user.id, enabled: !!p.enabled, tz, morning: !!p.morning, morning_at: p.morning_at, midday: !!p.midday, midday_at: p.midday_at, evening: !!p.evening, evening_at: p.evening_at, comeback: !!p.comeback, weekly: p.weekly !== false, timer: !!p.timer, show_task: !!p.show_task, quiet_from: p.quiet_from, quiet_to: p.quiet_to, checkin: !!p.checkin, checkin_at: p.checkin_at || '18:00', checkin_days: p.checkin_days == null ? '1234567' : p.checkin_days, updated_at: new Date().toISOString() }
+          body: { user_id: session.user.id, enabled: !!p.enabled, tz, morning: !!p.morning, morning_at: p.morning_at, midday: !!p.midday, midday_at: p.midday_at, evening: !!p.evening, evening_at: p.evening_at, comeback: !!p.comeback, weekly: p.weekly !== false, timer: !!p.timer, task_time: p.task_time !== false, task_lead: LEADS[p.task_lead] ? Number(p.task_lead) : 60, admin: p.admin !== false, show_task: !!p.show_task, quiet_from: p.quiet_from, quiet_to: p.quiet_to, checkin: !!p.checkin, checkin_at: p.checkin_at || '18:00', checkin_days: p.checkin_days == null ? '1234567' : p.checkin_days, updated_at: new Date().toISOString() }
         });
       }
       function saveNudgePrefsSoon() {
@@ -10091,13 +10137,14 @@
         master.querySelector('.switch').classList.toggle('on', on);
         master.setAttribute('aria-checked', String(on));
         document.getElementById('nudge-options').classList.toggle('hidden', !on);
-        const map = { 'nudge-morning': 'morning', 'nudge-midday': 'midday', 'nudge-evening': 'evening', 'nudge-weekly': 'weekly', 'nudge-timer': 'timer', 'nudge-comeback': 'comeback', 'nudge-showtask': 'show_task' };
+        const map = { 'nudge-morning': 'morning', 'nudge-midday': 'midday', 'nudge-evening': 'evening', 'nudge-weekly': 'weekly', 'nudge-timer': 'timer', 'nudge-comeback': 'comeback', 'nudge-showtask': 'show_task', 'nudge-tasktime': 'task_time', 'nudge-admin': 'admin' };
         Object.entries(map).forEach(([id, key]) => {
           const b = document.getElementById(id);
           b.querySelector('.switch').classList.toggle('on', !!p[key]);
           b.setAttribute('aria-checked', String(!!p[key]));
           b.closest('.nudge-row').classList.toggle('off', !p[key]);
         });
+        document.getElementById('nudge-lead').value = String(LEADS[p.task_lead] ? p.task_lead : 60);
         document.getElementById('nudge-morning-at').value = p.morning_at;
         document.getElementById('nudge-midday-at').value = p.midday_at;
         document.getElementById('nudge-evening-at').value = p.evening_at;
@@ -10110,7 +10157,7 @@
         const sub = document.getElementById('set-nudges-sub');
         if (!sub) return;
         const on = nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn;
-        sub.textContent = on ? `On · morning ${nudgePrefs.morning ? nudgePrefs.morning_at : 'off'}` : 'Kind notifications, never more than 2 a day';
+        sub.textContent = on ? `On · morning ${nudgePrefs.morning ? nudgePrefs.morning_at : 'off'}` : 'Reminders for your tasks, and a few kind nudges';
       }
 
       async function openNudges() {
@@ -10617,7 +10664,7 @@
         pickDumpPhoto();
       }
       /* ----------------------------------------------------------------------
-         DIVERSE UNIVERSE PLUS: free trial, status, and the AI gate (server switch)
+         PLANS: 7-day free trial, then Base or Everything (server switch 'plus_gate')
          ---------------------------------------------------------------------- */
       let plusStatus = null;
       async function loadPlusStatus() {
@@ -10636,31 +10683,60 @@
         if (!plusStatus || !plusStatus.trial_ends) return 0;
         return Math.max(0, Math.ceil((new Date(plusStatus.trial_ends).getTime() - Date.now()) / 86400000));
       }
+      // 'all' = trial or Everything, 'base' = Base plan, 'none' = trial over, no plan.
+      // Unknown (offline, or the payment switch is off) always counts as 'all', so nobody is locked out by a glitch.
+      const planLevel = () => (signedIn() && plusStatus && plusStatus.gate && ['base', 'none'].includes(plusStatus.level) ? plusStatus.level : 'all');
+      function planAllows(need) { const l = planLevel(); return l === 'all' || (need === 'base' && l === 'base'); }
+      const PLAN_WHY = {
+        base: 'Your free week has finished. Everything you made is still here to see, tick off and export. Pick a plan to add more.',
+        all: 'This one is part of Everything. What you already made is still here to see and tick off.'
+      };
+      function planGuard(need) {
+        if (planAllows(need)) return true;
+        openPlus(planLevel() === 'none' ? PLAN_WHY.base : PLAN_WHY.all);
+        return false;
+      }
+      // One place decides what each plan can add. Seeing, ticking off and exporting are never on this list.
+      const PLAN_FORMS = [['#quick-add, #priority-form, #tk-form, #park-form', 'base'], ['#pj-create, #pj-add, #la-add, .goal-add-form, #habit-form', 'all']];
+      const PLAN_TAPS = [['#dump-add', 'base'], ['#pj-new, #pj-import, #la-snap, #la-mic', 'all']];
+      const planStop = (list) => (e) => {
+        if (!e.target || !e.target.closest) return;
+        const hit = list.find(([sel]) => e.target.closest(sel));
+        if (hit && !planAllows(hit[1])) { e.preventDefault(); e.stopImmediatePropagation(); planGuard(hit[1]); }
+      };
+      document.addEventListener('submit', planStop(PLAN_FORMS), true);
+      document.addEventListener('click', planStop(PLAN_TAPS), true);
+
       function plusSummary() {
         if (!cloudReady()) return 'Not available on this copy';
-        if (!signedIn()) return 'Free 14-day trial when you create an account';
+        if (!signedIn()) return '7 days free when you create an account';
         if (!plusStatus) return 'Checking…';
-        if (plusStatus.paid) return 'Plus is on. Thank you';
-        if (!plusStatus.gate) return 'Everything is free while Plus is being set up';
+        if (!plusStatus.gate) return 'Everything is free while we get ready';
+        if (plusStatus.paid) return plusStatus.tier === 'base' ? 'You’re on Base. Thank you' : 'You’re on Everything. Thank you';
         if (plusStatus.in_trial) { const d = plusDaysLeft(); return `Free trial · ${d} day${d === 1 ? '' : 's'} left`; }
-        return 'Trial ended · AI is part of Plus';
+        return 'Your free week has finished';
       }
       function renderPlusRow() {
         const el = document.getElementById('set-plus-sub');
         if (el) el.textContent = plusSummary();
       }
-      function renderPlusSheet() {
+      function renderPlusSheet(why = '') {
         document.getElementById('plus-status').textContent = plusSummary();
-        const gateOn = !!(plusStatus && plusStatus.gate);
-        document.getElementById('plus-note').textContent = gateOn
-          ? 'Your list, timer, Park, Mood and Wins keep working for free. Offline sorting still works too.'
-          : 'While we get ready, everything is free. No card needed for the trial.';
+        const w = document.getElementById('plus-why');
+        w.textContent = why; w.classList.toggle('hidden', !why);
+        const paid = !!(plusStatus && plusStatus.gate && plusStatus.paid);
+        document.getElementById('plan-base').classList.toggle('on', paid && plusStatus.tier === 'base');
+        document.getElementById('plan-all').classList.toggle('on', paid && plusStatus.tier !== 'base');
+        document.getElementById('plus-note').textContent = plusStatus && plusStatus.gate
+          ? 'New here? You get 7 days with everything on. No card needed.'
+          : 'While we get ready, everything is free.';
       }
-      async function openPlus() {
+      async function openPlus(why) {
+        const msg = typeof why === 'string' ? why : '';
         if (typeof closeSettings === 'function') closeSettings();
-        renderPlusSheet();
+        renderPlusSheet(msg);
         document.getElementById('plus-modal').classList.remove('hidden');
-        if (signedIn()) { await loadPlusStatus(); renderPlusSheet(); }
+        if (signedIn()) { await loadPlusStatus(); renderPlusSheet(msg); }
       }
       const closePlus = () => document.getElementById('plus-modal').classList.add('hidden');
       /* ----------------------------------------------------------------------
@@ -11747,12 +11823,13 @@
         document.getElementById('nudge-modal').addEventListener('click', (e) => { if (e.target.id === 'nudge-modal') closeNudges(); });
         document.getElementById('nudge-master').addEventListener('click', toggleNudgesMaster);
         document.getElementById('nudge-test').addEventListener('click', sendTestNudge);
-        const map = { 'nudge-morning': 'morning', 'nudge-midday': 'midday', 'nudge-evening': 'evening', 'nudge-weekly': 'weekly', 'nudge-timer': 'timer', 'nudge-comeback': 'comeback', 'nudge-showtask': 'show_task' };
+        const map = { 'nudge-morning': 'morning', 'nudge-midday': 'midday', 'nudge-evening': 'evening', 'nudge-weekly': 'weekly', 'nudge-timer': 'timer', 'nudge-comeback': 'comeback', 'nudge-showtask': 'show_task', 'nudge-tasktime': 'task_time', 'nudge-admin': 'admin' };
         Object.entries(map).forEach(([id, key]) => document.getElementById(id).addEventListener('click', () => {
           nudgePrefs[key] = !nudgePrefs[key];
           renderNudgeSheet();
           saveNudgePrefsSoon();
         }));
+        document.getElementById('nudge-lead').addEventListener('change', (e) => { nudgePrefs.task_lead = Number(e.target.value); saveNudgePrefsSoon(); });
         const times = { 'nudge-morning-at': 'morning_at', 'nudge-midday-at': 'midday_at', 'nudge-evening-at': 'evening_at', 'nudge-quiet-from': 'quiet_from', 'nudge-quiet-to': 'quiet_to' };
         Object.entries(times).forEach(([id, key]) => document.getElementById(id).addEventListener('change', (e) => {
           if (!e.target.value) return;
@@ -12076,6 +12153,9 @@
               <div class="cm-fields">
                 <label class="cm-field"><span class="cm-label">Due date <i>optional</i></span>
                   <span class="cm-due-row"><input type="date" class="cm-due" value="${item.due || ''}" aria-label="Due date for ${escapeHtml(item.text)}">${item.due ? '<button type="button" class="cm-clear" data-clear-due="1">Clear</button>' : ''}</span></label>
+                <label class="cm-field"><span class="cm-label">Time <i>optional</i></span>
+                  <span class="cm-due-row"><input type="time" class="cm-due cm-time" value="${item.dueTime || ''}" aria-label="Time for ${escapeHtml(item.text)}"></span></label>
+                ${item.dueTime ? `<p class="cm-remind">${nudgeLeadLine()}</p>` : ''}
                 ${item.role === 'Delegate' ? `<label class="cm-field"><span class="cm-label">Who owns it <i>optional</i></span>
                   <input type="text" class="cm-owner" maxlength="40" placeholder="e.g. Sam" value="${escapeHtml(item.owner || '')}" aria-label="Owner of ${escapeHtml(item.text)}"></label>` : ''}
                 <label class="cm-field"><span class="cm-label">Part of <i>optional</i></span>
@@ -12645,6 +12725,7 @@
       }
 
       function startTimer() {
+        if (!planGuard('base')) return;
         if (timerRunning) return;
         focusDoneAsk = false;
         renderFocusDone();
@@ -13397,7 +13478,7 @@ Reply with JSON only, no other text:
 
       function describeAiError(err) {
         const status = err && err.status;
-        if (err && err.code === 'plus_required') { setTimeout(openPlus, 400); return 'Your free trial has ended. AI help is part of Plus'; }
+        if (err && err.code === 'plus_required') { setTimeout(() => openPlus(PLAN_WHY[planLevel() === 'none' ? 'base' : 'all']), 400); return 'AI help is part of the Everything plan'; }
         if (err && err.code === 'daily_limit') return "You've used today's AI help. It resets tomorrow";
         if (err && err.code === 'not_configured') return "The app's AI isn't switched on yet. Using the built-in coach";
         if (err && err.code === 'not_signed_in') return 'Sign in again to use the AI coach';

@@ -1,4 +1,4 @@
-// Diverse Universe — gentle nudges (web push).
+// Diverse Universe: gentle nudges (web push).
 // Runs every minute from pg_cron (mode "cron", checked with a key kept in Vault),
 // or when a signed-in person taps "Send me a test nudge" (mode "test").
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -123,27 +123,53 @@ function weekSummary(data: any, day: string) {
   return `Your week: ${bits.join(", ")}.${best ? ` Best day: ${best}.` : ""} Pick one thing for Monday.`;
 }
 
-// Life admin: the day-before reminder (names only, never amounts, on a lock screen)
+// A task's words, made safe for a lock screen: no amounts, no booking references
+function cleanTitle(text: unknown): string {
+  const t = String(text || "").replace(/\(ref[^)]*\)/gi, " ").replace(/\$\s?\d[\d,.]*/g, " ").replace(/\s+/g, " ").trim();
+  return t.slice(0, 60) || "A task";
+}
+const isDay = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+const isTime = (s: unknown) => typeof s === "string" && /^\d{2}:\d{2}$/.test(s);
+const dayNum = (iso: string) => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000);
+function sayTime(t: string) {
+  const [h, m] = t.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}${m ? ":" + String(m).padStart(2, "0") : ""}${h < 12 ? "am" : "pm"}`;
+}
+const openTasks = (data: any) => (Array.isArray(data?.priorities) ? data.priorities : []).filter((p: any) => p && !p.done && p.text);
+
+// Life admin: the evening-before reminder for tasks tagged Bill, Appointment or Booking
 function adminLine(data: any, day: string): string | null {
-  const ap = data?.adminPrefs || {};
-  if (!ap.on || ap.remind === false || ap.push === false || ap.hideDay === day) return null;
-  const toNum = (iso: string) => Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000);
-  const today = toNum(day);
-  const ok = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
-  const items = (Array.isArray(data?.lifeAdmin) ? data.lifeAdmin : []).filter((x: any) => {
-    if (!x || x.done || !ok(x.date) || !x.title || x.hideDay === day) return false;
-    if (x.kind !== "bill" && toNum(x.end && ok(x.end) ? x.end : x.date) < today) return false;
-    const n = toNum(x.date) - today;
-    if (ok(x.remindDay)) return toNum(x.remindDay) <= today;
-    return n === 1 || (x.kind === "bill" && n <= 0 && n >= -7);
-  });
+  const today = dayNum(day);
+  const items = openTasks(data).map((p: any) => {
+    const tags = Array.isArray(p.tags) ? p.tags : [];
+    const kind = ["bill", "appt", "booking"].find((k) => tags.includes(k));
+    if (!kind || !isDay(p.due)) return null;
+    const n = dayNum(p.due) - today;
+    const show = n === 1 || (kind === "bill" && (n === 0 || n === -1)); // bills: the day before, the day, and one day after
+    return show ? { p, kind, n } : null;
+  }).filter(Boolean).sort((a: any, b: any) => a.n - b.n);
   if (!items.length) return null;
-  const x = items[0];
-  const n = toNum(x.date) - today;
-  const t = String(x.title).slice(0, 40);
-  const first = x.kind === "bill" ? (n < 0 ? `Still to pay: ${t}.` : n === 0 ? `${t} is due today.` : `${t} is due tomorrow.`) : `${t} is ${n === 0 ? "today" : "tomorrow"}.`;
+  const { p, kind, n } = items[0];
+  let t = cleanTitle(p.text);
+  if (kind === "bill") t = t.replace(/^pay\s+(?:the\s+|my\s+)?/i, "");
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  const at = isTime(p.dueTime) ? ` at ${sayTime(p.dueTime)}` : "";
+  const first = kind === "bill" ? (n < 0 ? `Still to pay: ${t}.` : n === 0 ? `${t} is due today.` : `${t} is due tomorrow.`) : `${t} is tomorrow${at}.`;
   const more = items.length > 1 ? ` And ${items.length - 1} more.` : "";
   return `${first}${more} Open Life admin when you're ready.`;
+}
+
+// Tasks with a time today. Fires once: at the lead time the person picked, or, if the task was
+// added too late for that, about 10 minutes before. Each send is matched within a 10 minute window.
+function timedTasks(data: any, day: string, mins: number, lead: number) {
+  return openTasks(data).filter((p: any) => p.due === day && isTime(p.dueTime)).map((p: any) => {
+    const left = toMins(p.dueTime) - mins;
+    const onLead = left <= lead && left > lead - 10;
+    const late = left <= Math.min(10, lead) && left > -10;
+    if (!onLead && !late) return null;
+    const when = left <= 1 ? "now" : left >= 55 && left <= 60 ? "in about an hour" : left >= 115 ? "in about 2 hours" : `in ${left} minutes`;
+    return { kind: `t:${String(p.id).slice(0, 60)}:${p.dueTime}`, title: cleanTitle(p.text), body: left <= 1 ? `It's ${sayTime(p.dueTime)}. Time for this one.` : `${sayTime(p.dueTime)}, ${when}.` };
+  }).filter(Boolean) as { kind: string; title: string; body: string }[];
 }
 
 async function sweep() {
@@ -167,6 +193,15 @@ async function sweep() {
     const { data: st } = await db.from("user_state").select("data,updated_at").eq("user_id", p.user_id).maybeSingle();
     const data = st?.data || {};
 
+    // Tasks the person gave a time to. They chose the time, so no daily cap and no quiet hours
+    if (p.task_time !== false) {
+      for (const t of timedTasks(data, day, mins, Number(p.task_lead ?? 60))) {
+        if (sentKinds.has(t.kind)) continue;
+        const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: t.kind });
+        if (!error) out.daily += await sendToUser(p.user_id, { title: t.title, body: t.body, tag: t.kind, url: APP_URL });
+      }
+    }
+
     // End-of-day check-in: at the time and on the days the person chose (it's theirs, so no daily cap)
     if (p.checkin && !sentKinds.has("checkin") && String(p.checkin_days ?? "1234567").includes(String(dow)) && inWindow(mins, p.checkin_at, 120)) {
       const done = (Array.isArray(data.feelingsLogs) ? data.feelingsLogs : []).some((l: any) => l && l.date === day);
@@ -182,7 +217,7 @@ async function sweep() {
       const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "weekly" });
       if (!error) { out.daily += await sendToUser(p.user_id, { title: "Your week", body: weekSummary(data, day), tag: "weekly", url: APP_URL + "#pulse" }); continue; }
     }
-    if (!sentKinds.has("admin") && inWindow(mins, "18:30", 150)) {
+    if (p.admin !== false && !sentKinds.has("admin") && inWindow(mins, "18:30", 150)) {
       const line = adminLine(data, day);
       if (line) {
         const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "admin" });

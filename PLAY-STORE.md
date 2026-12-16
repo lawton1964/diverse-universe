@@ -77,11 +77,12 @@ Calm focus and one thing at a time, made with ADHD and dyslexic minds in mind.
 > NOTICE HOW YOU'RE GOING
 > • Ten-second mood check-ins, and a simple sleep log.
 > • An end-of-day check-in at the time you choose.
+> • Reminders before anything you give a time to, and the evening before a bill or appointment.
 >
 > EASY ON THE EYES
 > • Soft colour palettes, dark mode, bigger text and reading-friendly fonts.
 >
-> Free to download. Your list, focus timer, Park, Mood and Wins are always free. Diverse Universe Plus adds AI help, sync between phone and PC, goals and habits, and extra colours and reminders. Plus starts with a 14-day free trial.
+> Early access: everything is free while we get ready. After that, new accounts get 7 days with everything on, no card needed, then choose a monthly plan. Base covers your tasks, focus timer, reminders and sync. Everything adds AI help, projects, Life admin, goals and sending tasks. Your list is always yours: even without a plan you can see it, tick things off and export it.
 >
 > Diverse Universe is a focus and wellbeing tool. It is not a medical device and does not diagnose or treat any condition.
 
@@ -127,3 +128,13 @@ These steps reflect Google Play's rules as of December 2026. Check Play Console 
 - The bundle is then signed with the **upload key**, which is kept off GitHub. Chris has a backup copy. If it's ever lost, request an upload key reset in Play Console → App integrity.
 - To release an update of the Android wrapper, bump `versionCode` and `versionName` in `android/app/build.gradle` and `android/twa-manifest.json`. Web changes to the app itself need no Android update.
 - `https://lawton1964.github.io/.well-known/assetlinks.json` (repo `lawton1964.github.io`) must list both the upload key and the Play app-signing key SHA-256 fingerprints.
+
+## Plans and the payment switch (17 Dec 2026)
+
+- **Trial:** 7 days, everything on, no card. The app runs it itself, from the day the account is made.
+- **Base A$2.49 a month:** tasks, focus, Park, Mood, Sleep, Wins, reminders, sync.
+- **Everything A$5.99 a month:** Base, plus AI help, projects, Life admin, goals, sending tasks.
+- **No plan:** people can always see, tick off and export what they have. They can't add or start new things.
+- Server settings are in the `app_config` table: `plus_gate` (false = everything is free for everyone), `trial_days`, `trial_from`.
+- **On launch day:** set `trial_from` to that date first, so everyone who is already using the app gets a fresh 7 days, then set `plus_gate` to true.
+- **Don't switch `plus_gate` on until Google Play payments work.** Still to build: the two subscription products in Play Console, the purchase button, and a server check that writes `plus_until` and `tier` into `plus_status`.
