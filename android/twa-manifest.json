@@ -20,8 +20,8 @@
     "path": "./upload-key.jks",
     "alias": "upload"
   },
-  "appVersionName": "1.0.3",
-  "appVersionCode": 4,
+  "appVersionName": "1.0.4",
+  "appVersionCode": 5,
   "shortcuts": [
     {
       "name": "Add a task",
@@ -64,7 +64,7 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "1.0.2",
+  "appVersion": "1.0.4",
   "shareTarget": {
     "action": "https://lawton1964.github.io/diverse-universe/",
     "method": "GET",

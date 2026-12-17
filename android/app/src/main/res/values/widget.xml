@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_title">Diverse Universe</string>
+    <string name="widget_add">Add task</string>
+    <string name="widget_dump">Brain dump</string>
+    <string name="widget_focus">Focus</string>
+    <string name="widget_description">Add a task, brain dump or start focus in one tap.</string>
+</resources>
