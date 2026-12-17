@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v94';
+const CACHE = 'diverse-universe-v95';
 const APP_FILES = [
   './',
   './index.html',
@@ -75,6 +75,16 @@ self.addEventListener('fetch', (event) => {
 });
 
 /* Gentle nudges: show what the server sends, and open the app when tapped */
+// Buttons on a notification, by kind of nudge
+const NUDGES_URL = 'https://rhozzzyfucjcswpienpb.supabase.co/functions/v1/nudges';
+function actionsFor(tag) {
+  if (['morning', 'midday', 'comeback', 'snooze'].includes(tag)) return [{ action: 'focus', title: 'Start focus' }, { action: 'snooze', title: 'Snooze 15 min' }];
+  if (tag === 'timer') return [{ action: 'done', title: 'Mark it done' }, { action: 'focus', title: 'Another block' }];
+  if (String(tag || '').startsWith('t:') || tag === 'admin') return [{ action: 'open', title: 'Open' }, { action: 'snooze', title: 'Snooze 15 min' }];
+  if (tag === 'dive') return [{ action: 'back', title: 'Back to my one thing' }, { action: 'snooze', title: '15 more min' }];
+  return [];
+}
+
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
@@ -86,14 +96,35 @@ self.addEventListener('push', (event) => {
       badge: './icons/rabbit-icon-192.png',
       tag: data.tag || 'nudge',
       renotify: false,
-      data: { url: data.url || './' }
+      actions: actionsFor(data.tag),
+      data: { url: data.url || './', title, body: data.body || '', tag: data.tag || 'nudge' }
     })
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
+  const d = event.notification.data || {};
+  if (event.action === 'snooze') {
+    // Ask the server to send this again later; nothing opens
+    event.waitUntil(self.registration.pushManager.getSubscription().then((sub) => sub && fetch(NUDGES_URL, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ mode: 'snooze', endpoint: sub.endpoint, minutes: 15, title: d.title, body: d.body })
+    })).catch(() => {}));
+    return;
+  }
+  const GO = { focus: '?do=focus', done: '?do=done', back: '?do=today' };
+  if (GO[event.action]) {
+    const url = new URL(GO[event.action], self.registration.scope).href;
+    event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.startsWith(self.registration.scope) && 'focus' in c) { c.postMessage({ go: GO[event.action] }); return c.focus(); }
+      }
+      return self.clients.openWindow(url);
+    }));
+    return;
+  }
+  const target = new URL(d.url || './', self.registration.scope).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const c of list) {

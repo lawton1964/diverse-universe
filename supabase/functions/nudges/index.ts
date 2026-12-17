@@ -180,7 +180,7 @@ async function sweep() {
     await db.from("nudge_queue").delete().eq("id", q.id);
     if (Date.now() - new Date(q.send_at).getTime() > 15 * 60000) continue; // too late to be useful
     const { data: pref } = await db.from("nudge_prefs").select("enabled,timer").eq("user_id", q.user_id).maybeSingle();
-    if (!pref?.enabled || pref.timer === false) continue;
+    if (!pref?.enabled || (pref.timer === false && q.kind !== "snooze")) continue;
     out.queued += await sendToUser(q.user_id, { title: q.title || "Diverse Universe", body: q.body || "", tag: q.kind, url: APP_URL + (q.url || "") });
   }
 
@@ -263,6 +263,22 @@ Deno.serve(async (req) => {
     if (error || !u?.user) return json({ error: "not_signed_in" }, 401);
     const sent = await sendToUser(u.user.id, { title: "Diverse Universe", body: "This is what a gentle nudge looks like. You're all set.", tag: "test", url: APP_URL });
     return json({ sent });
+  }
+
+  // "Snooze 15 min" tapped on a notification. The phone's own push address identifies the person.
+  if (body.mode === "snooze") {
+    const endpoint = typeof body.endpoint === "string" ? body.endpoint.slice(0, 1000) : "";
+    if (!endpoint.startsWith("https://")) return json({ error: "bad_request" }, 400);
+    const { data: sub } = await db.from("push_subscriptions").select("user_id").eq("endpoint", endpoint).maybeSingle();
+    if (!sub) return json({ error: "not_found" }, 404);
+    const mins = Math.min(60, Math.max(5, Number(body.minutes) || 15));
+    const clip = (v: unknown, n: number) => String(v ?? "").slice(0, n);
+    await db.from("nudge_queue").delete().eq("user_id", sub.user_id).eq("kind", "snooze");
+    await db.from("nudge_queue").insert({
+      user_id: sub.user_id, kind: "snooze", send_at: new Date(Date.now() + mins * 60000).toISOString(),
+      title: clip(body.title, 80) || "Diverse Universe", body: clip(body.body, 240) || "Here's your reminder again.", url: "",
+    });
+    return json({ ok: true, minutes: mins });
   }
 
   const cfg = await loadConfig();

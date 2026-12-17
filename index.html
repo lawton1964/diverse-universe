@@ -9010,6 +9010,15 @@
           used = true; switchTab('priorities');
           setTimeout(() => { const q = document.getElementById('quick-add-input'); if (q && q.offsetParent) q.focus(); else openDump(); }, 250);
         } else if (doIt === 'dump') { used = true; switchTab('priorities'); setTimeout(openDump, 200); }
+        else if (doIt === 'focus' || doIt === 'done' || doIt === 'today') {
+          used = true; switchTab('priorities');
+          setTimeout(() => {
+            if (doIt === 'today') return;
+            const b = document.querySelector(`#now-card [data-now="${doIt === 'focus' ? 'start' : 'done'}"]`);
+            if (b) b.click();
+            else if (doIt === 'focus') { switchTab('timer'); if (!timerRunning) startTimer(); }
+          }, 450);
+        }
         else if (doIt === 'talk') { used = true; switchTab('priorities'); setTimeout(() => { openDump(); toggleDumpMic(); }, 250); }
         if (used) history.replaceState(null, '', location.pathname);
       }
@@ -11811,7 +11820,7 @@
         });
         document.getElementById('ci-pop').addEventListener('click', (e) => { if (e.target.id === 'ci-pop') { ciState().snoozeUntil = Date.now() + 60 * 60000; saveState(); closeCheckinPop(); } });
         // Opened from the check-in notification
-        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } });
+        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
         renderCheckinCard();
         setInterval(maybeShowCheckinPopup, 5 * 60000);
         setTimeout(maybeShowCheckinPopup, 1500);
