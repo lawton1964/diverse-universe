@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Diverse Universe" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="Calm focus, priorities and an AI coach for ADHD and dyslexic leaders. Works offline." />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://api.anthropic.com https://generativelanguage.googleapis.com https://*.supabase.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://accounts.google.com/gsi/ https://api.anthropic.com https://generativelanguage.googleapis.com https://*.supabase.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/rabbit-favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/rabbit-apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -7924,8 +7924,75 @@
         } catch (e) {}
       }
 
-      function startGoogleSignIn() {
+      /* Google's own account picker, shown over the app (Chrome's sign-in sheet on Android).
+         Falls back to the full Google page if the picker can't show. Needs the public Web client ID. */
+      const GOOGLE_CLIENT_ID = '';
+      let gisLoading = null;
+      function loadGis() {
+        if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
+        if (gisLoading) return gisLoading;
+        gisLoading = new Promise((resolve, reject) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://accounts.google.com/gsi/client';
+          sc.async = true;
+          sc.onload = () => resolve();
+          sc.onerror = () => { gisLoading = null; reject(new Error('gis_load')); };
+          document.head.appendChild(sc);
+          setTimeout(() => reject(new Error('gis_timeout')), 6000);
+        });
+        return gisLoading;
+      }
+      async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      async function tryGooglePicker() {
+        if (!GOOGLE_CLIENT_ID || !window.crypto || !crypto.subtle) return false;
+        try { await loadGis(); } catch (e) { return false; }
+        const raw = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        const hashed = await sha256Hex(raw);
+        return new Promise((resolve) => {
+          let settled = false;
+          const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+          google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            nonce: hashed,
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            use_fedcm_for_prompt: true,
+            context: 'signin',
+            callback: async (resp) => {
+              done(true);
+              try {
+                const data = await cloudFetch('/auth/v1/token?grant_type=id_token', { method: 'POST', body: { provider: 'google', id_token: resp.credential, nonce: raw } });
+                setSession(data);
+                const isNew = !!(data.user && data.user.created_at && Date.now() - Date.parse(data.user.created_at) < 5 * 60000);
+                closeAccount();
+                await afterSignIn(isNew);
+              } catch (e) {
+                showToast("Google sign-in didn't finish. Trying the Google page instead.");
+                googleRedirect();
+              }
+            }
+          });
+          google.accounts.id.prompt((n) => {
+            // The picker couldn't show (blocked, no Google account in Chrome, dismissed before): use the full page
+            if (n && ((n.isNotDisplayed && n.isNotDisplayed()) || (n.isSkippedMoment && n.isSkippedMoment() && !settled))) done(false);
+          });
+          setTimeout(() => done(settled ? true : 'waiting'), 2500);
+        });
+      }
+      async function startGoogleSignIn() {
         if (!navigator.onLine) { showAuthError('auth-error', "You're offline. Connect to the internet to sign in."); return; }
+        // A second tap within a minute goes straight to Google's page, in case the picker didn't appear
+        if (Date.now() - (startGoogleSignIn.triedAt || 0) < 60000) { googleRedirect(); return; }
+        startGoogleSignIn.triedAt = Date.now();
+        const shown = await tryGooglePicker();
+        if (shown === 'waiting') { showToast('Pick your Google account. Not showing? Tap Google again.'); return; }
+        if (shown === true) return;
+        googleRedirect();
+      }
+      function googleRedirect() {
         writeJSON(OAUTH_PENDING_KEY, { at: Date.now() });
         const redirect = location.origin + location.pathname;
         location.href = `${CLOUD.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirect)}`;
