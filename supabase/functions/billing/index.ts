@@ -34,10 +34,19 @@ function form(obj: Record<string, unknown>, prefix = "", out: string[] = []) {
   }
   return out.join("&");
 }
-async function stripe(path: string, method = "GET", body?: Record<string, unknown>) {
+// Pinned so a Stripe account upgrade can't change the shape of what we read
+const STRIPE_VERSION = "2025-03-31.basil";
+async function stripe(path: string, method = "GET", body?: Record<string, unknown>, idem?: string) {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${STRIPE_KEY}`,
+    "content-type": "application/x-www-form-urlencoded",
+    "Stripe-Version": STRIPE_VERSION,
+  };
+  // Same key twice = Stripe returns the first result, so a double tap can't make two of something
+  if (idem) headers["Idempotency-Key"] = idem;
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
     method,
-    headers: { Authorization: `Bearer ${STRIPE_KEY}`, "content-type": "application/x-www-form-urlencoded" },
+    headers,
     body: body ? form(body) : undefined,
   });
   const data = await res.json();
@@ -49,11 +58,11 @@ async function priceFor(plan: string) {
   const p = PLANS[plan];
   const found = await stripe(`prices?active=true&lookup_keys[]=${p.lookup}&limit=1`);
   if (found.data?.length) return found.data[0].id;
-  const product = await stripe("products", "POST", { name: p.name });
+  const product = await stripe("products", "POST", { name: p.name }, `prod_${p.lookup}`);
   const price = await stripe("prices", "POST", {
     product: product.id, currency: "aud", unit_amount: p.cents, lookup_key: p.lookup,
     recurring: { interval: "month" }, tax_behavior: "inclusive",
-  });
+  }, `price_${p.lookup}`);
   return price.id;
 }
 
@@ -68,7 +77,7 @@ async function userFrom(req: Request) {
 async function customerFor(user: { id: string; email?: string }) {
   const { data: row } = await db.from("billing_customers").select("*").eq("user_id", user.id).maybeSingle();
   if (row) return row;
-  const c = await stripe("customers", "POST", { email: user.email || undefined, metadata: { user_id: user.id } });
+  const c = await stripe("customers", "POST", { email: user.email || undefined, metadata: { user_id: user.id } }, `cust_${user.id}`);
   const fresh = { user_id: user.id, stripe_customer_id: c.id, updated_at: new Date().toISOString() };
   await db.from("billing_customers").upsert(fresh);
   return fresh as any;
@@ -118,7 +127,10 @@ Deno.serve(async (req) => {
     if (!(await verify(payload, sigHeader))) return json({ error: "bad_signature" }, 400);
     const event = JSON.parse(payload);
     try {
-      if (event.type?.startsWith("customer.subscription.")) await applySubscription(event.data.object);
+      // Events can arrive late, twice or out of order, so read the subscription fresh from Stripe
+      if (event.type?.startsWith("customer.subscription.")) await applySubscription(await stripe(`subscriptions/${event.data.object.id}`));
+      else if (event.type?.startsWith("invoice.") && event.data.object?.parent?.subscription_details?.subscription) await applySubscription(await stripe(`subscriptions/${event.data.object.parent.subscription_details.subscription}`));
+      else if (event.type?.startsWith("invoice.") && typeof event.data.object?.subscription === "string") await applySubscription(await stripe(`subscriptions/${event.data.object.subscription}`));
       else if (event.type === "checkout.session.completed" && event.data.object?.subscription) {
         const s = event.data.object;
         const uid = s.client_reference_id;
@@ -148,7 +160,12 @@ Deno.serve(async (req) => {
       const plan = PLANS[body.plan] ? body.plan : "all";
       const cust = await customerFor(user);
       // Already paying? Changing or cancelling happens on Stripe's own page
-      if (["active", "trialing", "past_due"].includes(cust.status || "")) {
+      let paying = ["active", "trialing", "past_due"].includes(cust.status || "");
+      if (!paying) {
+        const subs = await stripe(`subscriptions?customer=${cust.stripe_customer_id}&status=all&limit=5`);
+        paying = (subs.data || []).some((x: any) => ["active", "trialing", "past_due"].includes(x.status));
+      }
+      if (paying) {
         const portal = await stripe("billing_portal/sessions", "POST", { customer: cust.stripe_customer_id, return_url: APP_URL + "?plans=1" });
         return json({ url: portal.url, portal: true });
       }
