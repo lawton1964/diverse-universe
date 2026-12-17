@@ -1356,6 +1356,8 @@
     .plan-cards { display: flex; flex-direction: column; gap: 10px; }
     .plan-card { border: 1px solid var(--border-subtle); border-radius: 18px; padding: 14px 16px; background: var(--bg-card-elevated); }
     .plan-card.best { border: 2px solid #F29B3C; background: linear-gradient(135deg, rgba(246, 182, 74, 0.14), rgba(242, 155, 60, 0.04)), var(--bg-card); }
+    .plan-card[data-plan] { cursor: pointer; }
+    .plan-card.picked { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
     .plan-card.on { box-shadow: 0 0 0 3px var(--accent-primary-soft); border-color: var(--accent-primary); }
     .plan-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
     .plan-top h3 { font-size: 1.1rem; font-weight: 700; }
@@ -4951,16 +4953,17 @@
         <span id="plus-status" class="plus-status">7 days free, everything on</span>
       </div>
       <div class="plan-cards">
-        <section id="plan-base" class="plan-card" aria-label="Base, 2 dollars 49 a month">
+        <section id="plan-base" class="plan-card" data-plan="base" role="radio" tabindex="0" aria-label="Base, 2 dollars 49 a month">
           <div class="plan-top"><h3>Base</h3><p><b>A$2.49</b> a month</p></div>
           <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Your tasks, one thing at a time</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Focus timer, Park and Rabbit hole</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Mood, Sleep and Wins</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Reminders, and sync between phone and PC</span></li></ul>
         </section>
-        <section id="plan-all" class="plan-card best" aria-label="Everything, 5 dollars 99 a month">
+        <section id="plan-all" class="plan-card best" data-plan="all" role="radio" tabindex="0" aria-label="Everything, 5 dollars 99 a month">
           <div class="plan-top"><h3>Everything</h3><p><b>A$5.99</b> a month</p></div>
           <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>All of Base</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>AI help: Brain dump sorting, I&#39;m stuck, photo notes and the coach</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Projects, Life admin, goals and habits</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Send a task and get the reply back</span></li></ul>
         </section>
       </div>
-      <button id="plus-buy" type="button" class="btn-primary" style="width: 100%;" disabled>Coming soon on Google Play</button>
+      <button id="plus-buy" type="button" class="btn-primary" style="width: 100%;" disabled>Coming soon</button>
+      <p id="plus-pay-note" class="plus-note hidden">Pay with a card, Google Pay or Apple Pay. Cancel any time.</p>
       <p id="plus-note" class="plus-note">While we get ready, everything is free.</p>
       <p class="plus-note">Your list is always yours. Even without a plan you can see it, tick things off and export it.</p>
     </div>
@@ -10761,7 +10764,24 @@
       }
       // 'all' = trial or Everything, 'base' = Base plan, 'none' = trial over, no plan.
       // Unknown (offline, or the payment switch is off) always counts as 'all', so nobody is locked out by a glitch.
-      const planLevel = () => (signedIn() && plusStatus && plusStatus.gate && ['base', 'none'].includes(plusStatus.level) ? plusStatus.level : 'all');
+      // Signed out: plans switched on means a free week on this device, then a free account (which starts its own trial)
+      let appGate = readJSON('du_app_gate_v1', { gate: false, trial_days: 7, at: 0 });
+      async function loadAppGate() {
+        if (!cloudReady() || !navigator.onLine || Date.now() - (appGate.at || 0) < 3600000) return;
+        try {
+          const res = await fetchWithTimeout(`${CLOUD.url}/rest/v1/rpc/get_app_gate`, { method: 'POST', headers: { apikey: CLOUD.anonKey, 'content-type': 'application/json' }, body: '{}' }, 8000);
+          if (res.ok) { appGate = { ...(await res.json()), at: Date.now() }; writeJSON('du_app_gate_v1', appGate); }
+        } catch (e) {}
+      }
+      function deviceTrialOver() {
+        let first = Number(localStorage.getItem('du_first_open') || 0);
+        if (!first) { first = Date.now(); try { localStorage.setItem('du_first_open', String(first)); } catch (e) {} }
+        return Date.now() - first > (appGate.trial_days || 7) * 86400000;
+      }
+      const planLevel = () => {
+        if (!signedIn()) return appGate.gate && cloudReady() && deviceTrialOver() ? 'signin' : 'all';
+        return plusStatus && plusStatus.gate && ['base', 'none'].includes(plusStatus.level) ? plusStatus.level : 'all';
+      };
       function planAllows(need) { const l = planLevel(); return l === 'all' || (need === 'base' && l === 'base'); }
       const PLAN_WHY = {
         base: 'Your free week has finished. Everything you made is still here to see, tick off and export. Pick a plan to add more.',
@@ -10769,6 +10789,7 @@
       };
       function planGuard(need) {
         if (planAllows(need)) return true;
+        if (planLevel() === 'signin') { showToast('Your free week on this phone has finished. Create a free account to keep adding, with 7 more days free.'); openAccount('signup'); return false; }
         openPlus(planLevel() === 'none' ? PLAN_WHY.base : PLAN_WHY.all);
         return false;
       }
@@ -10807,12 +10828,75 @@
           ? 'New here? You get 7 days with everything on. No card needed.'
           : 'While we get ready, everything is free.';
       }
+      /* ---------- Paying on the web (Stripe: card, Google Pay, Apple Pay) ---------- */
+      let selectedPlan = 'all';
+      const inAndroidApp = () => {
+        try { if (document.referrer.startsWith('android-app://io.github.lawton1964.diverseuniverse')) localStorage.setItem('du_twa', '1'); } catch (e) {}
+        return localStorage.getItem('du_twa') === '1';
+      };
+      const PLAN_LABEL = { base: 'Base · A$2.49 a month', all: 'Everything · A$5.99 a month' };
+      function renderBuy() {
+        const btn = document.getElementById('plus-buy');
+        const note = document.getElementById('plus-pay-note');
+        const testing = new URLSearchParams(location.search).has('billingtest') || sessionStorage.getItem('du_billingtest') === '1';
+        const on = !!(plusStatus && plusStatus.gate) || appGate.gate || testing;
+        document.querySelectorAll('#plus-modal [data-plan]').forEach((c) => c.setAttribute('aria-checked', String(c.dataset.plan === selectedPlan)));
+        document.getElementById('plan-base').classList.toggle('picked', selectedPlan === 'base');
+        document.getElementById('plan-all').classList.toggle('picked', selectedPlan === 'all');
+        note.classList.add('hidden');
+        btn.dataset.act = '';
+        if (inAndroidApp()) { btn.disabled = true; btn.textContent = 'Coming soon in the Android app'; return; }
+        if (!on) { btn.disabled = true; btn.textContent = 'Coming soon'; return; }
+        btn.disabled = false;
+        if (!signedIn()) { btn.textContent = 'Create a free account to start'; btn.dataset.act = 'signup'; return; }
+        if (plusStatus && plusStatus.paid && plusStatus.tier) { btn.textContent = 'Change or cancel my plan'; btn.dataset.act = 'portal'; return; }
+        btn.textContent = `Continue with ${PLAN_LABEL[selectedPlan]}`;
+        btn.dataset.act = 'checkout';
+        note.classList.remove('hidden');
+      }
+      async function billing(action, extra = {}) {
+        await ensureFreshSession();
+        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/billing`, {
+          method: 'POST', headers: { apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' },
+          body: JSON.stringify({ action, ...extra })
+        }, 20000);
+        let data = null; try { data = await res.json(); } catch (e) {}
+        if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; throw err; }
+        return data || {};
+      }
+      async function onBuy() {
+        const btn = document.getElementById('plus-buy');
+        const act = btn.dataset.act;
+        if (act === 'signup') { closePlus(); openAccount('signup'); return; }
+        if (act !== 'checkout' && act !== 'portal') return;
+        const label = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Opening secure checkout…';
+        try {
+          const r = await billing(act, { plan: selectedPlan });
+          if (r.url) { location.href = r.url; return; }
+          throw new Error('no_url');
+        } catch (e) {
+          showToast(e.message === 'not_configured' ? "Payments aren't switched on yet." : e.status === 401 ? 'Please sign in again first.' : 'Couldn’t open checkout. Check your connection and try again.');
+          btn.disabled = false; btn.textContent = label;
+        }
+      }
+      async function afterPayment(ok) {
+        if (!ok) { showToast('No payment was made. You can pick a plan any time.'); return; }
+        showToast('Thank you! Switching your plan on…');
+        for (let i = 0; i < 8; i++) {
+          await loadPlusStatus();
+          if (plusStatus && plusStatus.paid) { showToast(`Your ${plusStatus.tier === 'base' ? 'Base' : 'Everything'} plan is on. Thank you.`); renderBuy(); return; }
+          await new Promise((r) => setTimeout(r, 2500));
+        }
+        showToast('Payment received. Your plan will switch on in a minute or two.');
+      }
+
       async function openPlus(why) {
         const msg = typeof why === 'string' ? why : '';
         if (typeof closeSettings === 'function') closeSettings();
-        renderPlusSheet(msg);
+        renderPlusSheet(msg); renderBuy();
         document.getElementById('plus-modal').classList.remove('hidden');
-        if (signedIn()) { await loadPlusStatus(); renderPlusSheet(msg); }
+        if (signedIn()) { await loadPlusStatus(); renderPlusSheet(msg); renderBuy(); }
       }
       const closePlus = () => document.getElementById('plus-modal').classList.add('hidden');
       /* ----------------------------------------------------------------------
@@ -11754,6 +11838,12 @@
       function bindPlus() {
         document.getElementById('set-plus').addEventListener('click', openPlus);
         document.getElementById('plus-close').addEventListener('click', closePlus);
+        document.getElementById('plus-buy').addEventListener('click', onBuy);
+        document.querySelectorAll('#plus-modal [data-plan]').forEach((c) => {
+          const pickIt = () => { selectedPlan = c.dataset.plan; renderBuy(); };
+          c.addEventListener('click', pickIt);
+          c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickIt(); } });
+        });
         document.getElementById('plus-modal').addEventListener('click', (e) => { if (e.target.id === 'plus-modal') closePlus(); });
         if (signedIn()) loadPlusStatus();
       }
@@ -15156,6 +15246,10 @@ Reply with JSON only, no other text:
         const params = new URLSearchParams(window.location.search);
         const startTab = params.get('tab');
         if (['priorities', 'timer', 'goals', 'park', 'feelings', 'sleep', 'pulse'].includes(startTab)) switchTab(startTab);
+        if (params.has('billingtest')) { try { sessionStorage.setItem('du_billingtest', '1'); } catch (e) {} }
+        if (params.get('paid') === '1' || params.get('paid') === '0') { const ok = params.get('paid') === '1'; history.replaceState(null, '', location.pathname); setTimeout(() => afterPayment(ok), 600); }
+        if (params.get('plans') === '1') { history.replaceState(null, '', location.pathname); setTimeout(() => openPlus(), 400); }
+        loadAppGate();
         if (params.get('plans') === 'admin') { state.plansView = 'admin'; switchTab('goals'); renderPlans(); }
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
