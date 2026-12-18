@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test the app · Diverse Universe</title>
+  <meta name="description" content="Join the Android test of Diverse Universe." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#F6F1E7" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/rabbit-favicon-32.png" />
+  <style>
+    @font-face { font-family: 'DM Sans'; src: url('fonts/DMSans.woff2') format('woff2'); font-weight: 100 1000; }
+    body { margin: 0; background: #F6F1E7; color: #262421; font-family: 'DM Sans', Verdana, sans-serif; font-size: 18px; line-height: 1.6; }
+    main { max-width: 480px; margin: 0 auto; padding: 28px 20px 60px; }
+    .logo { width: 72px; height: 72px; border-radius: 18px; display: block; }
+    h1 { font-size: 1.7rem; line-height: 1.25; margin: 16px 0 8px; }
+    h2 { font-size: 1.15rem; margin: 0 0 4px; }
+    p { margin: 0 0 14px; }
+    .card { background: #fff; border-radius: 16px; padding: 18px; margin: 16px 0; }
+    .card p:last-child, .card ol { margin-bottom: 0; }
+    ol { padding-left: 1.3em; margin-top: 0; }
+    li { margin-bottom: 8px; }
+    .btn { display: block; text-align: center; background: #16304C; color: #fff; font-weight: 600; text-decoration: none; border-radius: 12px; padding: 14px; margin: 12px 0; }
+    .btn:focus-visible { outline: 3px solid #3F62C8; outline-offset: 3px; }
+    .dots { display: inline-block; background: #E4F0F0; border-radius: 8px; padding: 0 10px; font-weight: 700; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <img class="logo" src="icons/rabbit-icon-192.png" alt="" />
+
+  <!-- Shown inside Messenger, Instagram and similar, where Google Play says "not found" -->
+  <section id="inapp" hidden>
+    <h1>One quick step first</h1>
+    <p>Open this page in your normal browser, so Google knows it's you.</p>
+    <a class="btn" id="chrome" href="#">Open in Chrome</a>
+    <div class="card">
+      <h2>Nothing happened?</h2>
+      <ol>
+        <li>Tap the three dots <span class="dots">⋯</span> at the top right.</li>
+        <li>Tap <strong>Open in browser</strong>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="steps">
+    <h1>Help test Diverse Universe</h1>
+    <p id="other" hidden>The test is for Android phones. Please open this page on the Android phone you want the app on.</p>
+    <p>Use the Google account you gave for this test.</p>
+    <div class="card">
+      <h2>1. Join the test</h2>
+      <p>Tap <strong>Become a tester</strong> on the next page. Then come back here.</p>
+      <a class="btn" data-play href="https://play.google.com/apps/testing/io.github.lawton1964.diverseuniverse">Join the test</a>
+    </div>
+    <div class="card">
+      <h2>2. Install the app</h2>
+      <p>Already joined? Start here. Tap the <strong>Install</strong> button on the next page.</p>
+      <a class="btn" data-play href="https://play.google.com/store/apps/details?id=io.github.lawton1964.diverseuniverse">Install the app</a>
+    </div>
+    <p>Please keep the app installed for at least 14 days. It really helps the test.</p>
+    <p>Still says "not found"? Check that you're using the right Google account.</p>
+  </section>
+</main>
+<script>
+  (function () {
+    var ua = navigator.userAgent;
+    var android = /Android/i.test(ua);
+    var inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|LinkedInApp|Snapchat|TikTok|musical_ly|; wv\)/i.test(ua);
+    var chrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|OPR\/|Firefox/i.test(ua) && !inApp;
+    // An Android link that asks for Chrome by name, and falls back to the normal link
+    function inChrome(url) {
+      return 'intent://' + url.replace(/^https:\/\//, '') +
+        '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    }
+    if (!android) {
+      document.getElementById('other').hidden = false;
+    } else if (inApp) {
+      document.getElementById('inapp').hidden = false;
+      document.getElementById('steps').hidden = true;
+      document.getElementById('chrome').href = inChrome(location.href.split('#')[0].split('?')[0]);
+    } else if (!chrome) {
+      document.querySelectorAll('[data-play]').forEach(function (a) { a.href = inChrome(a.href); });
+    }
+  })();
+</script>
+</body>
+</html>
