@@ -10986,7 +10986,7 @@
         const paid = !!(plusStatus && plusStatus.gate && plusStatus.paid);
         document.getElementById('plan-base').classList.toggle('on', paid && plusStatus.tier === 'base');
         document.getElementById('plan-all').classList.toggle('on', paid && plusStatus.tier !== 'base');
-        document.getElementById('plus-note').textContent = plusStatus && plusStatus.gate
+        document.getElementById('plus-note').textContent = (plusStatus && plusStatus.gate) || (!plusStatus && appGate && appGate.gate)
           ? 'New here? You get 7 days with everything on. No card needed.'
           : 'While we get ready, everything is free.';
       }
