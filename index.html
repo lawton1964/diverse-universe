@@ -3031,6 +3031,30 @@
     #reflect-decisions .reflect-decision::before { content: ''; position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; border: 2px solid var(--text-muted); box-sizing: border-box; }
     #reflect-decisions .reflect-decision[aria-checked="true"] { border-color: var(--rf-amber) !important; background: color-mix(in srgb, var(--rf-amber) 12%, var(--bg-card)) !important; }
     #reflect-decisions .reflect-decision[aria-checked="true"]::before { border: 6px solid var(--rf-amber); }
+    /* ===================== Today: habits and this week's goal ===================== */
+    html body #tab-priorities.tab-panel > #gh-strip { order: 3; }
+    .gh-strip { padding: 14px 14px 12px; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border-subtle); }
+    .gh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-weight: 700; font-size: 0.95rem; color: var(--text-primary); }
+    .gh-head small { font-weight: 500; color: var(--text-muted); margin-left: 6px; }
+    .gh-link { background: none; border: 0; color: var(--accent-primary); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; padding: 6px 4px; }
+    .gh-habits { display: flex; flex-wrap: wrap; gap: 8px; }
+    .gh-habit { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 8px 14px 8px 10px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600; font-size: 0.92rem;
+      background: color-mix(in srgb, #2F9E6E 9%, var(--bg-card)); border: 1.5px solid color-mix(in srgb, #2F9E6E 28%, transparent); color: var(--text-primary); transition: background .15s, transform .1s; }
+    .gh-habit:active { transform: scale(0.97); }
+    .gh-habit .gh-box { width: 22px; height: 22px; border-radius: 50%; border: 2px solid color-mix(in srgb, #2F9E6E 60%, transparent); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
+    .gh-habit .gh-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gh-habit.on { background: #2F9E6E; border-color: #2F9E6E; color: #fff; }
+    .gh-habit.on .gh-box { background: rgba(255,255,255,.25); border-color: rgba(255,255,255,.7); }
+    .gh-habit.gh-extra { padding-left: 14px; color: var(--text-secondary); background: var(--bg-card); border-style: dashed; }
+    .gh-goal { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; min-height: 48px; padding: 10px 12px; border-radius: 16px; cursor: pointer; font: inherit; text-align: left;
+      background: color-mix(in srgb, #E8962E 10%, var(--bg-card)); border: 1.5px solid color-mix(in srgb, #E8962E 30%, transparent); color: var(--text-primary); }
+    .gh-strip .gh-head + .gh-habits + .gh-goal { margin-top: 12px; }
+    .gh-strip > .gh-goal:first-child { margin-top: 0; }
+    .gh-goal-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
+    .gh-prog { flex-shrink: 0; padding: 3px 10px; border-radius: 999px; background: #E8962E; color: #fff; font-size: 0.78rem; font-weight: 800; }
+    .gh-more-n { flex-shrink: 0; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+    .gh-chev { flex-shrink: 0; font-size: 1.2rem; color: var(--text-muted); line-height: 1; }
+    .gh-habit:focus-visible, .gh-goal:focus-visible, .gh-link:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
     /* Desktop site fix (see the script at the top): full-screen heights would be zoomed too, so scale them back */
     html.desktop-site-fix body, html.desktop-site-fix .app-shell { min-height: calc(100vh / var(--du-zoom, 1)); }
     html.desktop-site-fix .task-sheet-card { max-height: calc(88vh / var(--du-zoom, 1)); }
@@ -3500,6 +3524,9 @@
 
         <!-- Your one thing now (ADHD: one clear next action) -->
         <div id="now-card" class="now-card" aria-live="polite"></div>
+
+        <!-- Today's habits and this week's goal, one tap away -->
+        <div id="gh-strip" class="gh-strip hidden" role="group" aria-label="Habits and goals"></div>
 
         <!-- Quick tools: brain dump, rabbit hole, park -->
         <div id="today-pills" class="today-pills" role="group" aria-label="Quick tools">
@@ -5348,6 +5375,12 @@
             <span class="switch on" aria-hidden="true"></span>
           </button>
         </div>
+        <div class="nudge-row">
+          <button id="nudge-gh" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
+            <span class="set-text"><b>Goals and habits</b><span>Habits left in the evening nudge, goals on Monday, a review on Sunday</span></span>
+            <span class="switch on" aria-hidden="true"></span>
+          </button>
+        </div>
 
         <div class="nudge-row">
           <button id="nudge-timer" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
@@ -5502,6 +5535,10 @@
         </button><button id="set-mot" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg></span>
           <span class="set-text"><b>Gentle reminders</b><span>One kind, calm line at the top of Today</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-gh" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2M12 20v2"></path></svg></span>
+          <span class="set-text"><b>Goals and habits</b><span>Show them on Today and in your nudges</span></span>
           <span class="switch" aria-hidden="true"></span>
         </button></div>
         </section>
@@ -6975,6 +7012,29 @@
       const activeGoals = (period, key = currentKey(period)) =>
         state.goals.filter((g) => g.period === period && g.periodKey === key && g.status === 'active');
 
+      /* Today strip: up to three of today's habits to tick, and this week's goal at a glance */
+      function renderTodayGH() {
+        const el = document.getElementById('gh-strip');
+        if (!el) return;
+        const today = todayKey();
+        const habits = (state.habits || []).filter((h) => !h.paused);
+        const goals = activeGoals('week');
+        if (state.ghToday === false || (!habits.length && !goals.length)) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+        // Keep a steady order so a ticked habit stays put and turns green
+        const show = habits.slice(0, 3);
+        const tick = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
+        const doneN = habits.filter((h) => h.log && h.log[today]).length;
+        const open = goals.filter((g) => !g.done);
+        const g = open[0];
+        const goalLine = !goals.length ? '' : g
+          ? `<button type="button" class="gh-goal" data-gh="goals"><span class="gh-goal-ico" aria-hidden="true">🎯</span><span class="gh-goal-text"><b>This week:</b> ${escapeHtml(g.text)}</span><span class="gh-prog">${g.progress} of ${g.target}</span>${open.length > 1 ? `<span class="gh-more-n">+${open.length - 1}</span>` : ''}<span class="gh-chev" aria-hidden="true">›</span></button>`
+          : `<button type="button" class="gh-goal done" data-gh="goals"><span class="gh-goal-ico" aria-hidden="true">🎉</span><span class="gh-goal-text"><b>This week's goals:</b> all done</span><span class="gh-chev" aria-hidden="true">›</span></button>`;
+        el.innerHTML = `${habits.length ? `<div class="gh-head"><span>Today's habits <small>${doneN} of ${habits.length}</small></span><button type="button" class="gh-link" data-gh="goals">See all</button></div>
+          <div class="gh-habits">${show.map((h) => { const on = !!(h.log && h.log[today]); return `<button type="button" class="gh-habit ${on ? 'on' : ''}" data-gh-habit="${h.id}" aria-pressed="${on}"><span class="gh-box">${on ? tick : ''}</span><span class="gh-name">${escapeHtml(h.text)}</span></button>`; }).join('')}${habits.length > 3 ? `<button type="button" class="gh-habit gh-extra" data-gh="goals">+${habits.length - 3} more</button>` : ''}</div>` : ''}${goalLine}`;
+        el.classList.remove('hidden');
+      }
+      function openGoalsView() { state.plansView = 'goals'; saveState(); switchTab('goals'); renderPlans(); }
+
       function pendingReviews() {
         return state.goals.filter((g) => g.status === 'active' && !g.done && g.periodKey < currentKey(g.period));
       }
@@ -7165,6 +7225,7 @@
           document.getElementById('goals-review-text').textContent =
             `Fresh start! ${parts.join(' and ')} goal${pending.length === 1 ? '' : 's'} from last time didn't get done. Take a minute to reflect, then roll ${pending.length === 1 ? 'it' : 'them'} over or let ${pending.length === 1 ? 'it' : 'them'} go.`;
         }
+        renderTodayGH();
       }
 
       /* Goal actions */
@@ -9272,6 +9333,15 @@
             else if (doIt === 'focus') { switchTab('timer'); if (!timerRunning) startTimer(); }
           }, 450);
         }
+        else if (doIt === 'goals') { used = true; setTimeout(openGoalsView, 200); }
+        else if (doIt === 'reflect') {
+          used = true;
+          setTimeout(() => {
+            openGoalsView();
+            const g = pendingReviews()[0] || activeGoals('week').find((x) => !x.done);
+            if (g) setTimeout(() => openReflection({ type: 'goal', id: g.id, past: g.periodKey < currentKey(g.period) }), 300);
+          }, 200);
+        }
         else if (doIt === 'talk') { used = true; switchTab('priorities'); setTimeout(() => { openDump(); toggleDumpMic(); }, 250); }
         if (used) history.replaceState(null, '', location.pathname);
       }
@@ -9336,6 +9406,11 @@
       }
 
       function bindToday() {
+        document.getElementById('gh-strip').addEventListener('click', (e) => {
+          const hb = e.target.closest('[data-gh-habit]');
+          if (hb) { const h = (state.habits || []).find((x) => x.id === hb.dataset.ghHabit); if (h) toggleHabitDay(h, todayKey(), hb); return; }
+          if (e.target.closest('[data-gh]')) openGoalsView();
+        });
         document.getElementById('now-card').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-now]');
           if (!btn) return;
@@ -10298,7 +10373,7 @@
       /* ----------------------------------------------------------------------
          GENTLE NUDGES (web push via the 'nudges' server function)
          ---------------------------------------------------------------------- */
-      const NUDGE_DEFAULTS = { enabled: false, morning: true, morning_at: '08:30', midday: true, midday_at: '12:30', evening: true, evening_at: '18:30', comeback: true, weekly: true, timer: true, task_time: true, task_lead: 60, admin: true, show_task: false, quiet_from: '21:30', quiet_to: '07:00', checkin: false, checkin_at: '18:00', checkin_days: '1234567' };
+      const NUDGE_DEFAULTS = { enabled: false, morning: true, morning_at: '08:30', midday: true, midday_at: '12:30', evening: true, evening_at: '18:30', comeback: true, weekly: true, timer: true, task_time: true, task_lead: 60, admin: true, show_task: false, quiet_from: '21:30', quiet_to: '07:00', checkin: false, checkin_at: '18:00', checkin_days: '1234567', goals_habits: true };
       let nudgePrefs = null;
       let nudgeSaveTimer = null;
       let nudgeDeviceOn = false; // is THIS phone signed up for nudges?
@@ -10350,7 +10425,7 @@
         const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'Australia/Melbourne';
         await nudgeApi('/rest/v1/nudge_prefs?on_conflict=user_id', {
           method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
-          body: { user_id: session.user.id, enabled: !!p.enabled, tz, morning: !!p.morning, morning_at: p.morning_at, midday: !!p.midday, midday_at: p.midday_at, evening: !!p.evening, evening_at: p.evening_at, comeback: !!p.comeback, weekly: p.weekly !== false, timer: !!p.timer, task_time: p.task_time !== false, task_lead: LEADS[p.task_lead] ? Number(p.task_lead) : 60, admin: p.admin !== false, show_task: !!p.show_task, quiet_from: p.quiet_from, quiet_to: p.quiet_to, checkin: !!p.checkin, checkin_at: p.checkin_at || '18:00', checkin_days: p.checkin_days == null ? '1234567' : p.checkin_days, updated_at: new Date().toISOString() }
+          body: { user_id: session.user.id, enabled: !!p.enabled, tz, morning: !!p.morning, morning_at: p.morning_at, midday: !!p.midday, midday_at: p.midday_at, evening: !!p.evening, evening_at: p.evening_at, comeback: !!p.comeback, weekly: p.weekly !== false, timer: !!p.timer, task_time: p.task_time !== false, task_lead: LEADS[p.task_lead] ? Number(p.task_lead) : 60, admin: p.admin !== false, show_task: !!p.show_task, quiet_from: p.quiet_from, quiet_to: p.quiet_to, checkin: !!p.checkin, checkin_at: p.checkin_at || '18:00', checkin_days: p.checkin_days == null ? '1234567' : p.checkin_days, updated_at: new Date().toISOString() , goals_habits: p.goals_habits !== false }
         });
       }
       function saveNudgePrefsSoon() {
@@ -10403,7 +10478,7 @@
         master.querySelector('.switch').classList.toggle('on', on);
         master.setAttribute('aria-checked', String(on));
         document.getElementById('nudge-options').classList.toggle('hidden', !on);
-        const map = { 'nudge-morning': 'morning', 'nudge-midday': 'midday', 'nudge-evening': 'evening', 'nudge-weekly': 'weekly', 'nudge-timer': 'timer', 'nudge-comeback': 'comeback', 'nudge-showtask': 'show_task', 'nudge-tasktime': 'task_time', 'nudge-admin': 'admin' };
+        const map = { 'nudge-morning': 'morning', 'nudge-midday': 'midday', 'nudge-evening': 'evening', 'nudge-weekly': 'weekly', 'nudge-timer': 'timer', 'nudge-comeback': 'comeback', 'nudge-showtask': 'show_task', 'nudge-tasktime': 'task_time', 'nudge-admin': 'admin', 'nudge-gh': 'goals_habits' };
         Object.entries(map).forEach(([id, key]) => {
           const b = document.getElementById(id);
           b.querySelector('.switch').classList.toggle('on', !!p[key]);
@@ -12179,7 +12254,7 @@
         document.getElementById('nudge-modal').addEventListener('click', (e) => { if (e.target.id === 'nudge-modal') closeNudges(); });
         document.getElementById('nudge-master').addEventListener('click', toggleNudgesMaster);
         document.getElementById('nudge-test').addEventListener('click', sendTestNudge);
-        const map = { 'nudge-morning': 'morning', 'nudge-midday': 'midday', 'nudge-evening': 'evening', 'nudge-weekly': 'weekly', 'nudge-timer': 'timer', 'nudge-comeback': 'comeback', 'nudge-showtask': 'show_task', 'nudge-tasktime': 'task_time', 'nudge-admin': 'admin' };
+        const map = { 'nudge-morning': 'morning', 'nudge-midday': 'midday', 'nudge-evening': 'evening', 'nudge-weekly': 'weekly', 'nudge-timer': 'timer', 'nudge-comeback': 'comeback', 'nudge-showtask': 'show_task', 'nudge-tasktime': 'task_time', 'nudge-admin': 'admin', 'nudge-gh': 'goals_habits' };
         Object.entries(map).forEach(([id, key]) => document.getElementById(id).addEventListener('click', () => {
           nudgePrefs[key] = !nudgePrefs[key];
           renderNudgeSheet();
@@ -12207,6 +12282,7 @@
         sw('set-fun', state.funMode);
         sw('set-dnd', state.dndPrompt !== false);
         sw('set-mot', motState().on);
+        sw('set-gh', state.ghToday !== false);
         sw('set-sound', state.soundEnabled);
         sw('set-text', state.textSize === 'large');
         sw('set-worksafe', state.workSafeMode);
@@ -12311,6 +12387,17 @@
           saveState();
           renderMotivator();
           renderSettings();
+        });
+        document.getElementById('set-gh').addEventListener('click', async () => {
+          state.ghToday = state.ghToday === false;
+          saveState(); renderTodayGH(); renderSettings();
+          // The same switch covers the goal and habit nudges
+          try {
+            if (session && session.user) {
+              if (!nudgePrefs) await loadNudgePrefs();
+              if (nudgePrefs.goals_habits !== state.ghToday) { nudgePrefs.goals_habits = state.ghToday; saveNudgePrefsSoon(); }
+            }
+          } catch (e) { /* offline: the Today strip still follows the switch */ }
         });
         document.getElementById('set-text').addEventListener('click', () => { document.getElementById('text-size-toggle').click(); renderSettings(); });
         document.getElementById('set-worksafe').addEventListener('click', () => { document.getElementById('work-safe-toggle').click(); renderSettings(); });

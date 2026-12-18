@@ -123,6 +123,27 @@ function weekSummary(data: any, day: string) {
   return `Your week: ${bits.join(", ")}.${best ? ` Best day: ${best}.` : ""} Pick one thing for Monday.`;
 }
 
+// Goals and habits (from the person's synced data)
+function habitsLeft(data: any, day: string): string[] {
+  return (Array.isArray(data?.habits) ? data.habits : [])
+    .filter((h: any) => h && !h.paused && h.text && !(h.log && h.log[day]))
+    .map((h: any) => String(h.text).slice(0, 30));
+}
+function habitsLine(left: string[]): string | null {
+  if (!left.length) return null;
+  const names = left.slice(0, 2).join(", ") + (left.length > 2 ? ` and ${left.length - 2} more` : "");
+  return `${left.length} habit${left.length === 1 ? "" : "s"} left today: ${names}.`;
+}
+// This week's goals. The app keys a week by its Monday (local date)
+function mondayOf(day: string, dow: number) {
+  const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (dow - 1));
+  return d.toISOString().slice(0, 10);
+}
+function weekGoals(data: any, day: string, dow: number) {
+  const key = mondayOf(day, dow);
+  return (Array.isArray(data?.goals) ? data.goals : []).filter((g: any) => g && g.period === "week" && g.periodKey === key && g.status === "active");
+}
+
 // A task's words, made safe for a lock screen: no amounts, no booking references
 function cleanTitle(text: unknown): string {
   const t = String(text || "").replace(/\(ref[^)]*\)/gi, " ").replace(/\$\s?\d[\d,.]*/g, " ").replace(/\s+/g, " ").trim();
@@ -215,7 +236,19 @@ async function sweep() {
     if (quiet(mins, p.quiet_from, p.quiet_to)) continue;
     if (p.weekly !== false && dow === 7 && !sentKinds.has("weekly") && inWindow(mins, "17:30", 180)) {
       const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "weekly" });
-      if (!error) { out.daily += await sendToUser(p.user_id, { title: "Your week", body: weekSummary(data, day), tag: "weekly", url: APP_URL + "#pulse" }); continue; }
+      if (!error) {
+        const open = p.goals_habits !== false ? weekGoals(data, day, dow).filter((g: any) => !g.done) : [];
+        const review = open.length ? ` How did your week go? ${open.length === 1 ? `“${cleanTitle(open[0].text)}” is still open.` : `${open.length} goals are still open.`} Tap to reflect.` : "";
+        out.daily += await sendToUser(p.user_id, { title: "Your week", body: weekSummary(data, day) + review, tag: "weekly", url: APP_URL + (review ? "?do=reflect" : "#pulse") });
+        continue;
+      }
+    }
+    if (p.weekly === false && p.goals_habits !== false && dow === 7 && !sentKinds.has("goals_sun") && inWindow(mins, p.evening_at || "18:30", 180)) {
+      const open = weekGoals(data, day, dow).filter((g: any) => !g.done);
+      if (open.length) {
+        const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "goals_sun" });
+        if (!error) { out.daily += await sendToUser(p.user_id, { title: "Your week", body: `How did your week go? ${open.length === 1 ? `“${cleanTitle(open[0].text)}” is still open.` : `${open.length} goals are still open.`} Tap to reflect.`, tag: "goals_sun", url: APP_URL + "?do=reflect" }); continue; }
+      }
     }
     if (p.admin !== false && !sentKinds.has("admin") && inWindow(mins, "18:30", 150)) {
       const line = adminLine(data, day);
@@ -227,15 +260,18 @@ async function sweep() {
     if ([...sentKinds].filter((k) => ["morning", "midday", "evening", "comeback"].includes(k as string)).length >= 2) continue;
     const thing = p.show_task ? oneThing(data) : null;
     const wins = todaysWins(data, day);
-    let kind = "", body = "";
+    let kind = "", body = "", link = "";
+    const gh = p.goals_habits !== false;
 
     if (p.morning && !sentKinds.has("morning") && inWindow(mins, p.morning_at)) {
       kind = "morning"; body = pick(thing ? LINES.morningTask(thing) : LINES.morning);
+      if (gh && dow === 1 && !weekGoals(data, day, dow).length) { body = "New week. Pick one to three goals?"; link = "?do=goals"; }
     } else if (p.midday && !sentKinds.has("midday") && inWindow(mins, p.midday_at) && !wins.some((w: any) => w.type === "focus")) {
       kind = "midday"; body = pick(thing ? LINES.middayTask(thing) : LINES.midday);
     } else if (p.evening && !sentKinds.has("evening") && inWindow(mins, p.evening_at)) {
       const summary = daySummary(wins);
-      if (summary) { kind = "evening"; body = summary; }
+      const hl = gh ? habitsLine(habitsLeft(data, day)) : null;
+      if (summary || hl) { kind = "evening"; body = [summary, hl].filter(Boolean).join(" "); if (!summary) link = "?do=goals"; }
     }
     if (!kind && p.comeback && st?.updated_at && mins >= 600 && mins < 1140) {
       const away = Date.now() - new Date(st.updated_at).getTime();
@@ -247,7 +283,7 @@ async function sweep() {
     if (!kind) continue;
     const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind });
     if (error) continue; // already sent by an overlapping run
-    out.daily += await sendToUser(p.user_id, { title: "Diverse Universe", body, tag: kind, url: APP_URL });
+    out.daily += await sendToUser(p.user_id, { title: "Diverse Universe", body, tag: kind, url: APP_URL + link });
   }
   return out;
 }
