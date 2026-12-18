@@ -6014,7 +6014,7 @@
 
       const formatFriendlyDate = (dateStr) => {
         const d = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
-        return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+        return d.toLocaleDateString('en-AU', { weekday: 'short', month: 'short', day: 'numeric' });
       };
 
       const defaultState = {
@@ -6675,7 +6675,7 @@
         const days = [];
         for (let i = -6; i <= 0; i++) {
           const key = dayKeyOffset(i);
-          days.push({ key, label: new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'narrow' }), ...statsFor(key), today: i === 0 });
+          days.push({ key, label: new Date(key + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'narrow' }), ...statsFor(key), today: i === 0 });
         }
         const maxMin = Math.max(60, ...days.map((d) => d.focusMin));
         document.getElementById('week-chart').innerHTML = days.map((d) => `
@@ -7057,8 +7057,8 @@
         const mon = mondayOf();
         const sun = new Date(mon);
         sun.setDate(sun.getDate() + 6);
-        const wd = (d) => d.toLocaleDateString(undefined, { weekday: 'short' });
-        const mo = (d) => d.toLocaleDateString(undefined, { month: 'short' });
+        const wd = (d) => d.toLocaleDateString('en-AU', { weekday: 'short' });
+        const mo = (d) => d.toLocaleDateString('en-AU', { month: 'short' });
         return mon.getMonth() === sun.getMonth()
           ? `${wd(mon)} ${mon.getDate()} – ${wd(sun)} ${sun.getDate()} ${mo(sun)}`
           : `${wd(mon)} ${mon.getDate()} ${mo(mon)} – ${wd(sun)} ${sun.getDate()} ${mo(sun)}`;
@@ -7194,7 +7194,7 @@
               const key = isoDate(d);
               const on = !!h.log[key];
               if (on) count += 1;
-              days.push({ key, on, label: d.toLocaleDateString(undefined, { weekday: 'narrow' }), future: key > today, today: key === today });
+              days.push({ key, on, label: d.toLocaleDateString('en-AU', { weekday: 'narrow' }), future: key > today, today: key === today });
             }
             const streak = habitStreak(h);
             const met = count >= h.target;
@@ -7264,7 +7264,7 @@
       function renderGoals() {
         if (!document.getElementById('tab-goals')) return;
         document.getElementById('week-range').textContent = weekRangeLabel();
-        document.getElementById('month-range').textContent = new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        document.getElementById('month-range').textContent = new Date().toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
         renderGoalList('week');
         renderGoalList('month');
         renderHabits();
@@ -7872,7 +7872,7 @@
         if (s < 45) return 'just now';
         if (s < 3600) return `${Math.round(s / 60)} min ago`;
         if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-        return new Date(ms).toLocaleDateString();
+        return new Date(ms).toLocaleDateString('en-AU');
       }
 
       function setSyncStatus(status) {
@@ -8512,7 +8512,7 @@
         if (d === 0) return 'Due today';
         if (d === 1) return 'Due tomorrow';
         const dt = new Date(due + 'T12:00:00');
-        return `Due ${dt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}`;
+        return `Due ${dt.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })}`;
       }
       function renderNowCard() {
         const el = document.getElementById('now-card');
@@ -9724,7 +9724,7 @@
         const open = state.priorities.filter((p) => !p.done).slice(0, 10).map((p) => `- [${p.role}${p.isPriority ? ', top' : ''}] ${p.text}`);
         const mood = state.feelingsLogs[0];
         return [
-          `Today is ${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}.`,
+          `Today is ${new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}.`,
           open.length ? `Already on today's list:\n${open.join('\n')}` : 'Nothing on the list yet.',
           mood && mood.date === todayKey() ? `Latest check-in: ${mood.feelings.join(', ')}${mood.energy ? `, energy ${mood.energy}` : ''}.` : '',
           sleepContextLine(),
@@ -11006,7 +11006,7 @@
       ];
       function buildPrintSheet() {
         const today = todayKey();
-        const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+        const dateLabel = new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
         const open = state.priorities.filter((p) => !p.done);
         const one = open.find((p) => p.id === anchoredPriorityId) || open.find((p) => p.isPriority) || open[0] || null;
         const rest = open.filter((p) => p !== one).slice(0, 7);
@@ -11284,7 +11284,7 @@
           const d = slDayAgo(n - 1 - i);
           const l = slFor(d);
           const x = L + i * (bw + gap);
-          const dow = new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'narrow' });
+          const dow = new Date(d + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'narrow' });
           out += `<text x="${x + bw / 2}" y="${H - 12}" text-anchor="middle" font-size="9" fill="${muted}">${dow}</text>`;
           if (!l) { out += `<circle cx="${x + bw / 2}" cy="${base - 3}" r="1.6" fill="${muted}" opacity="0.5"/>`; continue; }
           const v = l.score != null ? l.score : feelH[l.feel] || 0;
@@ -11339,7 +11339,7 @@
         document.getElementById('sl-list-card').classList.toggle('hidden', !list.length);
         document.getElementById('sl-list').innerHTML = list.map((l) => `
           <div class="sl-hist">
-            <span class="sl-d">${escapeHtml(new Date(l.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}</span>
+            <span class="sl-d">${escapeHtml(new Date(l.date + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }))}</span>
             <span class="sl-s">${l.score != null ? l.score : '–'}</span>
             <span class="sl-m">${escapeHtml([l.feel ? SL_FEEL[l.feel] : '', l.hours ? `${l.hours}h` : '', l.note || ''].filter(Boolean).join(' · '))}</span>
             <button type="button" class="icon-sm-btn" data-sl-del="${escapeHtml(l.date)}" aria-label="Delete this night"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
@@ -11396,7 +11396,7 @@
         if (days === 0) return 'Due today';
         if (days === 1) return 'Due tomorrow';
         if (days < 15) return `Due in ${days} days`;
-        return `Due ${new Date(due + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
+        return `Due ${new Date(due + 'T12:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}`;
       }
       function projectsContextLine() {
         const a = pjActive();
@@ -11466,7 +11466,7 @@
       }
       let pjView = 'steps';
       let pjEditId = '';
-      const pjShortDate = (iso) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '');
+      const pjShortDate = (iso) => (iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : '');
       function pjTaskSub(t) {
         const bits = [];
         if (t.start && t.due) bits.push(`${pjShortDate(t.start)} to ${pjShortDate(t.due)}`);
@@ -11514,7 +11514,7 @@
           for (;;) {
             const d = Math.round(Date.UTC(y, m, 1) / 86400000);
             if (d > hi) break;
-            ticks.push({ d, label: new Date(d * 86400000).toLocaleDateString(undefined, { month: 'short', year: '2-digit', timeZone: 'UTC' }) });
+            ticks.push({ d, label: new Date(d * 86400000).toLocaleDateString('en-AU', { month: 'short', year: '2-digit', timeZone: 'UTC' }) });
             m += step; if (m > 11) { y += Math.floor(m / 12); m %= 12; }
           }
         }
@@ -11545,7 +11545,7 @@
           <div class="pg-head">
             <div><div class="ps-brand" style="margin-bottom: 4pt;"><img src="icons/rabbit-icon-192.png" alt="" />Diverse Universe · Milestone plan</div>
             <div class="pg-title">${escapeHtml((p.emoji ? p.emoji + ' ' : '') + p.name)}</div></div>
-            <div class="pg-meta">${escapeHtml([p.due ? `Due ${new Date(p.due + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}` : '', `${g.d} of ${g.n} steps done`].filter(Boolean).join(' · '))}<br/>Printed ${escapeHtml(new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }))}</div>
+            <div class="pg-meta">${escapeHtml([p.due ? `Due ${new Date(p.due + 'T12:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}` : '', `${g.d} of ${g.n} steps done`].filter(Boolean).join(' · '))}<br/>Printed ${escapeHtml(new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }))}</div>
           </div>
           ${pjGanttHtml(p, true)}`;
         const style = document.createElement('style');
@@ -12969,7 +12969,7 @@
         if (mins < 60) return `${mins} min ago`;
         const sameDay = d.toDateString() === new Date().toDateString();
         const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        return sameDay ? `today ${time}` : `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} ${time}`;
+        return sameDay ? `today ${time}` : `${d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })} ${time}`;
       };
       /* ---------- Comments on a task: yours, plus notes people send back ---------- */
       const CHAT_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>';
@@ -13038,7 +13038,7 @@
         const who = (sh && sh.name) || item.owner || '';
         const mem = who && rememberedFor(who);
         if (who && (sh || lr)) rows.push(`<button type="button" class="btn-secondary ts-msg" data-msg-task="${escapeHtml(item.id)}">${mem && mem.channel && CH_ICON[mem.channel] ? CH_ICON[mem.channel] : ''}<span>Message ${escapeHtml(who)}${mem && mem.channel && mem.channel !== 'copy' && mem.channel !== 'share' ? ` on ${CH[mem.channel].label}` : ''}</span></button>`);
-        if (item.role === 'Delegate' || sh) rows.push(`<div class="ts-row"><b>With ${escapeHtml((sh && sh.name) || item.owner || 'someone')}</b>${sh ? `<span class="muted">· on their reply page${sh.expires_at ? `, open until ${new Date(sh.expires_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : ''}</span>` : '<span class="muted">· not sent yet</span>'}</div>`);
+        if (item.role === 'Delegate' || sh) rows.push(`<div class="ts-row"><b>With ${escapeHtml((sh && sh.name) || item.owner || 'someone')}</b>${sh ? `<span class="muted">· on their reply page${sh.expires_at ? `, open until ${new Date(sh.expires_at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}` : ''}</span>` : '<span class="muted">· not sent yet</span>'}</div>`);
         if (item.askedBy) rows.push(`<div class="ts-row"><b>Asked by ${escapeHtml(item.askedBy)}</b>${item.askNote ? `<span class="muted">· “${escapeHtml(item.askNote)}”</span>` : ''}</div>`);
         if ((item.photos || []).length) rows.push(`<div class="ts-row"><span class="muted">Photos you sent</span></div>${photoThumbs(item.photos, true)}`);
         if ((item.askPhotos || []).length) rows.push(photoThumbs(item.askPhotos, true));
@@ -13529,7 +13529,7 @@
           const logs = state.feelingsLogs.filter((l) => l.date === key);
           logs.forEach((l) => l.feelings.forEach((f) => { counts[f] = (counts[f] || 0) + 1; }));
           const latest = logs[0];
-          days.push({ key, face: latest ? latest.feelings[0] : '', label: new Date(key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'narrow' }), today: i === 0 });
+          days.push({ key, face: latest ? latest.feelings[0] : '', label: new Date(key + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'narrow' }), today: i === 0 });
         }
         el.innerHTML = days.map((d) => `
           <div class="mood-day ${d.today ? 'today' : ''}" title="${formatFriendlyDate(d.key)}${d.face ? ': ' + d.face : ''}">
@@ -13621,7 +13621,7 @@
       function buildPlainTextReport() {
         const lines = [
           'DIVERSE UNIVERSE: FOCUS, LEADERSHIP & FEELINGS SUMMARY',
-          `Generated: ${new Date().toLocaleDateString()}`,
+          `Generated: ${new Date().toLocaleDateString('en-AU')}`,
           '--------------------------------------------------',
           '',
           'WINS, LAST 7 DAYS:'
@@ -14119,7 +14119,7 @@ Reply with JSON only, no other text:
           '- You are a focus coach, not a therapist or doctor. If they mention serious distress or not being safe, reply kindly and encourage them to reach someone they trust or Lifeline on 13 11 14 (Australia).',
           '- If an app screen would help, add a final separate line exactly like "ACTIONS: timer, park" using up to 2 of: priorities, timer, goals, park, feelings, pulse, climb (climb = the animated climb-out-of-the-rabbit-hole reset, best when they say they drifted). Otherwise leave that line out.',
           '',
-          `Right now: ${now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`,
+          `Right now: ${now.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`,
           timerLine,
           `Current anchor task: ${anchor ? anchor.text : 'none chosen'}.`,
           '',
