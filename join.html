@@ -36,6 +36,9 @@
       main { margin: auto; max-width: 600px; }
       .brand { justify-content: center; }
       .card { padding: 36px 40px; }
+      .small-screen main { margin: 0 auto; }
+      .small-screen .brand { justify-content: flex-start; }
+      .small-screen .card { padding: 24px; }
     }
   </style>
 </head>
@@ -90,7 +93,20 @@
 <script>
   (function () {
     var ua = navigator.userAgent;
-    var android = /Android/i.test(ua);
+    // Chrome's "Desktop site" mode hides that this is an Android phone and shrinks the page.
+    // Spot it (Linux + touch), and size the page back up to suit the real screen.
+    var desktopMode = /X11; Linux/i.test(ua) && navigator.maxTouchPoints > 0;
+    var android = /Android/i.test(ua) || desktopMode;
+    function fit() {
+      var wide = document.documentElement.clientWidth, real = screen.width;
+      // Some phones always give the upright width, so use the long side when turned sideways
+      if (window.matchMedia('(orientation: landscape)').matches) real = Math.max(screen.width, screen.height);
+      var scale = desktopMode && real ? Math.min(3, Math.max(1, wide / real)) : 1;
+      document.querySelector('main').style.zoom = scale > 1.05 ? scale : '';
+      document.body.classList.toggle('small-screen', scale > 1.05 && real < 680);
+    }
+    fit();
+    window.addEventListener('resize', fit);
     var inApp = android && /FBAN|FBAV|FB_IAB|Instagram|Messenger|LinkedInApp|Snapchat|TikTok|musical_ly|; wv\)/i.test(ua);
     var chrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|OPR\/|Firefox/i.test(ua) && !inApp;
     function el(id) { return document.getElementById(id); }
