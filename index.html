@@ -3,6 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <script>
+    /* Chrome's "Desktop site" setting on a phone ignores the viewport tag above and lays the page
+       out about 980px wide, so the app shrinks into a strip in the middle. When a phone is laid out
+       much wider than its own screen, zoom the page back to the phone's real width.
+       Real desktops, tablets and normal phones are left alone. */
+    (function () {
+      function fitPhone() {
+        try {
+          var de = document.documentElement;
+          var small = Math.min(screen.width, screen.height) <= 600;
+          var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+          var w = window.innerWidth, sw = screen.width;
+          var z = small && touch && sw > 0 && w > sw * 1.3 ? w / sw : 1;
+          de.style.zoom = z === 1 ? '' : String(z);
+          de.style.setProperty('--du-zoom', String(z));
+          de.classList.toggle('desktop-site-fix', z !== 1);
+        } catch (e) { /* never block the app over this */ }
+      }
+      fitPhone();
+      window.addEventListener('resize', fitPhone);
+      window.addEventListener('orientationchange', fitPhone);
+    })();
+  </script>
   <title>Diverse Universe</title>
 
   <!-- Standalone App / PWA Metadata (iOS, Android, Windows & Mac) -->
@@ -1605,7 +1628,7 @@
     .dump-btn .ai-spark svg { width: 17px; height: 17px; }
 
     /* floating nav */
-    nav.bottom-nav { left: 14px; right: 14px; max-width: 520px; margin: 0 auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-bottom: 0; border: none; border-radius: 24px; box-shadow: 0 8px 26px rgba(31, 86, 98, 0.12); }
+    nav.bottom-nav { left: 12px; right: 12px; max-width: 560px; margin: 0 auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-bottom: 0; border: none; border-radius: 24px; box-shadow: 0 8px 26px rgba(31, 86, 98, 0.12); }
     [data-theme="dark"] nav.bottom-nav { border: 1px solid var(--border-subtle); box-shadow: none; }
     .nav-btn { font-weight: 500; }
     .nav-btn:not(.active) span { opacity: 0.85; }
@@ -2847,9 +2870,10 @@
     }
 
     /* Calm Toast */
+    /* Floats just above the bottom dock (Add a task + nav), clear of the greeting and header buttons */
     .toast {
       position: fixed;
-      top: max(18px, env(safe-area-inset-top));
+      bottom: calc(160px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
@@ -2864,13 +2888,15 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      max-width: 92vw;
+      width: max-content;
+      max-width: min(92vw, 520px);
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.2s ease;
     }
 
     .toast.visible { opacity: 1; }
+    html.keyboard-open .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 
     .field-label {
       display: block;
@@ -2914,6 +2940,10 @@
         transition-duration: 0.001ms !important;
       }
     }
+
+    /* Desktop site fix (see the script at the top): full-screen heights would be zoomed too, so scale them back */
+    html.desktop-site-fix body, html.desktop-site-fix .app-shell { min-height: calc(100vh / var(--du-zoom, 1)); }
+    html.desktop-site-fix .task-sheet-card { max-height: calc(88vh / var(--du-zoom, 1)); }
 
     /* ===================== Wide screens (laptop and desktop) ===================== */
     @media (min-width: 1024px) {
@@ -7288,8 +7318,9 @@
           const h = vv ? vv.height : window.innerHeight;
           const top = vv ? vv.offsetTop : 0;
           if (!isTextField(document.activeElement)) fullHeight = Math.max(fullHeight, h, window.innerHeight);
-          root.style.setProperty('--vvh', `${Math.round(h)}px`);
-          root.style.setProperty('--vv-top', `${Math.round(top)}px`);
+          const z = parseFloat(root.style.zoom) || 1; // see the Desktop site fix at the top of the page
+          root.style.setProperty('--vvh', `${Math.round(h / z)}px`);
+          root.style.setProperty('--vv-top', `${Math.round(top / z)}px`);
           const open = isTextField(document.activeElement) && fullHeight - h > 120;
           root.classList.toggle('keyboard-open', open);
         };
