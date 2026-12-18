@@ -2941,6 +2941,49 @@
       }
     }
 
+    /* ===================== Settings: grouped sections =====================
+       Phone and narrow screens: account and plan on top, then a short list of sections. Tap one to open it, Back to return.
+       Wide screens: side menu of sections on the left, the chosen section on the right. */
+    .set-sheet { padding: 0 !important; display: flex; flex-direction: column; overflow: hidden !important; }
+    .set-head { display: flex; align-items: center; gap: 6px; padding: 18px 18px 10px 22px; flex-shrink: 0; }
+    .set-head h2 { flex: 1; min-width: 0; font-size: 1.3rem; font-weight: 700; }
+    .set-back { display: none; margin-left: -10px; }
+    .set-sheet[data-view="pane"] .set-back { display: inline-flex; }
+    .set-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 22px 22px; }
+    .set-top { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .set-top .set-row { border: 1px solid var(--border-subtle); border-radius: 16px; padding: 10px 12px; background: var(--bg-card); }
+    .set-top .set-plan-card { border-color: var(--accent-primary-border); background: var(--accent-primary-soft); }
+    .set-plan-card .set-ico { background: var(--accent-primary); color: var(--text-on-accent, #fff); }
+    .set-plan-card .set-text b { color: var(--accent-primary); }
+    .set-cats { border: 1px solid var(--border-subtle); border-radius: 18px; background: var(--bg-card); overflow: hidden; }
+    .set-cat { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; color: var(--text-primary); background: none; border: 0; border-top: 1px solid var(--border-subtle); font: inherit; cursor: pointer; }
+    .set-cat:first-child { border-top: 0; }
+    .set-cat:hover { background: var(--accent-primary-soft); }
+    .set-cat:focus-visible, .set-top .set-row:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -2px; }
+    .set-group { border: 1px solid var(--border-subtle); border-radius: 16px; padding: 2px 12px; background: var(--bg-card); }
+    .set-pane-title { font-size: 1.15rem; font-weight: 700; }
+    .set-pane[hidden] { display: none !important; }
+    .set-links { font-size: 0.8rem; color: var(--text-muted); }
+    .set-sheet[data-view="home"] .set-panes { display: none; }
+    .set-sheet[data-view="pane"] .set-nav { display: none; }
+    .set-sheet[data-view="pane"] .set-pane-title { display: none; }
+    @media (min-width: 900px) {
+      html:not(.desktop-site-fix) #settings-modal .set-sheet { max-width: 940px; height: min(740px, calc(var(--vvh, 100dvh) - 64px)); }
+      html:not(.desktop-site-fix) .set-sheet .set-back { display: none !important; }
+      html:not(.desktop-site-fix) .set-head { padding: 22px 22px 14px 28px; border-bottom: 1px solid var(--border-subtle); }
+      html:not(.desktop-site-fix) .set-body { display: grid; grid-template-columns: 300px minmax(0, 1fr); padding: 0; overflow: hidden; }
+      html:not(.desktop-site-fix) .set-nav { display: block !important; overflow-y: auto; padding: 18px 16px 22px 22px; border-right: 1px solid var(--border-subtle); }
+      html:not(.desktop-site-fix) .set-panes { display: block !important; overflow-y: auto; padding: 22px 32px 32px; }
+      html:not(.desktop-site-fix) .set-pane { max-width: 560px; }
+      html:not(.desktop-site-fix) .set-pane-title { display: block !important; font-size: 1.3rem; }
+      html:not(.desktop-site-fix) .set-cats { border: 0; background: none; border-radius: 0; display: flex; flex-direction: column; gap: 2px; }
+      html:not(.desktop-site-fix) .set-cat { border-top: 0; border-radius: 14px; min-height: 56px; padding: 8px 12px; }
+      html:not(.desktop-site-fix) .set-cat.on { background: var(--accent-primary-soft); box-shadow: inset 3px 0 0 var(--accent-primary); }
+      html:not(.desktop-site-fix) .set-cat .chev-r { display: none; }
+      html:not(.desktop-site-fix) .set-cat .set-text span { display: none; }
+      html:not(.desktop-site-fix) .set-cat .set-text b { font-size: 0.98rem; font-weight: 600; }
+      html:not(.desktop-site-fix) .set-cat .set-ico { width: 34px; height: 34px; }
+    }
     /* Desktop site fix (see the script at the top): full-screen heights would be zoomed too, so scale them back */
     html.desktop-site-fix body, html.desktop-site-fix .app-shell { min-height: calc(100vh / var(--du-zoom, 1)); }
     html.desktop-site-fix .task-sheet-card { max-height: calc(88vh / var(--du-zoom, 1)); }
@@ -5290,19 +5333,68 @@
        SETTINGS SHEET (one tidy place for everything that isn't today's work)
        ======================================================================== -->
   <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <div class="card card-lg modal-card stack-md">
-      <div class="row-between" style="flex-wrap: nowrap;">
-        <h2 id="settings-title" style="font-size: 1.3rem; font-weight: 700;">Settings</h2>
+    <div class="card card-lg modal-card set-sheet" data-view="home">
+      <div class="set-head">
+        <button id="settings-back" type="button" class="icon-sm-btn set-back" aria-label="Back to all settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+        <h2 id="settings-title">Settings</h2>
         <button id="settings-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
-
-      <button id="set-account" type="button" class="set-row" style="border-top: none;">
+      <div class="set-body">
+        <nav class="set-nav" aria-label="Settings sections">
+          <div class="set-top">
+            <button id="set-account" type="button" class="set-row">
         <span id="set-avatar" class="account-avatar" style="width: 40px; height: 40px; font-size: 1.05rem;">?</span>
         <span class="set-text"><b id="set-account-email">Account</b><span id="set-account-status"></span></span>
         <span class="chev-r">›</span>
       </button>
-
-      <div>
+            <button id="set-plus" type="button" class="set-row set-plan-card">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path></svg></span>
+          <span class="set-text"><b>Your plan</b><span id="set-plus-sub">7 days free with an account</span></span>
+          <span class="chev-r">›</span>
+        </button>
+          </div>
+          <div class="set-cats">
+          <button type="button" class="set-cat" data-set-go="look" aria-controls="set-pane-look">
+            <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 21 9.7C21 5.9 17 3 12 3z"></path><circle cx="7.5" cy="11" r="1.2"></circle><circle cx="10.5" cy="7.5" r="1.2"></circle><circle cx="15" cy="7.5" r="1.2"></circle></svg></span>
+            <span class="set-text"><b>Look and feel</b><span>Theme, layout, font, colours, text size</span></span>
+            <span class="chev-r" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="set-cat" data-set-go="focus" aria-controls="set-pane-focus">
+            <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3.5"></circle></svg></span>
+            <span class="set-text"><b>Focus and sounds</b><span>Fun mode, quiet phone, sounds</span></span>
+            <span class="chev-r" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="set-cat" data-set-go="remind" aria-controls="set-pane-remind">
+            <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
+            <span class="set-text"><b>Reminders</b><span>Nudges and the kind line on Today</span></span>
+            <span class="chev-r" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="set-cat" data-set-go="ai" aria-controls="set-pane-ai">
+            <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
+            <span class="set-text"><b>AI coach and privacy</b><span>Work-Safe mode, coach settings</span></span>
+            <span class="chev-r" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="set-cat" data-set-go="share" aria-controls="set-pane-share">
+            <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></span>
+            <span class="set-text"><b>Sharing and shortcuts</b><span>Siri and Google, people, invite a friend</span></span>
+            <span class="chev-r" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="set-cat" data-set-go="data" aria-controls="set-pane-data">
+            <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path></svg></span>
+            <span class="set-text"><b>Your data</b><span>Backups, export, print, privacy</span></span>
+            <span class="chev-r" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="set-cat" data-set-go="help" aria-controls="set-pane-help">
+            <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.3-2.4 3.8M12 17h.01"></path></svg></span>
+            <span class="set-text"><b>Help</b><span>Set-up guide</span></span>
+            <span class="chev-r" aria-hidden="true">›</span>
+          </button>
+          </div>
+        </nav>
+        <div class="set-panes">
+        <section id="set-pane-look" class="set-pane stack-md" data-pane="look" aria-label="Look and feel" hidden>
+          <h3 class="set-pane-title">Look and feel</h3>
+          <div>
         <span class="field-label">Appearance</span>
         <div class="seg" role="radiogroup" aria-label="Appearance">
           <button type="button" data-appearance="dark" role="radio">Dark</button>
@@ -5310,104 +5402,97 @@
           <button type="button" data-appearance="auto" role="radio">Auto</button>
         </div>
       </div>
-
-
-      <div>
+<div>
         <span class="field-label">Layout</span>
         <div class="look-grid" data-look="layout" role="radiogroup" aria-label="Layout"></div>
       </div>
-      <div>
+<div>
         <span class="field-label">Reading font</span>
         <div class="look-grid three" data-look="font" role="radiogroup" aria-label="Reading font"></div>
       </div>
-      <div>
+<div>
         <span class="field-label">Colours</span>
         <div class="pal-grid" data-scope="settings" role="radiogroup" aria-label="Colours"></div>
         <p id="set-pal-note" class="pal-dark-note hidden">Colours apply in Light mode. Dark mode stays Midnight Navy.</p>
       </div>
-
-      <div>
-        <button id="set-fun" type="button" class="set-row" role="switch">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
-          <span class="set-text"><b>Fun mode</b><span>The FOCUS-O-MATIC, a burst of rabbits when you start, confetti and silly sounds</span></span>
-          <span class="switch" aria-hidden="true"></span>
-        </button>
-        <button id="set-dnd" type="button" class="set-row" role="switch">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span>
-          <span class="set-text"><b>Quiet my phone prompt</b><span>When focus starts, remind me to turn on Do Not Disturb</span></span>
-          <span class="switch" aria-hidden="true"></span>
-        </button>
-        <button id="set-plus" type="button" class="set-row">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path></svg></span>
-          <span class="set-text"><b>Your plan</b><span id="set-plus-sub">7 days free with an account</span></span>
-          <span class="chev-r">›</span>
-        </button>
-        <button id="set-print" type="button" class="set-row">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></span>
-          <span class="set-text"><b>Print today's sheet</b><span>For pen-and-paper days. Snap it back tonight</span></span>
-          <span class="chev-r">›</span>
-        </button>
-        <button id="set-setup" type="button" class="set-row">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l4-4M14.5 4.5l5 5L10 19H5v-5z"></path></svg></span>
-          <span class="set-text"><b>Set-up guide</b><span>Walk through the basics again</span></span>
-          <span class="chev-r">›</span>
-        </button>
-        <button id="set-people" type="button" class="set-row">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"></path><path d="M16 4.5a3 3 0 0 1 0 6M18 14.6c1.9.6 3 2.4 3 4.9"></path></svg></span>
-          <span class="set-text"><b>People's pages</b><span>Who you've shared tasks with</span></span>
-          <span class="chev-r">›</span>
-        </button>
-        <button id="set-voiceadd" type="button" class="set-row">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4"></path></svg></span>
-          <span class="set-text"><b>Siri, Google and Share</b><span>Add tasks without opening the app</span></span>
-          <span class="chev-r">›</span>
-        </button>
-        <button id="set-nudges" type="button" class="set-row">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
-          <span class="set-text"><b>Gentle nudges</b><span id="set-nudges-sub">Reminders for your tasks, and a few kind nudges</span></span>
-          <span class="chev-r">›</span>
-        </button>
-        <button id="set-mot" type="button" class="set-row" role="switch">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg></span>
-          <span class="set-text"><b>Gentle reminders</b><span>One kind, calm line at the top of Today</span></span>
-          <span class="switch" aria-hidden="true"></span>
-        </button>
-        <button id="set-sound" type="button" class="set-row" role="switch">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></span>
-          <span class="set-text"><b>Sounds</b><span>Chimes for focus, wins and timers</span></span>
-          <span class="switch" aria-hidden="true"></span>
-        </button>
-        <button id="set-text" type="button" class="set-row" role="switch">
+<div class="set-group"><button id="set-text" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-14 5 14M6 15h6"></path><path d="M16 12h5M18.5 9.5v5"></path></svg></span>
           <span class="set-text"><b>Bigger text &amp; spacing</b><span>Easier reading for dyslexia</span></span>
           <span class="switch" aria-hidden="true"></span>
-        </button>
-        <button id="set-worksafe" type="button" class="set-row" role="switch">
+        </button></div>
+        </section>
+        <section id="set-pane-focus" class="set-pane stack-md" data-pane="focus" aria-label="Focus and sounds" hidden>
+          <h3 class="set-pane-title">Focus and sounds</h3>
+          <div class="set-group"><button id="set-fun" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
+          <span class="set-text"><b>Fun mode</b><span>The FOCUS-O-MATIC, a burst of rabbits when you start, confetti and silly sounds</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-dnd" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span>
+          <span class="set-text"><b>Quiet my phone prompt</b><span>When focus starts, remind me to turn on Do Not Disturb</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-sound" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7"></path></svg></span>
+          <span class="set-text"><b>Sounds</b><span>Chimes for focus, wins and timers</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button></div>
+        </section>
+        <section id="set-pane-remind" class="set-pane stack-md" data-pane="remind" aria-label="Reminders" hidden>
+          <h3 class="set-pane-title">Reminders</h3>
+          <div class="set-group"><button id="set-nudges" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
+          <span class="set-text"><b>Gentle nudges</b><span id="set-nudges-sub">Reminders for your tasks, and a few kind nudges</span></span>
+          <span class="chev-r">›</span>
+        </button><button id="set-mot" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg></span>
+          <span class="set-text"><b>Gentle reminders</b><span>One kind, calm line at the top of Today</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button></div>
+        </section>
+        <section id="set-pane-ai" class="set-pane stack-md" data-pane="ai" aria-label="AI coach and privacy" hidden>
+          <h3 class="set-pane-title">AI coach and privacy</h3>
+          <div class="set-group"><button id="set-worksafe" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
           <span class="set-text"><b>Work-Safe mode</b><span>Keeps the AI coach offline</span></span>
           <span class="switch" aria-hidden="true"></span>
-        </button>
-        <button id="set-coach" type="button" class="set-row">
+        </button><button id="set-coach" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"></path></svg></span>
           <span class="set-text"><b>AI coach settings</b><span>Included when signed in · or use your own key</span></span>
           <span class="chev-r">›</span>
-        </button>
-        <button id="set-install" type="button" class="set-row">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg></span>
-          <span class="set-text"><b>Install the app</b><span>Home-screen icon, works offline</span></span>
+        </button></div>
+        </section>
+        <section id="set-pane-share" class="set-pane stack-md" data-pane="share" aria-label="Sharing and shortcuts" hidden>
+          <h3 class="set-pane-title">Sharing and shortcuts</h3>
+          <div class="set-group"><button id="set-voiceadd" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4"></path></svg></span>
+          <span class="set-text"><b>Siri, Google and Share</b><span>Add tasks without opening the app</span></span>
           <span class="chev-r">›</span>
-        </button>
-        <button id="set-share" type="button" class="set-row">
+        </button><button id="set-people" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"></path><path d="M16 4.5a3 3 0 0 1 0 6M18 14.6c1.9.6 3 2.4 3 4.9"></path></svg></span>
+          <span class="set-text"><b>People's pages</b><span>Who you've shared tasks with</span></span>
+          <span class="chev-r">›</span>
+        </button><button id="set-share" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></span>
           <span class="set-text"><b>Share with a friend</b><span>Send them the link</span></span>
           <span class="chev-r">›</span>
-        </button>
-        <button id="set-backup" type="button" class="set-row">
+        </button><button id="set-install" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg></span>
+          <span class="set-text"><b>Install the app</b><span>Home-screen icon, works offline</span></span>
+          <span class="chev-r">›</span>
+        </button></div>
+        </section>
+        <section id="set-pane-data" class="set-pane stack-md" data-pane="data" aria-label="Your data" hidden>
+          <h3 class="set-pane-title">Your data</h3>
+          <div class="set-group"><button id="set-backup" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="M7 10l5 5 5-5M12 15V3"></path></svg></span>
           <span class="set-text"><b>Download a backup</b><span>A .json copy of your data</span></span>
           <span class="chev-r">›</span>
-        </button>
-        <details class="set-more">
+        </button><button id="set-print" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></span>
+          <span class="set-text"><b>Print today's sheet</b><span>For pen-and-paper days. Snap it back tonight</span></span>
+          <span class="chev-r">›</span>
+        </button></div>
+<details class="set-more">
           <summary>More backup and export options</summary>
         <!-- Export & Work-PC Local Backup Card -->
         <div class="card stack-sm" style="margin-bottom: 20px;">
@@ -5422,8 +5507,18 @@
         </div>
 
         </details>
+<p class="set-links" style="font-size: 0.76rem; color: var(--text-muted);"><a href="privacy.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Privacy policy</a> · <a href="delete-account.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Deleting your data</a></p>
+        </section>
+        <section id="set-pane-help" class="set-pane stack-md" data-pane="help" aria-label="Help" hidden>
+          <h3 class="set-pane-title">Help</h3>
+          <div class="set-group"><button id="set-setup" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l4-4M14.5 4.5l5 5L10 19H5v-5z"></path></svg></span>
+          <span class="set-text"><b>Set-up guide</b><span>Walk through the basics again</span></span>
+          <span class="chev-r">›</span>
+        </button></div>
+        </section>
+        </div>
       </div>
-      <p style="font-size: 0.76rem; color: var(--text-muted);"><a href="privacy.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Privacy policy</a> · <a href="delete-account.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Deleting your data</a></p>
     </div>
   </div>
 
@@ -12084,7 +12179,30 @@
         }
       }
 
-      const openSettings = () => { renderSettings(); document.getElementById('settings-modal').classList.remove('hidden'); };
+      /* Settings sections: on phones a list you tap into, on wide screens a side menu with the section beside it */
+      const settingsWide = () => matchMedia('(min-width: 900px)').matches && !document.documentElement.classList.contains('desktop-site-fix');
+      function settingsGo(name) {
+        const sheet = document.querySelector('#settings-modal .set-sheet');
+        if (!sheet) return;
+        if (!name && settingsWide()) name = sheet.dataset.pane || 'look';
+        const pane = name && document.getElementById(`set-pane-${name}`);
+        document.querySelectorAll('#settings-modal .set-pane').forEach((p) => { p.hidden = p !== pane; });
+        document.querySelectorAll('#settings-modal .set-cat').forEach((b) => {
+          const on = !!pane && b.dataset.setGo === name;
+          b.classList.toggle('on', on);
+          if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        });
+        sheet.dataset.view = pane ? 'pane' : 'home';
+        if (pane) sheet.dataset.pane = name;
+        document.getElementById('settings-title').textContent = pane && !settingsWide() ? pane.getAttribute('aria-label') : 'Settings';
+        const scroller = pane && settingsWide() ? sheet.querySelector('.set-panes') : sheet.querySelector('.set-body');
+        if (scroller) scroller.scrollTop = 0;
+      }
+      const openSettings = (section) => {
+        renderSettings();
+        document.getElementById('settings-modal').classList.remove('hidden');
+        settingsGo(typeof section === 'string' ? section : null);
+      };
       const closeSettings = () => document.getElementById('settings-modal').classList.add('hidden');
 
       document.addEventListener('click', (e) => {
@@ -12095,6 +12213,9 @@
       function bindSettings() {
         document.getElementById('settings-btn').addEventListener('click', openSettings);
         document.getElementById('settings-close').addEventListener('click', closeSettings);
+        document.getElementById('settings-back').addEventListener('click', () => settingsGo(null));
+        document.querySelectorAll('#settings-modal [data-set-go]').forEach((b) => b.addEventListener('click', () => settingsGo(b.dataset.setGo)));
+        window.addEventListener('resize', () => { if (!document.getElementById('settings-modal').classList.contains('hidden')) settingsGo(document.querySelector('#settings-modal .set-sheet').dataset.view === 'pane' || settingsWide() ? document.querySelector('#settings-modal .set-sheet').dataset.pane : null); });
         document.getElementById('settings-modal').addEventListener('click', (e) => { if (e.target.id === 'settings-modal') closeSettings(); });
         document.getElementById('set-account').addEventListener('click', () => { closeSettings(); openAccount(signedIn() ? null : 'signin'); });
         document.querySelectorAll('[data-appearance]').forEach((b) => b.addEventListener('click', () => {
@@ -14689,7 +14810,9 @@ Reply with JSON only, no other text:
           else if (!document.getElementById('nudge-modal').classList.contains('hidden')) closeNudges();
           else if (!document.getElementById('dump-modal').classList.contains('hidden')) closeDump();
           else if (!document.getElementById('stuck-modal').classList.contains('hidden')) closeStuck();
-          else if (!document.getElementById('settings-modal').classList.contains('hidden')) closeSettings();
+          else if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+            if (!settingsWide() && document.querySelector('#settings-modal .set-sheet').dataset.view === 'pane') settingsGo(null); else closeSettings();
+          }
           else if (!document.getElementById('account-modal').classList.contains('hidden')) closeAccount();
           else if (!document.getElementById('reflect-modal').classList.contains('hidden')) closeReflection();
           else if (!document.getElementById('climb-modal').classList.contains('hidden')) closeClimbOut();
