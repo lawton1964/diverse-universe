@@ -1893,6 +1893,16 @@
     .look-opt[aria-checked="true"] { border-color: var(--accent-primary); box-shadow: 0 0 0 2px var(--accent-primary-soft); }
     .look-opt b { font-size: 0.98rem; }
     .look-opt > span:last-child { font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; }
+    /* Phones: font choices as full-width rows (sample on the left), so names never break mid-word */
+    @media (max-width: 520px) {
+      .look-grid.three[data-look="font"] { grid-template-columns: 1fr; }
+      .look-grid[data-look="font"] .look-opt { display: grid; grid-template-columns: 52px 1fr; column-gap: 12px; row-gap: 2px; align-items: center; min-height: 66px; padding: 10px 14px; }
+      .look-grid[data-look="font"] .look-opt .look-aa { grid-row: span 2; font-size: 1.5rem; }
+      .look-grid[data-look="font"] .look-opt b, .look-grid[data-look="font"] .look-opt > span:last-child { overflow-wrap: normal; }
+    }
+    html.desktop-site-fix .look-grid.three[data-look="font"] { grid-template-columns: 1fr; }
+    html.desktop-site-fix .look-grid[data-look="font"] .look-opt { display: grid; grid-template-columns: 52px 1fr; column-gap: 12px; row-gap: 2px; align-items: center; min-height: 66px; padding: 10px 14px; }
+    html.desktop-site-fix .look-grid[data-look="font"] .look-opt .look-aa { grid-row: span 2; font-size: 1.5rem; }
     .look-aa { font-size: 1.6rem; font-weight: 700; line-height: 1; color: var(--accent-primary); }
     .look-pic { display: flex; flex-direction: column; gap: 4px; width: 44px; margin-bottom: 2px; }
     .look-pic i { display: block; height: 6px; border-radius: 3px; background: var(--accent-primary-soft); }
