@@ -1271,6 +1271,45 @@
     .pj-edit .wide { grid-column: 1 / -1; }
     .pj-edit .input-field { width: 100%; max-width: 100%; box-sizing: border-box; min-height: 40px; padding: 6px 8px; font-size: 0.9rem; }
     .pj-done-label { margin: 12px 0 2px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+    .pj-group-label { margin: 14px 2px 6px; font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); }
+    .pj-group-label:first-child { margin-top: 2px; }
+    .pj-group { border-radius: 16px; padding: 2px 12px; background: var(--bg-card-elevated); }
+    .pj-group-next { background: linear-gradient(135deg, rgba(247, 181, 103, 0.18), rgba(238, 138, 46, 0.10)); border: 1px solid rgba(242, 155, 60, 0.45); }
+    .pj-group .pj-task { align-items: flex-start; padding: 11px 0; }
+    .pj-group .pj-tick { margin-top: 1px; }
+    .pj-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; line-height: 1.3; }
+    .pj-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: 0.76rem; color: var(--text-muted); }
+    .pj-row-meta .late { color: #B4612B; font-weight: 600; }
+    .pj-av { display: inline-flex; align-items: center; gap: 5px; }
+    .pj-av i { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 0.66rem; font-weight: 800; color: #fff; background: #5B7BD5; }
+    .pj-av.me i { background: #EE8A2E; }
+    .pj-on-today { color: var(--accent-primary); font-weight: 600; }
+    .pj-note-ico { font-size: 0.82rem; line-height: 1; }
+    .pj-more { width: 36px; height: 36px; margin: -4px -6px 0 0; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--text-secondary); background: none; border: 0; }
+    .pj-more:hover, .pj-more:focus-visible { background: var(--bg-card); }
+    .pj-group .pj-today { margin-top: -2px; }
+    .pj-done-fold { margin-top: 14px; }
+    .pj-done-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 8px 2px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+    .pj-done-fold > summary::-webkit-details-marker { display: none; }
+    .pj-done-fold > summary::before { content: '\25B8'; transition: transform 0.15s; }
+    .pj-done-fold[open] > summary::before { transform: rotate(90deg); }
+    .pj-done-fold .pj-group { opacity: 0.85; }
+    .pj-group .pj-edit { margin: 0 0 12px; }
+    .pj-edit textarea.input-field { min-height: 72px; resize: vertical; font: inherit; }
+    .modal-backdrop.pj-sheet-bd { align-items: flex-end; padding: 0; }
+    .modal-card.pj-sheet { max-width: 520px; border-radius: 22px 22px 0 0; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); }
+    .pj-sheet-grab { width: 40px; height: 4px; border-radius: 4px; background: var(--border-strong); margin: 2px auto 12px; }
+    .pj-sheet-eyebrow { margin: 0; font-size: 0.76rem; font-weight: 700; color: var(--text-muted); }
+    .pj-sheet h2 { margin: 2px 0 12px; font-size: 1.08rem; font-weight: 700; line-height: 1.3; word-break: break-word; }
+    .pj-sheet-list { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--bg-card-elevated); }
+    .pj-sheet-list button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; text-align: left; background: none; border: 0; border-top: 1px solid var(--border-subtle); color: var(--text-primary); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .pj-sheet-list button:first-child { border-top: 0; }
+    .pj-sheet-list button.hidden { display: none; }
+    .pj-sheet-list button:hover, .pj-sheet-list button:focus-visible { background: var(--bg-card); }
+    .pj-sheet-list .ss-ico { width: 28px; text-align: center; font-size: 1.1rem; }
+    .pj-sheet-list .ss-danger { color: var(--danger, #B4463C); }
+    .pj-sheet-cancel { width: 100%; margin-top: 10px; }
+    @media (min-width: 700px) { .modal-backdrop.pj-sheet-bd { align-items: center; padding: 16px; } .modal-card.pj-sheet { border-radius: 22px; padding-bottom: 16px; } .pj-sheet-grab { display: none; } }
     .pj-view-seg { grid-template-columns: 1fr 1fr; }
     #pj-detail:not(.show-tl) #pj-tl-pane, #pj-detail.show-tl #pj-tasks, #pj-detail.show-tl #pj-add, #pj-detail.show-tl #pj-ai { display: none; }
     /* Timeline (Gantt) */
@@ -5080,6 +5119,23 @@
   <!-- ========================================================================
        SET-UP WALK-THROUGH (after first sign-in, or from Settings)
        ======================================================================== -->
+  <div id="pj-step-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="pj-ss-title">
+    <div class="card modal-card pj-sheet">
+      <div class="pj-sheet-grab" aria-hidden="true"></div>
+      <p class="pj-sheet-eyebrow">Step</p>
+      <h2 id="pj-ss-title"></h2>
+      <div class="pj-sheet-list">
+        <button type="button" data-ss="today"><span class="ss-ico" aria-hidden="true">☀️</span><b>Add to Today</b></button>
+        <button type="button" data-ss="date"><span class="ss-ico" aria-hidden="true">📅</span><b>Change date</b></button>
+        <button type="button" data-ss="owner"><span class="ss-ico" aria-hidden="true">👤</span><b>Who's doing it</b></button>
+        <button type="button" data-ss="rename"><span class="ss-ico" aria-hidden="true">✏️</span><b>Rename</b></button>
+        <button type="button" data-ss="note"><span class="ss-ico" aria-hidden="true">📝</span><b>Add a note</b></button>
+        <button type="button" data-ss="cal"><span class="ss-ico" aria-hidden="true">🗓️</span><b>Add to calendar</b></button>
+        <button type="button" data-ss="remove" class="ss-danger"><span class="ss-ico" aria-hidden="true">🗑️</span><b>Remove step</b></button>
+      </div>
+      <button type="button" class="btn-secondary pj-sheet-cancel" data-ss="close">Cancel</button>
+    </div>
+  </div>
   <div id="pj-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pj-modal-title">
     <form id="pj-create" class="card card-lg modal-card stack-md" autocomplete="off">
       <div class="row-between" style="flex-wrap: nowrap;">
@@ -11510,14 +11566,50 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
       function pjApplyField(p, t, key, raw) {
-        let v = String(raw || '').trim().slice(0, key === 'owner' ? 40 : key === 'link' ? 500 : 10);
+        let v = String(raw || '').trim().slice(0, ({ owner: 40, link: 500, text: 120, note: 1000 })[key] || 10);
+        if (key === 'text' && !v) { showToast('A step needs a name.'); return false; }
         if (key === 'link') { v = normLink(v); if (String(raw || '').trim() && !v) { showToast('That doesn’t look like a web link. Try one starting with https://'); return false; } }
         if (v) t[key] = v; else delete t[key];
         const linked = state.priorities.find((x) => x.projTaskId === t.id && !x.done);
         if (linked && key === 'due') linked.due = t.due || '';
         if (linked && key === 'link') linked.link = t.link || '';
+        if (linked && key === 'text') linked.text = t.text;
         return true;
       }
+      let pjDoneOpen = false;
+      let pjEditFocus = '';
+      let pjSheetId = '';
+      function pjRowMeta(t, isToday) {
+        const bits = [];
+        const late = !t.done && t.due && t.due < todayKey();
+        if (t.start && t.due) bits.push(`<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : ''}${escapeHtml(pjShortDate(t.start))} to ${escapeHtml(pjShortDate(t.due))}</span>`);
+        else if (t.due) bits.push(`<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : 'Due '}${escapeHtml(pjShortDate(t.due))}</span>`);
+        else if (t.start) bits.push(`<span>From ${escapeHtml(pjShortDate(t.start))}</span>`);
+        if (t.owner) {
+          const me = /^(me|i|myself)$/i.test(t.owner.trim());
+          const nm = me ? 'Me' : t.owner.trim();
+          bits.push(`<span class="pj-av ${me ? 'me' : ''}"><i aria-hidden="true">${escapeHtml(nm.charAt(0).toUpperCase())}</i>${escapeHtml(nm)}</span>`);
+        }
+        if (isToday && !t.done) bits.push('<span class="pj-on-today">On Today</span>');
+        if (t.note) bits.push(`<span class="pj-note-ico" role="img" aria-label="Has a note" title="${escapeHtml(t.note.slice(0, 120))}">📝</span>`);
+        return bits.length ? `<span class="pj-row-meta">${bits.join('')}</span>` : '';
+      }
+      function openStepSheet(p, t) {
+        pjSheetId = t.id;
+        const sh = document.getElementById('pj-step-sheet');
+        const on = state.priorities.some((x) => x.projTaskId === t.id && !x.done);
+        document.getElementById('pj-ss-title').textContent = t.text;
+        const set = (k, label, hide) => { const b = sh.querySelector(`[data-ss="${k}"]`); b.classList.toggle('hidden', !!hide); if (label) b.querySelector('b').textContent = label; };
+        set('today', on ? 'Take off Today' : 'Add to Today', t.done);
+        set('date', t.due ? 'Change date' : 'Add a date', t.done);
+        set('owner', "Who's doing it", t.done);
+        set('rename', 'Rename');
+        set('note', t.note ? 'Edit note' : 'Add a note');
+        set('cal', 'Add to calendar', t.done);
+        sh.classList.remove('hidden');
+        setTimeout(() => { const f = sh.querySelector('.pj-sheet-list button:not(.hidden)'); if (f) f.focus(); }, 30);
+      }
+      function closeStepSheet() { document.getElementById('pj-step-sheet').classList.add('hidden'); const id = pjSheetId; pjSheetId = ''; return id; }
       function renderProjectDetail(p) {
         const g = pjProgress(p);
         document.getElementById('pj-d-emoji').textContent = p.emoji || '✨';
@@ -11535,19 +11627,19 @@
         document.querySelectorAll('[data-pj-view]').forEach((b) => { const on = (b.dataset.pjView === 'timeline') === showTl; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
         if (showTl) document.getElementById('pj-timeline').innerHTML = pjGanttHtml(p);
         const all = p.tasks || [];
-        const ordered = [...all.filter((t) => !t.done), ...all.filter((t) => t.done)];
-        const firstDone = ordered.findIndex((t) => t.done);
-        document.getElementById('pj-tasks').innerHTML = ordered.map((t, i) => `
-          ${i === firstDone && i > 0 ? `<p class="pj-done-label">Done (${all.length - i})</p>` : ''}
+        const open = all.filter((t) => !t.done);
+        const done = all.filter((t) => t.done);
+        const MORE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>';
+        const row = (t, showToday) => `
           <div class="pj-task ${t.done ? 'done' : ''}">
             <button type="button" class="pj-tick" data-pj-tick="${escapeHtml(t.id)}" aria-pressed="${!!t.done}" aria-label="${t.done ? 'Undo' : 'Done'}: ${escapeHtml(t.text)}">${t.done ? TICK : ''}</button>
-            <span class="pj-text"><button type="button" class="pj-text-btn" data-pj-edit="${escapeHtml(t.id)}" aria-expanded="${pjEditId === t.id}" title="Tap to add dates and an owner">${escapeHtml(t.text)}</button>${next && next.id === t.id ? '<span class="pj-next">next</span>' : ''}${pjTaskSub(t)}${t.link ? `<span class="link-row">${linkChip(t.link)}</span>` : ''}</span>
-            ${t.done ? '' : `<button type="button" class="pj-today ${onToday.has(t.id) ? 'on' : ''}" data-pj-today="${escapeHtml(t.id)}">${onToday.has(t.id) ? 'On Today' : 'Today'}</button>`}
-            ${t.done ? '' : `<button type="button" class="pj-del" data-pj-cal="${escapeHtml(t.id)}" aria-label="Add to calendar: ${escapeHtml(t.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></button>`}
-            <button type="button" class="pj-del" data-pj-del="${escapeHtml(t.id)}" aria-label="Delete ${escapeHtml(t.text)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            <span class="pj-text"><button type="button" class="pj-text-btn pj-name" data-pj-edit="${escapeHtml(t.id)}" aria-expanded="${pjEditId === t.id}" title="Tap for step details">${escapeHtml(t.text)}</button>${pjRowMeta(t, onToday.has(t.id))}${t.link ? `<span class="link-row">${linkChip(t.link)}</span>` : ''}</span>
+            ${showToday && !t.done ? `<button type="button" class="pj-today ${onToday.has(t.id) ? 'on' : ''}" data-pj-today="${escapeHtml(t.id)}">${onToday.has(t.id) ? 'On Today' : 'Today'}</button>` : ''}
+            <button type="button" class="pj-more" data-pj-more="${escapeHtml(t.id)}" aria-haspopup="dialog" aria-label="More for ${escapeHtml(t.text)}">${MORE}</button>
           </div>
           ${pjEditId === t.id ? `<div class="pj-edit" data-pj-edit-panel="${escapeHtml(t.id)}">
             <p class="pj-edit-h wide">Step details</p>
+            <label class="wide">Name<input type="text" class="input-field" maxlength="120" data-pj-field="text" value="${escapeHtml(t.text || '')}" aria-label="Step name"></label>
             <div class="wide pj-edit-row"><span class="pj-edit-lbl">Due</span>
               <div class="pj-quick">${[['today', 'Today'], ['tomorrow', 'Tomorrow'], ['fri', 'Friday'], ['nextweek', 'Next week']].map(([k, l]) => `<button type="button" class="pj-q ${t.due && t.due === pjQuickDate(k) ? 'on' : ''}" data-pj-quick="${k}">${l}</button>`).join('')}</div>
             </div>
@@ -11555,8 +11647,22 @@
             <label>Start<input type="date" class="input-field" data-pj-field="start" value="${escapeHtml(t.start || '')}" aria-label="Start date for ${escapeHtml(t.text)}"></label>
             <label class="wide">Owner<input type="text" class="input-field" maxlength="40" placeholder="Me, or someone's name" data-pj-field="owner" value="${escapeHtml(t.owner || '')}" aria-label="Owner of ${escapeHtml(t.text)}"></label>
             <label class="wide">Link<input type="url" inputmode="url" class="input-field" maxlength="500" placeholder="Paste a web link" data-pj-field="link" value="${escapeHtml(t.link || '')}" aria-label="Web link for ${escapeHtml(t.text)}"></label>
+            <label class="wide">Note<textarea class="input-field" rows="3" maxlength="1000" placeholder="Anything worth remembering" data-pj-field="note" aria-label="Note for ${escapeHtml(t.text)}">${escapeHtml(t.note || '')}</textarea></label>
             <div class="wide pj-edit-acts"><button type="button" class="sg-skip" data-pj-clear="${escapeHtml(t.id)}">Clear all</button><button type="button" class="btn-primary pj-update" data-pj-update="${escapeHtml(t.id)}">Update</button></div>
-          </div>` : ''}`).join('') || '<p class="help-text" style="padding: 6px 0;">Add the first small step below, or let me break it down.</p>';
+          </div>` : ''}`;
+        const doneOpen = pjDoneOpen || done.some((t) => t.id === pjEditId);
+        let html = '';
+        if (open.length) html += `<p class="pj-group-label">Up next</p><div class="pj-group pj-group-next">${row(open[0], true)}</div>`;
+        if (open.length > 1) html += `<p class="pj-group-label">Coming up · ${open.length - 1}</p><div class="pj-group">${open.slice(1).map((t) => row(t, false)).join('')}</div>`;
+        if (done.length) html += `<details class="pj-done-fold" ${doneOpen ? 'open' : ''}><summary>Done · ${done.length}</summary><div class="pj-group">${done.map((t) => row(t, false)).join('')}</div></details>`;
+        document.getElementById('pj-tasks').innerHTML = html || '<p class="help-text" style="padding: 6px 0;">Add the first small step below, or let me break it down.</p>';
+        const fold = document.querySelector('#pj-tasks .pj-done-fold');
+        if (fold) fold.addEventListener('toggle', () => { pjDoneOpen = fold.open; });
+        if (pjEditFocus) {
+          const f = document.querySelector(`#pj-tasks [data-pj-field="${pjEditFocus}"]`);
+          pjEditFocus = '';
+          if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { try { f.focus({ preventScroll: true }); if (f.select && f.type === 'text') f.select(); } catch (_) {} }, 60); }
+        }
         document.getElementById('pj-finish').classList.toggle('hidden', !(g.n && g.d === g.n));
         const psh = sharesMap()[p.id];
         const pline = document.getElementById('pj-share-line');
@@ -11727,7 +11833,7 @@
               panel.querySelectorAll('[data-pj-quick]').forEach((q) => q.classList.toggle('on', q === b));
               return;
             }
-            if (b.dataset.pjClear) { panel.querySelectorAll('[data-pj-field]').forEach((f) => { f.value = ''; }); panel.querySelectorAll('[data-pj-quick]').forEach((q) => q.classList.remove('on')); return; }
+            if (b.dataset.pjClear) { panel.querySelectorAll('[data-pj-field]:not([data-pj-field="text"])').forEach((f) => { f.value = ''; }); panel.querySelectorAll('[data-pj-quick]').forEach((q) => q.classList.remove('on')); return; }
             if (b.dataset.pjUpdate) {
               let ok = true;
               panel.querySelectorAll('[data-pj-field]').forEach((f) => { if (!pjApplyField(p, t, f.dataset.pjField, f.value)) ok = false; });
@@ -11740,6 +11846,7 @@
             }
             return;
           }
+          if (b.dataset.pjMore) { const t = (p.tasks || []).find((x) => x.id === b.dataset.pjMore); if (t) openStepSheet(p, t); return; }
           const id = b.dataset.pjTick || b.dataset.pjToday || b.dataset.pjDel || b.dataset.pjCal;
           const t = (p.tasks || []).find((x) => x.id === id); if (!t) return;
           if (b.dataset.pjCal) openCal(t.text, `Part of my project: ${p.name}`, t.due || p.due || '');
@@ -11752,6 +11859,30 @@
           }
         });
         document.getElementById('pj-ai').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) pjBreakDown(p); });
+        document.getElementById('pj-step-sheet').addEventListener('click', (e) => {
+          const sh = e.currentTarget;
+          const b = e.target.closest('[data-ss]');
+          if (!b) { if (e.target === sh) closeStepSheet(); return; }
+          const id = closeStepSheet();
+          const p = pjGet(pjOpenId); if (!p) return;
+          const t = (p.tasks || []).find((x) => x.id === id); if (!t) return;
+          const act = b.dataset.ss;
+          if (act === 'today') pjSendToday(p, t);
+          else if (act === 'cal') openCal(t.text, `Part of my project: ${p.name}`, t.due || p.due || '');
+          else if (act === 'remove') {
+            p.tasks = p.tasks.filter((x) => x !== t);
+            state.priorities = state.priorities.filter((x) => !(x.projTaskId === t.id && !x.done));
+            if (pjEditId === t.id) pjEditId = '';
+            saveState(); renderPriorities(); renderNowCard(); renderPlans();
+            resyncShare('project', p);
+            showToast('Step removed');
+          } else if (act !== 'close') {
+            pjEditId = t.id;
+            pjEditFocus = ({ date: 'due', owner: 'owner', rename: 'text', note: 'note' })[act] || '';
+            renderPlans();
+          }
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pjSheetId) { e.stopPropagation(); closeStepSheet(); } }, true);
         document.querySelectorAll('[data-pj-view]').forEach((b) => b.addEventListener('click', () => { pjView = b.dataset.pjView; renderPlans(); }));
         document.getElementById('pj-tl-print').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) printProjectTimeline(p); });
         document.getElementById('pj-tl-xlsx').addEventListener('click', () => { const p = pjGet(pjOpenId); if (p) exportProjectsXlsx(p); });
@@ -12640,7 +12771,7 @@
               ${item.lastReply && item.lastReply.note ? `<p class="rp-note">${escapeHtml(item.lastReply.by || '')}: “${escapeHtml(item.lastReply.note)}”</p>` : ''}
               <div class="row-wrap" style="gap: 8px;">
                 <button type="button" class="add-to-cal btn-secondary cm-act" aria-label="Add to calendar: ${escapeHtml(item.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Calendar</button>
-                <button type="button" class="btn-secondary cm-act" data-open-comments="${escapeHtml(item.id)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>${(item.comments || []).length ? `Comments (${item.comments.length})` : 'Comment'}</button>
+                <button type="button" class="btn-secondary cm-act" data-open-comments="${escapeHtml(item.id)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>${(item.comments || []).length ? `Notes (${item.comments.length})` : 'Note'}</button>
                 <button type="button" class="send-task btn-secondary cm-act" aria-label="Send: ${escapeHtml(item.text)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4z"></path></svg>Send</button>
               </div>
               <button type="button" class="btn-primary edit-update cm-update">Update</button>
@@ -12842,17 +12973,17 @@
       };
       /* ---------- Comments on a task: yours, plus notes people send back ---------- */
       const CHAT_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>';
-      const commentChip = (item) => ((item.comments || []).length ? `<button type="button" class="cm-chip" data-open-comments="${escapeHtml(item.id)}" aria-label="${item.comments.length} comment${item.comments.length === 1 ? '' : 's'}">${CHAT_ICON}<span>${item.comments.length}</span></button>` : '');
+      const commentChip = (item) => ((item.comments || []).length ? `<button type="button" class="cm-chip" data-open-comments="${escapeHtml(item.id)}" aria-label="${item.comments.length} note${item.comments.length === 1 ? '' : 's'}">${CHAT_ICON}<span>${item.comments.length}</span></button>` : '');
       function commentsHtml(item) {
         const list = (item.comments || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at)));
-        return `<section class="cm-thread" aria-label="Comments">
-          <h3>Comments${list.length ? ` (${list.length})` : ''}</h3>
+        return `<section class="cm-thread" aria-label="Notes">
+          <h3>Notes${list.length ? ` (${list.length})` : ''}</h3>
           ${list.length ? `<ol class="cm-list">${list.map((c) => `<li class="cm-item ${c.by ? 'theirs' : 'mine'}">
-              <div class="cm-meta"><b>${escapeHtml(c.by || 'You')}</b><span>${escapeHtml(whenAgo(c.at))}</span>${c.by ? '' : `<button type="button" class="cm-del" data-cm-del="${escapeHtml(c.id)}" aria-label="Delete comment">×</button>`}</div>
+              <div class="cm-meta"><b>${escapeHtml(c.by || 'You')}</b><span>${escapeHtml(whenAgo(c.at))}</span>${c.by ? '' : `<button type="button" class="cm-del" data-cm-del="${escapeHtml(c.id)}" aria-label="Delete note">×</button>`}</div>
               <p>${escapeHtml(c.text)}</p>
             </li>`).join('')}</ol>` : `<p class="cm-empty">${item.done ? 'Add a note about how it went.' : 'Notes, updates, anything worth remembering.'}</p>`}
           <div class="cm-new">
-            <textarea id="cm-input" rows="2" maxlength="1000" placeholder="Add a comment" aria-label="Add a comment"></textarea>
+            <textarea id="cm-input" rows="2" maxlength="1000" placeholder="Add a note" aria-label="Add a note"></textarea>
             <button type="button" class="btn-primary" data-cm-post="${escapeHtml(item.id)}">Add</button>
           </div>
         </section>`;
@@ -12888,7 +13019,7 @@
           const gone = (it.comments || []).find((c) => c.id === del.dataset.cmDel);
           it.comments = (it.comments || []).filter((c) => c.id !== del.dataset.cmDel);
           saveState(); renderPriorities(); renderNowCard();
-          if (gone) showUndo('Comment deleted', () => { it.comments = [...(it.comments || []), gone]; saveState(); renderPriorities(); renderNowCard(); });
+          if (gone) showUndo('Note deleted', () => { it.comments = [...(it.comments || []), gone]; saveState(); renderPriorities(); renderNowCard(); });
         }
       }, true);
       document.addEventListener('keydown', (e) => {
