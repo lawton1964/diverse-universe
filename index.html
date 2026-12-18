@@ -3003,6 +3003,34 @@
       html:not(.desktop-site-fix) .set-cat .set-text b { font-size: 0.98rem; font-weight: 600; }
       html:not(.desktop-site-fix) .set-cat .set-ico { width: 34px; height: 34px; }
     }
+    /* ===================== Reflection sheet: colour, icons and numbered steps ===================== */
+    .rf-card { --rf-amber: #E8962E; --rf-violet: #7C6BD6; --rf-blue: #3B82C4; --rf-teal: #2A8C82; --rf-rose: #D0607A; --rf-green: #2F9E6E; }
+    .rf-eyebrow { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-primary); margin-bottom: 2px; }
+    .rf-item { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700;
+      background: color-mix(in srgb, var(--rf-amber) 14%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--rf-amber) 35%, transparent); color: var(--text-primary); }
+    .rf-kind { margin-top: 10px; padding: 10px 14px; border-radius: 14px; font-size: 0.9rem; color: var(--text-secondary);
+      background: color-mix(in srgb, var(--rf-rose) 8%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--rf-rose) 20%, transparent); }
+    .rf-label { display: flex; align-items: center; gap: 10px; font-size: 0.98rem; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+    .rf-hint { font-weight: 400; color: var(--text-muted); }
+    .rf-step { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.82rem; font-weight: 800; color: #fff; }
+    .rf-step-1 { background: var(--rf-violet); } .rf-step-2 { background: var(--rf-blue); } .rf-step-3 { background: var(--rf-green); } .rf-step-4 { background: var(--rf-amber); }
+    .rf-chips { gap: 8px; }
+    .rf-chip { --c: var(--rf-blue); display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 14px !important; border-radius: 999px !important;
+      background: color-mix(in srgb, var(--c) 10%, var(--bg-card)) !important; border: 1.5px solid color-mix(in srgb, var(--c) 30%, transparent) !important; color: var(--text-primary) !important;
+      font-weight: 600; transition: background .15s, border-color .15s, transform .1s; }
+    .rf-chip:hover { background: color-mix(in srgb, var(--c) 18%, var(--bg-card)) !important; }
+    .rf-chip:active { transform: scale(0.97); }
+    .rf-chip .rf-ico { font-size: 1.05em; line-height: 1; }
+    .rf-chip .rf-tick { display: none; font-weight: 800; }
+    .rf-chip[aria-pressed="true"] { background: var(--c) !important; border-color: var(--c) !important; color: #fff !important; }
+    .rf-chip[aria-pressed="true"] .rf-tick { display: inline; }
+    .rf-amber { --c: var(--rf-amber); } .rf-violet { --c: var(--rf-violet); } .rf-blue { --c: var(--rf-blue); } .rf-teal { --c: var(--rf-teal); } .rf-rose { --c: var(--rf-rose); } .rf-green { --c: var(--rf-green); }
+    .rf-chip:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+    #reflect-decisions .reflect-decision { position: relative; min-height: 52px; padding: 12px 16px 12px 48px !important; border-radius: 16px !important; text-align: left; font-weight: 600;
+      background: var(--bg-card) !important; border: 1.5px solid var(--border-subtle) !important; color: var(--text-primary) !important; }
+    #reflect-decisions .reflect-decision::before { content: ''; position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; border: 2px solid var(--text-muted); box-sizing: border-box; }
+    #reflect-decisions .reflect-decision[aria-checked="true"] { border-color: var(--rf-amber) !important; background: color-mix(in srgb, var(--rf-amber) 12%, var(--bg-card)) !important; }
+    #reflect-decisions .reflect-decision[aria-checked="true"]::before { border: 6px solid var(--rf-amber); }
     /* Desktop site fix (see the script at the top): full-screen heights would be zoomed too, so scale them back */
     html.desktop-site-fix body, html.desktop-site-fix .app-shell { min-height: calc(100vh / var(--du-zoom, 1)); }
     html.desktop-site-fix .task-sheet-card { max-height: calc(88vh / var(--du-zoom, 1)); }
@@ -4672,47 +4700,47 @@
        REFLECTION: WHAT GOT IN THE WAY?
        ======================================================================== -->
   <div id="reflect-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reflect-title">
-    <form id="reflect-form" class="card card-lg modal-card stack-md">
-      <div>
-        <p id="reflect-eyebrow" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Reflection</p>
-        <h2 id="reflect-title" style="font-size: 1.25rem; font-weight: 600;">What got in the way?</h2>
-        <p id="reflect-item" style="font-size: 0.9rem; font-weight: 600; margin-top: 6px;"></p>
-        <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 4px;">Not getting it done isn't failure. It's data you can use.</p>
+    <form id="reflect-form" class="card card-lg modal-card stack-md rf-card">
+      <div class="rf-head">
+        <p id="reflect-eyebrow" class="rf-eyebrow">Reflection</p>
+        <h2 id="reflect-title" style="font-size: 1.3rem; font-weight: 700;">What got in the way?</h2>
+        <p class="rf-item"><span aria-hidden="true">🎯</span> <span id="reflect-item"></span></p>
+        <p class="rf-kind"><span aria-hidden="true">💛</span> Not getting it done isn't failure. It's data you can use.</p>
       </div>
-      <div>
-        <span class="field-label">What got in the way? <span style="text-transform: none; font-weight: 400;">(pick any)</span></span>
-        <div class="row-wrap" id="reflect-blockers">
-            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Time">Time</button>
-            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Energy">Energy</button>
-            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Unclear next step">Unclear next step</button>
-            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Too big">Too big</button>
-            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Interruptions">Interruptions</button>
-            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Rabbit holes">Rabbit holes</button>
-            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Waiting on others">Waiting on others</button>
-            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Lost interest">Lost interest</button>
-            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Forgot">Forgot</button>
-            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Other priorities">Other priorities</button>
+      <div class="rf-sec">
+        <span class="rf-label"><span class="rf-step rf-step-1">1</span>What got in the way? <span class="rf-hint">(pick any)</span></span>
+        <div class="row-wrap rf-chips" id="reflect-blockers">
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi rf-chip rf-amber" aria-pressed="false" data-value="Time"><span class="rf-ico" aria-hidden="true">⏰</span>Time<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi rf-chip rf-amber" aria-pressed="false" data-value="Energy"><span class="rf-ico" aria-hidden="true">🔋</span>Energy<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi rf-chip rf-violet" aria-pressed="false" data-value="Unclear next step"><span class="rf-ico" aria-hidden="true">🧭</span>Unclear next step<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi rf-chip rf-violet" aria-pressed="false" data-value="Too big"><span class="rf-ico" aria-hidden="true">⛰️</span>Too big<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi rf-chip rf-blue" aria-pressed="false" data-value="Interruptions"><span class="rf-ico" aria-hidden="true">🔔</span>Interruptions<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi rf-chip rf-blue" aria-pressed="false" data-value="Rabbit holes"><span class="rf-ico" aria-hidden="true">🐇</span>Rabbit holes<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi rf-chip rf-teal" aria-pressed="false" data-value="Waiting on others"><span class="rf-ico" aria-hidden="true">⏳</span>Waiting on others<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi rf-chip rf-rose" aria-pressed="false" data-value="Lost interest"><span class="rf-ico" aria-hidden="true">😶</span>Lost interest<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi rf-chip rf-rose" aria-pressed="false" data-value="Forgot"><span class="rf-ico" aria-hidden="true">💭</span>Forgot<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-blocker chip-sm pill-neutral chip-multi rf-chip rf-teal" aria-pressed="false" data-value="Other priorities"><span class="rf-ico" aria-hidden="true">🔀</span>Other priorities<span class="rf-tick" aria-hidden="true">✓</span></button>
         </div>
       </div>
-      <div>
-        <label for="reflect-note" class="field-label">What happened? <span style="text-transform: none; font-weight: 400;">(optional)</span></label>
+      <div class="rf-sec">
+        <label for="reflect-note" class="rf-label"><span class="rf-step rf-step-2">2</span>What happened? <span class="rf-hint">(optional)</span></label>
         <input id="reflect-note" type="text" maxlength="200" class="input-field" autocomplete="off" placeholder="e.g., back-to-back meetings ate Wednesday" />
       </div>
-      <div>
-        <span class="field-label">What would help next time?</span>
-        <div class="row-wrap" id="reflect-helps">
-            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Smaller first step">Smaller first step</button>
-            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Schedule a focus block">Schedule a focus block</button>
-            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Delegate it">Delegate it</button>
-            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Ask for help">Ask for help</button>
-            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Body double">Body double</button>
-            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="A reminder cue">A reminder cue</button>
-            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Lower the bar">Lower the bar</button>
-            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi" aria-pressed="false" data-value="Drop it">Drop it</button>
+      <div class="rf-sec">
+        <span class="rf-label"><span class="rf-step rf-step-3">3</span>What would help next time?</span>
+        <div class="row-wrap rf-chips" id="reflect-helps">
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi rf-chip rf-green" aria-pressed="false" data-value="Smaller first step"><span class="rf-ico" aria-hidden="true">👣</span>Smaller first step<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi rf-chip rf-green" aria-pressed="false" data-value="Schedule a focus block"><span class="rf-ico" aria-hidden="true">📅</span>Schedule a focus block<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi rf-chip rf-green" aria-pressed="false" data-value="Delegate it"><span class="rf-ico" aria-hidden="true">🤝</span>Delegate it<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi rf-chip rf-green" aria-pressed="false" data-value="Ask for help"><span class="rf-ico" aria-hidden="true">🙋</span>Ask for help<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi rf-chip rf-green" aria-pressed="false" data-value="Body double"><span class="rf-ico" aria-hidden="true">👥</span>Body double<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi rf-chip rf-green" aria-pressed="false" data-value="A reminder cue"><span class="rf-ico" aria-hidden="true">⏲️</span>A reminder cue<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi rf-chip rf-green" aria-pressed="false" data-value="Lower the bar"><span class="rf-ico" aria-hidden="true">🎚️</span>Lower the bar<span class="rf-tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="reflect-help chip-sm pill-neutral chip-multi rf-chip rf-green" aria-pressed="false" data-value="Drop it"><span class="rf-ico" aria-hidden="true">🍃</span>Drop it<span class="rf-tick" aria-hidden="true">✓</span></button>
         </div>
       </div>
-      <div>
-        <span class="field-label">So, what now?</span>
+      <div class="rf-sec">
+        <span class="rf-label"><span class="rf-step rf-step-4">4</span>So, what now?</span>
         <div id="reflect-decisions" class="stack-sm" role="radiogroup" aria-label="Decision"></div>
       </div>
       <div class="grid-2">
