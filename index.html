@@ -9848,7 +9848,7 @@
           const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
-            body: JSON.stringify({ mode: 'photo', input: typed, context: briefDayContext(), image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
+            body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode: 'photo', input: typed, context: briefDayContext(), image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
           }, 60000);
           let data = null;
           try { data = await res.json(); } catch (e) {}
@@ -10809,7 +10809,14 @@
         if (!first) { first = Date.now(); try { localStorage.setItem('du_first_open', String(first)); } catch (e) {} }
         return Date.now() - first > (appGate.trial_days || 7) * 86400000;
       }
+      // In the Android app (Play Store). Remembered, because only the first open carries the app referrer
+      function inAndroidApp() {
+        try { if (document.referrer.startsWith('android-app://io.github.lawton1964.diverseuniverse')) localStorage.setItem('du_twa', '1'); } catch (e) {}
+        return localStorage.getItem('du_twa') === '1';
+      }
       const planLevel = () => {
+        // The Android app stays fully free until Google Play payments are added (Play doesn't allow web payments there)
+        if (inAndroidApp()) return 'all';
         if (!signedIn()) return appGate.gate && cloudReady() && deviceTrialOver() ? 'signin' : 'all';
         return plusStatus && plusStatus.gate && ['base', 'none'].includes(plusStatus.level) ? plusStatus.level : 'all';
       };
@@ -10861,10 +10868,6 @@
       }
       /* ---------- Paying on the web (Stripe: card, Google Pay, Apple Pay) ---------- */
       let selectedPlan = 'all';
-      const inAndroidApp = () => {
-        try { if (document.referrer.startsWith('android-app://io.github.lawton1964.diverseuniverse')) localStorage.setItem('du_twa', '1'); } catch (e) {}
-        return localStorage.getItem('du_twa') === '1';
-      };
       const PLAN_LABEL = { base: 'Base · A$2.49 a month', all: 'Everything · A$5.99 a month' };
       function renderBuy() {
         const btn = document.getElementById('plus-buy');
@@ -13602,7 +13605,7 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
           res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
-            body: JSON.stringify({ mode, context, history, input })
+            body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode, context, history, input })
           }, 30000);
         } catch (e) {
           throw new CoachApiError(e && e.name === 'AbortError' ? 'Timed out' : 'Network error', 0);
@@ -14964,7 +14967,7 @@ Reply with JSON only, no other text:
         const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
-          body: JSON.stringify({ mode: 'admin_photo', input: `Today is ${new Date().toDateString()} (${todayKey()}).`, image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
+          body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode: 'admin_photo', input: `Today is ${new Date().toDateString()} (${todayKey()}).`, image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
         }, 60000);
         let data = null;
         try { data = await res.json(); } catch (e) {}

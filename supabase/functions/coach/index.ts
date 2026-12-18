@@ -132,7 +132,10 @@ Deno.serve(async (req) => {
   });
   if (!plusRes.ok) return json({ error: "not_signed_in" }, 401);
   const plus = await plusRes.json();
-  if (plus?.gate && !plus?.active) return json({ error: "plus_required", trial_ends: plus.trial_ends }, 402);
+  // The Android app stays free until Google Play payments are added (Play doesn't allow web payments
+  // inside the app). The daily limit below still applies.
+  const android = body?.client === "android";
+  if (plus?.gate && !plus?.active && !android) return json({ error: "plus_required", trial_ends: plus.trial_ends }, 402);
 
   // Count this call against the user's daily limit (runs as the user, so auth.uid() is theirs)
   const usageRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/bump_ai_usage`, {
