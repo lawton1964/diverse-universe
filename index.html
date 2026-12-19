@@ -3600,6 +3600,21 @@
 
     .bun { display: block; flex-shrink: 0; overflow: visible; }
     #tk-list .bun-mid { margin-top: 26px; }
+    /* The task you're focusing on, on its own card */
+    #now-card .fx-card { width: 100%; box-sizing: border-box; text-align: left; padding: 16px 18px 12px; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: 0 10px 26px rgba(60, 35, 40, 0.08); }
+    #now-card .fx-card .eyebrow { text-align: left; margin: 0; }
+    #now-card .fx-card .now-title { text-align: left; font-size: 1.45rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; margin: 4px 0 0; }
+    #now-card .fx-card .now-title-btn { text-align: left; }
+    #now-card .fx-card .now-proj { margin: 6px 0 0; text-align: left; }
+    #now-card .fx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; min-height: 44px; }
+    #now-card .fx-edit { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; background: none; border: 0; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); cursor: pointer; }
+    #now-card .fx-edit:first-child { margin-left: 0; }
+    html[data-theme="dark"] body #now-card .fx-card { box-shadow: none; }
+    /* Same colour as the card you tapped Begin on, so it feels like it came with you */
+    html[data-soft] body #now-card .fx-card { background: var(--hero); border-color: transparent; }
+    html[data-soft]:not([data-palette="sunrise"]):not([data-palette="moonstone"]) body #now-card .fx-meta > :not(.fx-edit) { background: rgba(255, 255, 255, 0.62) !important; color: var(--hero-ink) !important; border-color: transparent !important; }
+    html[data-palette="moonstone"][data-soft] body #now-card .fx-meta > :not(.fx-edit) { background: rgba(40, 44, 55, 0.09) !important; }
+    html[data-soft] body #now-card .fx-card :is(.eyebrow, .now-title-btn, .now-proj, .fx-edit) { color: var(--hero-ink) !important; }
     html[data-soft] body .et-card, html[data-soft] body .nc-details { background: var(--quiet); border-color: var(--border-subtle); color: var(--text-primary); }
     .bun-hole { fill: #15223C; }
     [data-theme="dark"] .bun-hole { fill: #120D12; }
@@ -9014,9 +9029,12 @@
           return;
         }
         el.innerHTML = `
-          <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>
-          <p class="now-title"><button type="button" class="now-title-btn" data-now="details" aria-label="Open details: ${escapeHtml(item.text)}">${escapeHtml(item.text)}</button></p>${tagPills(item) || (item.comments || []).length ? `<p class="now-tags">${tagPills(item)}${commentChip(item)}</p>` : ''}${proj ? `<p class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</p>` : ''}${item.link ? `<p class="now-tags">${linkChip(item.link)}</p>` : ''}
-          <button type="button" class="nc-details" data-now="details"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>${item.due ? 'Change due date or send' : 'Add due date or send'}</button>
+          <div class="fx-card">
+            <span class="eyebrow">${running ? 'Focusing now' : 'Paused'}</span>
+            <p class="now-title"><button type="button" class="now-title-btn" data-now="details" aria-label="Open details: ${escapeHtml(item.text)}">${escapeHtml(item.text)}</button></p>
+            ${proj ? `<p class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</p>` : ''}
+            <div class="fx-meta">${tagPills(item)}${commentChip(item)}${item.link ? linkChip(item.link) : ''}<button type="button" class="fx-edit" data-now="details" aria-label="Edit this task: change the due date, or send it"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>${item.due ? 'Edit' : 'Add a due date'}</button></div>
+          </div>
           <div class="orb ${running ? 'running' : ''}" data-task="${item.id}">
             ${orbRingHtml(running || paused ? (timerTotalSeconds ? 1 - timerRemainingSeconds / timerTotalSeconds : 0) : 0)}
             <button type="button" class="orb-btn" data-now="${running ? 'pause' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Pause` : paused ? `Resume focus, ${left} left` : `Begin a ${mins} minute focus block`}">
