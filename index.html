@@ -3078,29 +3078,9 @@
     #reflect-decisions .reflect-decision[aria-checked="true"] { border-color: var(--rf-amber) !important; background: color-mix(in srgb, var(--rf-amber) 12%, var(--bg-card)) !important; }
     #reflect-decisions .reflect-decision[aria-checked="true"]::before { border: 6px solid var(--rf-amber); }
     /* ===================== Today: habits and this week's goal ===================== */
-    html body #tab-priorities.tab-panel > #gh-strip { order: 3; }
-    .gh-strip { padding: 14px 14px 12px; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border-subtle); }
-    .gh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-weight: 700; font-size: 0.95rem; color: var(--text-primary); }
-    .gh-head small { font-weight: 500; color: var(--text-muted); margin-left: 6px; }
-    .gh-link { background: none; border: 0; color: var(--accent-primary); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; padding: 6px 4px; }
-    .gh-habits { display: flex; flex-wrap: wrap; gap: 8px; }
-    .gh-habit { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 8px 14px 8px 10px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600; font-size: 0.92rem;
-      background: color-mix(in srgb, #2F9E6E 9%, var(--bg-card)); border: 1.5px solid color-mix(in srgb, #2F9E6E 28%, transparent); color: var(--text-primary); transition: background .15s, transform .1s; }
-    .gh-habit:active { transform: scale(0.97); }
-    .gh-habit .gh-box { width: 22px; height: 22px; border-radius: 50%; border: 2px solid color-mix(in srgb, #2F9E6E 60%, transparent); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; }
-    .gh-habit .gh-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .gh-habit.on { background: #2F9E6E; border-color: #2F9E6E; color: #fff; }
-    .gh-habit.on .gh-box { background: rgba(255,255,255,.25); border-color: rgba(255,255,255,.7); }
-    .gh-habit.gh-extra { padding-left: 14px; color: var(--text-secondary); background: var(--bg-card); border-style: dashed; }
-    .gh-goal { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; min-height: 48px; padding: 10px 12px; border-radius: 16px; cursor: pointer; font: inherit; text-align: left;
-      background: color-mix(in srgb, #E8962E 10%, var(--bg-card)); border: 1.5px solid color-mix(in srgb, #E8962E 30%, transparent); color: var(--text-primary); }
-    .gh-strip .gh-head + .gh-habits + .gh-goal { margin-top: 12px; }
-    .gh-strip > .gh-goal:first-child { margin-top: 0; }
-    .gh-goal-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
-    .gh-prog { flex-shrink: 0; padding: 3px 10px; border-radius: 999px; background: #E8962E; color: #fff; font-size: 0.78rem; font-weight: 800; }
-    .gh-more-n { flex-shrink: 0; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
-    .gh-chev { flex-shrink: 0; font-size: 1.2rem; color: var(--text-muted); line-height: 1; }
-    .gh-habit:focus-visible, .gh-goal:focus-visible, .gh-link:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+    html body #tab-priorities.tab-panel > #gh-strip { order: 3; margin-bottom: 8px; }
+    html body #tab-priorities.tab-panel > #gh-strip:not(.hidden) ~ #today-pills { margin-top: 0; }
+    .gh-habit:focus-visible, .gh-link:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
     /* Desktop site fix (see the script at the top): full-screen heights would be zoomed too, so scale them back */
     html.desktop-site-fix body, html.desktop-site-fix .app-shell { min-height: calc(100vh / var(--du-zoom, 1)); }
     html.desktop-site-fix .task-sheet-card { max-height: calc(88vh / var(--du-zoom, 1)); }
@@ -3440,9 +3420,6 @@
     .tp-pill[data-pill="rabbit"] { background: color-mix(in srgb, var(--marigold) 16%, var(--bg-card)); }
     .tk-chip.on, .ts-ring { box-shadow: none; }
     .tk-chip.on { background: var(--marigold); border-color: var(--marigold); }
-    .orb::before { background: color-mix(in srgb, var(--marigold) 22%, var(--bg-card)); box-shadow: none; }
-    .orb-fill { background: var(--marigold); box-shadow: none; }
-    .orb-btn { box-shadow: 0 4px 0 var(--edge); }
     .tag-due { background: #F6E3BF; color: #6A430A; }
     .tag-late { background: #F8D6CC; color: #8A2A16; }
     .tag-quick { background: #E9EEC6; color: #4B5512; }
@@ -3584,9 +3561,7 @@
     html[data-soft] body .tag-pill.tag-due { background: var(--due); color: var(--text-primary); }
     html[data-soft] body .tag-pill.tag-late, html[data-soft] body .nav-count { background: var(--carrot); color: #15223C; }
     html[data-soft] body .is-one .tag-pill:not(.tag-late) { background: #FFFFFF; color: #2B1F27; }
-    html[data-soft] body .orb::before { background: var(--today); }
-    html[data-soft] body .orb-fill { background: var(--hero); }
-    html[data-soft] body .orb-btn { box-shadow: none; }
+    html[data-soft] { --orb-1: color-mix(in srgb, var(--today) 35%, transparent); --orb-2: color-mix(in srgb, var(--today) 60%, transparent); --orb-3: color-mix(in srgb, var(--today) 85%, transparent); --orb-edge: color-mix(in srgb, var(--today) 70%, var(--text-primary) 14%); }
     html[data-soft] body .nav-btn.active .nav-ring { stroke: currentColor; filter: none; }
     html[data-soft] body nav.bottom-nav, html[data-soft] body #tab-priorities.tab-panel > #quick-add { box-shadow: none; border: 1.5px solid var(--border-subtle); }
     html[data-soft] body .tsx-head { background: var(--one); }
@@ -3634,14 +3609,49 @@
     .bun-r { transform-origin: 60px 54px; }
     .bun.flop .bun-r { transform: rotate(48deg); }
     .ba-cup { width: auto; height: auto; background: none; margin-right: 12px; } .ba-cup .bun { width: 72px; height: 50px; }
-    .now-card .orb { margin-top: 60px; }
-    .orb-ears { position: absolute; left: 50%; bottom: calc(100% - 7px); margin-left: -37px; overflow: hidden; pointer-events: none; }
-    .orb-ears > g { transition: transform 1s linear; }
     @media (prefers-reduced-motion: no-preference) {
       .bun.up .bun-ears { animation: earsUp 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s both; }
       .bun.flop .bun-r { animation: earFlop 0.7s ease-in-out 0.4s both; }
     }
     @keyframes earFlop { 0% { transform: none; } 70% { transform: rotate(54deg); } 100% { transform: rotate(48deg); } }
+    /* Habits and goals, in the same style as the rest of Today and the Tasks page */
+    .gh-strip { display: flex; flex-direction: column; gap: 8px; }
+    .gh-card { padding: 10px 14px 14px; border-radius: 18px; border: 1px solid var(--border-subtle); background: var(--bg-card); box-shadow: var(--shadow-soft); }
+    .gh-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 0.95rem; color: var(--text-primary); }
+    .gh-head small { font-weight: 500; font-size: 0.84rem; color: var(--text-secondary); margin-left: 6px; }
+    .gh-link { min-height: 44px; padding: 0 2px; background: none; border: 0; color: var(--accent-primary); font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+    .gh-habits { display: flex; flex-wrap: wrap; gap: 8px; }
+    .gh-habit { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; max-width: 100%; padding: 8px 16px 8px 11px; border-radius: 999px; border: 1.5px solid var(--border-subtle); background: var(--bg-base); color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: background .15s, transform .1s; }
+    .gh-habit:active { transform: scale(0.97); }
+    .gh-box { width: 22px; height: 22px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--border-strong); }
+    .gh-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gh-habit.on { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
+    .gh-habit.on .gh-box { background: var(--accent-text); border-color: var(--accent-text); color: var(--accent-primary); }
+    .gh-habit.gh-extra { padding-left: 16px; background: none; color: var(--text-secondary); }
+    html[data-soft] body .gh-card { background: var(--quiet); border-color: transparent; box-shadow: none; }
+    html[data-soft] body .gh-habit:not(.on):not(.gh-extra) { background: var(--bg-card); }
+    .tp-pill[data-pill="goal"] b, .tp-pill[data-pill="goal"] small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tp-pill[data-pill="goal"] b { line-height: 1.3; }
+    .goal-ico { fill: none; } .gi-track { stroke: var(--ring-track); stroke-width: 3; } .gi-fill { stroke: var(--carrot, var(--marigold)); stroke-width: 3; stroke-linecap: round; }
+    .gi-disc { fill: var(--accent-primary); } .gi-line { stroke: var(--accent-text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .gi-dot { fill: var(--accent-text); }
+    #goals-pane .gp { --tone: var(--t-later); margin-bottom: 14px; padding: 14px 10px 12px; border: 0; border-radius: 20px; box-shadow: none; background: color-mix(in srgb, var(--tone) 20%, var(--bg-base)); }
+    #goals-pane .gp-week { --tone: var(--t-today); } #goals-pane .gp-month { --tone: var(--t-week); }
+    html[data-soft] body #goals-pane .gp { background: var(--week); } html[data-soft] body #goals-pane .gp-week { background: var(--today); }
+    #goals-pane .period-head { margin: 0 4px 10px; } #goals-pane .period-title { font-size: 1.02rem; font-weight: 800; }
+    #goals-pane .period-range { font-size: 0.82rem; color: var(--text-secondary); }
+    #goals-pane .gp p.help-text, #goals-pane .gp > div > p { margin: 0 4px; color: var(--text-secondary) !important; } #goals-pane .goal-limit { margin-top: 10px !important; }
+    #goals-pane :is(.goal-item, .habit-item, .reflection-row) { margin-top: 6px; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--bg-card); }
+    #goals-pane .check-box { border-radius: 50%; } #goals-pane .check-box:not(.checked), #goals-pane .habit-dot:not(.on) { border-color: var(--border-strong); }
+    #goals-pane .progress-row { padding-left: 0; }
+    #goals-pane .progress-track { height: 10px; border-radius: 5px; background: var(--ring-track); } #goals-pane .progress-track.segs { background: none; }
+    #goals-pane .progress-fill, .goal-segs i.on { background: var(--carrot, var(--marigold)); }
+    .goal-segs { display: flex; gap: 4px; height: 100%; } .goal-segs i { flex: 1; border-radius: 5px; background: var(--ring-track); }
+    #goals-pane .step-btn { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg-card-elevated); }
+    html[data-soft] body #goals-pane .step-btn { background: var(--today); }
+    #goals-pane .habit-dot.on { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
+    #goals-pane .habit-dot.today:not(.on) { border-color: var(--accent-primary); box-shadow: none; }
+    #goals-pane .habit-meta { font-size: 0.82rem; color: var(--text-secondary); } #goals-pane .habit-day { font-size: 0.74rem; }
+    #goals-pane .add-row .input-field { background: var(--bg-card); font-size: 0.95rem; }
     /* On a computer: Add a task sits under your one thing, and the menu highlight uses the theme */
     @media (min-width: 1024px) {
       html body #tab-priorities.tab-panel.active:not(.list-open) > #quick-add { position: static !important; max-width: none; grid-column: 2; order: 4; margin: 18px 0 0 !important; width: 100%; }
@@ -4195,7 +4205,7 @@
           <div class="row-wrap"><button id="goals-review-btn" type="button" class="chip-sm pill-delegate" style="border-width: 2px;">Reflect &amp; decide</button></div>
         </div>
 
-        <div class="card" style="margin-bottom: 14px;">
+        <div class="card gp gp-week">
           <div class="period-head">
             <span class="period-title">This week</span>
             <span id="week-range" class="period-range"></span>
@@ -4203,14 +4213,14 @@
           <div id="week-goals"></div>
           <form class="goal-add-form add-row" data-period="week">
             <label class="sr-only" for="week-goal-input">New weekly goal</label>
-            <input id="week-goal-input" type="text" maxlength="120" class="input-field goal-text-input" placeholder="Add a weekly goal..." autocomplete="off" />
-            <input type="number" min="2" max="99" inputmode="numeric" class="input-field target-input" placeholder="×" aria-label="Times this week (optional)" title="Times this week (optional)" />
+            <input id="week-goal-input" type="text" maxlength="120" class="input-field goal-text-input" placeholder="Add a goal" autocomplete="off" />
+            <input type="number" min="2" max="99" inputmode="numeric" class="input-field target-input" placeholder="Times" aria-label="Times this week (optional)" title="Times this week (optional)" />
             <button type="submit" class="btn-primary" style="min-height: 42px; padding: 0 14px;">Add</button>
           </form>
           <p class="goal-limit help-text hidden" data-period="week">3 weekly goals is the sweet spot. Finish or let one go to add another.</p>
         </div>
 
-        <div class="card" style="margin-bottom: 14px;">
+        <div class="card gp gp-month">
           <div class="period-head">
             <span class="period-title">This month</span>
             <span id="month-range" class="period-range"></span>
@@ -4218,14 +4228,14 @@
           <div id="month-goals"></div>
           <form class="goal-add-form add-row" data-period="month">
             <label class="sr-only" for="month-goal-input">New monthly goal</label>
-            <input id="month-goal-input" type="text" maxlength="120" class="input-field goal-text-input" placeholder="Add a monthly goal..." autocomplete="off" />
-            <input type="number" min="2" max="999" inputmode="numeric" class="input-field target-input" placeholder="×" aria-label="Times this month (optional)" title="Times this month (optional)" />
+            <input id="month-goal-input" type="text" maxlength="120" class="input-field goal-text-input" placeholder="Add a goal" autocomplete="off" />
+            <input type="number" min="2" max="999" inputmode="numeric" class="input-field target-input" placeholder="Times" aria-label="Times this month (optional)" title="Times this month (optional)" />
             <button type="submit" class="btn-primary" style="min-height: 42px; padding: 0 14px;">Add</button>
           </form>
           <p class="goal-limit help-text hidden" data-period="month">3 monthly goals keeps it doable. Finish or let one go to add another.</p>
         </div>
 
-        <div class="card" style="margin-bottom: 14px;">
+        <div class="card gp gp-habits">
           <div class="period-head">
             <span class="period-title">Habits</span>
             <span class="period-range">Tap a day to tick it</span>
@@ -4233,7 +4243,7 @@
           <div id="habit-list"></div>
           <form id="habit-form" class="add-row">
             <label class="sr-only" for="habit-input">New habit</label>
-            <input id="habit-input" type="text" maxlength="80" class="input-field" placeholder="Add a habit, e.g. lunchtime walk" autocomplete="off" />
+            <input id="habit-input" type="text" maxlength="80" class="input-field" placeholder="Add a habit" autocomplete="off" />
             <select id="habit-target" class="input-field" style="width: 92px; flex: none; padding: 9px 8px;" aria-label="Days per week">
               <option value="7">7/wk</option><option value="6">6/wk</option><option value="5" selected>5/wk</option><option value="4">4/wk</option><option value="3">3/wk</option><option value="2">2/wk</option><option value="1">1/wk</option>
             </select>
@@ -4242,7 +4252,7 @@
           <p id="habit-limit" class="help-text hidden">6 habits max. Pause one to start another.</p>
         </div>
 
-        <div class="card" style="margin-bottom: 14px;">
+        <div class="card gp gp-reflect">
           <div class="period-head">
             <span class="period-title">Reflections</span>
             <span id="reflection-count" class="period-range"></span>
@@ -7420,6 +7430,10 @@
       const activeGoals = (period, key = currentKey(period)) =>
         state.goals.filter((g) => g.period === period && g.periodKey === key && g.status === 'active');
 
+      // A target in the app's round icon, with a ring that fills as you get through the goal
+      const goalIcon = (p) => { const c = 2 * Math.PI * 18; const v = Math.max(0, Math.min(1, p || 0)); return `<svg class="goal-ico" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle class="gi-track" cx="21" cy="21" r="18"></circle>${v ? `<circle class="gi-fill" cx="21" cy="21" r="18" stroke-dasharray="${(c * v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 21 21)"></circle>` : ''}<circle class="gi-disc" cx="21" cy="21" r="14"></circle>${v >= 1 ? '<path class="gi-line" d="M15.5 21.5l4 4 7.5-8.5"></path>' : '<circle class="gi-line" cx="21" cy="21" r="7"></circle><circle class="gi-dot" cx="21" cy="21" r="2.6"></circle>'}</svg>`; };
+      const goalBar = (g) => (g.target <= 10 ? `<div class="goal-segs">${Array.from({ length: g.target }, (_, i) => `<i class="${i < g.progress ? 'on' : ''}"></i>`).join('')}</div>` : `<div class="progress-fill" style="width: ${Math.min(100, Math.round((g.progress / g.target) * 100))}%;"></div>`);
+
       /* Today strip: up to three of today's habits to tick, and this week's goal at a glance */
       function renderTodayGH() {
         const el = document.getElementById('gh-strip');
@@ -7434,11 +7448,10 @@
         const doneN = habits.filter((h) => h.log && h.log[today]).length;
         const open = goals.filter((g) => !g.done);
         const g = open[0];
-        const goalLine = !goals.length ? '' : g
-          ? `<button type="button" class="gh-goal" data-gh="goals"><span class="gh-goal-ico" aria-hidden="true">🎯</span><span class="gh-goal-text"><b>This week:</b> ${escapeHtml(g.text)}</span><span class="gh-prog">${g.progress} of ${g.target}</span>${open.length > 1 ? `<span class="gh-more-n">+${open.length - 1}</span>` : ''}<span class="gh-chev" aria-hidden="true">›</span></button>`
-          : `<button type="button" class="gh-goal done" data-gh="goals"><span class="gh-goal-ico" aria-hidden="true">🎉</span><span class="gh-goal-text"><b>This week's goals:</b> all done</span><span class="gh-chev" aria-hidden="true">›</span></button>`;
-        el.innerHTML = `${habits.length ? `<div class="gh-head"><span>Today's habits <small>${doneN} of ${habits.length}</small></span><button type="button" class="gh-link" data-gh="goals">See all</button></div>
-          <div class="gh-habits">${show.map((h) => { const on = !!(h.log && h.log[today]); return `<button type="button" class="gh-habit ${on ? 'on' : ''}" data-gh-habit="${h.id}" aria-pressed="${on}"><span class="gh-box">${on ? tick : ''}</span><span class="gh-name">${escapeHtml(h.text)}</span></button>`; }).join('')}${habits.length > 3 ? `<button type="button" class="gh-habit gh-extra" data-gh="goals">+${habits.length - 3} more</button>` : ''}</div>` : ''}${goalLine}`;
+        const left = open.length - 1;
+        const goalLine = !goals.length ? '' : `<button type="button" class="tp-pill" data-pill="goal" data-gh="goals">${g ? goalIcon(g.target ? g.progress / g.target : 0) : goalIcon(1)}<b>${g ? escapeHtml(g.text) : 'This week\u2019s goals are done'}</b><small>${g ? ['This week', g.target ? `${g.progress} of ${g.target} done` : '', left ? `+${left} more` : ''].filter(Boolean).join(' · ') : 'Nice work. Tap to look back'}</small></button>`;
+        el.innerHTML = `${habits.length ? `<div class="gh-card"><div class="gh-head"><span>Today's habits <small>${doneN} of ${habits.length}</small></span><button type="button" class="gh-link" data-gh="goals">See all</button></div>
+          <div class="gh-habits">${show.map((h) => { const on = !!(h.log && h.log[today]); return `<button type="button" class="gh-habit ${on ? 'on' : ''}" data-gh-habit="${h.id}" aria-pressed="${on}"><span class="gh-box">${on ? tick : ''}</span><span class="gh-name">${escapeHtml(h.text)}</span></button>`; }).join('')}${habits.length > 3 ? `<button type="button" class="gh-habit gh-extra" data-gh="goals">+${habits.length - 3} more</button>` : ''}</div></div>` : ''}${goalLine}`;
         el.classList.remove('hidden');
       }
       function openGoalsView() { state.plansView = 'goals'; saveState(); switchTab('goals'); renderPlans(); }
@@ -7491,7 +7504,6 @@
         } else {
           el.innerHTML = list.map((g) => {
             const r = lastReflectionFor('goal', g.id);
-            const pct = g.target ? Math.min(100, Math.round((g.progress / g.target) * 100)) : 0;
             return `
             <div class="goal-item" data-goal-id="${g.id}">
               <div class="item-row">
@@ -7508,7 +7520,7 @@
               ${g.target ? `
               <div class="progress-row">
                 <button type="button" class="goal-minus step-btn" aria-label="One less">−</button>
-                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${g.target}" aria-valuenow="${g.progress}"><div class="progress-fill" style="width: ${pct}%;"></div></div>
+                <div class="progress-track ${g.target <= 10 ? 'segs' : ''}" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${g.target}" aria-valuenow="${g.progress}">${goalBar(g)}</div>
                 <span class="progress-count">${g.progress} / ${g.target}</span>
                 <button type="button" class="goal-plus step-btn" aria-label="One more">+</button>
               </div>` : ''}
@@ -8935,8 +8947,7 @@
           <span class="eyebrow">${running ? 'Focusing now' : 'Your one thing'}</span>
           <p class="now-title"><button type="button" class="now-title-btn" data-now="details" aria-label="Open details: ${escapeHtml(item.text)}">${escapeHtml(item.text)}</button></p>${tagPills(item) || (item.comments || []).length ? `<p class="now-tags">${tagPills(item)}${commentChip(item)}</p>` : ''}${proj ? `<p class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</p>` : ''}${item.link ? `<p class="now-tags">${linkChip(item.link)}</p>` : ''}
           <button type="button" class="nc-details" data-now="details"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>${item.due ? 'Change due date or send' : 'Add due date or send'}</button>
-          <div class="orb ${running ? 'running' : ''}">
-            <svg class="orb-ears" width="74" height="50" viewBox="0 0 74 50" aria-hidden="true"><g style="transform: translateY(${Math.round(53 - 51 * Math.min(1, Math.max(0, timerTotalSeconds ? 1 - timerRemainingSeconds / timerTotalSeconds : 0)))}px)"><g class="ears-out"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"></ellipse></g><g class="ears-in"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"></ellipse></g></g></svg>
+          <div class="orb ${running ? 'running' : ''}" data-task="${item.id}">
             ${orbRingHtml(running || paused ? (timerTotalSeconds ? 1 - timerRemainingSeconds / timerTotalSeconds : 0) : 0)}
             <button type="button" class="orb-btn" data-now="${running ? 'pause' : 'start'}" aria-label="${running ? `Focusing, ${left} left. Pause` : paused ? `Resume focus, ${left} left` : `Begin a ${mins} minute focus block`}">
               ${running ? ICON_PAUSE : ICON_PLAY}
@@ -8968,6 +8979,21 @@
         const inner = 0.59; // button size relative to the orb
         const scale = Math.sqrt(inner * inner + (1 - inner * inner) * p); // area grows evenly with time
         return `<span class="orb-fill" style="transform: scale(${scale.toFixed(4)})" aria-hidden="true"></span>`;
+      }
+
+      // Each second: move the clock and the glow only. Redrawing the whole card would restart the slow breathing.
+      function tickOrb() {
+        const orb = document.querySelector('#now-card .orb.running');
+        if (!orb || !timerRunning || timerRemainingSeconds <= 0 || orb.dataset.task !== String(anchoredPriorityId)) return false;
+        const left = `${String(Math.floor(timerRemainingSeconds / 60)).padStart(2, '0')}:${String(timerRemainingSeconds % 60).padStart(2, '0')}`;
+        const btn = orb.querySelector('.orb-btn');
+        btn.querySelector('b').textContent = left;
+        btn.setAttribute('aria-label', `Focusing, ${left} left. Pause`);
+        const html = orbRingHtml(timerTotalSeconds ? 1 - timerRemainingSeconds / timerTotalSeconds : 0);
+        const fill = orb.querySelector('.orb-fill');
+        if (fill && html) fill.style.transform = /scale\([^)]*\)/.exec(html)[0];
+        else if (html) btn.insertAdjacentHTML('beforebegin', html);
+        return true;
       }
 
       /* ---------- Send to calendar ---------- */
@@ -13733,7 +13759,7 @@
           timerRemainingSeconds = Math.max(0, Math.round((timerEndsAt - Date.now()) / 1000));
           updateTimerDisplay();
           if (timerRemainingSeconds > 0) maybeOfferBreak();
-          if (document.getElementById('tab-priorities').classList.contains('active')) renderNowCard();
+          if (document.getElementById('tab-priorities').classList.contains('active') && !tickOrb()) renderNowCard();
           if (timerRemainingSeconds <= 0) {
             stopTimer();
             if (!document.hidden) cancelNudge('timer'); // you're here to see it; no need for a notification
