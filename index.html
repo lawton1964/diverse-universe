@@ -7990,7 +7990,7 @@
       const CLOUD = {
         url: 'https://rhozzzyfucjcswpienpb.supabase.co', // Diverse Universe project (Sydney)
         anonKey: 'sb_publishable_7dUKGv8MFs8Tc0PHEzz3YA_MGIvw10K', // publishable key (safe to ship; security comes from row-level security)
-        emailCodes: false // switch on once a custom email sender is set up (password reset codes)
+        emailCodes: true // password reset codes, sent from hello@diverseuniverse.org
       };
       const cloudReady = () => !!(CLOUD.url && CLOUD.anonKey);
       const SESSION_KEY = 'du_cloud_session_v1';
