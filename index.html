@@ -29,7 +29,7 @@
   <title>Diverse Universe</title>
 
   <!-- Standalone App / PWA Metadata (iOS, Android, Windows & Mac) -->
-  <meta name="theme-color" content="#F2F5F6" id="meta-theme-color" />
+  <meta name="theme-color" content="#FFFFFF" id="meta-theme-color" />
   <meta name="application-name" content="Diverse Universe" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -50,8 +50,12 @@
       if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       if (!(st.styleV >= 3)) t = 'light';
       de.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
-      var pl = st.palette || 'mist';
-      if (pl !== 'mist') de.setAttribute('data-palette', pl);
+      var pl = st.palette || (st.priorities ? 'mist' : 'sherbet');
+      if (pl !== 'mist' && t !== 'dark') {
+        de.setAttribute('data-palette', pl);
+        if (!/^(paper|sage|peach|lavender|stone)$/.test(pl)) de.setAttribute('data-soft', '');
+        if (pl === 'dusk') de.setAttribute('data-theme', 'dark');
+      }
       if (st.funMode) de.classList.add('fun');
       if (st.textSize === 'large') de.setAttribute('data-text-size', 'large');
     } catch (e) {}
@@ -1011,6 +1015,7 @@
 
     .rv-cards { width: 100%; display: flex; flex-direction: column; gap: 10px; }
     .rv-card { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--accent-primary-border); box-shadow: inset 3px 0 0 var(--accent-primary); text-align: left; font-weight: 600; font-size: 0.92rem; opacity: 0; animation: rvSlideIn 4.5s ease-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .rv-card { opacity: 1 !important; transform: none !important; animation: none !important; } }
     .rv-card:nth-child(2) { animation-delay: 0.25s; }
     .rv-card:nth-child(3) { animation-delay: 0.5s; }
     .rv-card .grow { flex: 1; }
@@ -3531,6 +3536,73 @@
     #break-after .chip-sm { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--border-strong); }
     #break-after .chip-sm[aria-pressed="true"] { background: color-mix(in srgb, var(--t-week) 34%, var(--bg-card)); border-color: var(--t-week); }
     .drift-run { margin: 0; font-size: 0.9rem; color: var(--text-secondary); text-align: center; }
+
+    /* ======================= SOFT THEMES (v111) =======================
+       Ten soft looks. Same cards and layout; only the colour changes. */
+    html[data-palette="sherbet"][data-soft][data-theme] { --bg-base: #FFFFFF; --bg-card: #FFFFFF; --bg-card-elevated: #E9DDF6; --bg-input: #F8F3FA; --border-subtle: #EBE0EE; --border-strong: color-mix(in srgb,#2A1E2E 42%,#FFFFFF); --text-primary: #2A1E2E; --text-secondary: #4F4254; --text-muted: #645669; --accent-primary: #2A1E2E; --accent-text: #FFFFFF; --grad: #2A1E2E; --grad-text: #FFFFFF; --accent-primary-soft: rgba(42,30,46,0.1); --accent-primary-border: rgba(42,30,46,0.3); --do-bg: #FFD3DC; --do-border: #FFD3DC; --do-text: #2A1E2E; --delegate-bg: #FFCBA6; --delegate-border: #FFCBA6; --delegate-text: #2A1E2E; --coach-bg: #E9DDF6; --coach-border: #E9DDF6; --coach-text: #2A1E2E; --nav-bg: #FFFFFF; --ring-track: #FFD3DC; --ring-progress: #FF8A5C; --modal-backdrop: rgba(42,30,46,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #2A1E2E; --ink: #FFFFFF; --marigold-edge: transparent; --go: #2A1E2E; --go-ink: #FFFFFF; --focus-warm-a: #FFCBA6; --focus-warm-b: #FF8A5C; --hero: linear-gradient(120deg,#FFBE8A 0%,#FF9FB4 52%,#D5B4F2 100%); --hero-ink: #2A1E2E; --hero-meta: #4B3040; --one: linear-gradient(120deg,#FFBE8A 0%,#FF9FB4 52%,#D5B4F2 100%); --one-ink: #2A1E2E; --one-meta: #4B3040; --screen: none; --quiet: #F8F3FA; --late: #FFCBA6; --today: #FFD3DC; --week: #E9DDF6; --due: #FFDCE3; --kind: #F0EAF5; --carrot: #FF8A5C; --nebula-1: rgba(255,203,166,0.16); --nebula-2: rgba(233,221,246,0.5); --scene-a: #E9DDF6; --scene-b: #FFD3DC; --scene-ground: #F8F3FA; --scene-line: #EBE0EE; --scene-hole: #1E161E; --scene-star: #FF8A5C; --scene-fill: #FFFFFF; --mist-glow: rgba(255,203,166,0.3); --neon-a: #FFCBA6; --neon-b: #FF8A5C; }
+    html[data-palette="peachdawn"][data-soft][data-theme] { --bg-base: #FFFFFF; --bg-card: #FFFFFF; --bg-card-elevated: #F4EFEF; --bg-input: #FFF1EA; --border-subtle: #EFE4E4; --border-strong: color-mix(in srgb,#2E2226 42%,#FFFFFF); --text-primary: #2E2226; --text-secondary: #54444A; --text-muted: #69585E; --accent-primary: #2E2226; --accent-text: #FFFFFF; --grad: #2E2226; --grad-text: #FFFFFF; --accent-primary-soft: rgba(46,34,38,0.1); --accent-primary-border: rgba(46,34,38,0.3); --do-bg: #FFE0DC; --do-border: #FFE0DC; --do-text: #2E2226; --delegate-bg: #FFC9B0; --delegate-border: #FFC9B0; --delegate-text: #2E2226; --coach-bg: #F4EFEF; --coach-border: #F4EFEF; --coach-text: #2E2226; --nav-bg: #FFFFFF; --ring-track: #FFE0DC; --ring-progress: #FF8A5C; --modal-backdrop: rgba(46,34,38,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #2E2226; --ink: #FFFFFF; --marigold-edge: transparent; --go: #2E2226; --go-ink: #FFFFFF; --focus-warm-a: #FFC9B0; --focus-warm-b: #FF8A5C; --hero: linear-gradient(135deg,#FFD3B0,#FFB2C0); --hero-ink: #2E2226; --hero-meta: #54393F; --one: linear-gradient(135deg,#FFD3B0,#FFB2C0); --one-ink: #2E2226; --one-meta: #54393F; --screen: none; --quiet: #FFF1EA; --late: #FFC9B0; --today: #FFE0DC; --week: #F4EFEF; --due: #FFDAD6; --kind: #F1EBEC; --carrot: #FF8A5C; --nebula-1: rgba(255,201,176,0.16); --nebula-2: rgba(244,239,239,0.5); --scene-a: #F4EFEF; --scene-b: #FFE0DC; --scene-ground: #FFF1EA; --scene-line: #EFE4E4; --scene-hole: #1E161E; --scene-star: #FF8A5C; --scene-fill: #FFFFFF; --mist-glow: rgba(255,201,176,0.3); --neon-a: #FFC9B0; --neon-b: #FF8A5C; }
+    html[data-palette="apricot"][data-soft][data-theme] { --bg-base: #FFF3E8; --bg-card: #FFFDFB; --bg-card-elevated: #F8DCC6; --bg-input: #FFFDFB; --border-subtle: #F3D8C3; --border-strong: color-mix(in srgb,#3A2015 42%,#FFFDFB); --text-primary: #3A2015; --text-secondary: #5E4032; --text-muted: #735243; --accent-primary: #7A2F12; --accent-text: #FFFFFF; --grad: #7A2F12; --grad-text: #FFFFFF; --accent-primary-soft: rgba(122,47,18,0.1); --accent-primary-border: rgba(122,47,18,0.3); --do-bg: #FFCFA6; --do-border: #FFCFA6; --do-text: #3A2015; --delegate-bg: #FFB092; --delegate-border: #FFB092; --delegate-text: #3A2015; --coach-bg: #F8DCC6; --coach-border: #F8DCC6; --coach-text: #3A2015; --nav-bg: #FFFDFB; --ring-track: #FFCFA6; --ring-progress: #FF8A5C; --modal-backdrop: rgba(58,32,21,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #7A2F12; --ink: #FFFFFF; --marigold-edge: transparent; --go: #7A2F12; --go-ink: #FFFFFF; --focus-warm-a: #FFB092; --focus-warm-b: #FF8A5C; --hero: linear-gradient(135deg,#FFCB95,#FFA77F); --hero-ink: #3A2015; --hero-meta: #5A2F1C; --one: linear-gradient(135deg,#FFCB95,#FFA77F); --one-ink: #3A2015; --one-meta: #5A2F1C; --screen: linear-gradient(180deg,#FFF3E8,#FFE6D3); --quiet: #FFFDFB; --late: #FFB092; --today: #FFCFA6; --week: #F8DCC6; --due: #FFD9B8; --kind: #F6E6DA; --carrot: #FF8A5C; --nebula-1: transparent; --nebula-2: transparent; --scene-a: #F8DCC6; --scene-b: #FFCFA6; --scene-ground: #FFFDFB; --scene-line: #F3D8C3; --scene-hole: #1E161E; --scene-star: #FF8A5C; --scene-fill: #FFFDFB; --mist-glow: rgba(255,176,146,0.3); --neon-a: #FFB092; --neon-b: #FF8A5C; }
+    html[data-palette="sunrise"][data-soft][data-theme] { --bg-base: #E9E2F2; --bg-card: #FFFFFF; --bg-card-elevated: #DDD3EA; --bg-input: #FFFFFF; --border-subtle: #E9DDE6; --border-strong: color-mix(in srgb,#2C2733 42%,#FFFFFF); --text-primary: #2C2733; --text-secondary: #4B4454; --text-muted: #5E5667; --accent-primary: #2C2733; --accent-text: #FFFFFF; --grad: #2C2733; --grad-text: #FFFFFF; --accent-primary-soft: rgba(44,39,51,0.1); --accent-primary-border: rgba(44,39,51,0.3); --do-bg: #F9D0D6; --do-border: #F9D0D6; --do-text: #2C2733; --delegate-bg: #FFC3AB; --delegate-border: #FFC3AB; --delegate-text: #2C2733; --coach-bg: #DDD3EA; --coach-border: #DDD3EA; --coach-text: #2C2733; --nav-bg: #FFFFFF; --ring-track: #F9D0D6; --ring-progress: #FF8F66; --modal-backdrop: rgba(44,39,51,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #FF9E7D; --ink: #2C1A14; --marigold-edge: transparent; --go: #FF9E7D; --go-ink: #2C1A14; --focus-warm-a: #FFC3AB; --focus-warm-b: #FF8F66; --hero: #FFFFFF; --hero-ink: #2C2733; --hero-meta: #5E5667; --one: linear-gradient(135deg,#FFCFB8,#FBCFDA); --one-ink: #2C2733; --one-meta: #5E5667; --screen: linear-gradient(180deg,#E9E2F2 0%,#FBDDDD 48%,#FFE7CC 100%); --quiet: #FFFFFF; --late: #FFC3AB; --today: #F9D0D6; --week: #E4DCEF; --due: #FADCE0; --kind: #EEE9F3; --carrot: #FF8F66; --nebula-1: transparent; --nebula-2: transparent; --scene-a: #DDD3EA; --scene-b: #F9D0D6; --scene-ground: #FFFFFF; --scene-line: #E9DDE6; --scene-hole: #1E161E; --scene-star: #FF8F66; --scene-fill: #FFFFFF; --mist-glow: rgba(255,195,171,0.3); --neon-a: #FFC3AB; --neon-b: #FF8F66; }
+    html[data-palette="cocoa"][data-soft][data-theme] { --bg-base: #FFFFFF; --bg-card: #FFFFFF; --bg-card-elevated: #F3EDE8; --bg-input: #F7F2EE; --border-subtle: #E8DED7; --border-strong: color-mix(in srgb,#33241D 42%,#FFFFFF); --text-primary: #33241D; --text-secondary: #57453C; --text-muted: #6B584E; --accent-primary: #4A2F24; --accent-text: #FFFFFF; --grad: #4A2F24; --grad-text: #FFFFFF; --accent-primary-soft: rgba(74,47,36,0.1); --accent-primary-border: rgba(74,47,36,0.3); --do-bg: #EBD8CA; --do-border: #EBD8CA; --do-text: #33241D; --delegate-bg: #F3C4AE; --delegate-border: #F3C4AE; --delegate-text: #33241D; --coach-bg: #F3EDE8; --coach-border: #F3EDE8; --coach-text: #33241D; --nav-bg: #FFFFFF; --ring-track: #EBD8CA; --ring-progress: #E98B63; --modal-backdrop: rgba(51,36,29,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #4A2F24; --ink: #FFFFFF; --marigold-edge: transparent; --go: #4A2F24; --go-ink: #FFFFFF; --focus-warm-a: #F3C4AE; --focus-warm-b: #E98B63; --hero: #EBD8CA; --hero-ink: #33241D; --hero-meta: #5B463B; --one: #EBD8CA; --one-ink: #33241D; --one-meta: #5B463B; --screen: none; --quiet: #F7F2EE; --late: #F3C4AE; --today: #EBD8CA; --week: #F3EDE8; --due: #EFDDD1; --kind: #F1ECE8; --carrot: #E98B63; --nebula-1: rgba(243,196,174,0.16); --nebula-2: rgba(243,237,232,0.5); --scene-a: #F3EDE8; --scene-b: #EBD8CA; --scene-ground: #F7F2EE; --scene-line: #E8DED7; --scene-hole: #1E161E; --scene-star: #E98B63; --scene-fill: #FFFFFF; --mist-glow: rgba(243,196,174,0.3); --neon-a: #F3C4AE; --neon-b: #E98B63; }
+    html[data-palette="shell"][data-soft][data-theme] { --bg-base: #FCFAFB; --bg-card: #FFFFFF; --bg-card-elevated: #EAE2F3; --bg-input: #FFFFFF; --border-subtle: #E9E1EC; --border-strong: color-mix(in srgb,#2F2833 42%,#FFFFFF); --text-primary: #2F2833; --text-secondary: #51475A; --text-muted: #655A6D; --accent-primary: #3D3346; --accent-text: #FFFFFF; --grad: #3D3346; --grad-text: #FFFFFF; --accent-primary-soft: rgba(61,51,70,0.1); --accent-primary-border: rgba(61,51,70,0.3); --do-bg: #F6DCE4; --do-border: #F6DCE4; --do-text: #2F2833; --delegate-bg: #FAC7BC; --delegate-border: #FAC7BC; --delegate-text: #2F2833; --coach-bg: #EAE2F3; --coach-border: #EAE2F3; --coach-text: #2F2833; --nav-bg: #FFFFFF; --ring-track: #F6DCE4; --ring-progress: #F58D72; --modal-backdrop: rgba(47,40,51,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #3D3346; --ink: #FFFFFF; --marigold-edge: transparent; --go: #3D3346; --go-ink: #FFFFFF; --focus-warm-a: #FAC7BC; --focus-warm-b: #F58D72; --hero: linear-gradient(135deg,#FBD3CF,#E0D0F0); --hero-ink: #2F2833; --hero-meta: #54485C; --one: linear-gradient(135deg,#FBD3CF,#E0D0F0); --one-ink: #2F2833; --one-meta: #54485C; --screen: none; --quiet: #F5F0F7; --late: #FAC7BC; --today: #F6DCE4; --week: #EAE2F3; --due: #F8DDE2; --kind: #EFEAF4; --carrot: #F58D72; --nebula-1: transparent; --nebula-2: transparent; --scene-a: #EAE2F3; --scene-b: #F6DCE4; --scene-ground: #F5F0F7; --scene-line: #E9E1EC; --scene-hole: #1E161E; --scene-star: #F58D72; --scene-fill: #FFFFFF; --mist-glow: rgba(250,199,188,0.3); --neon-a: #FAC7BC; --neon-b: #F58D72; }
+    html[data-palette="seaglass"][data-soft][data-theme] { --bg-base: #F4FBFA; --bg-card: #FFFFFF; --bg-card-elevated: #DCEBEE; --bg-input: #FFFFFF; --border-subtle: #CFE4E4; --border-strong: color-mix(in srgb,#15302F 42%,#FFFFFF); --text-primary: #15302F; --text-secondary: #37504F; --text-muted: #4C6463; --accent-primary: #15504F; --accent-text: #FFFFFF; --grad: #15504F; --grad-text: #FFFFFF; --accent-primary-soft: rgba(21,80,79,0.1); --accent-primary-border: rgba(21,80,79,0.3); --do-bg: #C6E9E4; --do-border: #C6E9E4; --do-text: #15302F; --delegate-bg: #FFCDB8; --delegate-border: #FFCDB8; --delegate-text: #15302F; --coach-bg: #DCEBEE; --coach-border: #DCEBEE; --coach-text: #15302F; --nav-bg: #FFFFFF; --ring-track: #C6E9E4; --ring-progress: #FF9470; --modal-backdrop: rgba(21,48,47,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #15504F; --ink: #FFFFFF; --marigold-edge: transparent; --go: #15504F; --go-ink: #FFFFFF; --focus-warm-a: #FFCDB8; --focus-warm-b: #FF9470; --hero: linear-gradient(135deg,#BDEBE3,#BFE0EE); --hero-ink: #15302F; --hero-meta: #33514F; --one: linear-gradient(135deg,#BDEBE3,#BFE0EE); --one-ink: #15302F; --one-meta: #33514F; --screen: linear-gradient(180deg,#F4FBFA,#E4F3F3); --quiet: #FFFFFF; --late: #FFCDB8; --today: #C6E9E4; --week: #DCEBEE; --due: #CDEDE8; --kind: #E4EEF0; --carrot: #FF9470; --nebula-1: transparent; --nebula-2: transparent; --scene-a: #DCEBEE; --scene-b: #C6E9E4; --scene-ground: #FFFFFF; --scene-line: #CFE4E4; --scene-hole: #1E161E; --scene-star: #FF9470; --scene-fill: #FFFFFF; --mist-glow: rgba(255,205,184,0.3); --neon-a: #FFCDB8; --neon-b: #FF9470; }
+    html[data-palette="coral"][data-soft][data-theme] { --bg-base: #FFFFFF; --bg-card: #FFFFFF; --bg-card-elevated: #F4EEED; --bg-input: #FFF2EF; --border-subtle: #F0E2DF; --border-strong: color-mix(in srgb,#321C19 42%,#FFFFFF); --text-primary: #321C19; --text-secondary: #58403C; --text-muted: #6D5450; --accent-primary: #321C19; --accent-text: #FFFFFF; --grad: #321C19; --grad-text: #FFFFFF; --accent-primary-soft: rgba(50,28,25,0.1); --accent-primary-border: rgba(50,28,25,0.3); --do-bg: #FFDAD3; --do-border: #FFDAD3; --do-text: #321C19; --delegate-bg: #FFC2A0; --delegate-border: #FFC2A0; --delegate-text: #321C19; --coach-bg: #F4EEED; --coach-border: #F4EEED; --coach-text: #321C19; --nav-bg: #FFFFFF; --ring-track: #FFDAD3; --ring-progress: #FF8552; --modal-backdrop: rgba(50,28,25,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #FFFFFF; --ink: #321C19; --marigold-edge: transparent; --go: #321C19; --go-ink: #FFFFFF; --focus-warm-a: #FFC2A0; --focus-warm-b: #FF8552; --hero: #FFA898; --hero-ink: #321C19; --hero-meta: #4E2721; --one: #FFA898; --one-ink: #321C19; --one-meta: #4E2721; --screen: none; --quiet: #FFF2EF; --late: #FFC2A0; --today: #FFDAD3; --week: #F4EEED; --due: #FFDAD3; --kind: #F2EBEA; --carrot: #FF8552; --nebula-1: rgba(255,194,160,0.16); --nebula-2: rgba(244,238,237,0.5); --scene-a: #F4EEED; --scene-b: #FFDAD3; --scene-ground: #FFF2EF; --scene-line: #F0E2DF; --scene-hole: #1E161E; --scene-star: #FF8552; --scene-fill: #FFFFFF; --mist-glow: rgba(255,194,160,0.3); --neon-a: #FFC2A0; --neon-b: #FF8552; }
+    html[data-palette="dusk"][data-soft][data-theme] { --bg-base: #2B2530; --bg-card: #433744; --bg-card-elevated: #54465A; --bg-input: #433744; --border-subtle: #574859; --border-strong: #8A7482; --text-primary: #FFF6F3; --text-secondary: #E5D6DA; --text-muted: #D0BFC6; --accent-primary: #FFC0A8; --accent-text: #2B1F27; --grad: #FFC0A8; --grad-text: #2B1F27; --accent-primary-soft: rgba(255,192,168,0.1); --accent-primary-border: rgba(255,192,168,0.3); --do-bg: #7A4456; --do-border: #7A4456; --do-text: #FFF6F3; --delegate-bg: #8A4738; --delegate-border: #8A4738; --delegate-text: #FFF6F3; --coach-bg: #54465A; --coach-border: #54465A; --coach-text: #FFF6F3; --nav-bg: #433744; --ring-track: #7A4456; --ring-progress: #FF8A5C; --modal-backdrop: rgba(30,24,30,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #2B2530; --ink: #FFFFFF; --marigold-edge: transparent; --go: #FFC0A8; --go-ink: #2B1F27; --focus-warm-a: #8A4738; --focus-warm-b: #FF8A5C; --hero: linear-gradient(135deg,#FFC7A1,#FF9FA9); --hero-ink: #2B1F27; --hero-meta: #4F333B; --one: linear-gradient(135deg,#FFC7A1,#FF9FA9); --one-ink: #2B1F27; --one-meta: #4F333B; --screen: linear-gradient(180deg,#2B2530,#3A2D38); --quiet: #433744; --late: #8A4738; --today: #7A4456; --week: #54465A; --due: #8F5263; --kind: #5E4F62; --carrot: #FF8A5C; --nebula-1: transparent; --nebula-2: transparent; --scene-a: #54465A; --scene-b: #7A4456; --scene-ground: #433744; --scene-line: #574859; --scene-hole: #1E161E; --scene-star: #FF8A5C; --scene-fill: #433744; --mist-glow: rgba(138,71,56,0.3); --neon-a: #8A4738; --neon-b: #FF8A5C; color-scheme: dark; }
+    html[data-palette="moonstone"][data-soft][data-theme] { --bg-base: #F3F3F5; --bg-card: #FFFFFF; --bg-card-elevated: #E6E6EC; --bg-input: #FFFFFF; --border-subtle: #DDDDE4; --border-strong: color-mix(in srgb,#23242A 42%,#FFFFFF); --text-primary: #23242A; --text-secondary: #474951; --text-muted: #5B5D66; --accent-primary: #2F3038; --accent-text: #FFFFFF; --grad: #2F3038; --grad-text: #FFFFFF; --accent-primary-soft: rgba(47,48,56,0.1); --accent-primary-border: rgba(47,48,56,0.3); --do-bg: #DCDDE6; --do-border: #DCDDE6; --do-text: #23242A; --delegate-bg: #FFC6AD; --delegate-border: #FFC6AD; --delegate-text: #23242A; --coach-bg: #E6E6EC; --coach-border: #E6E6EC; --coach-text: #23242A; --nav-bg: #FFFFFF; --ring-track: #DCDDE6; --ring-progress: #FF8452; --modal-backdrop: rgba(35,36,42,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #FF8452; --ink: #2A140B; --marigold-edge: transparent; --go: #FF8452; --go-ink: #2A140B; --focus-warm-a: #FFC6AD; --focus-warm-b: #FF8452; --hero: linear-gradient(135deg,#FFFFFF,#DADBE4); --hero-ink: #23242A; --hero-meta: #50525B; --one: linear-gradient(135deg,#FFFFFF,#DADBE4); --one-ink: #23242A; --one-meta: #50525B; --screen: none; --quiet: #FFFFFF; --late: #FFC6AD; --today: #DCDDE6; --week: #E6E6EC; --due: #E0E1E9; --kind: #EBEBF0; --carrot: #FF8452; --nebula-1: transparent; --nebula-2: transparent; --scene-a: #E6E6EC; --scene-b: #DCDDE6; --scene-ground: #FFFFFF; --scene-line: #DDDDE4; --scene-hole: #1E161E; --scene-star: #FF8452; --scene-fill: #FFFFFF; --mist-glow: rgba(255,198,173,0.3); --neon-a: #FFC6AD; --neon-b: #FF8452; }
+    html[data-soft] body .cosmic-bg { background: var(--screen); }
+    html[data-soft] body .btn-primary, html[data-soft] body .btn-go { box-shadow: none; color: var(--accent-text); }
+    html[data-soft] body .btn-go { background: var(--go); color: var(--go-ink); }
+    html[data-soft] body .tsx-head .btn-go { background: var(--marigold); color: var(--ink); }
+    html[data-soft] body .btn-primary:active, html[data-soft] body .btn-go:active, html[data-soft] body .hero-begin:active { transform: scale(0.98); box-shadow: none !important; }
+    html[data-soft] body #now-card.nc-hero { background: var(--hero) !important; box-shadow: 0 10px 26px rgba(60, 35, 40, 0.10) !important; }
+    html[data-soft] body #now-card.nc-hero :is(.eyebrow, .now-title-btn, .hero-links, .hero-links button, .now-step, .now-step span.t, .now-step b) { color: var(--hero-ink) !important; }
+    html[data-soft] body #now-card.nc-hero .now-step { background: rgba(255, 255, 255, 0.42); }
+    html[data-soft] body #now-card.nc-hero .now-step .step-num { background: var(--hero-ink); color: #FFFFFF; }
+    html[data-soft] body #now-card.nc-hero .hero-meta { color: var(--hero-meta); }
+    html[data-soft] body #now-card.nc-hero .hero-begin { background: var(--marigold); color: var(--ink); box-shadow: none; }
+    html[data-soft] body #now-card.nc-hero .hero-stuck { color: var(--hero-ink); border: 2px solid var(--hero-ink); }
+    html[data-soft] body #tab-priorities .tp-pill[data-pill] { background: var(--quiet); border-color: transparent; }
+    html[data-soft] body .rabbit-hole-btn, html[data-soft] body .rabbit-card:not(.diving):not(.time-up), html[data-soft] body .stuck-ten { background: var(--quiet); border-color: var(--border-subtle); box-shadow: none; }
+    html[data-soft] body :is(.tp-brain, .et-emoji, .tk-dump, #qa-dump.qa-dump) { background: var(--accent-primary) !important; box-shadow: none !important; border: 0; }
+    html[data-soft] body .tp-rabbit { filter: none; }
+    html[data-soft] body .un-row { background: transparent; }
+    html[data-soft] body .ts-ring { background: conic-gradient(var(--carrot) 0 var(--p), var(--ring-track) var(--p) 100%); }
+    html[data-soft] body .tk-chip.on, html[data-soft] body .tk-chip.on b { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
+    html[data-soft] body .tk-chip:not(.on) { background: var(--bg-input); border-color: transparent; }
+    html[data-soft] body .tk-group { background: var(--week); }
+    html[data-soft] body .tk-group.g-late { background: var(--late); }
+    html[data-soft] body .tk-group.g-today { background: var(--today); }
+    html[data-soft] body .tk-gh span { background: var(--accent-primary); color: var(--accent-text); }
+    html[data-soft] body .tk-gh, html[data-soft] body .tk-gh.late { color: var(--text-primary); }
+    html[data-soft] body .tk-group .un-tick::before { border-color: var(--text-primary); }
+    html[data-soft] body .tk-group .un-up { background: var(--quiet); color: var(--text-primary); }
+    html[data-soft] body .tk-row.is-one { background: var(--one); outline: 0; }
+    html[data-soft] body .tk-row.is-one .tk-text > span:first-child { color: var(--one-ink); }
+    html[data-soft] body .tk-row.is-one .tk-text small { color: var(--one-meta); }
+    html[data-soft] body .tk-row.is-one .un-tick::before { border-color: var(--one-ink); }
+    html[data-soft] body .tag-pill:not([class*="rp-"]) { background: var(--kind); color: var(--text-primary); }
+    html[data-soft] body .tag-pill.tag-due { background: var(--due); color: var(--text-primary); }
+    html[data-soft] body .tag-pill.tag-late, html[data-soft] body .nav-count { background: var(--carrot); color: #2B140C; }
+    html[data-soft] body .is-one .tag-pill:not(.tag-late) { background: #FFFFFF; color: #2B1F27; }
+    html[data-soft] body .orb::before { background: var(--today); }
+    html[data-soft] body .orb-fill { background: var(--hero); }
+    html[data-soft] body .orb-btn { box-shadow: none; }
+    html[data-soft] body .nav-btn.active .nav-ring { stroke: currentColor; filter: none; }
+    html[data-soft] body nav.bottom-nav, html[data-soft] body #tab-priorities.tab-panel > #quick-add { box-shadow: none; border: 1.5px solid var(--border-subtle); }
+    html[data-soft] body .tsx-head { background: var(--one); }
+    html[data-soft] body .tsx-head :is(.tsx-title, .tsx-star, .tsx-sub) { color: var(--one-ink); }
+    html[data-soft] body .tsx.late .tsx-head { background: var(--late); }
+    html[data-soft] body .tsx-done { color: var(--text-primary); border-color: currentColor; }
+    html[data-soft] body .tsx .due-chip[aria-pressed="true"], html[data-soft] body #break-after .chip-sm[aria-pressed="true"] { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
+    html[data-soft] body .tk-form .input-field { border-color: transparent; }
+    html[data-palette="dusk"][data-soft] body .tsx.late .tsx-head :is(.tsx-title, .tsx-star, .tsx-sub) { color: var(--text-primary); }
+    html[data-palette="dusk"][data-soft] body .tsx-done { background: transparent; color: var(--one-ink); }
+    html[data-palette="dusk"][data-soft] body .tsx.late .tsx-done { color: var(--text-primary); }
+    .pal-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .pal-sw.soft { height: 74px; padding: 0; position: relative; overflow: hidden; display: block; }
+    .pal-sw.soft em { position: absolute; left: 10px; right: 10px; top: 12px; bottom: 12px; border-radius: 10px; }
+    .pal-sw.soft b { position: absolute; left: 20px; bottom: 20px; width: 34%; height: 13px; margin: 0; border-radius: 5px; }
+    .pal-name { font-size: 0.9rem; } .pal-note { font-size: 0.8rem; margin-top: 0; }
   </style>
 </head>
 <body>
@@ -5421,8 +5493,8 @@
           <div class="look-grid three" data-look="font" role="radiogroup" aria-label="Reading font"></div>
         </div>
         <div>
-          <span class="field-label">Colours</span>
-          <div class="pal-grid" data-scope="setup" role="radiogroup" aria-label="Colours"></div>
+          <span class="field-label">Colour themes</span>
+          <div class="pal-grid" data-scope="setup" role="radiogroup" aria-label="Colour themes"></div>
         </div>
         <div class="su-group">
           <button id="su-text" type="button" class="set-row" role="switch" aria-checked="false">
@@ -5743,9 +5815,9 @@
         <div class="look-grid three" data-look="font" role="radiogroup" aria-label="Reading font"></div>
       </div>
 <div>
-        <span class="field-label">Colours</span>
-        <div class="pal-grid" data-scope="settings" role="radiogroup" aria-label="Colours"></div>
-        <p id="set-pal-note" class="pal-dark-note hidden">Colours apply in Light mode. Dark mode stays Midnight Navy.</p>
+        <span class="field-label">Colour themes</span>
+        <div class="pal-grid" data-scope="settings" role="radiogroup" aria-label="Colour themes"></div>
+        <p id="set-pal-note" class="pal-dark-note hidden">Themes show in Light. Pick one and I’ll switch you over.</p>
       </div>
 <div class="set-group"><button id="set-text" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-14 5 14M6 15h6"></path><path d="M16 12h5M18.5 9.5v5"></path></svg></span>
@@ -5943,20 +6015,20 @@
 
         <section class="reel-slide" aria-roledescription="slide" aria-label="1 of 8">
           <div class="reel-art"><svg class="rv-icon" viewBox="40 60 432 400" aria-hidden="true">
-<defs><linearGradient id="rvi-g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE8EB"/></linearGradient>
-<radialGradient id="rvi-h3" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#2A6D7A"/><stop offset="1" stop-color="#0F2A31"/></radialGradient>
+<defs><linearGradient id="rvi-g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1E6F2"/></linearGradient>
+<radialGradient id="rvi-h3" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#5A3B62"/><stop offset="1" stop-color="#2A1E2E"/></radialGradient>
 <clipPath id="rvi-up3"><rect x="0" y="0" width="512" height="352"/></clipPath></defs>
 
-<path d="M120 120 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z" fill="#6FB3BF"/>
-<path d="M392 92 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#6FB3BF"/>
+<path d="M120 120 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z" fill="#FF8A5C"/>
+<path d="M392 92 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#FF8A5C"/>
 <ellipse cx="256" cy="352" rx="185" ry="70" fill="url(#rvi-h3)"/>
 <circle cx="170" cy="360" r="4" fill="#FFFFFF" opacity="0.9"/><circle cx="230" cy="385" r="3" fill="#FFFFFF" opacity="0.7"/><circle cx="320" cy="372" r="5" fill="#FFFFFF" opacity="0.9"/><circle cx="360" cy="345" r="3" fill="#FFFFFF" opacity="0.6"/><circle cx="205" cy="335" r="2.5" fill="#FFFFFF" opacity="0.6"/><circle cx="285" cy="400" r="3" fill="#FFFFFF" opacity="0.7"/>
 <g clip-path="url(#rvi-up3)"><g class="rvi-ears">
-      <ellipse cx="218" cy="262" rx="36" ry="105" transform="rotate(-10 218 262)" fill="#FFFFFF" stroke="#1F5662" stroke-width="10"/>
-      <ellipse cx="294" cy="262" rx="36" ry="105" transform="rotate(10 294 262)" fill="#FFFFFF" stroke="#1F5662" stroke-width="10"/>
-      <ellipse cx="218" cy="270" rx="16" ry="71" transform="rotate(-10 218 262)" fill="#A3D6DE"/>
-      <ellipse cx="294" cy="270" rx="16" ry="71" transform="rotate(10 294 262)" fill="#A3D6DE"/></g>
-</g><path d="M71 352 A185 70 0 0 0 441 352" fill="none" stroke="#1F5662" stroke-width="12" stroke-linecap="round"/>
+      <ellipse cx="218" cy="262" rx="36" ry="105" transform="rotate(-10 218 262)" fill="#FFFFFF" stroke="#2A1E2E" stroke-width="10"/>
+      <ellipse cx="294" cy="262" rx="36" ry="105" transform="rotate(10 294 262)" fill="#FFFFFF" stroke="#2A1E2E" stroke-width="10"/>
+      <ellipse cx="218" cy="270" rx="16" ry="71" transform="rotate(-10 218 262)" fill="#FF9FB4"/>
+      <ellipse cx="294" cy="270" rx="16" ry="71" transform="rotate(10 294 262)" fill="#FF9FB4"/></g>
+</g><path d="M71 352 A185 70 0 0 0 441 352" fill="none" stroke="#2A1E2E" stroke-width="12" stroke-linecap="round"/>
 </svg></div>
           <h2>Calm focus for busy, brilliant brains</h2>
           <p>A calm, kind companion for days with too many tabs open in your head.</p>
@@ -6108,15 +6180,17 @@
       const THEMES = {
         auto: { label: 'Match device', note: 'Dark at night, light by day', base: null },
         dark: { label: 'Dark', note: 'Midnight Navy', base: '#0E1424', card: '#151D31', acc: '#9ED3DB', text: '#E8EDF6' },
-        light: { label: 'Light', note: 'Morning Mist', base: '#F2F5F6', card: '#FFFFFF', acc: '#1F5662', text: '#17303A' }
+        light: { label: 'Light', note: 'Your chosen colours', base: '#FFFFFF', card: '#F8F3FA', acc: '#2A1E2E', text: '#2A1E2E' }
       };
-      const PALETTES = {"mist": {"name": "Morning Mist", "note": "Cool and clear", "bg": "#F2F5F6", "card": "#FCFDFD", "text": "#17303A", "acc": "#1F5662"}, "paper": {"name": "Warm Paper", "note": "Cream and navy ink", "bg": "#F7F1E3", "card": "#FDF9F0", "text": "#1E2A44", "acc": "#2C4F7C"}, "sage": {"name": "Sage Calm", "note": "Soft green", "bg": "#EEF2EC", "card": "#F9FBF7", "text": "#1F3228", "acc": "#3F6B55"}, "peach": {"name": "Soft Peach", "note": "Warm tint", "bg": "#F9EEE6", "card": "#FEF8F3", "text": "#2C2433", "acc": "#7A4E63"}, "lavender": {"name": "Dusk Lavender", "note": "Muted violet", "bg": "#F0EFF6", "card": "#FAF9FD", "text": "#232540", "acc": "#4F4D8C"}, "stone": {"name": "Quiet Stone", "note": "Almost no colour", "bg": "#EDEDEB", "card": "#F8F8F6", "text": "#26282B", "acc": "#46525C"}};
+      const PALETTES = { "sherbet": {"name": "Sherbet", "note": "Tangerine, pink, lilac", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#2A1E2E", "acc": "#2A1E2E", "soft": 1, "screen": "#FFFFFF", "hero": "linear-gradient(120deg,#FFBE8A 0%,#FF9FB4 52%,#D5B4F2 100%)", "dot": "#2A1E2E"}, "peachdawn": {"name": "Peach dawn", "note": "Peach into pink", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#2E2226", "acc": "#2E2226", "soft": 1, "screen": "#FFFFFF", "hero": "linear-gradient(135deg,#FFD3B0,#FFB2C0)", "dot": "#2E2226"}, "apricot": {"name": "Apricot", "note": "Warm all over", "bg": "#FFF3E8", "card": "#FFFDFB", "text": "#3A2015", "acc": "#7A2F12", "soft": 1, "screen": "linear-gradient(180deg,#FFF3E8,#FFE6D3)", "hero": "linear-gradient(135deg,#FFCB95,#FFA77F)", "dot": "#7A2F12"}, "sunrise": {"name": "Sunrise", "note": "Soft morning sky", "bg": "#E9E2F2", "card": "#FFFFFF", "text": "#2C2733", "acc": "#2C2733", "soft": 1, "screen": "linear-gradient(180deg,#E9E2F2 0%,#FBDDDD 48%,#FFE7CC 100%)", "hero": "#FFFFFF", "dot": "#FF9E7D"}, "cocoa": {"name": "Milk and cocoa", "note": "Quiet browns", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#33241D", "acc": "#4A2F24", "soft": 1, "screen": "#FFFFFF", "hero": "#EBD8CA", "dot": "#4A2F24"}, "shell": {"name": "Shell", "note": "Pearly pink and lilac", "bg": "#FCFAFB", "card": "#FFFFFF", "text": "#2F2833", "acc": "#3D3346", "soft": 1, "screen": "#FCFAFB", "hero": "linear-gradient(135deg,#FBD3CF,#E0D0F0)", "dot": "#3D3346"}, "seaglass": {"name": "Sea glass", "note": "Pale, cool aqua", "bg": "#F4FBFA", "card": "#FFFFFF", "text": "#15302F", "acc": "#15504F", "soft": 1, "screen": "linear-gradient(180deg,#F4FBFA,#E4F3F3)", "hero": "linear-gradient(135deg,#BDEBE3,#BFE0EE)", "dot": "#15504F"}, "coral": {"name": "Soft coral", "note": "One clear colour", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#321C19", "acc": "#321C19", "soft": 1, "screen": "#FFFFFF", "hero": "#FFA898", "dot": "#FFFFFF"}, "dusk": {"name": "Dusk", "note": "Dark and cosy", "bg": "#2B2530", "card": "#433744", "text": "#FFF6F3", "acc": "#FFC0A8", "soft": 1, "screen": "linear-gradient(180deg,#2B2530,#3A2D38)", "hero": "linear-gradient(135deg,#FFC7A1,#FF9FA9)", "dot": "#2B2530", "dark": 1}, "moonstone": {"name": "Moonstone", "note": "Pearl grey", "bg": "#F3F3F5", "card": "#FFFFFF", "text": "#23242A", "acc": "#2F3038", "soft": 1, "screen": "#F3F3F5", "hero": "linear-gradient(135deg,#FFFFFF,#DADBE4)", "dot": "#FF8452"},
+        // Older colours: kept for people already using them, not offered to anyone new
+        "mist": {"name": "Morning Mist", "note": "Cool and clear", "bg": "#F2F5F6", "card": "#FCFDFD", "text": "#17303A", "acc": "#1F5662"}, "paper": {"name": "Warm Paper", "note": "Cream and navy ink", "bg": "#F7F1E3", "card": "#FDF9F0", "text": "#1E2A44", "acc": "#2C4F7C"}, "sage": {"name": "Sage Calm", "note": "Soft green", "bg": "#EEF2EC", "card": "#F9FBF7", "text": "#1F3228", "acc": "#3F6B55"}, "peach": {"name": "Soft Peach", "note": "Warm tint", "bg": "#F9EEE6", "card": "#FEF8F3", "text": "#2C2433", "acc": "#7A4E63"}, "lavender": {"name": "Dusk Lavender", "note": "Muted violet", "bg": "#F0EFF6", "card": "#FAF9FD", "text": "#232540", "acc": "#4F4D8C"}, "stone": {"name": "Quiet Stone", "note": "Almost no colour", "bg": "#EDEDEB", "card": "#F8F8F6", "text": "#26282B", "acc": "#46525C"}};
       const validPalette = (k) => (Object.prototype.hasOwnProperty.call(PALETTES, k) ? k : 'mist');
       function paletteGridHtml(scope) {
         const cur = validPalette(state.palette);
-        return Object.entries(PALETTES).map(([k, p]) => `
+        return Object.entries(PALETTES).filter(([k, p]) => p.soft || k === cur).map(([k, p]) => `
           <button type="button" class="pal-opt" role="radio" data-palette-choice="${k}" data-scope="${scope}" aria-checked="${k === cur}">
-            <span class="pal-sw" style="background:${p.bg}"><i style="background:${p.text}"></i><i style="background:${p.text}"></i><b style="background:${p.acc}"></b></span>
+            ${p.soft ? `<span class="pal-sw soft" style="background:${p.screen}"><em style="background:${p.hero}${p.hero === '#FFFFFF' ? ';box-shadow:0 2px 8px rgba(60,35,40,.12)' : ''}"></em><b style="background:${p.dot}"></b></span>` : `<span class="pal-sw" style="background:${p.bg}"><i style="background:${p.text}"></i><i style="background:${p.text}"></i><b style="background:${p.acc}"></b></span>`}
             <span class="pal-name">${p.name}</span><span class="pal-note">${p.note}</span>
           </button>`).join('');
       }
@@ -6209,7 +6283,7 @@
         styleV: 3,
         funMode: false,
         mot: { on: true, fav: [], hideDay: '' },
-        palette: 'mist',
+        palette: 'sherbet',
         layout: 'simple',
         layoutV: 2,
         suggested: [],
@@ -6581,7 +6655,7 @@
         canvas.width = window.innerWidth * dpr;
         canvas.height = window.innerHeight * dpr;
         const fun = !!state.funMode;
-        const colours = fun ? ['#D9443B', '#E7AE62', '#F2C94C', '#3F62C8', '#2A7D66', '#7456A0'] : ['#1F5662', '#6FB3BF', '#A3D6DE', '#4F8A96'];
+        const colours = fun ? ['#D9443B', '#E7AE62', '#F2C94C', '#3F62C8', '#2A7D66', '#7456A0'] : ['#FF8A5C', '#FF9FB4', '#D5B4F2', '#FFBE8A'];
         if (!fun) {
           // Grown-up celebration: a few soft sparks that drift up and fade
           const n = Math.min(18, Math.max(8, Math.round(count / 5)));
@@ -12837,8 +12911,12 @@
         const activeTheme = resolveTheme(state.theme);
         document.documentElement.setAttribute('data-theme', activeTheme);
         const pal = validPalette(state.palette);
-        if (pal === 'mist') document.documentElement.removeAttribute('data-palette');
-        else document.documentElement.setAttribute('data-palette', pal);
+        const root = document.documentElement;
+        // Dark mode is always Midnight Navy; the other colours are for Light
+        if (pal === 'mist' || activeTheme === 'dark') root.removeAttribute('data-palette');
+        else root.setAttribute('data-palette', pal);
+        root.toggleAttribute('data-soft', !!PALETTES[pal].soft && activeTheme !== 'dark');
+        if (PALETTES[pal].dark && activeTheme !== 'dark') root.setAttribute('data-theme', 'dark'); // Dusk is a dark theme of its own
         document.documentElement.classList.toggle('fun', !!state.funMode);
         if (typeof renderGreeting === 'function') renderGreeting();
         if (typeof renderMotivator === 'function') renderMotivator();
