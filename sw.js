@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v109';
+const CACHE = 'diverse-universe-v110';
 const APP_FILES = [
   './',
   './index.html',
@@ -81,6 +81,7 @@ function actionsFor(tag) {
   if (['morning', 'midday', 'comeback', 'snooze'].includes(tag)) return [{ action: 'focus', title: 'Start focus' }, { action: 'snooze', title: 'Snooze 15 min' }];
   if (tag === 'timer') return [{ action: 'done', title: 'Mark it done' }, { action: 'focus', title: 'Another block' }];
   if (String(tag || '').startsWith('t:') || tag === 'admin') return [{ action: 'open', title: 'Open' }, { action: 'snooze', title: 'Snooze 15 min' }];
+  if (tag === 'break') return [{ action: 'break', title: 'Take 5' }, { action: 'snooze', title: 'In 15 min' }];
   if (tag === 'dive') return [{ action: 'back', title: 'Back to my one thing' }, { action: 'snooze', title: '15 more min' }];
   return [];
 }
@@ -113,7 +114,7 @@ self.addEventListener('notificationclick', (event) => {
     })).catch(() => {}));
     return;
   }
-  const GO = { focus: '?do=focus', done: '?do=done', back: '?do=today' };
+  const GO = { focus: '?do=focus', done: '?do=done', back: '?do=today', break: '?do=break' };
   if (GO[event.action]) {
     const url = new URL(GO[event.action], self.registration.scope).href;
     event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
