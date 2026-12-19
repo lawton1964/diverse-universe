@@ -7,4 +7,3 @@ cp index.html join.html reply.html privacy.html delete-account.html manifest.web
 cp -r fonts icons ocr dist/
 cp cloudflare/assetlinks.json dist/.well-known/assetlinks.json
 cp cloudflare/_headers dist/_headers
-cp cloudflare/key-helper.html dist/key-helper.html
