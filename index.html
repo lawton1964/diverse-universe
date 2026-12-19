@@ -3642,6 +3642,12 @@
       .bun.flop .bun-r { animation: earFlop 0.7s ease-in-out 0.4s both; }
     }
     @keyframes earFlop { 0% { transform: none; } 70% { transform: rotate(54deg); } 100% { transform: rotate(48deg); } }
+    /* On a computer: Add a task sits under your one thing, and the menu highlight uses the theme */
+    @media (min-width: 1024px) {
+      html body #tab-priorities.tab-panel.active:not(.list-open) > #quick-add { position: static !important; max-width: none; grid-column: 2; order: 4; margin: 18px 0 0 !important; width: 100%; }
+      html[data-soft] body .nav-btn.active, html[data-soft] body .nav-btn:hover { background: var(--today); color: var(--text-primary); }
+      html body #now-card.nc-hero { margin-top: 26px; }
+    }
   </style>
 </head>
 <body>
