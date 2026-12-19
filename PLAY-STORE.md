@@ -125,7 +125,7 @@ These steps reflect Google Play's rules as of December 2026. Check Play Console 
 
 - `android/` is the Trusted Web Activity project (package `io.github.lawton1964.diverseuniverse`), generated with Bubblewrap core.
 - GitHub Actions (`.github/workflows/android.yml`) builds an **unsigned** `.aab` on every change to `android/` and puts it on the `android-build` branch.
-- The bundle is then signed with the **upload key**, which is kept off GitHub. Chris has a backup copy. If it's ever lost, request an upload key reset in Play Console → App integrity.
+- The same build signs the bundle when the repo secrets `UPLOAD_KEY_BASE64` and `UPLOAD_KEY_PASSWORD` are set (GitHub → Settings → Secrets and variables → Actions). Chris has a backup copy of the **upload key**. If it's ever lost, request an upload key reset in Play Console → App integrity.
 - To release an update of the Android wrapper, bump `versionCode` and `versionName` in `android/app/build.gradle` and `android/twa-manifest.json`. Web changes to the app itself need no Android update.
 - From 1.0.5 the app opens `https://app.diverseuniverse.org`. Its ownership file is `cloudflare/assetlinks.json` in this repo. (Up to 1.0.4 it was the `lawton1964.github.io` repo: keep that file until every tester has updated.) It must list both the upload key and the Play app-signing key SHA-256 fingerprints.
 

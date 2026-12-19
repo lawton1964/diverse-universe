@@ -1,5 +1,6 @@
-# Builds the Diverse Universe Android app bundle (unsigned).
-# The upload key never lives on GitHub: the unsigned bundle is signed separately before upload to Google Play.
+# Builds the Diverse Universe Android app bundle.
+# If the repo has the secrets UPLOAD_KEY_BASE64 and UPLOAD_KEY_PASSWORD, the bundle is signed, ready for Google Play.
+# Without them it stays unsigned. The key itself is never in the code or the logs.
 name: Android app bundle
 
 on:
@@ -31,18 +32,35 @@ jobs:
           ./gradlew --no-daemon bundleRelease
           ls -la app/build/outputs/bundle/release/
 
+      - name: Sign with the upload key
+        env:
+          KEY_B64: ${{ secrets.UPLOAD_KEY_BASE64 }}
+          KEY_PASS: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          echo "SUFFIX=unsigned" >> "$GITHUB_ENV"
+          if [ -z "$KEY_B64" ] || [ -z "$KEY_PASS" ]; then echo "No upload key set, leaving the bundle unsigned"; exit 0; fi
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/up.jks"' EXIT
+          printf '%s' "$KEY_B64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/up.jks"
+          WANT=74:77:28:08:C2:06:2D:AC:76:3C:DD:06:43:AA:04:75:29:D6:40:0A:FB:BA:D1:9B:C6:D7:86:C9:AD:AC:08:71
+          keytool -list -v -keystore "$RUNNER_TEMP/up.jks" -storepass:env KEY_PASS -alias upload | grep -q "$WANT" || { echo "Wrong key or password"; exit 1; }
+          jarsigner -keystore "$RUNNER_TEMP/up.jks" -storepass:env KEY_PASS -keypass:env KEY_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" upload > /dev/null
+          jarsigner -verify "$AAB" | grep -q "jar verified" || { echo "Signature check failed"; exit 1; }
+          echo "SUFFIX=signed" >> "$GITHUB_ENV"
+
       - name: Publish the bundle to the android-build branch
         run: |
           VERSION=$(grep -m1 "versionName" android/app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/')
           CODE=$(grep -m1 "versionCode" android/app/build.gradle | sed -E 's/[^0-9]*([0-9]+).*/\1/')
           mkdir -p /tmp/out
-          cp android/app/build/outputs/bundle/release/app-release.aab "/tmp/out/diverse-universe-${VERSION}-${CODE}-unsigned.aab"
+          cp android/app/build/outputs/bundle/release/app-release.aab "/tmp/out/diverse-universe-${VERSION}-${CODE}-${SUFFIX}.aab"
           cd /tmp/out
           git init -q
           git checkout -q -b android-build
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          printf 'Unsigned Android bundle built from %s\n' "$GITHUB_SHA" > README.md
+          printf 'Android bundle built from %s\n' "$GITHUB_SHA" > README.md
           git add -A
-          git commit -q -m "Unsigned bundle ${VERSION} (${CODE}) from ${GITHUB_SHA}"
+          git commit -q -m "${SUFFIX} bundle ${VERSION} (${CODE}) from ${GITHUB_SHA}"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-build
