@@ -785,6 +785,14 @@
     .climb-steps { display: flex; gap: 6px; justify-content: center; }
     .climb-step-dot { width: 28px; height: 6px; border-radius: 3px; background-color: var(--border-strong); transition: background-color 0.3s ease; }
     .climb-step-dot.on { background: var(--grad); }
+    #climb-stage-1:not(.hidden) { display: flex; flex-direction: column; }
+    .climb-rest { text-align: center; }
+    .climb-rest button { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
+    .climb-rest p { margin: 6px 0 0; font-size: 0.86rem; color: var(--text-secondary); }
+    .rest-first .climb-rest { order: 1; }
+    .rest-first > div:not(:first-child):not(.climb-rest) { order: 2; }
+    .rest-first #climb-next-2 { order: 3; }
+    #climb-out-acts.rest { grid-template-columns: 1fr; }
     .rabbit-hole-btn {
       width: 100%;
       display: flex;
@@ -4989,22 +4997,26 @@
       <div id="climb-stage-1" class="stack-md hidden">
         <div>
           <h2 id="climb-mid-title" style="font-size: 1.25rem; font-weight: 600;">Halfway up!</h2>
-          <p id="climb-mid-sub" style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">One breath out. Now pick the one thing you're climbing back to.</p>
+          <p id="climb-mid-sub" style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">One breath out. Where to now?</p>
         </div>
         <div>
           <label for="climb-anchor" class="field-label">Back to</label>
           <select id="climb-anchor" class="input-field" style="cursor: pointer;"></select>
         </div>
         <button id="climb-next-2" type="button" class="btn-primary" style="width: 100%;">Climb out &amp; reset</button>
+        <div class="climb-rest">
+          <button id="climb-rest" type="button" class="btn-secondary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"></path></svg>Put the phone down</button>
+          <p>No task. You're done for now.</p>
+        </div>
       </div>
 
       <!-- Stage 3: out! -->
       <div id="climb-stage-2" class="stack-md hidden">
         <div>
-          <h2 style="font-size: 1.25rem; font-weight: 600;">You're out!</h2>
+          <h2 id="climb-out-title" style="font-size: 1.25rem; font-weight: 600;">You're out!</h2>
           <p id="climb-summary" style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;"></p>
         </div>
-        <div class="grid-2">
+        <div class="grid-2" id="climb-out-acts">
           <button id="climb-close" type="button" class="btn-secondary">Done</button>
           <button id="climb-restart" type="button" class="btn-primary">Restart Focus</button>
         </div>
@@ -7098,7 +7110,7 @@
                 : w.type === 'explore'
                   ? `Approved rabbit hole: ${escapeHtml(w.topic || 'exploring')} (${w.actualMinutes} min)${w.onTime ? ', back on time' : ''}`
                 : w.type === 'escape'
-                  ? `Climbed out of a rabbit hole${w.driftMinutes ? ` (~${w.driftMinutes} min)` : ''}${w.tangent ? `, parked "${escapeHtml(w.tangent)}"` : ''}${w.text ? `, back to ${escapeHtml(w.text)}` : ''}`
+                  ? `Climbed out of a rabbit hole${w.driftMinutes ? ` (~${w.driftMinutes} min)` : ''}${w.tangent ? `, parked "${escapeHtml(w.tangent)}"` : ''}${w.rest ? ', put the phone down' : w.text ? `, back to ${escapeHtml(w.text)}` : ''}`
                   : `${w.partial ? 'Focused' : 'Focus block'} ${w.minutes} min${w.text ? ` on ${escapeHtml(w.text)}` : ''}`}</span>
             </div>`).join('')
           : `<p style="font-size: 0.86rem; color: var(--text-muted); padding: 6px 0;">Nothing yet. Your first win is one tick, or one focus block, away.</p>`;
@@ -7111,6 +7123,7 @@
       let climbStage = 0;
       let climbDriftMin = 0;
       let climbMode = 'fell';
+      let climbRested = false;
       let diveMinutes = 15;
       const RABBIT_POS = ['translate(0px, 104px)', 'translate(0px, 48px)'];
 
@@ -7161,7 +7174,7 @@
           const d = state.approvedDive;
           const late = d && Date.now() > d.endsAt;
           document.getElementById('climb-mid-title').textContent = late ? "Rope's pulling. Time to climb back up!" : 'Climbing out early. Nice.';
-          document.getElementById('climb-mid-sub').textContent = `Hope "${d ? d.topic : 'that'}" was worth the dive. Pick what you're climbing back to.`;
+          document.getElementById('climb-mid-sub').textContent = `Hope "${d ? d.topic : 'that'}" was worth the dive. Where to now?`;
           document.getElementById('climb-next-2').textContent = 'Climb out';
           setTimeout(() => climbToMiddle(true), 300);
           return;
@@ -7169,7 +7182,7 @@
 
         if (timerRunning) stopTimer();
         document.getElementById('climb-mid-title').textContent = 'Halfway up!';
-        document.getElementById('climb-mid-sub').textContent = "One breath out. Now pick the one thing you're climbing back to.";
+        document.getElementById('climb-mid-sub').textContent = 'One breath out. Where to now?';
         document.getElementById('climb-next-2').textContent = 'Climb out & reset';
         setClimbStage(0);
         sfx('fall');
@@ -7320,6 +7333,10 @@
           renderParkList();
         }
         renderClimbAnchorOptions();
+        // Late at night, putting the phone down comes first
+        document.getElementById('climb-stage-1').classList.toggle('rest-first', isLate());
+        document.getElementById('climb-rest').className = isLate() ? 'btn-primary' : 'btn-secondary';
+        document.getElementById('climb-next-2').className = isLate() ? 'btn-secondary' : 'btn-primary';
         setClimbStage(1);
         const rabbit = document.getElementById('climb-rabbit');
         rabbit.classList.add('scrabble');
@@ -7328,8 +7345,11 @@
         setTimeout(() => rabbit.classList.remove('scrabble'), 1100);
       }
 
-      function climbOutAndReset() {
-        const anchorId = document.getElementById('climb-anchor').value;
+      const isLate = () => { const h = new Date().getHours(); return h >= 21 || h < 5; };
+      // rest === true: they're putting the phone down, not going back to a task
+      function climbOutAndReset(rest) {
+        rest = rest === true;
+        const anchorId = rest ? '' : document.getElementById('climb-anchor').value;
         if (anchorId) anchoredPriorityId = anchorId;
         const anchor = state.priorities.find((p) => p.id === anchorId);
         const tangent = document.getElementById('climb-tangent').value.trim();
@@ -7360,7 +7380,7 @@
           setStartButton('ready', 'START!');
           updateTimerDisplay();
           // Log the escape as a win (noticing counts!)
-          addWin({ type: 'escape', text: anchor ? anchor.text : '', tangent, driftMinutes: climbDriftMin });
+          addWin({ type: 'escape', text: anchor ? anchor.text : '', tangent, driftMinutes: climbDriftMin, ...(rest ? { rest: true } : {}) });
           saveState();
         }
 
@@ -7370,7 +7390,7 @@
         rabbit.classList.remove('scrabble');
         rabbit.style.transform = '';
         rabbit.classList.add('leap');
-        sfx('leap');
+        if (!rest) sfx('leap');
         setTimeout(() => clip.removeAttribute('clip-path'), 180);
         setTimeout(() => {
           rabbit.classList.remove('leap');
@@ -7379,6 +7399,7 @@
           free.classList.remove('pop');
           void free.getBoundingClientRect();
           free.classList.add('pop');
+          if (rest) return; // keep it calm
           confettiFrom(document.querySelector('.climb-scene'), { count: 70, power: 0.8 });
           sfx('task');
           if (typeof pickMotivator === 'function' && motState().on) { pickMotivator('climb'); renderMotivator(true); }
@@ -7391,17 +7412,24 @@
         } else {
           const n = statsFor(todayKey()).escapes;
           const bits = [`Escape #${n} today, logged as a win.`];
-          if (tangent) bits.push('Your tangent is safe in the Burrow.');
+          if (tangent) bits.push('Your tangent is parked for later.');
           bits.push(anchor ? `Timer reset and anchored to "${anchor.text}".` : 'Timer reset and ready.');
           if (banked) bits.push(`${banked} focus minutes banked before the drift.`);
           document.getElementById('climb-summary').textContent = bits.join(' ');
           document.getElementById('climb-restart').textContent = 'Restart Focus';
         }
+        document.querySelector('#climb-free text').textContent = rest ? 'Phone down' : 'Back on track';
+        document.getElementById('climb-out-title').textContent = rest && isLate() ? 'Goodnight.' : "You're out!";
+        document.getElementById('climb-out-acts').classList.toggle('rest', rest);
+        document.getElementById('climb-restart').classList.toggle('hidden', rest);
+        document.getElementById('climb-close').textContent = rest ? 'Close' : 'Done';
+        climbRested = rest;
+        if (rest) document.getElementById('climb-summary').textContent = `${tangent ? `“${tangent}” is parked. It'll keep. ` : ''}Nothing to start. Put your phone down.`;
         setClimbStage(2);
 
         renderTimerAnchorOptions();
         renderWins();
-        setTimeout(checkMilestones, 1200);
+        if (!rest) setTimeout(checkMilestones, 1200); // no pop-ups while they're putting the phone down
       }
 
 
@@ -15100,11 +15128,12 @@ Reply with JSON only, no other text:
           if (e.key === 'Enter') { e.preventDefault(); climbToMiddle(); }
         });
         document.getElementById('climb-next-1').addEventListener('click', climbToMiddle);
-        document.getElementById('climb-next-2').addEventListener('click', climbOutAndReset);
+        document.getElementById('climb-next-2').addEventListener('click', () => climbOutAndReset());
+        document.getElementById('climb-rest').addEventListener('click', () => climbOutAndReset(true));
         document.getElementById('climb-cancel').addEventListener('click', closeClimbOut);
         document.getElementById('climb-close').addEventListener('click', () => {
           closeClimbOut();
-          showToast('Back on track. Nice climbing');
+          showToast(climbRested ? (isLate() ? 'Sleep well' : 'Enjoy the break from the screen') : 'Back on track. Nice climbing');
         });
         document.getElementById('climb-restart').addEventListener('click', () => {
           closeClimbOut();
