@@ -50,7 +50,7 @@
       if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       if (!(st.styleV >= 3)) t = 'light';
       de.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
-      var pl = st.palette || (st.priorities ? 'mist' : 'sherbet');
+      var pl = st.palette || (st.priorities ? 'mist' : 'coral');
       if (pl !== 'mist' && t !== 'dark') {
         de.setAttribute('data-palette', pl);
         if (!/^(paper|sage|peach|lavender|stone)$/.test(pl)) de.setAttribute('data-soft', '');
@@ -3603,6 +3603,25 @@
     .pal-sw.soft em { position: absolute; left: 10px; right: 10px; top: 12px; bottom: 12px; border-radius: 10px; }
     .pal-sw.soft b { position: absolute; left: 20px; bottom: 20px; width: 34%; height: 13px; margin: 0; border-radius: 5px; }
     .pal-name { font-size: 0.9rem; } .pal-note { font-size: 0.8rem; margin-top: 0; }
+
+    /* The rabbit's ears behind the one-thing card, and the squiggle for Brain dump */
+    #now-card.nc-hero { position: relative; overflow: visible !important; }
+    .ears { position: absolute; right: 74px; bottom: 100%; overflow: hidden; pointer-events: none; }
+    .ears-out { fill: #FFFFFF; stroke: var(--hero-ink, #1E2230); stroke-width: 3; }
+    .ears-in { fill: var(--ear, #FFA898); }
+    html[data-palette="seaglass"][data-soft] { --ear: #FFB59E; } html[data-palette="sherbet"][data-soft], html[data-palette="peachdawn"][data-soft] { --ear: #FF9FB4; }
+    #today-stats .ts-text { padding-right: 84px; }
+    #tab-priorities:is(.is-empty) #today-stats .ts-text { padding-right: 0; }
+    @keyframes earsUp { 0% { transform: translateY(52px); } 60% { transform: translateY(-3px); } 80% { transform: translateY(2px); } 100% { transform: none; } }
+    @media (prefers-reduced-motion: no-preference) { .ears.pop .ears-g { animation: earsUp 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) calc(250ms + var(--d, 0ms)) both; } }
+    .squig { width: 62%; height: 62%; display: block; }
+    .tp-brain, .tk-dump, .et-emoji, .qa-dump { color: #FFFFFF; }
+    html[data-soft] body :is(.tp-brain, .tk-dump, .et-emoji, #qa-dump.qa-dump) { color: var(--accent-text); }
+    .tk-dump { display: grid; place-items: center; } .tk-dump > span { width: 46px; height: 46px; display: grid; place-items: center; }
+    .et-emoji { display: grid !important; place-items: center; } #qa-dump > span { width: 34px; height: 34px; display: grid; place-items: center; }
+    html[data-soft] .mini-rabbit circle[fill="#132238"], html[data-soft] .tp-rabbit circle[fill="#132238"] { fill: var(--hero-ink); }
+    .pal-head { grid-column: 1 / -1; margin: 8px 0 -2px; font-size: 0.86rem; font-weight: 700; color: var(--text-secondary); }
+    .pal-sw:not(.soft) { height: 74px; }
   </style>
 </head>
 <body>
@@ -3760,7 +3779,7 @@
 
         <!-- Quick tools: brain dump, rabbit hole, park -->
         <div id="today-pills" class="today-pills" role="group" aria-label="Quick tools">
-          <button type="button" class="tp-pill" data-pill="dump"><span class="tp-brain" aria-hidden="true">🧠</span><b>Brain dump</b><small>Capture it, sort it, get it done</small></button>
+          <button type="button" class="tp-pill" data-pill="dump"><span class="tp-brain" aria-hidden="true"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span><b>Brain dump</b><small>Capture it, sort it, get it done</small></button>
           <button type="button" class="tp-pill" data-pill="rabbit"><svg class="tp-rabbit" width="30" height="30" viewBox="10 2 40 40" aria-hidden="true"><defs><clipPath id="tp-clip"><circle cx="30" cy="22" r="17.5"></circle></clipPath><linearGradient id="tp-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9C4"></stop><stop offset="1" stop-color="#F29B3C"></stop></linearGradient></defs><circle cx="30" cy="22" r="17.5" fill="#132238"></circle><g clip-path="url(#tp-clip)" stroke="#0F1C30" stroke-width="1.4"><path d="M25.6 23C22.6 17 22.4 9.5 25.2 9.2 28 9 28.4 16 28 22Z" fill="#fff"></path><path d="M34.4 23C37.4 17 37.6 9.5 34.8 9.2 32 9 31.6 16 32 22Z" fill="#fff"></path><path d="M25.9 20.5C24.4 16 24.4 11.5 25.4 11.4 26.4 11.3 26.8 16 26.6 20.5Z" fill="#F7B6C8" stroke="none"></path><path d="M34.1 20.5C35.6 16 35.6 11.5 34.6 11.4 33.6 11.3 33.2 16 33.4 20.5Z" fill="#F7B6C8" stroke="none"></path><ellipse cx="30" cy="31" rx="10.5" ry="9.6" fill="#fff"></ellipse><circle cx="26.6" cy="29.4" r="1.5" fill="#0F1C30" stroke="none"></circle><circle cx="33.4" cy="29.4" r="1.5" fill="#0F1C30" stroke="none"></circle></g><circle cx="30" cy="22" r="17.5" fill="none" stroke="url(#tp-grad)" stroke-width="2.6"></circle></svg><b>Rabbit hole?</b><small>Drifted? Climb out, no guilt</small></button>
         </div>
 
@@ -3823,7 +3842,7 @@
         <div id="empty-today" class="empty-today hidden">
           <p class="et-or">or get it all out at once</p>
           <div class="et-card">
-            <div class="et-head"><span class="et-ico et-emoji" aria-hidden="true">🧠</span><span><b>Brain dump</b><small>Messy is fine. I'll sort it into today.</small></span></div>
+            <div class="et-head"><span class="et-ico et-emoji" aria-hidden="true"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span><span><b>Brain dump</b><small>Messy is fine. I'll sort it into today.</small></span></div>
             <div class="et-opts">
               <button id="et-type" type="button" class="et-opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg><span>Type</span></button>
               <button id="et-talk" type="button" class="et-opt"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4"></path></svg><span>Talk</span></button>
@@ -3844,7 +3863,7 @@
         <form id="quick-add" class="quick-add">
           <label for="quick-add-input" class="sr-only">Add a task</label>
           <input id="quick-add-input" type="text" maxlength="120" class="input-field" placeholder="Add a task…" autocomplete="off" />
-          <button type="button" id="qa-dump" class="qa-dump" aria-label="Brain dump: type, talk or snap your notes" title="Brain dump"><span aria-hidden="true" style="font-size: 22px; line-height: 1">🧠</span></button>
+          <button type="button" id="qa-dump" class="qa-dump" aria-label="Brain dump: type, talk or snap your notes" title="Brain dump"><span aria-hidden="true" style="font-size: 22px; line-height: 1"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span></button>
           <button type="submit" class="btn-primary qa-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add</span></button>
         </form>
         <div id="qa-follow" class="qa-follow hidden" role="status">
@@ -4215,7 +4234,7 @@
             <h2 id="tasks-heading" class="section-title">Tasks</h2>
             <p id="tk-sub" class="section-sub">Pick one. The rest can wait.</p>
           </div>
-          <button id="tk-dump" type="button" class="tk-dump" aria-label="Brain dump"><span aria-hidden="true">🧠</span></button>
+          <button id="tk-dump" type="button" class="tk-dump" aria-label="Brain dump"><span aria-hidden="true"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span></button>
         </div>
         <form id="tk-form" class="tk-form" autocomplete="off">
           <label for="tk-search" class="sr-only">Search or add a task</label>
@@ -6015,8 +6034,8 @@
 
         <section class="reel-slide" aria-roledescription="slide" aria-label="1 of 8">
           <div class="reel-art"><svg class="rv-icon" viewBox="40 60 432 400" aria-hidden="true">
-<defs><linearGradient id="rvi-g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1E6F2"/></linearGradient>
-<radialGradient id="rvi-h3" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#5A3B62"/><stop offset="1" stop-color="#2A1E2E"/></radialGradient>
+<defs><linearGradient id="rvi-g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F7E6E2"/></linearGradient>
+<radialGradient id="rvi-h3" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#6B3F37"/><stop offset="1" stop-color="#321C19"/></radialGradient>
 <clipPath id="rvi-up3"><rect x="0" y="0" width="512" height="352"/></clipPath></defs>
 
 <path d="M120 120 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z" fill="#FF8A5C"/>
@@ -6024,11 +6043,11 @@
 <ellipse cx="256" cy="352" rx="185" ry="70" fill="url(#rvi-h3)"/>
 <circle cx="170" cy="360" r="4" fill="#FFFFFF" opacity="0.9"/><circle cx="230" cy="385" r="3" fill="#FFFFFF" opacity="0.7"/><circle cx="320" cy="372" r="5" fill="#FFFFFF" opacity="0.9"/><circle cx="360" cy="345" r="3" fill="#FFFFFF" opacity="0.6"/><circle cx="205" cy="335" r="2.5" fill="#FFFFFF" opacity="0.6"/><circle cx="285" cy="400" r="3" fill="#FFFFFF" opacity="0.7"/>
 <g clip-path="url(#rvi-up3)"><g class="rvi-ears">
-      <ellipse cx="218" cy="262" rx="36" ry="105" transform="rotate(-10 218 262)" fill="#FFFFFF" stroke="#2A1E2E" stroke-width="10"/>
-      <ellipse cx="294" cy="262" rx="36" ry="105" transform="rotate(10 294 262)" fill="#FFFFFF" stroke="#2A1E2E" stroke-width="10"/>
-      <ellipse cx="218" cy="270" rx="16" ry="71" transform="rotate(-10 218 262)" fill="#FF9FB4"/>
-      <ellipse cx="294" cy="270" rx="16" ry="71" transform="rotate(10 294 262)" fill="#FF9FB4"/></g>
-</g><path d="M71 352 A185 70 0 0 0 441 352" fill="none" stroke="#2A1E2E" stroke-width="12" stroke-linecap="round"/>
+      <ellipse cx="218" cy="262" rx="36" ry="105" transform="rotate(-10 218 262)" fill="#FFFFFF" stroke="#321C19" stroke-width="10"/>
+      <ellipse cx="294" cy="262" rx="36" ry="105" transform="rotate(10 294 262)" fill="#FFFFFF" stroke="#321C19" stroke-width="10"/>
+      <ellipse cx="218" cy="270" rx="16" ry="71" transform="rotate(-10 218 262)" fill="#FFA898"/>
+      <ellipse cx="294" cy="270" rx="16" ry="71" transform="rotate(10 294 262)" fill="#FFA898"/></g>
+</g><path d="M71 352 A185 70 0 0 0 441 352" fill="none" stroke="#321C19" stroke-width="12" stroke-linecap="round"/>
 </svg></div>
           <h2>Calm focus for busy, brilliant brains</h2>
           <p>A calm, kind companion for days with too many tabs open in your head.</p>
@@ -6148,7 +6167,7 @@
             <path class="flow back" d="M172 64 C 196 60, 210 80, 212 104" fill="none" stroke="var(--accent-primary)" stroke-width="3" stroke-linecap="round"/>
           </svg></div>
           <h2>Your phone and PC, in sync</h2>
-          <div class="rv-chips"><span class="badge pill-coach">Free</span><span class="badge pill-primary">Private to you</span><span class="badge pill-delegate">Works offline</span><span class="badge pill-do">Built-in coach</span></div>
+          <div class="rv-chips"><span id="reel-free" class="badge pill-coach">7 days free</span><span class="badge pill-primary">Private to you</span><span class="badge pill-delegate">Works offline</span><span class="badge pill-do">Built-in coach</span></div>
         </section>
 
       </div>
@@ -6180,15 +6199,16 @@
       const THEMES = {
         auto: { label: 'Match device', note: 'Dark at night, light by day', base: null },
         dark: { label: 'Dark', note: 'Midnight Navy', base: '#0E1424', card: '#151D31', acc: '#9ED3DB', text: '#E8EDF6' },
-        light: { label: 'Light', note: 'Your chosen colours', base: '#FFFFFF', card: '#F8F3FA', acc: '#2A1E2E', text: '#2A1E2E' }
+        light: { label: 'Light', note: 'Your chosen colours', base: '#FFFFFF', card: '#FFF2EF', acc: '#321C19', text: '#321C19' }
       };
-      const PALETTES = { "sherbet": {"name": "Sherbet", "note": "Tangerine, pink, lilac", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#2A1E2E", "acc": "#2A1E2E", "soft": 1, "screen": "#FFFFFF", "hero": "linear-gradient(120deg,#FFBE8A 0%,#FF9FB4 52%,#D5B4F2 100%)", "dot": "#2A1E2E"}, "peachdawn": {"name": "Peach dawn", "note": "Peach into pink", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#2E2226", "acc": "#2E2226", "soft": 1, "screen": "#FFFFFF", "hero": "linear-gradient(135deg,#FFD3B0,#FFB2C0)", "dot": "#2E2226"}, "apricot": {"name": "Apricot", "note": "Warm all over", "bg": "#FFF3E8", "card": "#FFFDFB", "text": "#3A2015", "acc": "#7A2F12", "soft": 1, "screen": "linear-gradient(180deg,#FFF3E8,#FFE6D3)", "hero": "linear-gradient(135deg,#FFCB95,#FFA77F)", "dot": "#7A2F12"}, "sunrise": {"name": "Sunrise", "note": "Soft morning sky", "bg": "#E9E2F2", "card": "#FFFFFF", "text": "#2C2733", "acc": "#2C2733", "soft": 1, "screen": "linear-gradient(180deg,#E9E2F2 0%,#FBDDDD 48%,#FFE7CC 100%)", "hero": "#FFFFFF", "dot": "#FF9E7D"}, "cocoa": {"name": "Milk and cocoa", "note": "Quiet browns", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#33241D", "acc": "#4A2F24", "soft": 1, "screen": "#FFFFFF", "hero": "#EBD8CA", "dot": "#4A2F24"}, "shell": {"name": "Shell", "note": "Pearly pink and lilac", "bg": "#FCFAFB", "card": "#FFFFFF", "text": "#2F2833", "acc": "#3D3346", "soft": 1, "screen": "#FCFAFB", "hero": "linear-gradient(135deg,#FBD3CF,#E0D0F0)", "dot": "#3D3346"}, "seaglass": {"name": "Sea glass", "note": "Pale, cool aqua", "bg": "#F4FBFA", "card": "#FFFFFF", "text": "#15302F", "acc": "#15504F", "soft": 1, "screen": "linear-gradient(180deg,#F4FBFA,#E4F3F3)", "hero": "linear-gradient(135deg,#BDEBE3,#BFE0EE)", "dot": "#15504F"}, "coral": {"name": "Soft coral", "note": "One clear colour", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#321C19", "acc": "#321C19", "soft": 1, "screen": "#FFFFFF", "hero": "#FFA898", "dot": "#FFFFFF"}, "dusk": {"name": "Dusk", "note": "Dark and cosy", "bg": "#2B2530", "card": "#433744", "text": "#FFF6F3", "acc": "#FFC0A8", "soft": 1, "screen": "linear-gradient(180deg,#2B2530,#3A2D38)", "hero": "linear-gradient(135deg,#FFC7A1,#FF9FA9)", "dot": "#2B2530", "dark": 1}, "moonstone": {"name": "Moonstone", "note": "Pearl grey", "bg": "#F3F3F5", "card": "#FFFFFF", "text": "#23242A", "acc": "#2F3038", "soft": 1, "screen": "#F3F3F5", "hero": "linear-gradient(135deg,#FFFFFF,#DADBE4)", "dot": "#FF8452"},
-        // Older colours: kept for people already using them, not offered to anyone new
+      const PALETTES = { "coral": {"name": "Soft coral", "note": "One clear colour", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#321C19", "acc": "#321C19", "soft": 1, "screen": "#FFFFFF", "hero": "#FFA898", "dot": "#FFFFFF"}, "sherbet": {"name": "Sherbet", "note": "Tangerine, pink, lilac", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#2A1E2E", "acc": "#2A1E2E", "soft": 1, "screen": "#FFFFFF", "hero": "linear-gradient(120deg,#FFBE8A 0%,#FF9FB4 52%,#D5B4F2 100%)", "dot": "#2A1E2E"}, "peachdawn": {"name": "Peach dawn", "note": "Peach into pink", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#2E2226", "acc": "#2E2226", "soft": 1, "screen": "#FFFFFF", "hero": "linear-gradient(135deg,#FFD3B0,#FFB2C0)", "dot": "#2E2226"}, "apricot": {"name": "Apricot", "note": "Warm all over", "bg": "#FFF3E8", "card": "#FFFDFB", "text": "#3A2015", "acc": "#7A2F12", "soft": 1, "screen": "linear-gradient(180deg,#FFF3E8,#FFE6D3)", "hero": "linear-gradient(135deg,#FFCB95,#FFA77F)", "dot": "#7A2F12"}, "sunrise": {"name": "Sunrise", "note": "Soft morning sky", "bg": "#E9E2F2", "card": "#FFFFFF", "text": "#2C2733", "acc": "#2C2733", "soft": 1, "screen": "linear-gradient(180deg,#E9E2F2 0%,#FBDDDD 48%,#FFE7CC 100%)", "hero": "#FFFFFF", "dot": "#FF9E7D"}, "cocoa": {"name": "Milk and cocoa", "note": "Quiet browns", "bg": "#FFFFFF", "card": "#FFFFFF", "text": "#33241D", "acc": "#4A2F24", "soft": 1, "screen": "#FFFFFF", "hero": "#EBD8CA", "dot": "#4A2F24"}, "shell": {"name": "Shell", "note": "Pearly pink and lilac", "bg": "#FCFAFB", "card": "#FFFFFF", "text": "#2F2833", "acc": "#3D3346", "soft": 1, "screen": "#FCFAFB", "hero": "linear-gradient(135deg,#FBD3CF,#E0D0F0)", "dot": "#3D3346"}, "seaglass": {"name": "Sea glass", "note": "Pale, cool aqua", "bg": "#F4FBFA", "card": "#FFFFFF", "text": "#15302F", "acc": "#15504F", "soft": 1, "screen": "linear-gradient(180deg,#F4FBFA,#E4F3F3)", "hero": "linear-gradient(135deg,#BDEBE3,#BFE0EE)", "dot": "#15504F"}, "dusk": {"name": "Dusk", "note": "Dark and cosy", "bg": "#2B2530", "card": "#433744", "text": "#FFF6F3", "acc": "#FFC0A8", "soft": 1, "screen": "linear-gradient(180deg,#2B2530,#3A2D38)", "hero": "linear-gradient(135deg,#FFC7A1,#FF9FA9)", "dot": "#2B2530", "dark": 1}, "moonstone": {"name": "Moonstone", "note": "Pearl grey", "bg": "#F3F3F5", "card": "#FFFFFF", "text": "#23242A", "acc": "#2F3038", "soft": 1, "screen": "#F3F3F5", "hero": "linear-gradient(135deg,#FFFFFF,#DADBE4)", "dot": "#FF8452"},
+        // The original six
         "mist": {"name": "Morning Mist", "note": "Cool and clear", "bg": "#F2F5F6", "card": "#FCFDFD", "text": "#17303A", "acc": "#1F5662"}, "paper": {"name": "Warm Paper", "note": "Cream and navy ink", "bg": "#F7F1E3", "card": "#FDF9F0", "text": "#1E2A44", "acc": "#2C4F7C"}, "sage": {"name": "Sage Calm", "note": "Soft green", "bg": "#EEF2EC", "card": "#F9FBF7", "text": "#1F3228", "acc": "#3F6B55"}, "peach": {"name": "Soft Peach", "note": "Warm tint", "bg": "#F9EEE6", "card": "#FEF8F3", "text": "#2C2433", "acc": "#7A4E63"}, "lavender": {"name": "Dusk Lavender", "note": "Muted violet", "bg": "#F0EFF6", "card": "#FAF9FD", "text": "#232540", "acc": "#4F4D8C"}, "stone": {"name": "Quiet Stone", "note": "Almost no colour", "bg": "#EDEDEB", "card": "#F8F8F6", "text": "#26282B", "acc": "#46525C"}};
       const validPalette = (k) => (Object.prototype.hasOwnProperty.call(PALETTES, k) ? k : 'mist');
       function paletteGridHtml(scope) {
         const cur = validPalette(state.palette);
-        return Object.entries(PALETTES).filter(([k, p]) => p.soft || k === cur).map(([k, p]) => `
+        const first = Object.keys(PALETTES).find((k) => !PALETTES[k].soft);
+        return Object.entries(PALETTES).map(([k, p]) => `${k === first ? '<p class="pal-head">Originals</p>' : ''}
           <button type="button" class="pal-opt" role="radio" data-palette-choice="${k}" data-scope="${scope}" aria-checked="${k === cur}">
             ${p.soft ? `<span class="pal-sw soft" style="background:${p.screen}"><em style="background:${p.hero}${p.hero === '#FFFFFF' ? ';box-shadow:0 2px 8px rgba(60,35,40,.12)' : ''}"></em><b style="background:${p.dot}"></b></span>` : `<span class="pal-sw" style="background:${p.bg}"><i style="background:${p.text}"></i><i style="background:${p.text}"></i><b style="background:${p.acc}"></b></span>`}
             <span class="pal-name">${p.name}</span><span class="pal-note">${p.note}</span>
@@ -6283,7 +6303,7 @@
         styleV: 3,
         funMode: false,
         mot: { on: true, fav: [], hideDay: '' },
-        palette: 'sherbet',
+        palette: 'coral',
         layout: 'simple',
         layoutV: 2,
         suggested: [],
@@ -6655,7 +6675,7 @@
         canvas.width = window.innerWidth * dpr;
         canvas.height = window.innerHeight * dpr;
         const fun = !!state.funMode;
-        const colours = fun ? ['#D9443B', '#E7AE62', '#F2C94C', '#3F62C8', '#2A7D66', '#7456A0'] : ['#FF8A5C', '#FF9FB4', '#D5B4F2', '#FFBE8A'];
+        const colours = fun ? ['#D9443B', '#E7AE62', '#F2C94C', '#3F62C8', '#2A7D66', '#7456A0'] : ['#FF8A5C', '#FFA898', '#FFC2A0', '#321C19'];
         if (!fun) {
           // Grown-up celebration: a few soft sparks that drift up and fade
           const n = Math.min(18, Math.max(8, Math.round(count / 5)));
@@ -8239,6 +8259,7 @@
         reelBuilt = true;
         document.getElementById('rv-faces').innerHTML = ['Focused', 'Calm', 'Energised', 'Curious', 'Scattered', 'Flat']
           .map((f) => `<span>${faceSvg(f, 58)}${f}</span>`).join('');
+        if (inAndroidApp()) document.getElementById('reel-free').textContent = 'Free'; // no charge in the Android app yet
         const slides = document.querySelectorAll('.reel-slide');
         document.getElementById('reel-dots').innerHTML = [...slides]
           .map((_, i) => `<button type="button" class="reel-dot" role="tab" aria-label="Highlight ${i + 1}" data-reel="${i}"></button>`).join('');
@@ -8509,7 +8530,7 @@
 
       async function shareApp() {
         const url = location.origin + location.pathname;
-        const data = { title: 'Diverse Universe', text: 'A calm focus app with a coach, wins tracker and a rabbit that climbs out of rabbit holes. Free to use:', url };
+        const data = { title: 'Diverse Universe', text: 'A calm focus app with a coach, wins tracker and a rabbit that climbs out of rabbit holes. Try it free for 7 days:', url };
         try {
           if (navigator.share) { await navigator.share(data); return; }
         } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -8827,6 +8848,9 @@
         const dt = new Date(due + 'T12:00:00');
         return `Due ${dt.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })}`;
       }
+      let earsFor = '';
+      let earsAt = 0; // redraws part-way through carry on the same pop, not a new one
+      const EARS = '<svg class="ears CLS" width="74" height="50" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-g"><g class="ears-out"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"></ellipse></g><g class="ears-in"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"></ellipse></g></g></svg>'.replace('ears CLS', 'earsCLS');
       function renderNowCard() {
         const el = document.getElementById('now-card');
         if (!el) return;
@@ -8862,7 +8886,9 @@
         el.classList.toggle('nc-hero', !running && !paused);
         if (!running && !paused) {
           const meta = [item.due ? dueLabelFor(item.due) : '', (item.comments || []).length ? `${item.comments.length} note${item.comments.length === 1 ? '' : 's'}` : '', proj ? `${proj.emoji || ''} ${proj.name}`.trim() : ''].filter(Boolean).join(' · ');
-          el.innerHTML = `
+          if (earsFor !== item.id) earsAt = Date.now(); // the rabbit pops up for a new one thing, or when you come back from focus
+          earsFor = item.id;
+          el.innerHTML = `${Date.now() - earsAt < 900 ? EARS.replace('CLS"', ` pop" style="--d: ${earsAt - Date.now()}ms"`) : EARS.replace('CLS', '')}
           <span class="eyebrow">Your one thing</span>
           <p class="now-title"><button type="button" class="now-title-btn" data-now="details" aria-label="Open details: ${escapeHtml(item.text)}">${escapeHtml(item.text)}</button></p>
           ${meta ? `<p class="hero-meta">${escapeHtml(meta)}</p>` : ''}
@@ -8900,6 +8926,7 @@
             <span class="nc-dot" aria-hidden="true"></span>
             <button type="button" class="nc-link nc-next" data-now="next" aria-label="Move to the next task">Next task<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>`;
+        earsFor = ''; // tucked away while you focus
         renderUpNext(item);
       }
 
