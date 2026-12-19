@@ -8,7 +8,10 @@ const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const STRIPE_KEY = Deno.env.get("STRIPE_SECRET_KEY") || "";
 const WEBHOOK_SECRET = Deno.env.get("STRIPE_WEBHOOK_SECRET") || "";
-const APP_URL = "https://lawton1964.github.io/diverse-universe/";
+const APP_URL = "https://app.diverseuniverse.org/";
+const OLD_APP_URL = "https://lawton1964.github.io/diverse-universe/";
+// After paying, people go back to the address they came from, where they're still signed in
+const backTo = (req: Request) => (req.headers.get("origin") === "https://lawton1964.github.io" ? OLD_APP_URL : APP_URL);
 const db = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 
 const PLANS: Record<string, { lookup: string; name: string; cents: number; tier: string }> = {
@@ -166,7 +169,7 @@ Deno.serve(async (req) => {
         paying = (subs.data || []).some((x: any) => ["active", "trialing", "past_due"].includes(x.status));
       }
       if (paying) {
-        const portal = await stripe("billing_portal/sessions", "POST", { customer: cust.stripe_customer_id, return_url: APP_URL + "?plans=1" });
+        const portal = await stripe("billing_portal/sessions", "POST", { customer: cust.stripe_customer_id, return_url: backTo(req) + "?plans=1" });
         return json({ url: portal.url, portal: true });
       }
       const session = await stripe("checkout/sessions", "POST", {
@@ -176,14 +179,14 @@ Deno.serve(async (req) => {
         line_items: { 0: { price: await priceFor(plan), quantity: 1 } },
         subscription_data: { metadata: { user_id: user.id } },
         allow_promotion_codes: "true",
-        success_url: APP_URL + "?paid=1",
-        cancel_url: APP_URL + "?paid=0",
+        success_url: backTo(req) + "?paid=1",
+        cancel_url: backTo(req) + "?paid=0",
       });
       return json({ url: session.url });
     }
     if (body.action === "portal") {
       const cust = await customerFor(user);
-      const portal = await stripe("billing_portal/sessions", "POST", { customer: cust.stripe_customer_id, return_url: APP_URL + "?plans=1" });
+      const portal = await stripe("billing_portal/sessions", "POST", { customer: cust.stripe_customer_id, return_url: backTo(req) + "?plans=1" });
       return json({ url: portal.url });
     }
   } catch (e) {

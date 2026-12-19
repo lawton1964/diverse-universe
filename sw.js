@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v116';
+const CACHE = 'diverse-universe-v117';
 // Kept small so the first visit is quick. The reading fonts are saved the first time someone picks one
 const APP_FILES = [
   './',
@@ -118,7 +118,9 @@ self.addEventListener('notificationclick', (event) => {
     }));
     return;
   }
-  const target = new URL(d.url || './', self.registration.scope).href;
+  // Always open the app at the address this device uses, whichever address the reminder names
+  const named = new URL(d.url || './', self.registration.scope);
+  const target = new URL('./' + named.search + named.hash, self.registration.scope).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const c of list) {
