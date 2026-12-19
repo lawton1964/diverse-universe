@@ -8699,10 +8699,40 @@
         if (shown === true) return;
         googleRedirect();
       }
-      function googleRedirect() {
+      // On our own address, Google sends people straight back to the app, so its page shows our name.
+      // Elsewhere (the old address) it goes through our sign-in server as before.
+      const GOOGLE_DIRECT = location.origin === 'https://app.diverseuniverse.org';
+      const randomHex = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      function googleViaServer() {
         writeJSON(OAUTH_PENDING_KEY, { at: Date.now() });
         const redirect = location.origin + location.pathname;
         location.href = `${CLOUD.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirect)}`;
+      }
+      async function googleRedirect() {
+        if (!GOOGLE_DIRECT || !GOOGLE_CLIENT_ID || !window.crypto || !crypto.subtle) { googleViaServer(); return; }
+        const nonce = randomHex();
+        const stateKey = randomHex();
+        const hashed = await sha256Hex(nonce);
+        writeJSON(OAUTH_PENDING_KEY, { at: Date.now(), nonce, state: stateKey });
+        location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+          client_id: GOOGLE_CLIENT_ID, redirect_uri: location.origin + '/', response_type: 'id_token',
+          scope: 'openid email profile', nonce: hashed, state: stateKey, prompt: 'select_account'
+        });
+      }
+      // Back from Google with a sign-in token. Only accepted if this device asked for it in the last 15 minutes
+      async function finishGoogleDirect(idToken, stateKey) {
+        const asked = readJSON(OAUTH_PENDING_KEY, null);
+        history.replaceState(null, '', location.pathname);
+        writeJSON(OAUTH_PENDING_KEY, null);
+        try {
+          if (!asked || !asked.nonce || asked.state !== stateKey || Date.now() - asked.at > 15 * 60000) throw new Error('stale');
+          const data = await cloudFetch('/auth/v1/token?grant_type=id_token', { method: 'POST', body: { provider: 'google', id_token: idToken, nonce: asked.nonce } });
+          setSession(data);
+          await afterSignIn(!!(data.user && data.user.created_at && Date.now() - Date.parse(data.user.created_at) < 5 * 60000));
+        } catch (e) {
+          openAccount('signin');
+          showAuthError('auth-error', e.offline ? "You're offline. Connect to the internet to sign in." : "Google sign-in didn't finish. Please try again.");
+        }
       }
 
       function decodeJwt(token) {
@@ -8717,6 +8747,7 @@
         const hash = location.hash && location.hash.length > 1 ? new URLSearchParams(location.hash.slice(1)) : null;
         const query = new URLSearchParams(location.search);
         const err = (hash && (hash.get('error_description') || hash.get('error'))) || query.get('error_description') || query.get('error');
+        if (hash && hash.get('id_token')) { await finishGoogleDirect(hash.get('id_token'), hash.get('state')); return true; }
         const token = hash && hash.get('access_token');
         if (!token && !err) return false;
         history.replaceState(null, '', location.pathname);
