@@ -24,12 +24,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Build unsigned release bundle
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon bundleRelease
+          # The download sites sometimes say "too many requests", so try up to 3 times
+          for n in 1 2 3; do ./gradlew --no-daemon bundleRelease && break; [ $n = 3 ] && exit 1; sleep $((n * 60)); done
           ls -la app/build/outputs/bundle/release/
 
       - name: Sign with the upload key
