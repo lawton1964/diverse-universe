@@ -1,0 +1,7 @@
+// How Cloudflare publishes the app. Every push to main is built and goes live.
+{
+  "name": "diverse-universe",
+  "compatibility_date": "2026-12-17",
+  "build": { "command": "sh cloudflare/build.sh" },
+  "assets": { "directory": "./dist" }
+}
