@@ -1,5 +1,6 @@
 // Diverse Universe: gentle nudges (web push).
-// Runs every minute from pg_cron (mode "cron", checked with a key kept in Vault),
+// Called by pg_cron (mode "cron", checked with a key kept in Vault) whenever someone is due a reminder.
+// The database picks who is due and hands over a batch at a time, so this stays quick with thousands of people,
 // or when a signed-in person taps "Send me a test nudge" (mode "test").
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -7,7 +8,8 @@ import webpush from "npm:web-push@3.6.7";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const APP_URL = "https://lawton1964.github.io/diverse-universe/";
+const APP_URL = Deno.env.get("APP_URL") || "https://lawton1964.github.io/diverse-universe/";
+const BATCH = 100;
 const db = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 
 const cors = {
@@ -46,7 +48,8 @@ const LINES = {
 };
 
 // Local clock for a person, in their own time zone
-function localNow(tz: string) {
+function localNow(tz: string): { day: string; mins: number; dow: number } {
+  try { new Intl.DateTimeFormat("en", { timeZone: tz || undefined }); } catch { tz = ""; } // unknown time zone: use Melbourne
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: tz || "Australia/Melbourne", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
     .formatToParts(new Date()).reduce((a: Record<string, string>, p) => (a[p.type] = p.value, a), {});
   const hour = Number(parts.hour) % 24;
@@ -60,13 +63,14 @@ function quiet(now: number, from: string, to: string) {
   return f > t ? (now >= f || now < t) : (now >= f && now < t);
 }
 
-async function sendToUser(userId: string, payload: Record<string, unknown>) {
+type Sub = { endpoint: string; p256dh: string; auth: string; fail_count: number };
+async function sendToUser(userId: string, payload: Record<string, unknown>, known?: Sub[] | null) {
   await loadConfig();
-  const { data: subs } = await db.from("push_subscriptions").select("endpoint,p256dh,auth,fail_count").eq("user_id", userId);
+  const subs = known ?? (await db.from("push_subscriptions").select("endpoint,p256dh,auth,fail_count").eq("user_id", userId)).data as Sub[] | null;
   let sent = 0;
   for (const s of subs || []) {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 3600, urgency: "normal" });
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 3600, urgency: "normal", timeout: 10000 });
       sent++;
       if (s.fail_count) await db.from("push_subscriptions").update({ fail_count: 0 }).eq("endpoint", s.endpoint);
     } catch (e) {
@@ -193,99 +197,111 @@ function timedTasks(data: any, day: string, mins: number, lead: number) {
   }).filter(Boolean) as { kind: string; title: string; body: string }[];
 }
 
+// Run jobs a few at a time, so one slow phone network never holds everyone up
+async function inParallel<T>(items: T[], size: number, work: (item: T) => Promise<number>) {
+  let total = 0, i = 0;
+  await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => {
+    while (i < items.length) {
+      const item = items[i++];
+      try { total += await work(item); } catch (e) { console.error("one reminder failed", (e as Error).message); }
+    }
+  }));
+  return total;
+}
+
 async function sweep() {
-  const out = { queued: 0, daily: 0 };
-  // 1) Timer and rabbit-hole nudges the person scheduled themselves
-  const { data: due } = await db.from("nudge_queue").select("*").lte("send_at", new Date().toISOString()).limit(200);
-  for (const q of due || []) {
-    await db.from("nudge_queue").delete().eq("id", q.id);
-    if (Date.now() - new Date(q.send_at).getTime() > 15 * 60000) continue; // too late to be useful
-    const { data: pref } = await db.from("nudge_prefs").select("enabled,timer").eq("user_id", q.user_id).maybeSingle();
-    if (!pref?.enabled || (pref.timer === false && q.kind !== "snooze")) continue;
-    out.queued += await sendToUser(q.user_id, { title: q.title || "Diverse Universe", body: q.body || "", tag: q.kind, url: APP_URL + (q.url || "") });
+  await loadConfig();
+  // 1) Timers, breaks and snoozes the person set themselves
+  const { data: due, error: e1 } = await db.rpc("claim_nudge_queue", { p_limit: BATCH });
+  if (e1) console.error("queue", e1.message);
+  const queued = await inParallel((due || []) as any[], 10, (q) => sendToUser(q.user_id, { title: q.title || "Diverse Universe", body: q.body || "", tag: q.kind, url: APP_URL + (q.url || "") }, q.subs));
+  // 2) Daily reminders and tasks with a time
+  const { data: people, error: e2 } = await db.rpc("claim_due_nudges", { p_limit: BATCH });
+  if (e2) throw new Error(e2.message);
+  const daily = await inParallel((people || []) as any[], 10, remindPerson);
+  return { queued, daily, people: people?.length || 0 };
+}
+
+// One person: morning, midday, evening, comeback (max 2 a day, never in quiet hours), plus what they chose themselves
+async function remindPerson(row: any): Promise<number> {
+  const p = row.prefs;
+  let sent = 0;
+  const { day, mins, dow } = localNow(p.tz);
+  const sentKinds = new Set(row.kinds || []);
+  const data = row.data || {};
+  const log = async (kind: string) => (await db.from("nudge_log").insert({ user_id: p.user_id, day, kind })).error;
+  const send = (payload: Record<string, unknown>) => sendToUser(p.user_id, payload, row.subs);
+
+  // Tasks the person gave a time to. They chose the time, so no daily cap and no quiet hours
+  if (p.task_time !== false) {
+    for (const t of timedTasks(data, day, mins, Number(p.task_lead ?? 60))) {
+      if (sentKinds.has(t.kind)) continue;
+      const error = await log(t.kind);
+      if (!error) sent += await send({ title: t.title, body: t.body, tag: t.kind, url: APP_URL });
+    }
   }
 
-  // 2) Daily nudges: morning, midday, evening, comeback (max 2 a day, never in quiet hours)
-  const { data: prefs } = await db.from("nudge_prefs").select("*").eq("enabled", true).limit(2000);
-  for (const p of prefs || []) {
-    const { day, mins, dow } = localNow(p.tz);
-    const { data: logs } = await db.from("nudge_log").select("kind,sent_at").eq("user_id", p.user_id).eq("day", day);
-    const sentKinds = new Set((logs || []).map((l: any) => l.kind));
-    const { data: st } = await db.from("user_state").select("data,updated_at").eq("user_id", p.user_id).maybeSingle();
-    const data = st?.data || {};
-
-    // Tasks the person gave a time to. They chose the time, so no daily cap and no quiet hours
-    if (p.task_time !== false) {
-      for (const t of timedTasks(data, day, mins, Number(p.task_lead ?? 60))) {
-        if (sentKinds.has(t.kind)) continue;
-        const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: t.kind });
-        if (!error) out.daily += await sendToUser(p.user_id, { title: t.title, body: t.body, tag: t.kind, url: APP_URL });
-      }
+  // End-of-day check-in: at the time and on the days the person chose (it's theirs, so no daily cap)
+  if (p.checkin && !sentKinds.has("checkin") && String(p.checkin_days ?? "1234567").includes(String(dow)) && inWindow(mins, p.checkin_at, 120)) {
+    const done = (Array.isArray(data.feelingsLogs) ? data.feelingsLogs : []).some((l: any) => l && l.date === day);
+    if (!done) {
+      const error = await log("checkin");
+      if (!error) sent += await send({ title: "End-of-day check-in", body: pick(LINES.checkin), tag: "checkin", url: APP_URL + "#mood" });
+      return sent;
     }
-
-    // End-of-day check-in: at the time and on the days the person chose (it's theirs, so no daily cap)
-    if (p.checkin && !sentKinds.has("checkin") && String(p.checkin_days ?? "1234567").includes(String(dow)) && inWindow(mins, p.checkin_at, 120)) {
-      const done = (Array.isArray(data.feelingsLogs) ? data.feelingsLogs : []).some((l: any) => l && l.date === day);
-      if (!done) {
-        const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "checkin" });
-        if (!error) out.daily += await sendToUser(p.user_id, { title: "End-of-day check-in", body: pick(LINES.checkin), tag: "checkin", url: APP_URL + "#mood" });
-        continue;
-      }
-    }
-
-    if (quiet(mins, p.quiet_from, p.quiet_to)) continue;
-    if (p.weekly !== false && dow === 7 && !sentKinds.has("weekly") && inWindow(mins, "17:30", 180)) {
-      const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "weekly" });
-      if (!error) {
-        const open = p.goals_habits !== false ? weekGoals(data, day, dow).filter((g: any) => !g.done) : [];
-        const review = open.length ? ` How did your week go? ${open.length === 1 ? `“${cleanTitle(open[0].text)}” is still open.` : `${open.length} goals are still open.`} Tap to reflect.` : "";
-        out.daily += await sendToUser(p.user_id, { title: "Your week", body: weekSummary(data, day) + review, tag: "weekly", url: APP_URL + (review ? "?do=reflect" : "#pulse") });
-        continue;
-      }
-    }
-    if (p.weekly === false && p.goals_habits !== false && dow === 7 && !sentKinds.has("goals_sun") && inWindow(mins, p.evening_at || "18:30", 180)) {
-      const open = weekGoals(data, day, dow).filter((g: any) => !g.done);
-      if (open.length) {
-        const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "goals_sun" });
-        if (!error) { out.daily += await sendToUser(p.user_id, { title: "Your week", body: `How did your week go? ${open.length === 1 ? `“${cleanTitle(open[0].text)}” is still open.` : `${open.length} goals are still open.`} Tap to reflect.`, tag: "goals_sun", url: APP_URL + "?do=reflect" }); continue; }
-      }
-    }
-    if (p.admin !== false && !sentKinds.has("admin") && inWindow(mins, "18:30", 150)) {
-      const line = adminLine(data, day);
-      if (line) {
-        const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind: "admin" });
-        if (!error) { out.daily += await sendToUser(p.user_id, { title: "Life admin", body: line, tag: "admin", url: APP_URL + "?plans=admin" }); continue; }
-      }
-    }
-    if ([...sentKinds].filter((k) => ["morning", "midday", "evening", "comeback"].includes(k as string)).length >= 2) continue;
-    const thing = p.show_task ? oneThing(data) : null;
-    const wins = todaysWins(data, day);
-    let kind = "", body = "", link = "";
-    const gh = p.goals_habits !== false;
-
-    if (p.morning && !sentKinds.has("morning") && inWindow(mins, p.morning_at)) {
-      kind = "morning"; body = pick(thing ? LINES.morningTask(thing) : LINES.morning);
-      if (gh && dow === 1 && !weekGoals(data, day, dow).length) { body = "New week. Pick one to three goals?"; link = "?do=goals"; }
-    } else if (p.midday && !sentKinds.has("midday") && inWindow(mins, p.midday_at) && !wins.some((w: any) => w.type === "focus")) {
-      kind = "midday"; body = pick(thing ? LINES.middayTask(thing) : LINES.midday);
-    } else if (p.evening && !sentKinds.has("evening") && inWindow(mins, p.evening_at)) {
-      const summary = daySummary(wins);
-      const hl = gh ? habitsLine(habitsLeft(data, day)) : null;
-      if (summary || hl) { kind = "evening"; body = [summary, hl].filter(Boolean).join(" "); if (!summary) link = "?do=goals"; }
-    }
-    if (!kind && p.comeback && st?.updated_at && mins >= 600 && mins < 1140) {
-      const away = Date.now() - new Date(st.updated_at).getTime();
-      if (away > 3 * 86400000) {
-        const { data: last } = await db.from("nudge_log").select("sent_at").eq("user_id", p.user_id).eq("kind", "comeback").gt("sent_at", st.updated_at).limit(1);
-        if (!last?.length) { kind = "comeback"; body = pick(LINES.comeback); }
-      }
-    }
-    if (!kind) continue;
-    const { error } = await db.from("nudge_log").insert({ user_id: p.user_id, day, kind });
-    if (error) continue; // already sent by an overlapping run
-    out.daily += await sendToUser(p.user_id, { title: "Diverse Universe", body, tag: kind, url: APP_URL + link });
   }
-  return out;
+
+  if (quiet(mins, p.quiet_from, p.quiet_to)) return sent;
+  if (p.weekly !== false && dow === 7 && !sentKinds.has("weekly") && inWindow(mins, "17:30", 180)) {
+    const error = await log("weekly");
+    if (!error) {
+      const open = p.goals_habits !== false ? weekGoals(data, day, dow).filter((g: any) => !g.done) : [];
+      const review = open.length ? ` How did your week go? ${open.length === 1 ? `“${cleanTitle(open[0].text)}” is still open.` : `${open.length} goals are still open.`} Tap to reflect.` : "";
+      sent += await send({ title: "Your week", body: weekSummary(data, day) + review, tag: "weekly", url: APP_URL + (review ? "?do=reflect" : "#pulse") });
+      return sent;
+    }
+  }
+  if (p.weekly === false && p.goals_habits !== false && dow === 7 && !sentKinds.has("goals_sun") && inWindow(mins, p.evening_at || "18:30", 180)) {
+    const open = weekGoals(data, day, dow).filter((g: any) => !g.done);
+    if (open.length) {
+      const error = await log("goals_sun");
+      if (!error) { sent += await send({ title: "Your week", body: `How did your week go? ${open.length === 1 ? `“${cleanTitle(open[0].text)}” is still open.` : `${open.length} goals are still open.`} Tap to reflect.`, tag: "goals_sun", url: APP_URL + "?do=reflect" }); return sent; }
+    }
+  }
+  if (p.admin !== false && !sentKinds.has("admin") && inWindow(mins, "18:30", 150)) {
+    const line = adminLine(data, day);
+    if (line) {
+      const error = await log("admin");
+      if (!error) { sent += await send({ title: "Life admin", body: line, tag: "admin", url: APP_URL + "?plans=admin" }); return sent; }
+    }
+  }
+  if ([...sentKinds].filter((k) => ["morning", "midday", "evening", "comeback"].includes(k as string)).length >= 2) return sent;
+  const thing = p.show_task ? oneThing(data) : null;
+  const wins = todaysWins(data, day);
+  let kind = "", body = "", link = "";
+  const gh = p.goals_habits !== false;
+
+  if (p.morning && !sentKinds.has("morning") && inWindow(mins, p.morning_at)) {
+    kind = "morning"; body = pick(thing ? LINES.morningTask(thing) : LINES.morning);
+    if (gh && dow === 1 && !weekGoals(data, day, dow).length) { body = "New week. Pick one to three goals?"; link = "?do=goals"; }
+  } else if (p.midday && !sentKinds.has("midday") && inWindow(mins, p.midday_at) && !wins.some((w: any) => w.type === "focus")) {
+    kind = "midday"; body = pick(thing ? LINES.middayTask(thing) : LINES.midday);
+  } else if (p.evening && !sentKinds.has("evening") && inWindow(mins, p.evening_at)) {
+    const summary = daySummary(wins);
+    const hl = gh ? habitsLine(habitsLeft(data, day)) : null;
+    if (summary || hl) { kind = "evening"; body = [summary, hl].filter(Boolean).join(" "); if (!summary) link = "?do=goals"; }
+  }
+  if (!kind && p.comeback && row.state_at && mins >= 600 && mins < 1140) {
+    const away = Date.now() - new Date(row.state_at).getTime();
+    if (away > 3 * 86400000) {
+      if (!row.last_comeback || new Date(row.last_comeback) <= new Date(row.state_at)) { kind = "comeback"; body = pick(LINES.comeback); }
+    }
+  }
+  if (!kind) return sent;
+  const error = await log(kind);
+  if (error) return sent; // already sent by an overlapping run
+  sent += await send({ title: "Diverse Universe", body, tag: kind, url: APP_URL + link });
+  return sent;
 }
 
 Deno.serve(async (req) => {
