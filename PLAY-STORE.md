@@ -127,7 +127,7 @@ These steps reflect Google Play's rules as of December 2026. Check Play Console 
 - GitHub Actions (`.github/workflows/android.yml`) builds an **unsigned** `.aab` on every change to `android/` and puts it on the `android-build` branch.
 - The bundle is then signed with the **upload key**, which is kept off GitHub. Chris has a backup copy. If it's ever lost, request an upload key reset in Play Console → App integrity.
 - To release an update of the Android wrapper, bump `versionCode` and `versionName` in `android/app/build.gradle` and `android/twa-manifest.json`. Web changes to the app itself need no Android update.
-- `https://lawton1964.github.io/.well-known/assetlinks.json` (repo `lawton1964.github.io`) must list both the upload key and the Play app-signing key SHA-256 fingerprints.
+- From 1.0.5 the app opens `https://app.diverseuniverse.org`. Its ownership file is `cloudflare/assetlinks.json` in this repo. (Up to 1.0.4 it was the `lawton1964.github.io` repo: keep that file until every tester has updated.) It must list both the upload key and the Play app-signing key SHA-256 fingerprints.
 
 ## Plans and the payment switch (17 Dec 2026)
 

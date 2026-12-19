@@ -154,11 +154,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https"
-                    android:host="@string/hostName"
-                
-                    android:pathPrefix="/diverse-universe/"
-                
-                />
+                    android:host="@string/hostName" />
             </intent-filter>
 
             

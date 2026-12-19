@@ -1,6 +1,6 @@
 {
   "packageId": "io.github.lawton1964.diverseuniverse",
-  "host": "lawton1964.github.io",
+  "host": "app.diverseuniverse.org",
   "name": "Diverse Universe",
   "launcherName": "Diverse Universe",
   "display": "standalone",
@@ -12,40 +12,40 @@
   "navigationDividerColorDark": "#0E1424",
   "backgroundColor": "#F2F5F6",
   "enableNotifications": true,
-  "startUrl": "/diverse-universe/",
-  "iconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-512.png",
-  "maskableIconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-maskable-512.png",
+  "startUrl": "/",
+  "iconUrl": "https://app.diverseuniverse.org/icons/rabbit-icon-512.png",
+  "maskableIconUrl": "https://app.diverseuniverse.org/icons/rabbit-icon-maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./upload-key.jks",
     "alias": "upload"
   },
-  "appVersionName": "1.0.4",
-  "appVersionCode": 5,
+  "appVersionName": "1.0.5",
+  "appVersionCode": 6,
   "shortcuts": [
     {
       "name": "Add a task",
       "shortName": "Add task",
-      "url": "https://lawton1964.github.io/diverse-universe/?do=add",
-      "chosenIconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-192.png"
+      "url": "https://app.diverseuniverse.org/?do=add",
+      "chosenIconUrl": "https://app.diverseuniverse.org/icons/rabbit-icon-192.png"
     },
     {
       "name": "Brain dump",
       "shortName": "Brain dump",
-      "url": "https://lawton1964.github.io/diverse-universe/?do=dump",
-      "chosenIconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-192.png"
+      "url": "https://app.diverseuniverse.org/?do=dump",
+      "chosenIconUrl": "https://app.diverseuniverse.org/icons/rabbit-icon-192.png"
     },
     {
       "name": "Start focus",
       "shortName": "Focus",
-      "url": "https://lawton1964.github.io/diverse-universe/?tab=timer&start=1",
-      "chosenIconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-192.png"
+      "url": "https://app.diverseuniverse.org/?tab=timer&start=1",
+      "chosenIconUrl": "https://app.diverseuniverse.org/icons/rabbit-icon-192.png"
     },
     {
       "name": "Talk to Coach",
       "shortName": "Coach",
-      "url": "https://lawton1964.github.io/diverse-universe/?coach=1",
-      "chosenIconUrl": "https://lawton1964.github.io/diverse-universe/icons/rabbit-icon-192.png"
+      "url": "https://app.diverseuniverse.org/?coach=1",
+      "chosenIconUrl": "https://app.diverseuniverse.org/icons/rabbit-icon-192.png"
     }
   ],
   "generatorApp": "bubblewrap-cli",
@@ -57,16 +57,16 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://lawton1964.github.io/diverse-universe/",
+  "fullScopeUrl": "https://app.diverseuniverse.org/",
   "minSdkVersion": 24,
   "orientation": "portrait",
   "fingerprints": [],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "1.0.4",
+  "appVersion": "1.0.5",
   "shareTarget": {
-    "action": "https://lawton1964.github.io/diverse-universe/",
+    "action": "https://app.diverseuniverse.org/",
     "method": "GET",
     "params": {
       "title": "title",

@@ -13,7 +13,7 @@ import android.widget.RemoteViews;
  * Each button opens the app at a link the web app already understands (?do=add, ?do=dump, ?do=focus).
  */
 public class QuickWidget extends AppWidgetProvider {
-    private static final String APP = "https://lawton1964.github.io/diverse-universe/";
+    private static final String APP = "https://app.diverseuniverse.org/";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {

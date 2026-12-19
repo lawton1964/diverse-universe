@@ -22,8 +22,8 @@ plugins {
 
 def twaManifest = [
     applicationId: 'io.github.lawton1964.diverseuniverse',
-    hostName: 'lawton1964.github.io', // The domain being opened in the TWA.
-    launchUrl: '/diverse-universe/', // The start path for the TWA. Must be relative to the domain.
+    hostName: 'app.diverseuniverse.org', // The domain being opened in the TWA.
+    launchUrl: '/', // The start path for the TWA. Must be relative to the domain.
     name: 'Diverse Universe', // The application name.
     launcherName: 'Diverse Universe', // The name shown on the Android Launcher.
     themeColor: '#F2F5F6', // The color used for the status bar.
@@ -40,10 +40,10 @@ def twaManifest = [
     // - url: Absolute path of the URL to launch the app with (e.g '/create').
     // - icon: Name of the resource in the drawable folder to use as an icon.
     shortcuts: [
-        [name: 'Add a task', short_name: 'Add task', url: 'https://lawton1964.github.io/diverse-universe/?do=add', icon: 'shortcut_add'],
-        [name: 'Brain dump', short_name: 'Brain dump', url: 'https://lawton1964.github.io/diverse-universe/?do=dump', icon: 'shortcut_dump'],
-        [name: 'Start focus', short_name: 'Focus', url: 'https://lawton1964.github.io/diverse-universe/?tab=timer&start=1', icon: 'shortcut_focus'],
-        [name: 'Talk to Coach', short_name: 'Coach', url: 'https://lawton1964.github.io/diverse-universe/?coach=1', icon: 'shortcut_coach'],
+        [name: 'Add a task', short_name: 'Add task', url: 'https://app.diverseuniverse.org/?do=add', icon: 'shortcut_add'],
+        [name: 'Brain dump', short_name: 'Brain dump', url: 'https://app.diverseuniverse.org/?do=dump', icon: 'shortcut_dump'],
+        [name: 'Start focus', short_name: 'Focus', url: 'https://app.diverseuniverse.org/?tab=timer&start=1', icon: 'shortcut_focus'],
+        [name: 'Talk to Coach', short_name: 'Coach', url: 'https://app.diverseuniverse.org/?coach=1', icon: 'shortcut_coach'],
     ],
     // The duration of fade out animation in milliseconds to be played when removing splash screen.
     splashScreenFadeOutDuration: 300,
@@ -62,8 +62,8 @@ android {
         applicationId "io.github.lawton1964.diverseuniverse"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 5
-        versionName "1.0.4"
+        versionCode 6
+        versionName "1.0.5"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -81,7 +81,7 @@ android {
 
         
             // This is used by Meta Quest.
-            resValue "string", "fullScopeUrl", 'https://lawton1964.github.io/diverse-universe/'
+            resValue "string", "fullScopeUrl", 'https://app.diverseuniverse.org/'
         
 
         
