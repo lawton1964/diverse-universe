@@ -50,12 +50,16 @@
       if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       if (!(st.styleV >= 3)) t = 'light';
       de.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
-      var pl = st.palette || (st.priorities ? 'mist' : 'coral');
+      var pl = st.palette || 'coral';
+      if (!(st.paletteV >= 2) && pl === 'mist') pl = 'coral';
       if (pl !== 'mist' && t !== 'dark') {
         de.setAttribute('data-palette', pl);
         if (!/^(paper|sage|peach|lavender|stone)$/.test(pl)) de.setAttribute('data-soft', '');
         if (pl === 'dusk') de.setAttribute('data-theme', 'dark');
       }
+      // iPhone Safari's newer floating address bar sits over the bottom of the page, so lift our own bar above it
+      var sv = /iPhone|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) && /Version\/(\d+)/.exec(navigator.userAgent);
+      if (sv && Number(sv[1]) >= 26 && navigator.standalone !== true) de.classList.add('safari-bar');
       if (st.funMode) de.classList.add('fun');
       if (st.textSize === 'large') de.setAttribute('data-text-size', 'large');
     } catch (e) {}
@@ -970,8 +974,12 @@
         radial-gradient(circle at 15% 10%, var(--nebula-1) 0%, transparent 50%),
         radial-gradient(circle at 85% 90%, var(--nebula-2) 0%, transparent 52%),
         var(--bg-base);
-      padding: max(12px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom));
+      padding: max(12px, env(safe-area-inset-top)) 0 calc(max(14px, env(safe-area-inset-bottom)) + var(--lift, 0px));
     }
+    html[data-theme="light"] .reel { background: #FFA898; --text-primary: #15223C; --text-secondary: #15223C; }
+    html[data-theme="light"] .reel .reel-dot::after { background-color: rgba(21, 34, 60, 0.3); }
+    html[data-theme="light"] .reel .reel-dot.on::after { background-color: #15223C; }
+    html[data-theme="light"] .reel .link-btn { color: #15223C; }
     .reel-top { display: flex; align-items: center; justify-content: space-between; padding: 0 18px 6px; max-width: 560px; width: 100%; margin: 0 auto; }
     .reel-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.98rem; }
     .reel-viewport { flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y; position: relative; }
@@ -1629,9 +1637,9 @@
     .qa-follow { margin: 10px 0 4px; padding: 12px 14px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--accent-primary-border); box-shadow: var(--shadow-soft); }
     .qa-follow.hidden { display: none; }
     /* Pinned just above the Add a task bar, so you never have to scroll up to see it */
-    html body #tab-priorities > #qa-follow { position: fixed; left: 12px; right: 12px; bottom: calc(156px + env(safe-area-inset-bottom, 0px)); z-index: 41; max-width: 560px; margin: 0 auto; max-height: 46vh; overflow-y: auto; animation: duRise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    html body #tab-priorities > #qa-follow { position: fixed; left: 12px; right: 12px; bottom: calc(156px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); z-index: 41; max-width: 560px; margin: 0 auto; max-height: 46vh; overflow-y: auto; animation: duRise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
     html.keyboard-open body #tab-priorities > #qa-follow { bottom: 80px; }
-    html.qf-on .toast { bottom: calc(320px + env(safe-area-inset-bottom, 0px)); }
+    html.qf-on .toast { bottom: calc(320px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); }
     .qf-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
     .qf-tick { width: 24px; height: 24px; border-radius: 50%; background: var(--accent-primary); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .qa-follow p.qf-title { flex: 1; min-width: 0; margin: 0; font-size: 0.95rem; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1845,7 +1853,7 @@
     .dump-btn .ai-spark svg { width: 17px; height: 17px; }
 
     /* floating nav */
-    nav.bottom-nav { left: 12px; right: 12px; max-width: 560px; margin: 0 auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-bottom: 0; border: none; border-radius: 24px; box-shadow: 0 8px 26px rgba(58, 38, 30, 0.12); }
+    nav.bottom-nav { left: 12px; right: 12px; max-width: 560px; margin: 0 auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); padding-bottom: 0; border: none; border-radius: 24px; box-shadow: 0 8px 26px rgba(58, 38, 30, 0.12); }
     [data-theme="dark"] nav.bottom-nav { border: 1px solid var(--border-subtle); box-shadow: none; }
     .nav-btn { font-weight: 500; }
     .nav-btn:not(.active) span { opacity: 0.85; }
@@ -3102,7 +3110,7 @@
     /* Floats just above the bottom dock (Add a task + nav), clear of the greeting and header buttons */
     .toast {
       position: fixed;
-      bottom: calc(160px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(160px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
@@ -3125,7 +3133,7 @@
     }
 
     .toast.visible { opacity: 1; }
-    html.keyboard-open .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    html.keyboard-open .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); }
 
     .field-label {
       display: block;
@@ -3334,7 +3342,7 @@
     .sw-armed.sw-done::before, .sw-armed.sw-park::after { opacity: 1; }
     [data-theme="dark"] .un-row::before, [data-theme="dark"] #priorities-list [data-priority-id]::before { background: #1C3328; color: #8FD3AE; }
     [data-theme="dark"] .un-row::after, [data-theme="dark"] #priorities-list [data-priority-id]::after { background: #4A2A1A; color: #F5C8AE; }
-    .undo-bar { white-space: nowrap; position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 120; display: flex; align-items: center; gap: 16px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--text-primary); color: var(--bg-base); font-size: 0.92rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; max-width: calc(100vw - 32px); }
+    .undo-bar { white-space: nowrap; position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); transform: translate(-50%, 20px); z-index: 120; display: flex; align-items: center; gap: 16px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--text-primary); color: var(--bg-base); font-size: 0.92rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; max-width: calc(100vw - 32px); }
     .undo-bar.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
     .undo-bar button { min-height: 40px; padding: 0 14px; border-radius: 12px; border: none; background: rgba(255,255,255,0.16); color: inherit; font: inherit; font-weight: 700; }
     @media (prefers-reduced-motion: no-preference) {
@@ -3526,7 +3534,7 @@
     #tab-priorities .un-all { font-weight: 700; }
     .un-up { width: 36px; height: 36px; flex-shrink: 0; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--accent-primary); font-size: 1rem; font-weight: 800; cursor: pointer; }
     .un-row { align-items: center; }
-    html body #tab-priorities.tab-panel > #quick-add { order: 20; position: fixed !important; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 40; display: flex !important; gap: 8px; align-items: center; margin: 0 auto !important; max-width: 560px; padding: 7px 7px 7px 10px; border-radius: 22px; background: var(--nav-bg); border: 1px solid var(--border-subtle); box-shadow: 0 10px 26px rgba(58, 38, 30, 0.14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    html body #tab-priorities.tab-panel > #quick-add { order: 20; position: fixed !important; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); z-index: 40; display: flex !important; gap: 8px; align-items: center; margin: 0 auto !important; max-width: 560px; padding: 7px 7px 7px 10px; border-radius: 22px; background: var(--nav-bg); border: 1px solid var(--border-subtle); box-shadow: 0 10px 26px rgba(58, 38, 30, 0.14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
     html body #tab-priorities.tab-panel > #quick-add .input-field { border: 0 !important; background: transparent !important; box-shadow: none !important; min-height: 46px; }
     html body #tab-priorities.tab-panel > #quick-add #qa-dump { display: none !important; }
     html.keyboard-open body #tab-priorities.tab-panel > #quick-add { bottom: 10px; }
@@ -3663,7 +3671,7 @@
     .lens-dots i { border-radius: 6px; background: var(--t-today); } .lens-dots i:nth-child(2) { background: var(--t-week); } .lens-dots i:nth-child(3) { background: #B5476A; } .lens-dots i:nth-child(4) { background: var(--t-appt); }
 
     /* Breaks */
-    .break-ask { position: fixed; left: 12px; right: 12px; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); z-index: 66; max-width: 520px; margin: 0 auto; padding: 18px; border-radius: 22px; background: var(--bg-card); color: var(--text-primary); border: 2px solid var(--t-week); box-shadow: 0 10px 30px rgba(58, 38, 30, 0.22); display: flex; flex-direction: column; gap: 12px; }
+    .break-ask { position: fixed; left: 12px; right: 12px; bottom: calc(100px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); z-index: 66; max-width: 520px; margin: 0 auto; padding: 18px; border-radius: 22px; background: var(--bg-card); color: var(--text-primary); border: 2px solid var(--t-week); box-shadow: 0 10px 30px rgba(58, 38, 30, 0.22); display: flex; flex-direction: column; gap: 12px; }
     .break-ask.hidden { display: none; }
     .ba-head { display: flex; gap: 12px; align-items: center; } .ba-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; } .ba-head p { margin: 2px 0 0; font-size: 0.94rem; color: var(--text-secondary); }
     .ba-cup { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--t-week) 26%, var(--bg-card)); } .ba-cup svg { width: 26px; height: 26px; }
@@ -3784,6 +3792,46 @@
     [data-theme="dark"] .bun-hole { fill: #120D12; }
     .bun .ears-out { stroke: #15223C; }
     .bun-mid { display: flex; justify-content: center; }
+    html body #now-card.nc-hero.nc-empty { padding: 20px 18px 20px !important; margin-bottom: 14px; margin-top: 46px; }
+    html body #now-card.nc-hero.nc-empty .now-title { font-size: 1.7rem; line-height: 1.12; margin: 4px 70px 0 0; }
+    html body #now-card.nc-hero.nc-empty .now-sub { margin: 8px 0 0; text-align: left; font-size: 1rem; color: inherit; }
+    html[data-soft] body #now-card.nc-hero.nc-empty :is(.now-title, .now-sub) { color: var(--hero-ink) !important; }
+    html.safari-bar { --lift: 34px; }
+    /* ---------- First-time walkthrough ---------- */
+    .tour { position: fixed; inset: 0; z-index: 140; padding: 0; display: block; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: hidden; --t-coral: #FFA898; --t-ink: #15223C; }
+    .tour.hidden { display: none; }
+    #tour #tour-title:focus, #tour #tour-title:focus-visible { outline: none !important; box-shadow: none !important; }
+    .tour-full { position: absolute; left: 0; right: 0; top: var(--vv-top, 0px); height: var(--vvh, 100dvh); display: flex; flex-direction: column; align-items: center; justify-content: safe center; overflow-y: auto; background: var(--t-coral); color: var(--t-ink); padding: calc(64px + env(safe-area-inset-top, 0px)) 24px calc(28px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); }
+    .tour-full[hidden], .tour-spot[hidden] { display: none; }
+    .tour-in { width: 100%; max-width: 420px; }
+    .tour-in h2 { font-size: 2.15rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.035em; margin: 0; color: inherit; }
+    .tour-in p { margin: 12px 0 0; font-size: 1.1rem; line-height: 1.5; color: inherit; }
+    .tour-bun { display: block; width: 190px; height: auto; margin: 0 auto 26px; overflow: visible; }
+    .tour-bun .tb-up { animation: tbUp 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+    @keyframes tbUp { from { transform: translateY(70px); } }
+    .tour-skip { position: absolute; right: 14px; top: calc(12px + env(safe-area-inset-top, 0px)); min-height: 44px; padding: 0 12px; background: none; border: 0; color: var(--t-ink); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+    .tour-btn { display: block; width: 100%; min-height: 56px; margin-top: 12px; padding: 8px 18px; border-radius: 16px; border: 2px solid var(--t-ink); background: var(--t-ink); color: #fff; font: inherit; font-size: 1.08rem; font-weight: 800; }
+    .tour-btn.alt { background: transparent; color: var(--t-ink); }
+    .tour-acts { margin-top: 26px; }
+    .tour-field { width: 100%; min-height: 58px; margin-top: 20px; padding: 0 18px; border: 2px solid var(--t-ink); border-radius: 16px; background: #fff; color: var(--t-ink); font: inherit; font-size: 1.1rem; }
+    .tour-field::placeholder { color: #5B6579; opacity: 1; }
+    .tour-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tour-ideas button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.6); color: var(--t-ink); font: inherit; font-size: 0.98rem; font-weight: 700; }
+    .tour-hole { position: absolute; border-radius: 26px; box-shadow: 0 0 0 4px #FFA898, 0 0 0 200vmax rgba(13, 21, 38, 0.72); transition: all 0.3s ease; pointer-events: none; }
+    .tour-tip { position: absolute; left: 50%; transform: translateX(-50%); width: min(400px, calc(100% - 28px)); padding: 20px 20px 16px; border-radius: 24px; background: #fff; color: var(--t-ink); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3); }
+    .tour-tip h2 { margin: 0; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: inherit; }
+    .tour-tip p { margin: 8px 0 0; font-size: 1.03rem; line-height: 1.5; color: inherit; }
+    .tour-tip ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; font-size: 1rem; line-height: 1.4; }
+    .tour-tip li b { display: inline-block; min-width: 58px; }
+    .tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .tour-foot small { font-size: 0.92rem; font-weight: 700; color: #4A556B; }
+    .tour-foot div { display: flex; align-items: center; gap: 6px; }
+    .tour-foot button { min-height: 48px; padding: 0 20px; border-radius: 14px; border: 0; background: var(--t-ink); color: #fff; font: inherit; font-weight: 800; }
+    .tour-foot .tour-end { background: none; color: #4A556B; padding: 0 12px; font-weight: 700; }
+    .first-tip { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 16px; padding: 14px 14px 14px 16px; border-radius: 20px; background: #FFA898; color: #15223C; }
+    .first-tip p { flex: 1; margin: 0; font-size: 1rem; line-height: 1.45; color: inherit; }
+    .first-tip button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: #15223C; color: #fff; font: inherit; font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { .tour-bun .tb-up { animation: none; } .tour-hole { transition: none; } }
     .now-card.nc-empty .bun { margin: 0 auto 10px; }
     .bun-r { transform-origin: 60px 54px; }
     .bun.flop .bun-r { transform: rotate(48deg); }
@@ -4056,7 +4104,6 @@
 
         <!-- Empty day: add one thing, or get it all out -->
         <div id="empty-today" class="empty-today hidden">
-          <p class="et-or">or get it all out at once</p>
           <div class="et-card">
             <div class="et-head"><span class="et-ico et-emoji" aria-hidden="true"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span><span><b>Brain dump</b><small>Messy is fine. I'll sort it into today.</small></span></div>
             <div class="et-opts">
@@ -5270,7 +5317,7 @@
     <div class="card card-lg modal-card stack-md">
       <div class="row-between" style="flex-wrap: nowrap;">
         <div>
-          <p style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Cloud sync</p>
+          <p style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Diverse Universe</p>
           <h2 id="account-title" style="font-size: 1.3rem; font-weight: 600;">Your account</h2>
         </div>
         <button id="account-close" type="button" class="icon-sm-btn" aria-label="Close">
@@ -5686,6 +5733,17 @@
       <p id="plus-pay-note" class="plus-note hidden">Pay with a card, Google Pay or Apple Pay. Cancel any time.</p>
       <p id="plus-note" class="plus-note">While we get ready, everything is free.</p>
       <p class="plus-note">Your list is always yours. Even without a plan you can see it, tick things off and export it.</p>
+    </div>
+  </div>
+
+  <div id="tour" class="modal-backdrop tour hidden" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+    <div id="tour-full" class="tour-full">
+      <button type="button" class="tour-skip" data-tour="skip">Skip</button>
+      <div id="tour-in" class="tour-in"></div>
+    </div>
+    <div id="tour-spot" class="tour-spot" hidden>
+      <div id="tour-hole" class="tour-hole"></div>
+      <div id="tour-tip" class="tour-tip"></div>
     </div>
   </div>
 
@@ -6168,9 +6226,13 @@
         </section>
         <section id="set-pane-help" class="set-pane stack-md" data-pane="help" aria-label="Help" hidden>
           <h3 class="set-pane-title">Help</h3>
-          <div class="set-group"><button id="set-setup" type="button" class="set-row">
+          <div class="set-group"><button id="set-tour" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></span>
+          <span class="set-text"><b>Show me around</b><span>A one-minute tour of the app</span></span>
+          <span class="chev-r">›</span>
+        </button><button id="set-setup" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l4-4M14.5 4.5l5 5L10 19H5v-5z"></path></svg></span>
-          <span class="set-text"><b>Set-up guide</b><span>Walk through the basics again</span></span>
+          <span class="set-text"><b>Set-up guide</b><span>Colours, text size, focus length and reminders</span></span>
           <span class="chev-r">›</span>
         </button></div>
         </section>
@@ -6262,14 +6324,14 @@
     <div id="reel-viewport" class="reel-viewport">
       <div id="reel-track" class="reel-track">
 
-        <section class="reel-slide" aria-roledescription="slide" aria-label="1 of 8">
+        <section class="reel-slide" aria-roledescription="slide" aria-label="1 of 4">
           <div class="reel-art"><svg class="rv-icon" viewBox="40 60 432 400" aria-hidden="true">
 <defs><linearGradient id="rvi-g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F7E6E2"/></linearGradient>
 <radialGradient id="rvi-h3" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#33456E"/><stop offset="1" stop-color="#15223C"/></radialGradient>
 <clipPath id="rvi-up3"><rect x="0" y="0" width="512" height="352"/></clipPath></defs>
 
-<path d="M120 120 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z" fill="#FF8A5C"/>
-<path d="M392 92 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#FF8A5C"/>
+<path d="M120 120 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z" fill="#FFFFFF"/>
+<path d="M392 92 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#FFFFFF"/>
 <ellipse cx="256" cy="352" rx="185" ry="70" fill="url(#rvi-h3)"/>
 <circle cx="170" cy="360" r="4" fill="#FFFFFF" opacity="0.9"/><circle cx="230" cy="385" r="3" fill="#FFFFFF" opacity="0.7"/><circle cx="320" cy="372" r="5" fill="#FFFFFF" opacity="0.9"/><circle cx="360" cy="345" r="3" fill="#FFFFFF" opacity="0.6"/><circle cx="205" cy="335" r="2.5" fill="#FFFFFF" opacity="0.6"/><circle cx="285" cy="400" r="3" fill="#FFFFFF" opacity="0.7"/>
 <g clip-path="url(#rvi-up3)"><g class="rvi-ears">
@@ -6279,21 +6341,12 @@
       <ellipse cx="294" cy="270" rx="16" ry="71" transform="rotate(10 294 262)" fill="#FFA898"/></g>
 </g><path d="M71 352 A185 70 0 0 0 441 352" fill="none" stroke="#15223C" stroke-width="12" stroke-linecap="round"/>
 </svg></div>
-          <h2>Calm focus for busy, brilliant brains</h2>
-          <p>A calm, kind companion for days with too many tabs open in your head.</p>
+          <h2>One thing at a time</h2>
+          <p>A calm app for days with too many tabs open in your head.</p>
         </section>
 
-        <section class="reel-slide" aria-roledescription="slide" aria-label="2 of 8">
-          <div class="reel-art"><div class="rv-cards">
-            <div class="rv-card"><span class="star">★</span><span class="grow">Prep the big presentation</span><span class="badge pill-do">Do</span></div>
-            <div class="rv-card"><span class="star">★</span><span class="grow">Approve the team plan</span><span class="badge pill-delegate">Delegate</span></div>
-            <div class="rv-card"><span class="star">★</span><span class="grow">Help Sam with the report</span><span class="badge pill-coach">Coach</span></div>
-          </div></div>
-          <h2>Lock in what matters</h2>
-          <p>Pick 3–5 Top Priorities each morning. Decide: do it, delegate it, or coach someone through it.</p>
-        </section>
 
-        <section class="reel-slide" aria-roledescription="slide" aria-label="3 of 8">
+        <section class="reel-slide" aria-roledescription="slide" aria-label="2 of 4">
           <div class="reel-art"><div class="rv-focus">
             <svg viewBox="0 0 200 200" width="190" height="190" aria-hidden="true">
               <defs><linearGradient id="rv-ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--neon-a)"></stop><stop offset="1" style="stop-color: var(--neon-b)"></stop></linearGradient></defs>
@@ -6303,11 +6356,11 @@
             </svg>
             <span class="rv-go"><span class="sleek-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg></span>Start focus</span>
           </div></div>
-          <h2>One tap to focus</h2>
-          <p>A calm focus timer for your one thing. Want it loud? Fun mode turns on the cartoon FOCUS-O-MATIC.</p>
+          <h2>Pick one thing and start</h2>
+          <p>Set a timer and work on just that. Stuck? Get a tiny first step.</p>
         </section>
 
-        <section class="reel-slide" aria-roledescription="slide" aria-label="4 of 8">
+        <section class="reel-slide" aria-roledescription="slide" aria-label="3 of 4">
           <div class="reel-art"><svg class="rv-scene" viewBox="0 0 300 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <defs>
             <linearGradient id="rv-scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--scene-a)"/><stop offset="1" style="stop-color: var(--scene-b)"/></linearGradient>
@@ -6352,39 +6405,13 @@
           </g>
         </svg></div>
           <h2>Fell down a rabbit hole?</h2>
-          <p>Our explorer rabbit helps you climb out, park the tangent and reset. Or take an approved dive, guilt-free.</p>
+          <p>It happens. Park the idea and get back to what you were doing.</p>
         </section>
 
-        <section class="reel-slide" aria-roledescription="slide" aria-label="5 of 8">
-          <div class="reel-art rv-confetti"><div class="rv-wins">
-            <div class="grid-3">
-              <div class="stat-tile"><span class="stat-value">5</span><span class="stat-label">Tasks done</span></div>
-              <div class="stat-tile"><span class="stat-value">1h 30m</span><span class="stat-label">Focus time</span></div>
-              <div class="stat-tile"><span class="stat-value">7</span><span class="stat-label">Day streak</span></div>
-            </div>
-            <div class="rv-bars"><span style="height: 45%;"></span><span style="height: 80%;"></span><span style="height: 25%;"></span><span style="height: 95%;"></span><span style="height: 40%;"></span><span style="height: 65%;"></span><span style="height: 75%;"></span></div>
-          </div><i style="left:8%;background:#7C6CFF;animation-delay:0.00s"></i><i style="left:19%;background:#3FD0C9;animation-delay:0.37s"></i><i style="left:30%;background:#B8ACFF;animation-delay:0.74s"></i><i style="left:41%;background:#6FE0C9;animation-delay:1.11s"></i><i style="left:52%;background:#7C6CFF;animation-delay:1.48s"></i><i style="left:63%;background:#3FD0C9;animation-delay:1.85s"></i><i style="left:74%;background:#B8ACFF;animation-delay:2.22s"></i><i style="left:85%;background:#6FE0C9;animation-delay:2.59s"></i></div>
-          <h2>Celebrate every win</h2>
-          <p>Ticks, focus time, streaks and badges. Your brain gets the credit it deserves.</p>
-        </section>
 
-        <section class="reel-slide" aria-roledescription="slide" aria-label="6 of 8">
-          <div class="reel-art"><div class="rv-habits">
-            <div class="rv-habit"><strong>Lunchtime walk</strong><div class="rv-dots"><b style="animation-delay: 0s"></b><b style="animation-delay: 0.4s"></b><b style="animation-delay: 0.8s"></b><b style="animation-delay: 1.2s"></b><b style="animation-delay: 1.6s"></b><b style="animation-delay: 99s"></b><b style="animation-delay: 99s"></b></div></div>
-            <div class="rv-habit"><strong>Weekly goal: run 3 times</strong><div class="rv-progress"><span></span></div></div>
-            <div class="rv-habit" style="font-size: 0.86rem; color: var(--text-secondary);">Got stuck? <strong style="color: var(--text-primary);">Waiting on others</strong> → next time: <strong style="color: var(--text-primary);">smaller first step</strong></div>
-          </div></div>
-          <h2>Goals, habits and kind reflections</h2>
-          <p>Set a few weekly and monthly goals. When something gets in the way, reflect instead of judging.</p>
-        </section>
 
-        <section class="reel-slide" aria-roledescription="slide" aria-label="7 of 8">
-          <div class="reel-art"><div id="rv-faces" class="rv-faces"></div></div>
-          <h2>How are you, really?</h2>
-          <p>A 10-second feelings check-in with faces, energy batteries and a gentle nudge to match.</p>
-        </section>
 
-        <section class="reel-slide" aria-roledescription="slide" aria-label="8 of 8">
+        <section class="reel-slide" aria-roledescription="slide" aria-label="4 of 4">
           <div class="reel-art"><svg class="rv-sync" viewBox="0 0 280 200" aria-hidden="true">
             <g class="cloud"><path d="M118 62 a22 22 0 0 1 42 -6 a16 16 0 0 1 10 30 h-50 a14 14 0 0 1 -2 -24 z" fill="var(--accent-primary-soft)" stroke="var(--accent-primary)" stroke-width="3" stroke-linejoin="round"/>
               <path d="M132 74 l6 6 l12 -12" fill="none" stroke="var(--coach-text)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
@@ -6396,7 +6423,7 @@
             <path class="flow" d="M66 92 C 80 60, 100 56, 116 64" fill="none" stroke="var(--accent-primary)" stroke-width="3" stroke-linecap="round"/>
             <path class="flow back" d="M172 64 C 196 60, 210 80, 212 104" fill="none" stroke="var(--accent-primary)" stroke-width="3" stroke-linecap="round"/>
           </svg></div>
-          <h2>Your phone and PC, in sync</h2>
+          <h2>On your phone and computer</h2>
           <div class="rv-chips"><span id="reel-free" class="badge pill-coach">7 days free</span><span class="badge pill-primary">Private to you</span><span class="badge pill-delegate">Works offline</span><span class="badge pill-do">Built-in coach</span></div>
         </section>
 
@@ -6534,6 +6561,8 @@
         funMode: false,
         mot: { on: true, fav: [], hideDay: '' },
         palette: 'coral',
+        paletteV: 2,
+        tour: { seen: false, tips: [] },
         layout: 'simple',
         layoutV: 2,
         suggested: [],
@@ -6574,11 +6603,11 @@
       };
 
       let storageAvailable = true;
+      const MAX_PRIORITY_FLAGS = 5;
       let state = loadState();
       setTimeout(() => { if (!idsSeen) { idsSeen = listIds(state); idsSeenFor = state; } }, 0);
 
       // UI selections
-      const MAX_PRIORITY_FLAGS = 5;
       let selectedNewRole = 'Do';
       let selectedNewIsPriority = true;
       let selectedParkCat = 'Later';
@@ -6616,7 +6645,9 @@
           return {
             ...defaultState,
             ...parsed,
-            palette: parsed.palette || 'mist', // people who never picked a colour keep the one they know
+            // Morning Mist was the old starting look. Anyone still on it moves to Soft coral once; after that, picking Mist sticks
+            palette: !parsed.palette || (!(parsed.paletteV >= 2) && parsed.palette === 'mist') ? 'coral' : parsed.palette,
+            paletteV: 2,
             theme: validTheme(parsed.theme),
             textSize: parsed.textSize === 'large' ? 'large' : 'normal',
             workSafeMode: typeof parsed.workSafeMode === 'boolean' ? parsed.workSafeMode : defaultWorkSafe,
@@ -8515,8 +8546,6 @@
       function buildReel() {
         if (reelBuilt) return;
         reelBuilt = true;
-        document.getElementById('rv-faces').innerHTML = ['Focused', 'Calm', 'Energised', 'Curious', 'Scattered', 'Flat']
-          .map((f) => `<span>${faceSvg(f, 58)}${f}</span>`).join('');
         if (inAndroidApp()) document.getElementById('reel-free').textContent = 'Free'; // no charge in the Android app yet
         const slides = document.querySelectorAll('.reel-slide');
         document.getElementById('reel-dots').innerHTML = [...slides]
@@ -9191,13 +9220,15 @@
         const more = document.getElementById('today-more');
         if (more) more.setAttribute('aria-expanded', String(todayListOpen));
         el.classList.toggle('nc-empty', empty);
+        if (empty) el.classList.add('nc-hero');
         if (empty) tab.classList.remove('is-focusing');
         if (empty) {
           const allDone = state.priorities.length > 0;
           el.innerHTML = `
-            ${allDone ? bunny() : ''}<span class="eyebrow">${allDone ? 'All clear' : 'Today'}</span>
+            ${EARS.replace('CLS', '')}<span class="eyebrow">${allDone ? 'All clear' : 'Today'}</span>
             <p class="now-title">${allDone ? 'Everything is done. Lovely work.' : 'What’s on your mind today?'}</p>
-            <p class="now-sub">${allDone ? 'Rest, or add something new.' : 'Add a task, or get it all out and I’ll pick one thing to start with.'}</p>`;
+            <p class="now-sub">${allDone ? 'Rest, or add something new.' : 'Add one task below. Or get it all out, and I’ll pick where to start.'}</p>`;
+          earsFor = '';
           renderUpNext(null);
           return;
         }
@@ -11677,10 +11708,195 @@
         closeSetup();
         showToast('No problem. Find it any time in Settings → Set-up guide');
       }
+      /* ----------------------------------------------------------------------
+         FIRST-TIME WALKTHROUGH: add one real thing, choose AI or not, then a look around
+         ---------------------------------------------------------------------- */
+      const TOUR_BUN = '<svg class="tour-bun" viewBox="0 0 190 132" aria-hidden="true"><defs><clipPath id="tb-clip"><path d="M0-60H190V104A95 22 0 0 1 0 104Z"></path></clipPath></defs><ellipse cx="95" cy="106" rx="92" ry="23" fill="#15223C"></ellipse><g clip-path="url(#tb-clip)"><g class="tb-up" stroke="#15223C" stroke-width="4"><ellipse cx="74" cy="36" rx="13" ry="34" fill="#fff" transform="rotate(-8 74 66)"></ellipse><ellipse cx="116" cy="36" rx="13" ry="34" fill="#fff" transform="rotate(8 116 66)"></ellipse><ellipse cx="74" cy="40" rx="5.5" ry="22" fill="#FFA898" stroke="none" transform="rotate(-8 74 66)"></ellipse><ellipse cx="116" cy="40" rx="5.5" ry="22" fill="#FFA898" stroke="none" transform="rotate(8 116 66)"></ellipse><ellipse cx="95" cy="92" rx="45" ry="38" fill="#fff"></ellipse><g fill="none" stroke-width="3.6" stroke-linecap="round"><path d="M72 88q6-8 12 0M106 88q6-8 12 0M89 99q3 4 6 0q3 4 6 0"></path></g><g fill="#FFB9AC" stroke="none"><ellipse cx="67" cy="99" rx="6.5" ry="4"></ellipse><ellipse cx="123" cy="99" rx="6.5" ry="4"></ellipse></g></g></g></svg>';
+      const TOUR_NAV = [['tasks', 'Tasks', 'your full list'], ['goals', 'Plans', 'projects, goals and habits'], ['park', 'Park', 'ideas for later'], ['me', 'Me', 'mood, sleep and wins']];
+      const TOUR_STOPS = [
+        { at: '#now-card', title: 'Your one thing', text: () => currentOneThing() ? 'You only see one thing here, so it’s easier to start. Tap <b>Begin</b> for a focus timer, or <b>I’m stuck</b> for tiny first steps.' : 'Add a task and it shows up here, one at a time, so it’s easier to start.' },
+        { at: '[data-pill="dump"], #dump-open, .et-card', title: 'Head full?', text: () => 'Use <b>Brain dump</b>. Type it, say it or snap a photo of your notes. It turns the mess into tasks.' },
+        { at: '[data-pill="rabbit"], #rabbit-card', title: 'Got distracted?', text: () => 'It happens. Tap here when you fall down a rabbit hole and I’ll help you climb back out.' },
+        { at: '.bottom-nav', title: 'Everything else is here', text: () => `<ul>${TOUR_NAV.map(([, n, d]) => `<li><b>${n}</b> ${d}</li>`).join('')}</ul><p>You don’t need them all today.</p>`, raw: true },
+        { at: '#settings-btn', title: 'Make it yours', text: () => 'Tap here to change colours, text size and the reading font. You can watch this tour again from <b>Help</b>.' }
+      ];
+      let tourStep = 0;
+      let tourStops = [];
+      let tourBack = null;
+      const tourEl = (id) => document.getElementById(id);
+      const tourOpen = () => !tourEl('tour').classList.contains('hidden');
+      function tourState() {
+        const t = Object.assign({ seen: false, tips: [] }, state.tour && typeof state.tour === 'object' ? state.tour : {});
+        if (!Array.isArray(t.tips)) t.tips = [];
+        state.tour = t;
+        return t;
+      }
+      const tourVisible = (sel) => [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length && e.getBoundingClientRect().height > 8) || null;
+
+      function openTour() {
+        if (typeof closeSettings === 'function') closeSettings();
+        switchTab('priorities');
+        tourBack = document.activeElement;
+        tourEl('tour').classList.remove('hidden');
+        tourCard('hello');
+      }
+      function tourCard(name) {
+        tourEl('tour-full').hidden = false;
+        tourEl('tour-spot').hidden = true;
+        tourEl('tour-tip').innerHTML = '';
+        const box = tourEl('tour-in');
+        if (name === 'hello') {
+          box.innerHTML = `${TOUR_BUN}<h2 id="tour-title" tabindex="-1">Hi. Let’s start with one thing.</h2><p>This app shows you one thing at a time, so your day feels lighter. I’ll show you how. It takes about a minute.</p>
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="hello">Show me</button></div>`;
+        } else if (name === 'task') {
+          box.innerHTML = `<h2 id="tour-title" tabindex="-1">What’s one thing you need to do?</h2><p>Small is good. This goes on your list for real.</p>
+            <input id="tour-task" class="tour-field" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-labelledby="tour-title" placeholder="e.g. Call the dentist" />
+            <div class="tour-ideas" role="group" aria-label="Ideas"><button type="button" data-idea="Reply to one email">Reply to one email</button><button type="button" data-idea="Drink some water">Drink some water</button><button type="button" data-idea="Put one thing away">Put one thing away</button></div>
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="task">Add it</button></div>`;
+        } else {
+          box.innerHTML = `<h2 id="tour-title" tabindex="-1">Want AI to help?</h2><p>It can sort a messy list, read a photo of your notes and break down a task when you’re stuck. Talking to the app needs this on too.</p>
+            <p>When you use it, what you type, plus a short summary of your day, goes to Claude, the AI we use. You can turn it off in Settings.</p>
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="ai-on">Yes, turn it on</button><button type="button" class="tour-btn alt" data-tour="ai-off">No thanks</button></div>`;
+        }
+        tourEl('tour-full').scrollTop = 0;
+        tourEl('tour-title').focus({ preventScroll: true });
+      }
+      function tourAfterHello() {
+        if (currentOneThing()) tourAfterTask(); else tourCard('task');
+      }
+      function tourAfterTask() {
+        if (state.workSafeMode) tourCard('ai'); else startStops();
+      }
+      function tourAddTask(text) {
+        const t = String(text || '').trim();
+        if (!t) { const f = tourEl('tour-task'); f.placeholder = 'Type one thing, or tap an idea'; f.focus(); return; }
+        state.priorities.push({ id: 'p_' + Date.now(), text: t.charAt(0).toUpperCase() + t.slice(1), role: 'Do', isPriority: true, done: false, date: todayKey() });
+        if (document.activeElement) document.activeElement.blur();
+        saveState();
+        renderPriorities();
+        renderTimerAnchorOptions();
+        renderNowCard();
+        sfx('task');
+        tourAfterTask();
+      }
+      function tourSetAi(on) {
+        state.workSafeMode = !on;
+        saveState();
+        applyThemeAndPrefs();
+        renderCoachMessages();
+        startStops();
+      }
+      function startStops() {
+        tourEl('tour-full').hidden = true;
+        tourEl('tour-in').innerHTML = '';
+        tourEl('tour-spot').hidden = false;
+        tourStops = TOUR_STOPS.filter((s) => tourVisible(s.at));
+        tourStep = 0;
+        showStop();
+      }
+      function showStop() {
+        const stop = tourStops[tourStep];
+        const last = tourStep === tourStops.length - 1;
+        if (!stop) { endTour(false); return; }
+        const body = stop.text();
+        tourEl('tour-tip').innerHTML = `<h2 id="tour-title" tabindex="-1">${stop.title}</h2>${stop.raw ? body : `<p>${body}</p>`}
+          <div class="tour-foot"><small>${tourStep + 1} of ${tourStops.length}</small><div>${last ? '' : '<button type="button" class="tour-end" data-tour="skip">Skip</button>'}<button type="button" data-tour="next">${last ? 'Start my day' : 'Next'}</button></div></div>`;
+        placeStop(true);
+        tourEl('tour-title').focus({ preventScroll: true });
+      }
+      function placeStop(scroll) {
+        const stop = tourStops[tourStep];
+        const el = stop && tourVisible(stop.at);
+        if (!el || tourEl('tour-spot').hidden) return;
+        const H = window.innerHeight;
+        const fixed = !!el.closest('.bottom-nav');
+        if (scroll && !fixed) window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - Math.max(64, H * 0.14)), behavior: 'auto' });
+        const b = el.getBoundingClientRect();
+        const pad = 6;
+        const earRoom = el.id === 'now-card' ? 34 : 0; // keep the rabbit's ears in the light
+        const hole = tourEl('tour-hole').style;
+        const top = Math.max(6, b.top - pad - earRoom);
+        hole.left = `${Math.max(4, b.left - pad)}px`;
+        hole.top = `${top}px`;
+        hole.width = `${Math.min(window.innerWidth - 8, b.width + pad * 2)}px`;
+        hole.height = `${b.bottom + pad - top}px`;
+        const tip = tourEl('tour-tip');
+        const th = tip.offsetHeight;
+        const below = b.bottom + pad + 16;
+        const above = top - 16 - th;
+        const side = b.height > H * 0.6 && b.width < window.innerWidth * 0.4; // the menu down the side on a wide screen
+        tip.style.left = side ? `${b.right + 24}px` : '';
+        tip.style.transform = side ? 'none' : '';
+        tip.style.top = `${side ? Math.max(24, (H - th) / 3) : below + th < H - 10 ? below : above > 10 ? above : Math.max(10, H - th - 14)}px`;
+      }
+      function endTour(skipped) {
+        const t = tourState();
+        t.seen = true;
+        suState().seen = true;
+        saveState();
+        tourEl('tour').classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        if (tourBack && tourBack.isConnected && tourBack.focus) tourBack.focus({ preventScroll: true });
+        if (skipped) showToast('No problem. Find it in Settings, under Help');
+        else sfx('badge');
+      }
+      function bindTour() {
+        tourEl('set-tour').addEventListener('click', openTour);
+        tourEl('tour').addEventListener('click', (e) => {
+          const idea = e.target.closest('[data-idea]');
+          if (idea) { tourAddTask(idea.dataset.idea); return; }
+          const b = e.target.closest('[data-tour]');
+          if (!b) return;
+          const go = b.dataset.tour;
+          if (go === 'skip') endTour(true);
+          else if (go === 'hello') tourAfterHello();
+          else if (go === 'task') tourAddTask(tourEl('tour-task').value);
+          else if (go === 'ai-on' || go === 'ai-off') tourSetAi(go === 'ai-on');
+          else if (go === 'next') { tourStep += 1; showStop(); }
+        });
+        tourEl('tour').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && e.target.id === 'tour-task') { e.preventDefault(); tourAddTask(e.target.value); return; }
+          if (e.key !== 'Tab') return; // keep the keyboard inside the tour
+          const f = [...tourEl('tour').querySelectorAll('button, input')].filter((x) => x.getClientRects().length);
+          const first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && (document.activeElement === first || document.activeElement.id === 'tour-title')) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        });
+        window.addEventListener('resize', () => { if (tourOpen()) placeStop(false); });
+        // People who are already signed in but never got going
+        setTimeout(() => { if (signedIn() && !/[?&](do|add|text|title|url|plans|plan)=/.test(location.search)) maybeOfferSetup(); }, 2500);
+      }
+
+      /* One line of help the first time each page is opened */
+      const FIRST_TIPS = {
+        tasks: 'This is your full list. Today only shows one at a time. Tap a task to change it.',
+        goals: 'Bigger things live here, like projects, goals and habits. Start with just one.',
+        park: 'Had an idea at the wrong time? Park it here and get back to what you were doing.',
+        me: 'Your mood, sleep and wins. Use what helps and leave the rest.'
+      };
+      function showFirstTip(tab) {
+        document.querySelectorAll('.first-tip').forEach((e) => e.remove());
+        const t = tourState();
+        if (!FIRST_TIPS[tab] || !t.seen || t.tips.includes(tab)) return;
+        const panel = document.getElementById(`tab-${tab}`);
+        const el = document.createElement('div');
+        el.className = 'first-tip';
+        el.setAttribute('role', 'note');
+        el.innerHTML = `<p>${FIRST_TIPS[tab]}</p><button type="button">Got it</button>`;
+        el.querySelector('button').addEventListener('click', () => {
+          tourState().tips = [...new Set([...tourState().tips, tab])];
+          saveState();
+          el.remove();
+        });
+        const head = panel.querySelector('.section-head');
+        if (head) head.after(el); else panel.prepend(el);
+      }
+
       function maybeOfferSetup() {
-        const su = suState();
-        if (su.done || su.seen) return;
-        setTimeout(() => { if (!anyModalOpen()) openSetup(0); }, 700);
+        const t = tourState();
+        const started = state.priorities.length || state.wins.length || (state.projects || []).length || (state.threads || []).length;
+        if (t.seen || suState().done || started) return;
+        setTimeout(() => { if (!anyModalOpen() && !tourState().seen && !state.priorities.length) openTour(); }, 700);
       }
       /* ----------------------------------------------------------------------
          PAPER: printable Today sheet, and snapping it back in the evening
@@ -14020,6 +14236,7 @@ How to reply:
         if (tabName === 'goals') { renderGoals(); renderPlans(); }
         if (tabName === 'sleep') renderSleep();
         if (tabName === 'tasks') renderTasksPage();
+        showFirstTip(tabName);
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (tabName === 'timer') {
           // Bring the FOCUS-O-MATIC fully into view above the bottom bar
@@ -16463,6 +16680,7 @@ Reply with JSON only, no other text:
           if (e.key !== 'Escape') return;
           if (!document.getElementById('pj-modal').classList.contains('hidden')) closeNewProject();
           else if (!document.getElementById('plus-modal').classList.contains('hidden')) closePlus();
+          else if (tourOpen()) endTour(true);
           else if (!document.getElementById('su-modal').classList.contains('hidden')) skipSetup();
           else if (!document.getElementById('ci-pop').classList.contains('hidden')) closeCheckinPop();
           else if (!document.getElementById('ci-modal').classList.contains('hidden')) closeCheckinSettings();
@@ -17371,6 +17589,7 @@ Reply with JSON only, no other text:
         bindNudges();
         bindCheckin();
         bindSetup();
+        bindTour();
         bindPaper();
         bindPlus();
         bindSleep();
