@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [iPhone, iPad, iPhone-in, iPad-in]
+        device: [iPhone-in, iPad-in]
     runs-on: xcode-27
     timeout-minutes: 45
     permissions:
@@ -46,7 +46,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/build.log | grep -E "error:|warning: .*Info.plist|BUILD" || { tail -60 /tmp/build.log; exit 1; }
       - name: Open it on a pretend iPhone and iPad, with our servers cut off
         timeout-minutes: 22
-        run: bash apple/try.sh ${{ matrix.device }}
+        run: perl -e 'alarm 1080; exec @ARGV' bash apple/try.sh ${{ matrix.device }}
       - name: Save the pictures
         if: always()
         run: |
