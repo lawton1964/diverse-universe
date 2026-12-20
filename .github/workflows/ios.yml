@@ -1,5 +1,5 @@
 # Builds the iPhone and iPad app on one of GitHub's Macs.
-# "try" opens it on a pretend iPhone and iPad and saves pictures to the ios-pictures branch.
+# "try" opens it on a pretend iPhone and iPad and saves pictures to the ios-pictures branches.
 # "testflight" sends it to Apple, and only runs once the four Apple secrets are in the repo. Keys never go in the code or logs.
 name: Apple app
 
@@ -20,6 +20,11 @@ concurrency:
 
 jobs:
   try:
+    name: try on ${{ matrix.device }}
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone, iPad, iPhone-in, iPad-in]
     runs-on: xcode-27
     timeout-minutes: 45
     permissions:
@@ -41,13 +46,13 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/build.log | grep -E "error:|warning: .*Info.plist|BUILD" || { tail -60 /tmp/build.log; exit 1; }
       - name: Open it on a pretend iPhone and iPad, with our servers cut off
         timeout-minutes: 22
-        run: bash apple/try.sh
+        run: bash apple/try.sh ${{ matrix.device }}
       - name: Save the pictures
         if: always()
         run: |
-          mkdir -p shots && cd shots && git init -q -b ios-pictures
+          mkdir -p shots && cd shots && git init -q -b ios-pictures-${{ matrix.device }}
           git add -A && git -c user.name="github-actions" -c user.email="github-actions@github.com" commit -q -m "Pictures from build ${{ github.run_number }}" --allow-empty
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ios-pictures
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ios-pictures-${{ matrix.device }}
 
   testflight:
     needs: try
