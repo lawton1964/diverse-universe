@@ -1325,6 +1325,133 @@
     .pj-sheet-list .ss-danger { color: var(--danger, #B4463C); }
     .pj-sheet-cancel { width: 100%; margin-top: 10px; }
     @media (min-width: 700px) { .modal-backdrop.pj-sheet-bd { align-items: center; padding: 16px; } .modal-card.pj-sheet { border-radius: 22px; padding-bottom: 16px; } .pj-sheet-grab { display: none; } }
+    /* ======================= THREADS ======================= */
+    .seg-short { display: none; }
+    @media (max-width: 520px) {
+      .plans-seg.has-threads .seg-long { display: none; }
+      .plans-seg.has-threads .seg-short { display: inline; }
+      .plans-seg.has-threads button { padding-left: 4px; padding-right: 4px; font-size: 0.86rem; }
+    }
+    .plans-seg.has-admin.has-threads { grid-template-columns: repeat(4, 1fr); }
+    #tab-goals.show-threads #projects-pane, #tab-goals.show-threads #goals-pane, #tab-goals.show-threads #la-pane, #tab-goals:not(.show-threads) #threads-pane { display: none; }
+    .th-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .th-card-main b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .th-card-main small { font-size: 0.8rem; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .th-card-lock, .th-local { color: var(--text-muted); }
+    .th-local { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 0.76rem; font-weight: 600; }
+    .th-empty p { color: var(--text-secondary); font-size: 0.92rem; line-height: 1.45; }
+    .th-empty .th-empty-h { color: var(--text-primary); font-weight: 700; font-size: 1.02rem; margin-bottom: 6px; }
+    .th-top textarea.th-status { min-height: 62px; resize: vertical; font: inherit; }
+    .th-refs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .th-ref { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--bg-card-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); text-align: left; min-width: 0; max-width: 100%; }
+    .th-ref small { grid-column: 1; font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+    .th-ref b { grid-column: 1; font-size: 0.98rem; letter-spacing: 0.02em; word-break: break-all; }
+    .th-ref span { grid-column: 2; grid-row: 1 / span 2; font-size: 0.76rem; font-weight: 700; color: var(--accent-primary); }
+    .th-mini { align-self: flex-start; min-height: 40px; padding: 0 2px; background: none; border: 0; color: var(--accent-primary); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .th-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .th-quick button { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-card-elevated); color: var(--text-primary); font: inherit; font-size: 0.78rem; font-weight: 700; line-height: 1.15; text-align: center; cursor: pointer; }
+    .th-quick button > span { font-size: 1.2rem; }
+    .th-quick .th-coach-btn { background: var(--accent-primary-soft); border-color: transparent; color: var(--accent-primary); }
+    .card.th-sec { margin-top: 12px; padding: 14px 16px 8px; }
+    .th-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .th-sec-h h4 { margin: 0; font-size: 0.98rem; font-weight: 700; color: var(--text-primary); }
+    .th-sec-h h4 small { margin-left: 4px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    details.th-sec > summary { list-style: none; cursor: pointer; min-height: 40px; margin-bottom: 0; }
+    details.th-sec > summary::-webkit-details-marker { display: none; }
+    details.th-sec[open] > summary { margin-bottom: 4px; }
+    .th-sum-hint { font-size: 0.8rem; font-weight: 600; color: var(--accent-primary); }
+    details.th-sec[open] .th-sum-hint { visibility: hidden; }
+    .th-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border-subtle); }
+    .th-sec-h + .th-row, .th-sec-h + .th-log, .pj-done-fold > summary + .th-row { border-top: 0; }
+    .th-row.done .th-row-t { color: var(--text-muted); text-decoration: line-through; }
+    .th-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .th-row-t { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+    .th-row .pj-tick { margin-top: 1px; }
+    .th-row .pj-today { margin-top: -2px; }
+    .th-x { width: 32px; height: 32px; margin: -4px -6px 0 0; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: none; border: 0; color: var(--text-muted); cursor: pointer; }
+    .th-x:hover, .th-x:focus-visible { background: var(--bg-card-elevated); color: var(--text-primary); }
+    .th-none { padding: 6px 0 4px; font-size: 0.86rem; color: var(--text-muted); }
+    .th-add { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 10px 0 6px; }
+    .th-add .input-field { min-width: 0; min-height: 44px; }
+    .th-add .th-date { width: 9.2rem; }
+    .th-add.th-add-cost { grid-template-columns: 1fr 5.5rem auto; }
+    .th-add.th-add-cost .th-date { display: none; }
+    @media (max-width: 520px) {
+      .th-add { grid-template-columns: 1fr auto; }
+      .th-add > input:first-child { grid-column: 1 / -1; }
+      .th-add .th-date { width: 100%; }
+      .th-add.th-add-cost { grid-template-columns: 1fr auto; }
+      .th-add.th-add-cost .th-money { width: 100%; }
+    }
+    .th-cal { width: 42px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 3px 0; border-radius: 10px; background: var(--bg-card-elevated); line-height: 1.1; }
+    .th-cal b { font-size: 1.02rem; }
+    .th-cal small { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .th-daterow.soon .th-cal { background: var(--accent-primary-soft); color: var(--accent-primary); }
+    .th-daterow.soon .th-cal small { color: inherit; }
+    .th-person { align-items: center; }
+    .th-person-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; text-align: left; color: var(--text-primary); font: inherit; cursor: pointer; }
+    .th-av i { width: 32px; height: 32px; font-size: 0.86rem; }
+    .th-icon-btn { width: 40px; height: 40px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--bg-card-elevated); text-decoration: none; font-size: 1.05rem; }
+    .th-sec-act { min-height: 32px; font-size: 0.84rem; }
+    .th-log { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border: 0; border-top: 1px solid var(--border-subtle); background: none; color: var(--text-primary); text-align: left; font: inherit; cursor: pointer; }
+    .th-log-ico { width: 32px; height: 32px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--bg-card-elevated); font-size: 1rem; }
+    .th-log-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+    .th-log-h b { font-weight: 700; font-size: 0.92rem; }
+    .th-log-h small { font-size: 0.76rem; color: var(--text-muted); }
+    .th-log-txt { margin-top: 3px; font-size: 0.88rem; line-height: 1.4; color: var(--text-secondary); white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .th-log-next { margin-top: 4px; font-size: 0.82rem; font-weight: 600; color: var(--accent-primary); }
+    .th-amt { font-size: 0.95rem; padding-top: 1px; }
+    #th-sheet .modal-card.pj-sheet { max-height: calc(var(--vvh, 100dvh) - 24px); overflow-y: auto; overscroll-behavior: contain; }
+    .th-sheet-acts { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .th-sheet-right { display: flex; gap: 8px; margin-left: auto; }
+    .th-del { color: var(--danger, #B4463C); font-weight: 700; }
+    .th-kinds, .th-types { display: flex; flex-wrap: wrap; gap: 8px; }
+    .th-kind, .th-type { position: relative; }
+    .th-kind input, .th-type input { position: absolute; opacity: 0; pointer-events: none; }
+    .th-kind > span, .th-type > span { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--border-subtle); background: var(--bg-card-elevated); font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .th-kind input:checked + span, .th-type input:checked + span { border-color: var(--accent-primary); background: var(--accent-primary-soft); color: var(--accent-primary); }
+    .th-kind input:focus-visible + span, .th-type input:focus-visible + span { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+    .th-check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .th-check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent-primary); flex-shrink: 0; }
+    .th-check span { display: flex; flex-direction: column; gap: 2px; }
+    .th-check small { font-size: 0.8rem; color: var(--text-secondary); }
+    .th-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .th-two .input-field { min-width: 0; width: 100%; }
+    @media (max-width: 420px) { .th-two { grid-template-columns: 1fr; } }
+    #th-sheet textarea.input-field { font: inherit; resize: vertical; }
+    .th-answer { padding: 12px 14px; border-radius: 14px; background: var(--bg-card-elevated); font-size: 0.94rem; line-height: 1.5; color: var(--text-primary); }
+    .th-answer p + p, .th-answer p + ul, .th-answer p + ol, .th-answer ul + p, .th-answer ol + p { margin-top: 8px; }
+    .th-answer ul, .th-answer ol { padding-left: 20px; }
+    .th-answer li + li { margin-top: 4px; }
+    .th-answer .th-md-h { font-weight: 700; margin-top: 10px; }
+    .th-answer .th-md-h:first-child { margin-top: 0; }
+    .th-answer-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .th-thinking { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+    .th-thinking span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-primary); animation: thDot 1s infinite ease-in-out; }
+    .th-thinking span:nth-child(2) { animation-delay: 0.15s; } .th-thinking span:nth-child(3) { animation-delay: 0.3s; margin-right: 4px; }
+    @keyframes thDot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .th-thinking span { animation: none; } }
+    .th-coach .pj-sheet-list button { min-height: 50px; }
+    html body #tab-priorities.tab-panel > #th-strip { order: 3; margin-bottom: 8px; }
+    .th-today { padding-bottom: 8px; }
+    .th-today-row { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border: 0; border-top: 1px solid var(--border-subtle); background: none; color: var(--text-primary); text-align: left; font: inherit; cursor: pointer; }
+    .th-today .gh-head + .th-today-row { border-top: 0; }
+    .th-today-ico { width: 24px; text-align: center; font-size: 1rem; }
+    /* Thread summary print */
+    .th-ps-printed { font-size: 9.5pt; color: #626B7E; }
+    .th-ps-title { font-size: 20pt; font-weight: 700; line-height: 1.2; }
+    .th-ps-sub { font-size: 10pt; color: #3F4A62; margin: 2pt 0 10pt; }
+    .th-ps-box { border: 1.5pt solid #1E2A44; border-radius: 8pt; padding: 8pt 10pt; font-size: 11pt; margin-bottom: 8pt; white-space: pre-line; }
+    .th-ps-table { width: 100%; border-collapse: collapse; font-size: 10pt; margin-bottom: 4pt; }
+    .th-ps-table th, .th-ps-table td { text-align: left; vertical-align: top; padding: 4pt 6pt 4pt 0; border-bottom: 1px solid #C9CED8; }
+    .th-ps-table th { width: 28%; color: #3F4A62; font-weight: 700; }
+    .th-ps-table td.num { text-align: right; white-space: nowrap; }
+    .th-ps-table tr.tot td { font-weight: 700; border-bottom: 0; }
+    .th-ps-log { break-inside: avoid; padding: 5pt 0; border-bottom: 1px solid #C9CED8; font-size: 10pt; }
+    .th-ps-log-h { color: #3F4A62; }
+    .th-ps-log-h b { color: #1E2A44; }
+    .th-ps-log-t { margin-top: 2pt; white-space: pre-line; }
+    .th-ps-log-n { margin-top: 2pt; font-weight: 700; }
     .pj-view-seg { grid-template-columns: 1fr 1fr; }
     #pj-detail:not(.show-tl) #pj-tl-pane, #pj-detail.show-tl #pj-tasks, #pj-detail.show-tl #pj-add, #pj-detail.show-tl #pj-ai { display: none; }
     /* Timeline (Gantt) */
@@ -3835,6 +3962,7 @@
 
         <!-- Today's habits and this week's goal, one tap away -->
         <div id="gh-strip" class="gh-strip hidden" role="group" aria-label="Habits and goals"></div>
+        <div id="th-strip" class="gh-strip hidden" role="group" aria-label="From your threads"></div>
 
         <!-- Quick tools: brain dump, rabbit hole, park -->
         <div id="today-pills" class="today-pills" role="group" aria-label="Quick tools">
@@ -4129,8 +4257,9 @@
 
         <div class="seg plans-seg" role="tablist" aria-label="Plans">
           <button type="button" role="tab" data-plans="projects">Projects</button>
-          <button type="button" role="tab" data-plans="goals">Goals &amp; habits</button>
+          <button type="button" role="tab" data-plans="goals"><span class="seg-long">Goals &amp; habits</span><span class="seg-short">Goals</span></button>
           <button type="button" role="tab" data-plans="admin" class="hidden">Life admin</button>
+          <button type="button" role="tab" data-plans="threads">Threads</button>
         </div>
 
         <div id="projects-pane">
@@ -4221,6 +4350,8 @@
           </details>
           <p class="help-text" style="margin-top: 10px;">These are ordinary tasks, so they're on Today too. Tag any task as Bill, Appointment or Booking to see it here.</p>
         </div>
+
+        <div id="threads-pane"></div>
 
         <div id="goals-pane">
         <div id="goals-review-banner" class="banner pill-delegate hidden" role="status" style="flex-direction: column; align-items: stretch;">
@@ -5463,6 +5594,9 @@
   <!-- ========================================================================
        SET-UP WALK-THROUGH (after first sign-in, or from Settings)
        ======================================================================== -->
+  <div id="th-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="th-sheet-title">
+    <div class="card modal-card pj-sheet" id="th-sheet-body"></div>
+  </div>
   <div id="pj-step-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="pj-ss-title">
     <div class="card modal-card pj-sheet">
       <div class="pj-sheet-grab" aria-hidden="true"></div>
@@ -6389,6 +6523,8 @@
         feelingsLogs: [],
         sleepLogs: [],
         projects: [],
+        threads: [],
+        localThreads: [],
         plansView: '',
         pulseLogs: [],
         checkins: [],
@@ -6484,7 +6620,7 @@
 
       /* Deletions are remembered (id -> when), so a sync can never bring back something you cleared.
          A positive time means deleted; a negative one means it was put back (undo, restored backup). Newest wins. */
-      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'breaks', 'lensLog'];
+      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'breaks', 'lensLog'];
       let idsSeen = null;
       let idsSeenFor = null;
       function listIds(st) {
@@ -6519,6 +6655,7 @@
 
       function saveState() {
         if (typeof syncProjectsFromToday === 'function') syncProjectsFromToday();
+        if (typeof syncThreadsFromToday === 'function') syncThreadsFromToday();
         noteDeletions();
         state.__savedAt = Date.now();
         if (storageAvailable) {
@@ -7480,6 +7617,7 @@
 
       /* Today strip: up to three of today's habits to tick, and this week's goal at a glance */
       function renderTodayGH() {
+        renderTodayTH();
         const el = document.getElementById('gh-strip');
         if (!el) return;
         const today = todayKey();
@@ -8042,7 +8180,7 @@
       const DEVICE_PREFS_KEY = 'du_device_prefs_v1';
       const WELCOME_KEY = 'du_welcome_dismissed_v1';
       // Settings that belong to this device, not the person
-      const DEVICE_ONLY = ['timerState', 'workSafeMode', 'soundEnabled', 'voiceReplyEnabled', 'textSize', 'focusRun', 'breakNow', '__savedAt'];
+      const DEVICE_ONLY = ['localThreads', 'timerState', 'workSafeMode', 'soundEnabled', 'voiceReplyEnabled', 'textSize', 'focusRun', 'breakNow', '__savedAt'];
 
       const readJSON = (k, fallback) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } };
       const writeJSON = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -8146,7 +8284,7 @@
         return copy;
       }
 
-      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'sleepLogs', 'projects', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections']
+      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'sleepLogs', 'projects', 'threads', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections']
         .some((k) => Array.isArray(st[k]) && st[k].length);
 
       const idTime = (id) => { const n = parseInt(String(id || '').split('_')[1], 10); return Number.isFinite(n) ? n : 0; };
@@ -8166,7 +8304,7 @@
         const older = aNewer ? b : a;
         const out = { ...older, ...newer };
         const byId = (x) => x && x.id;
-        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections', 'projects', 'breaks', 'lensLog'].forEach((k) => {
+        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections', 'projects', 'threads', 'breaks', 'lensLog'].forEach((k) => {
           out[k] = unionBy(newer[k] || [], older[k] || [], byId);
         });
         out.checkins = unionBy(newer.checkins || [], older.checkins || [], (c) => `${c.date}|${c.time}|${c.result}`);
@@ -11936,28 +12074,675 @@
           if (!linked && t.todayId) t.todayId = '';
         }));
       }
+      /* ---------- Threads: long-running things someone is managing (health, caring, disputes, paperwork) ---------- */
+      const TH_KINDS = [
+        { key: 'health', emoji: '🩺', label: 'Health', roles: ['GP', 'Specialist', 'Physio', 'Insurer', 'Employer', 'Case manager'], refs: ['Claim number', 'Policy number'] },
+        { key: 'care', emoji: '🤝', label: 'Caring for someone', roles: ['Care manager', 'GP', 'Family', 'Provider', 'Social worker'], refs: ['Reference number'] },
+        { key: 'dispute', emoji: '🧾', label: 'Dispute', roles: ['Their contact', 'Ombudsman', 'Advocate', 'Lawyer'], refs: ['Complaint number', 'Account number'] },
+        { key: 'gov', emoji: '🏛️', label: 'Government', roles: ['Case officer', 'Advocate', 'Support worker'], refs: ['Customer reference'] },
+        { key: 'legal', emoji: '📜', label: 'Legal', roles: ['Lawyer', 'Other party', 'Court', 'Mediator'], refs: ['File number', 'Matter number'] },
+        { key: 'other', emoji: '🧵', label: 'Something else', roles: [], refs: ['Reference number'] }
+      ];
+      const TH_TYPES = { call: ['📞', 'Call'], email: ['✉️', 'Email'], letter: ['📄', 'Letter'], meeting: ['🤝', 'Meeting'], note: ['📝', 'Note'] };
+      const TH_ASKS = {
+        prep: { ico: '📞', label: 'Prep me for a call', ask: 'I have a call coming up about this. Help me prepare: the 3 to 5 questions I should ask, what to have in front of me, and what to write down during the call. Keep it short.' },
+        outstanding: { ico: '📌', label: "What's still outstanding?", ask: 'Look through everything and list what is still outstanding: open follow-ups, promises people made that have not happened yet, and anything that looks stuck. Then suggest the one next step to do first.' },
+        summary: { ico: '🗓️', label: 'Summarise the last month', ask: 'Summarise what has happened over the last month in plain English, as a short dated list, then say in one or two sentences where things are up to now.' },
+        explain: { ico: '📄', label: 'Explain a letter or email', paste: true, ask: 'Explain the pasted letter or email in plain English: what it says, what they want from me, any dates or deadlines, and what I might do next.' },
+        reply: { ico: '✉️', label: 'Help me write a reply', paste: true, ask: 'Draft a short, clear, polite reply to the pasted message. Keep it factual, and use any reference numbers from the thread notes.' }
+      };
+      const TH_COACH = `You are the coach inside Diverse Universe, a calm focus app built with ADHD and dyslexia in mind. The user is keeping track of a long-running situation they are managing (a "thread"), such as a health issue, caring for someone, a dispute or dealing with a government agency or insurer.
+How to reply:
+- Plain Australian English. Short sentences. Short lists are fine. No em dashes. No long introductions.
+- Be calm, practical and kind. These situations are draining.
+- Base everything on the thread notes below. Never invent facts, names, dates, amounts or rules. If something important is missing, say what to find out.
+- You are not a lawyer, doctor or financial adviser. When a decision has legal, medical or money consequences, suggest who to check with (for example a lawyer or community legal centre, GP, advocate, ombudsman or union).`;
+      let thOpenId = '';
+      let thSheetState = null;
+      let thLogAll = false;
+      const thAll = () => [...(Array.isArray(state.threads) ? state.threads : []), ...(Array.isArray(state.localThreads) ? state.localThreads : [])];
+      const thGet = (id) => thAll().find((t) => t.id === id);
+      const thKind = (t) => TH_KINDS.find((k) => k.key === t.kind) || TH_KINDS[TH_KINDS.length - 1];
+      const thNewId = (p) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      const thYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      function thDayKey(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return thYmd(d); }
+      function thNowLocal() { const d = new Date(); return `${todayKey()}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+      function thDayLabel(iso) {
+        if (!iso) return '';
+        const day = iso.slice(0, 10);
+        if (day === todayKey()) return 'Today';
+        if (day === thDayKey(1)) return 'Tomorrow';
+        if (day === thDayKey(-1)) return 'Yesterday';
+        const d = new Date(day + 'T12:00:00');
+        const opts = { weekday: 'short', day: 'numeric', month: 'short' };
+        if (d.getFullYear() !== new Date().getFullYear()) { delete opts.weekday; opts.year = 'numeric'; }
+        return d.toLocaleDateString('en-AU', opts);
+      }
+      function thWhenLabel(at) {
+        if (!at) return '';
+        const t = at.length > 10 ? at.slice(11, 16) : '';
+        if (!t) return thDayLabel(at);
+        const [h, m] = t.split(':').map(Number);
+        return `${thDayLabel(at)}, ${(h % 12) || 12}:${String(m).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`;
+      }
+      function thAgo(ms) {
+        if (!ms) return '';
+        const days = Math.floor((Date.now() - ms) / 86400000);
+        return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 14 ? `${days} days ago` : days < 60 ? `${Math.round(days / 7)} weeks ago` : `${Math.round(days / 30)} months ago`;
+      }
+      function thDueBit(due) {
+        if (!due) return '';
+        const late = due < todayKey();
+        return `<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : ''}${escapeHtml(thDayLabel(due))}</span>`;
+      }
+      const thMoney = (n) => `$${(Math.round(n * 100) / 100).toLocaleString('en-AU', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
+      const thCostTotal = (t) => (t.costs || []).reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      function thNext(t) {
+        const f = (t.follow || []).filter((x) => !x.done && x.due).sort((a, b) => (a.due < b.due ? -1 : 1))[0];
+        const d = (t.dates || []).filter((x) => x.date >= todayKey()).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+        if (f && (!d || f.due <= d.date)) return `Next: ${f.text} · ${thDayLabel(f.due)}`;
+        if (d) return `${d.label} · ${thDayLabel(d.date)}`;
+        const u = (t.follow || []).find((x) => !x.done);
+        return u ? `Next: ${u.text}` : '';
+      }
+      function thTouch(t) { t.updatedAt = Date.now(); }
+      function thSave() { saveState(); renderPlans(); renderTodayTH(); }
+      function thList(t) { return t.local ? (state.localThreads = state.localThreads || []) : (state.threads = state.threads || []); }
+      function openThread(id) { state.plansView = 'threads'; thOpenId = id || ''; thLogAll = false; saveState(); switchTab('goals'); renderPlans(); window.scrollTo(0, 0); }
+      function syncThreadsFromToday() {
+        const byF = new Map();
+        state.priorities.forEach((p) => { if (p.thFollowId) byF.set(p.thFollowId, p); });
+        if (!byF.size) return;
+        thAll().forEach((t) => (t.follow || []).forEach((f) => { const l = byF.get(f.id); if (l && !!l.done !== !!f.done) f.done = !!l.done; }));
+      }
+
+      const TH_LOCK = '<svg class="th-lock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>';
+      const TH_TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
+      const TH_X = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+      const TH_MORE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>';
+
+      function renderThreadsPane() {
+        const pane = document.getElementById('threads-pane');
+        if (!pane) return;
+        const t = thOpenId && thGet(thOpenId);
+        if (!t) thOpenId = '';
+        pane.innerHTML = t ? thDetailHtml(t) : thListHtml();
+      }
+      function thListHtml() {
+        const all = thAll().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        const open = all.filter((t) => !t.finished);
+        const fin = all.filter((t) => t.finished);
+        const card = (t) => {
+          const k = thKind(t);
+          const sub = [thNext(t), `Updated ${thAgo(t.updatedAt || t.createdAt)}`].filter(Boolean).join(' · ');
+          return `<button type="button" class="pj-card th-card" data-th-open="${escapeHtml(t.id)}">
+            <span class="pj-emoji" aria-hidden="true">${escapeHtml(t.emoji || k.emoji)}</span>
+            <span class="th-card-main"><b>${escapeHtml(t.name)}</b><small>${escapeHtml(sub)}</small></span>
+            ${t.local ? `<span class="th-card-lock" title="On this phone only">${TH_LOCK}<span class="sr-only">On this phone only</span></span>` : ''}
+          </button>`;
+        };
+        return `${open.length ? `<div class="stack-sm">${open.map(card).join('')}</div>` : `<div class="card th-empty"><p class="th-empty-h">Got something that's dragging on?</p><p>Keep the thread here: people, calls, dates and notes, all in one place. Good for an injury or health issue, caring for someone, a dispute, or dealing with an insurer or government.</p></div>`}
+          <button type="button" class="pj-new" data-th-act="new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New thread</button>
+          ${fin.length ? `<details class="pj-done-fold"><summary>Finished · ${fin.length}</summary><div class="stack-sm" style="margin-top: 8px;">${fin.map(card).join('')}</div></details>` : ''}`;
+      }
+      function thSec(title, count, body, extra = '') {
+        return `<section class="card th-sec"><div class="th-sec-h"><h4>${title}${count ? ` <small>${count}</small>` : ''}</h4>${extra}</div>${body}</section>`;
+      }
+      function thDetailHtml(t) {
+        const k = thKind(t);
+        const refs = t.refs || [];
+        const follow = t.follow || [];
+        const openF = follow.filter((f) => !f.done).sort((a, b) => (a.due || '9999') < (b.due || '9999') ? -1 : 1);
+        const doneF = follow.filter((f) => f.done);
+        const onToday = new Set(state.priorities.filter((p) => p.thFollowId && !p.done).map((p) => p.thFollowId));
+        const fRow = (f) => `<div class="th-row ${f.done ? 'done' : ''}">
+            <button type="button" class="pj-tick" data-th-ftick="${escapeHtml(f.id)}" aria-pressed="${!!f.done}" aria-label="${f.done ? 'Undo' : 'Done'}: ${escapeHtml(f.text)}">${f.done ? TH_TICK : ''}</button>
+            <span class="th-row-main"><span class="th-row-t">${escapeHtml(f.text)}</span>${f.due || onToday.has(f.id) ? `<span class="pj-row-meta">${thDueBit(f.due)}${onToday.has(f.id) && !f.done ? '<span class="pj-on-today">On Today</span>' : ''}</span>` : ''}</span>
+            ${f.done ? '' : `<button type="button" class="pj-today ${onToday.has(f.id) ? 'on' : ''}" data-th-ftoday="${escapeHtml(f.id)}">${onToday.has(f.id) ? 'On Today' : 'Today'}</button>`}
+            <button type="button" class="th-x" data-th-fdel="${escapeHtml(f.id)}" aria-label="Remove: ${escapeHtml(f.text)}">${TH_X}</button>
+          </div>`;
+        const followBody = `${openF.map(fRow).join('') || '<p class="th-none">Nothing to chase right now.</p>'}
+          <form class="th-add" data-th-form="follow"><input name="text" class="input-field" maxlength="140" placeholder="Something to chase or do" aria-label="New follow-up" required><input name="due" type="date" class="input-field th-date" aria-label="Follow up by"><button type="submit" class="btn-secondary">Add</button></form>
+          ${doneF.length ? `<details class="pj-done-fold"><summary>Done · ${doneF.length}</summary>${doneF.map(fRow).join('')}</details>` : ''}`;
+        const dates = (t.dates || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+        const past = dates.filter((d) => d.date < todayKey());
+        const upcoming = dates.filter((d) => d.date >= todayKey());
+        const dRow = (d) => { const dt = new Date(d.date + 'T12:00:00'); const days = Math.round((dt - new Date(todayKey() + 'T12:00:00')) / 86400000);
+          return `<div class="th-row th-daterow ${d.date < todayKey() ? 'done' : ''} ${days >= 0 && days <= 3 ? 'soon' : ''}">
+            <span class="th-cal" aria-hidden="true"><b>${dt.getDate()}</b><small>${dt.toLocaleDateString('en-AU', { month: 'short' })}</small></span>
+            <span class="th-row-main"><span class="th-row-t">${escapeHtml(d.label)}</span><span class="pj-row-meta"><span>${days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days > 1 ? `In ${days} days` : thDayLabel(d.date)}</span></span></span>
+            <button type="button" class="th-x" data-th-ddel="${escapeHtml(d.id)}" aria-label="Remove: ${escapeHtml(d.label)}">${TH_X}</button></div>`; };
+        const datesBody = `${upcoming.map(dRow).join('') || '<p class="th-none">No dates coming up.</p>'}
+          <form class="th-add" data-th-form="date"><input name="label" class="input-field" maxlength="100" placeholder="Appointment, deadline, renewal" aria-label="What is the date for" required><input name="date" type="date" class="input-field th-date" aria-label="Date" required><button type="submit" class="btn-secondary">Add</button></form>
+          ${past.length ? `<details class="pj-done-fold"><summary>Past · ${past.length}</summary>${past.reverse().map(dRow).join('')}</details>` : ''}`;
+        const people = t.people || [];
+        const pBody = `${people.map((p) => `<div class="th-row th-person">
+            <button type="button" class="th-person-main" data-th-person="${escapeHtml(p.id)}" aria-label="Edit ${escapeHtml(p.name)}"><span class="pj-av th-av"><i aria-hidden="true">${escapeHtml((p.name || '?').charAt(0).toUpperCase())}</i></span><span class="th-row-main"><span class="th-row-t">${escapeHtml(p.name)}</span>${p.role || p.org ? `<span class="pj-row-meta"><span>${escapeHtml([p.role, p.org].filter(Boolean).join(' · '))}</span></span>` : ''}</span></button>
+            ${p.phone ? `<a class="th-icon-btn" href="tel:${escapeHtml(p.phone.replace(/[^\d+]/g, ''))}" aria-label="Call ${escapeHtml(p.name)}">📞</a>` : ''}
+            ${p.email ? `<a class="th-icon-btn" href="mailto:${escapeHtml(p.email)}" aria-label="Email ${escapeHtml(p.name)}">✉️</a>` : ''}
+          </div>`).join('') || '<p class="th-none">Add the people you deal with, so their numbers are one tap away.</p>'}
+          <button type="button" class="th-mini" data-th-act="person">+ Add a person</button>`;
+        const log = (t.log || []).slice().sort((a, b) => (a.at < b.at ? 1 : -1));
+        const shown = thLogAll ? log : log.slice(0, 8);
+        const lBody = `${shown.map((e) => { const ty = TH_TYPES[e.type] || TH_TYPES.note;
+            return `<button type="button" class="th-log" data-th-log="${escapeHtml(e.id)}">
+              <span class="th-log-ico" aria-hidden="true">${ty[0]}</span>
+              <span class="th-row-main"><span class="th-log-h"><b>${escapeHtml(ty[1])}${e.with ? ` · ${escapeHtml(e.with)}` : ''}</b><small>${escapeHtml(thWhenLabel(e.at))}</small></span>
+              ${e.text ? `<span class="th-log-txt">${escapeHtml(e.text)}</span>` : ''}
+              ${e.next ? `<span class="th-log-next">Next: ${escapeHtml(e.next)}</span>` : ''}</span></button>`; }).join('') || '<p class="th-none">Every call, email, letter and note goes here, newest first.</p>'}
+          ${log.length > 8 && !thLogAll ? `<button type="button" class="th-mini" data-th-act="logall">Show all ${log.length}</button>` : ''}`;
+        const costs = (t.costs || []).slice().sort((a, b) => ((a.date || '') < (b.date || '') ? 1 : -1));
+        const cBody = `${costs.map((c) => `<div class="th-row"><span class="th-row-main"><span class="th-row-t">${escapeHtml(c.label)}</span>${c.date ? `<span class="pj-row-meta"><span>${escapeHtml(thDayLabel(c.date))}</span></span>` : ''}</span><b class="th-amt">${thMoney(Number(c.amount) || 0)}</b><button type="button" class="th-x" data-th-cdel="${escapeHtml(c.id)}" aria-label="Remove: ${escapeHtml(c.label)}">${TH_X}</button></div>`).join('')}
+          <form class="th-add th-add-cost" data-th-form="cost"><input name="label" class="input-field" maxlength="80" placeholder="What for, e.g. Physio" aria-label="What the cost was for" required><input name="amount" class="input-field th-money" inputmode="decimal" placeholder="$" aria-label="Amount" required><input name="date" type="date" class="input-field th-date" aria-label="Date"><button type="submit" class="btn-secondary">Add</button></form>`;
+        const total = thCostTotal(t);
+        return `<button type="button" class="pj-back" data-th-act="back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>All threads</button>
+          <div class="card card-lg stack-md th-top">
+            <div class="pj-head">
+              <span class="pj-emoji" aria-hidden="true">${escapeHtml(t.emoji || k.emoji)}</span>
+              <div style="flex: 1; min-width: 0;"><h3 class="pj-title">${escapeHtml(t.name)}</h3>
+                <p class="pj-meta">${escapeHtml(k.label)} · Started ${escapeHtml(thDayLabel(thYmd(new Date(t.createdAt || Date.now()))))}${t.finished ? ' · Finished' : ''}</p>
+                ${t.local ? `<p class="th-local">${TH_LOCK} On this phone only</p>` : ''}</div>
+              <button type="button" class="icon-sm-btn" data-th-act="menu" aria-label="Thread options" aria-haspopup="dialog">${TH_MORE}</button>
+            </div>
+            <div><label class="field-label" for="th-status">Where it's up to</label>
+              <textarea id="th-status" class="input-field th-status" rows="2" maxlength="600" data-th-field="status" placeholder="e.g. Waiting on the insurer to call back about the report.">${escapeHtml(t.status || '')}</textarea></div>
+            ${refs.length ? `<div class="th-refs">${refs.map((r, i) => `<button type="button" class="th-ref" data-th-copy="${i}" aria-label="Copy ${escapeHtml(r.label)}"><small>${escapeHtml(r.label)}</small><b>${escapeHtml(r.value)}</b><span>Copy</span></button>`).join('')}</div>` : ''}
+            <button type="button" class="th-mini" data-th-act="ref">+ ${refs.length ? 'Another reference number' : 'Reference or claim number'}</button>
+            <div class="th-quick">
+              <button type="button" data-th-new="call"><span aria-hidden="true">📞</span>Log a call</button>
+              <button type="button" data-th-new="email"><span aria-hidden="true">✉️</span>Add email</button>
+              <button type="button" data-th-new="note"><span aria-hidden="true">📝</span>Note</button>
+              <button type="button" class="th-coach-btn" data-th-act="coach"><span aria-hidden="true">✨</span>Ask coach</button>
+            </div>
+          </div>
+          ${thSec('Follow-ups', openF.length || '', followBody)}
+          ${thSec('Key dates', upcoming.length || '', datesBody)}
+          ${thSec('People', people.length || '', pBody)}
+          ${thSec('Log', log.length || '', lBody, `<button type="button" class="th-mini th-sec-act" data-th-new="letter">+ Add</button>`)}
+          <details class="card th-sec th-costs" ${costs.length ? '' : ''}><summary class="th-sec-h"><h4>Costs${costs.length ? ` <small>${thMoney(total)}</small>` : ''}</h4><span class="th-sum-hint">${costs.length ? 'Show' : 'Track costs you may claim back'}</span></summary>${cBody}</details>
+          <button type="button" class="pj-export" data-th-act="print"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="7"></rect></svg>Print or save a summary</button>`;
+      }
+
+      /* ----- One bottom sheet for every Threads form ----- */
+      function thOpenSheet(s) {
+        thSheetState = s;
+        const sh = document.getElementById('th-sheet');
+        document.getElementById('th-sheet-body').innerHTML = thSheetHtml(s);
+        sh.classList.remove('hidden');
+        setTimeout(() => { const f = sh.querySelector('[autofocus]') || sh.querySelector('input:not([type=radio]):not([type=checkbox]), textarea, button'); if (f) try { f.focus({ preventScroll: true }); } catch (_) {} }, 40);
+      }
+      function thCloseSheet() { document.getElementById('th-sheet').classList.add('hidden'); thSheetState = null; }
+      function thSheetHtml(s) {
+        const t = s.tid ? thGet(s.tid) : null;
+        const head = (eyebrow, title) => `<div class="pj-sheet-grab" aria-hidden="true"></div><p class="pj-sheet-eyebrow">${escapeHtml(eyebrow)}</p><h2 id="th-sheet-title">${escapeHtml(title)}</h2>`;
+        const actions = (save, del) => `<div class="th-sheet-acts">${del ? `<button type="button" class="btn-ghost th-del" data-th-sheet="delete">${del}</button>` : '<span></span>'}<div class="th-sheet-right"><button type="button" class="btn-secondary" data-th-sheet="close">Cancel</button><button type="submit" class="btn-primary">${save}</button></div></div>`;
+        if (s.kind === 'new') {
+          return `${head('Threads', 'New thread')}<form class="stack-md" data-th-sheetform="new" autocomplete="off">
+            <div><label class="field-label" for="th-n-name">What is it?</label><input id="th-n-name" name="name" class="input-field" maxlength="80" placeholder="e.g. Back injury, Mum's care, Rental bond" required autofocus></div>
+            <div><span class="field-label">Type</span><div class="th-kinds" role="radiogroup" aria-label="Type">${TH_KINDS.map((k, i) => `<label class="th-kind"><input type="radio" name="kind" value="${k.key}" ${i === 0 ? 'checked' : ''}><span><span aria-hidden="true">${k.emoji}</span>${escapeHtml(k.label)}</span></label>`).join('')}</div><p class="help-text">The type only changes the suggested roles and reference names.</p></div>
+            <label class="th-check"><input type="checkbox" name="local"><span><b>Keep on this phone only</b><small>It won't sync to your other devices or the cloud. Good for very personal things.</small></span></label>
+            ${actions('Start thread')}</form>`;
+        }
+        if (!t) return '';
+        if (s.kind === 'log') {
+          const e = s.id ? (t.log || []).find((x) => x.id === s.id) : null;
+          const type = e ? e.type : (s.type || 'call');
+          const names = [...new Set((t.people || []).map((p) => p.name).filter(Boolean))];
+          return `${head(t.name, e ? 'Edit entry' : 'Add to the log')}<form class="stack-md" data-th-sheetform="log" autocomplete="off">
+            <div class="th-types" role="radiogroup" aria-label="Kind of entry">${Object.entries(TH_TYPES).map(([key, [ico, lb]]) => `<label class="th-type"><input type="radio" name="type" value="${key}" ${key === type ? 'checked' : ''}><span><span aria-hidden="true">${ico}</span>${lb}</span></label>`).join('')}</div>
+            <div class="th-two"><div><label class="field-label" for="th-l-at">When</label><input id="th-l-at" name="at" type="datetime-local" class="input-field" value="${escapeHtml(e ? e.at : thNowLocal())}"></div>
+              <div><label class="field-label" for="th-l-with">Who with or from</label><input id="th-l-with" name="with" class="input-field" maxlength="80" list="th-l-people" value="${escapeHtml(e ? e.with || '' : '')}" placeholder="Name or organisation"><datalist id="th-l-people">${names.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('')}</datalist></div></div>
+            <div><label class="field-label" for="th-l-text">What happened, or paste it here</label><textarea id="th-l-text" name="text" class="input-field" rows="5" maxlength="6000" placeholder="What was said, what it says, what you agreed" ${e ? '' : 'autofocus'}>${escapeHtml(e ? e.text || '' : '')}</textarea></div>
+            <div><label class="field-label" for="th-l-next">What happens next?</label><input id="th-l-next" name="next" class="input-field" maxlength="140" value="${escapeHtml(e ? e.next || '' : '')}" placeholder="e.g. They'll email the report by Friday"></div>
+            ${e ? '' : `<div><label class="field-label" for="th-l-by">Follow up by (optional)</label><input id="th-l-by" name="by" type="date" class="input-field th-date"><p class="help-text">If you fill in what happens next, it's added to your follow-ups.</p></div>`}
+            ${actions(e ? 'Save' : 'Add', e ? 'Delete' : '')}</form>`;
+        }
+        if (s.kind === 'person') {
+          const p = s.id ? (t.people || []).find((x) => x.id === s.id) : null;
+          const roles = thKind(t).roles;
+          return `${head(t.name, p ? 'Edit person' : 'Add a person')}<form class="stack-md" data-th-sheetform="person" autocomplete="off">
+            <div><label class="field-label" for="th-p-name">Name</label><input id="th-p-name" name="name" class="input-field" maxlength="80" value="${escapeHtml(p ? p.name : '')}" required autofocus></div>
+            <div class="th-two"><div><label class="field-label" for="th-p-role">Role</label><input id="th-p-role" name="role" class="input-field" maxlength="60" list="th-p-roles" value="${escapeHtml(p ? p.role || '' : '')}" placeholder="${escapeHtml(roles[0] || 'e.g. Case manager')}"><datalist id="th-p-roles">${roles.map((r) => `<option value="${escapeHtml(r)}"></option>`).join('')}</datalist></div>
+              <div><label class="field-label" for="th-p-org">Organisation</label><input id="th-p-org" name="org" class="input-field" maxlength="80" value="${escapeHtml(p ? p.org || '' : '')}"></div></div>
+            <div class="th-two"><div><label class="field-label" for="th-p-phone">Phone</label><input id="th-p-phone" name="phone" type="tel" class="input-field" maxlength="30" value="${escapeHtml(p ? p.phone || '' : '')}"></div>
+              <div><label class="field-label" for="th-p-email">Email</label><input id="th-p-email" name="email" type="email" class="input-field" maxlength="120" value="${escapeHtml(p ? p.email || '' : '')}"></div></div>
+            ${actions(p ? 'Save' : 'Add', p ? 'Remove' : '')}</form>`;
+        }
+        if (s.kind === 'ref') {
+          const refs = thKind(t).refs;
+          return `${head(t.name, 'Reference number')}<form class="stack-md" data-th-sheetform="ref" autocomplete="off">
+            <div><label class="field-label" for="th-r-label">What is it?</label><input id="th-r-label" name="label" class="input-field" maxlength="50" list="th-r-labels" value="${escapeHtml(refs[0] || 'Reference number')}"><datalist id="th-r-labels">${refs.map((r) => `<option value="${escapeHtml(r)}"></option>`).join('')}</datalist></div>
+            <div><label class="field-label" for="th-r-value">Number</label><input id="th-r-value" name="value" class="input-field" maxlength="60" required autofocus></div>
+            <p class="help-text">Tap it any time to copy, handy when you're on hold.</p>
+            ${actions('Add')}</form>`;
+        }
+        if (s.kind === 'refedit') {
+          const r = (t.refs || [])[s.idx];
+          if (!r) return '';
+          return `${head(t.name, r.label)}<form class="stack-md" data-th-sheetform="refedit" autocomplete="off">
+            <div><label class="field-label" for="th-r-label">What is it?</label><input id="th-r-label" name="label" class="input-field" maxlength="50" value="${escapeHtml(r.label)}"></div>
+            <div><label class="field-label" for="th-r-value">Number</label><input id="th-r-value" name="value" class="input-field" maxlength="60" value="${escapeHtml(r.value)}" required></div>
+            ${actions('Save', 'Remove')}</form>`;
+        }
+        if (s.kind === 'rename') {
+          return `${head('Thread', 'Rename')}<form class="stack-md" data-th-sheetform="rename" autocomplete="off">
+            <div><label class="field-label" for="th-rn">Name</label><input id="th-rn" name="name" class="input-field" maxlength="80" value="${escapeHtml(t.name)}" required autofocus></div>
+            ${actions('Save')}</form>`;
+        }
+        if (s.kind === 'menu') {
+          const item = (k, ico, label, cls = '') => `<button type="button" data-th-menu="${k}" class="${cls}"><span class="ss-ico" aria-hidden="true">${ico}</span><b>${label}</b></button>`;
+          return `${head('Thread', t.name)}<div class="pj-sheet-list">
+            ${item('rename', '✏️', 'Rename')}
+            ${item('refs', '🔢', 'Edit reference numbers')}
+            ${item('print', '🖨️', 'Print or save a summary')}
+            ${item('local', t.local ? '☁️' : '🔒', t.local ? 'Sync to my other devices' : 'Keep on this phone only')}
+            ${item('finish', t.finished ? '↩️' : '✅', t.finished ? 'Reopen thread' : 'Mark as finished')}
+            ${item('delete', '🗑️', 'Delete thread', 'ss-danger')}
+          </div><button type="button" class="btn-secondary pj-sheet-cancel" data-th-sheet="close">Close</button>`;
+        }
+        if (s.kind === 'refs') {
+          return `${head(t.name, 'Reference numbers')}<div class="pj-sheet-list">${(t.refs || []).map((r, i) => `<button type="button" data-th-refedit="${i}"><span class="ss-ico" aria-hidden="true">🔢</span><b>${escapeHtml(r.label)}: ${escapeHtml(r.value)}</b></button>`).join('') || '<p class="th-none" style="padding: 14px;">None yet.</p>'}</div><button type="button" class="btn-secondary pj-sheet-cancel" data-th-sheet="close">Close</button>`;
+        }
+        if (s.kind === 'print') {
+          return `${head(t.name, 'Print or save a summary')}<form class="stack-md" data-th-sheetform="print">
+            <div><span class="field-label">Log entries to include</span><div class="th-kinds">${[['all', 'Everything'], ['90', 'Last 3 months'], ['30', 'Last month'], ['14', 'Last 2 weeks']].map(([v, l], i) => `<label class="th-kind"><input type="radio" name="range" value="${v}" ${i === 0 ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
+            <label class="th-check"><input type="checkbox" name="costs" checked><span><b>Include costs</b></span></label>
+            <p class="help-text">Opens your print screen. Choose "Save as PDF" there to email it to a doctor, lawyer or family member.</p>
+            ${actions('Print')}</form>`;
+        }
+        if (s.kind === 'coach') {
+          return `${head(t.name, 'Ask the coach')}<div class="stack-md th-coach">
+            <div class="pj-sheet-list">${Object.entries(TH_ASKS).map(([k, a]) => `<button type="button" data-th-ask="${k}"><span class="ss-ico" aria-hidden="true">${a.ico}</span><b>${escapeHtml(a.label)}</b></button>`).join('')}</div>
+            <form class="stack-sm" data-th-sheetform="ask"><label class="field-label" for="th-q">Or ask your own question</label><textarea id="th-q" name="q" class="input-field" rows="2" maxlength="1000" placeholder="e.g. What should I ask the specialist on Tuesday?"></textarea><button type="submit" class="btn-primary">Ask</button></form>
+            <p class="help-text">The coach reads this thread's notes to answer. It's not legal, medical or financial advice.</p>
+            <button type="button" class="btn-secondary pj-sheet-cancel" data-th-sheet="close">Close</button></div>`;
+        }
+        if (s.kind === 'paste') {
+          const a = TH_ASKS[s.ask];
+          return `${head(t.name, a.label)}<form class="stack-md" data-th-sheetform="paste">
+            <div><label class="field-label" for="th-paste">Paste the letter or email</label><textarea id="th-paste" name="paste" class="input-field" rows="7" maxlength="6000" required autofocus></textarea></div>
+            ${s.ask === 'reply' ? '<div><label class="field-label" for="th-say">What do you want to say? (optional)</label><input id="th-say" name="say" class="input-field" maxlength="300" placeholder="e.g. I can do Thursday, and I need the report first"></div>' : ''}
+            <label class="th-check"><input type="checkbox" name="save" checked><span><b>Also save it to the log</b></span></label>
+            ${actions('Ask the coach')}</form>`;
+        }
+        if (s.kind === 'answer') {
+          return `${head(t.name, s.title || 'Coach')}<div class="stack-md">
+            <div class="th-answer" aria-live="polite">${s.loading ? '<p class="th-thinking"><span></span><span></span><span></span> Reading your thread…</p>' : thMd(s.text || '')}</div>
+            ${s.loading ? '' : `<div class="th-answer-acts"><button type="button" class="btn-secondary" data-th-sheet="copy">Copy</button><button type="button" class="btn-secondary" data-th-sheet="savenote">Save to log</button><button type="button" class="btn-secondary" data-th-act="coach">Ask more</button></div>`}
+            <p class="help-text">Not legal, medical or financial advice. Check anything important with the right person.</p>
+            <button type="button" class="btn-secondary pj-sheet-cancel" data-th-sheet="close">Close</button></div>`;
+        }
+        return '';
+      }
+      function thMd(text) {
+        const lines = String(text || '').replace(/\r/g, '').split('\n');
+        let html = '', list = '';
+        const inline = (s) => escapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+        let items = [];
+        const end = () => { if (list) { html += `<${list}>${items.join('')}</${list}>`; list = ''; items = []; } };
+        lines.forEach((ln) => {
+          const l = ln.trim();
+          let m;
+          if (!l) { end(); return; }
+          if ((m = l.match(/^[-*•]\s+(.*)$/))) { if (list !== 'ul') end(); list = 'ul'; items.push(`<li>${inline(m[1])}</li>`); return; }
+          if ((m = l.match(/^\d+[.)]\s+(.*)$/))) { if (list !== 'ol') end(); list = 'ol'; items.push(`<li>${inline(m[1])}</li>`); return; }
+          end();
+          if ((m = l.match(/^#{1,4}\s+(.*)$/))) { html += `<p class="th-md-h">${inline(m[1])}</p>`; return; }
+          html += `<p>${inline(l)}</p>`;
+        });
+        end();
+        return html;
+      }
+      function thContext(t, pasted) {
+        const k = thKind(t);
+        const L = [`Thread: ${t.name} (${k.label}). Started ${thYmd(new Date(t.createdAt || Date.now()))}.`];
+        if (t.status) L.push(`Where it's up to: ${t.status}`);
+        (t.refs || []).forEach((r) => L.push(`${r.label}: ${r.value}`));
+        if ((t.people || []).length) { L.push('People:'); t.people.forEach((p) => L.push(`- ${p.name}${p.role ? `, ${p.role}` : ''}${p.org ? ` (${p.org})` : ''}`)); }
+        const of = (t.follow || []).filter((f) => !f.done);
+        if (of.length) { L.push('Open follow-ups:'); of.forEach((f) => L.push(`- ${f.text}${f.due ? ` (by ${f.due})` : ''}`)); }
+        const df = (t.follow || []).filter((f) => f.done).slice(-5);
+        if (df.length) { L.push('Recently done:'); df.forEach((f) => L.push(`- ${f.text}`)); }
+        if ((t.dates || []).length) { L.push('Key dates:'); t.dates.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).forEach((d) => L.push(`- ${d.date}: ${d.label}`)); }
+        if ((t.costs || []).length) L.push(`Costs so far: ${thMoney(thCostTotal(t))} across ${t.costs.length} items.`);
+        let head = L.join('\n').slice(0, 2600);
+        const log = (t.log || []).slice().sort((a, b) => (a.at < b.at ? 1 : -1));
+        let logTxt = '';
+        for (const e of log) {
+          const line = `- ${e.at.replace('T', ' ')} ${(TH_TYPES[e.type] || TH_TYPES.note)[1]}${e.with ? ` with/from ${e.with}` : ''}: ${(e.text || '').replace(/\s+/g, ' ').slice(0, 500)}${e.next ? ` | Next: ${e.next}` : ''}\n`;
+          if (logTxt.length + line.length > 3000) break;
+          logTxt += line;
+        }
+        const today = new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        return `${TH_COACH}\n\nToday is ${today} (${todayKey()}).\n\n--- THREAD NOTES ---\n${head}${logTxt ? `\nLog, newest first:\n${logTxt}` : ''}${pasted ? `\n\n--- PASTED TEXT ---\n${pasted.slice(0, 2400)}` : ''}`;
+      }
+      async function thAsk(t, title, ask, pasted) {
+        if (!aiReady()) { showToast(state.workSafeMode ? 'Work-Safe is on, so AI is off. You can turn it off in Settings.' : 'The coach needs you online and signed in.'); return; }
+        const tid = t.id;
+        thOpenSheet({ kind: 'answer', tid, title, loading: true });
+        try {
+          const key = getApiKey();
+          const system = thContext(t, pasted);
+          const history = [{ role: 'user', text: ask }];
+          const raw = key
+            ? await callAi({ provider: state.aiProvider, key, model: getAiModel(), system, history, maxTokens: 900 })
+            : await callCloudAi({ mode: 'chat', context: system, history });
+          if (!thSheetState || thSheetState.tid !== tid || thSheetState.kind !== 'answer') return;
+          thOpenSheet({ kind: 'answer', tid, title, text: noDash(String(raw || '').trim()) });
+        } catch (err) {
+          if (thSheetState && thSheetState.kind === 'answer') thCloseSheet();
+          showToast(describeAiError(err));
+        }
+      }
+      function thAddLog(t, entry) {
+        t.log = t.log || [];
+        t.log.push({ id: thNewId('tl'), type: 'note', at: thNowLocal(), with: '', text: '', next: '', ...entry });
+        thTouch(t);
+      }
+      function thPrint(t, range, withCosts) {
+        const sheet = document.getElementById('print-sheet');
+        const k = thKind(t);
+        const from = range === 'all' ? '' : thDayKey(-Number(range));
+        const log = (t.log || []).filter((e) => !from || e.at.slice(0, 10) >= from).sort((a, b) => (a.at < b.at ? 1 : -1));
+        const openF = (t.follow || []).filter((f) => !f.done);
+        const dates = (t.dates || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1));
+        const longDate = (iso) => new Date(iso.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+        const h = (s) => `<p class="ps-h">${s}</p>`;
+        sheet.innerHTML = `
+          <div class="ps-head"><div class="ps-brand"><img src="icons/rabbit-icon-192.png" alt="" />Diverse Universe · Thread summary</div><div class="th-ps-printed">Printed ${escapeHtml(longDate(todayKey()))}</div></div>
+          <div class="th-ps-title">${escapeHtml(t.name)}</div>
+          <p class="th-ps-sub">${escapeHtml(k.label)} · Started ${escapeHtml(longDate(thYmd(new Date(t.createdAt || Date.now()))))}${range === 'all' ? '' : ` · Log from ${escapeHtml(longDate(from))}`}</p>
+          ${t.status ? `<div class="th-ps-box"><b>Where it's up to</b><br>${escapeHtml(t.status)}</div>` : ''}
+          ${(t.refs || []).length ? `<table class="th-ps-table">${t.refs.map((r) => `<tr><th>${escapeHtml(r.label)}</th><td>${escapeHtml(r.value)}</td></tr>`).join('')}</table>` : ''}
+          ${(t.people || []).length ? `${h('People')}<table class="th-ps-table"><tr><th>Name</th><th>Role</th><th>Phone</th><th>Email</th></tr>${t.people.map((p) => `<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml([p.role, p.org].filter(Boolean).join(', '))}</td><td>${escapeHtml(p.phone || '')}</td><td>${escapeHtml(p.email || '')}</td></tr>`).join('')}</table>` : ''}
+          ${openF.length ? `${h('Open follow-ups')}${openF.map((f) => `<div class="ps-row"><span class="ps-box"></span><span>${escapeHtml(f.text)}</span>${f.due ? `<em>by ${escapeHtml(longDate(f.due))}</em>` : ''}</div>`).join('')}` : ''}
+          ${dates.length ? `${h('Key dates')}<table class="th-ps-table">${dates.map((d) => `<tr><th>${escapeHtml(longDate(d.date))}</th><td>${escapeHtml(d.label)}</td></tr>`).join('')}</table>` : ''}
+          ${log.length ? `${h(`Log (${log.length})`)}${log.map((e) => `<div class="th-ps-log"><div class="th-ps-log-h"><b>${escapeHtml(longDate(e.at))}${e.at.length > 10 ? ` ${escapeHtml(thWhenLabel(e.at).split(', ').pop())}` : ''}</b> · ${escapeHtml((TH_TYPES[e.type] || TH_TYPES.note)[1])}${e.with ? ` · ${escapeHtml(e.with)}` : ''}</div>${e.text ? `<div class="th-ps-log-t">${escapeHtml(e.text)}</div>` : ''}${e.next ? `<div class="th-ps-log-n">Next: ${escapeHtml(e.next)}</div>` : ''}</div>`).join('')}` : ''}
+          ${withCosts && (t.costs || []).length ? `${h('Costs')}<table class="th-ps-table">${t.costs.slice().sort((a, b) => ((a.date || '') < (b.date || '') ? -1 : 1)).map((c) => `<tr><th>${escapeHtml(c.date ? longDate(c.date) : '')}</th><td>${escapeHtml(c.label)}</td><td class="num">${thMoney(Number(c.amount) || 0)}</td></tr>`).join('')}<tr class="tot"><th></th><td>Total</td><td class="num">${thMoney(thCostTotal(t))}</td></tr></table>` : ''}
+          <p class="ps-code">Made with Diverse Universe · diverseuniverse.org</p>`;
+        const cleanup = () => { sheet.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
+        window.addEventListener('afterprint', cleanup);
+        const img = sheet.querySelector('img');
+        const go = () => setTimeout(() => window.print(), 60);
+        if (img && !img.complete) { img.onload = go; img.onerror = go; } else go();
+      }
+      function thSetLocal(t, on) {
+        const from = thList(t);
+        const i = from.indexOf(t);
+        if (i >= 0) from.splice(i, 1);
+        t.local = !!on;
+        thList(t).push(t);
+        thTouch(t);
+        thSave();
+        showToast(on ? 'Kept on this phone only. It no longer syncs.' : 'This thread now syncs to your other devices.');
+      }
+      function thFollowToday(t, f) {
+        const existing = state.priorities.find((x) => x.thFollowId === f.id && !x.done);
+        if (existing) {
+          state.priorities = state.priorities.filter((x) => x !== existing);
+          saveState(); renderPriorities(); renderNowCard(); renderPlans();
+          showToast('Taken off Today');
+          return;
+        }
+        state.priorities.push({ id: 'p_' + Date.now(), text: f.text, role: 'Do', owner: '', due: f.due || '', link: '', isPriority: false, done: false, date: todayKey(), thFollowId: f.id, threadId: t.id });
+        saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); renderPlans();
+        showToast(`On Today: ${f.text}`);
+      }
+      function thFollowTick(t, f) {
+        f.done = !f.done;
+        const linked = state.priorities.find((x) => x.thFollowId === f.id);
+        if (linked) linked.done = f.done;
+        if (f.done) { addWin({ type: 'task', text: f.text, taskId: linked ? linked.id : f.id, top: false }); sfx('task'); }
+        thTouch(t);
+        saveState(); renderPriorities(); renderNowCard(); renderPlans(); renderTodayTH();
+      }
+
+      function renderTodayTH() {
+        const el = document.getElementById('th-strip');
+        if (!el) return;
+        const today = todayKey();
+        const soonF = thDayKey(2);
+        const soonD = thDayKey(3);
+        const items = [];
+        thAll().filter((t) => !t.finished).forEach((t) => {
+          (t.follow || []).forEach((f) => { if (!f.done && f.due && f.due <= soonF) items.push({ t, ico: '📌', text: f.text, date: f.due }); });
+          (t.dates || []).forEach((d) => { if (d.date >= today && d.date <= soonD) items.push({ t, ico: '📅', text: d.label, date: d.date }); });
+        });
+        if (!items.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+        items.sort((a, b) => (a.date < b.date ? -1 : 1));
+        el.innerHTML = `<div class="gh-card th-today"><div class="gh-head"><span>From your threads${items.length > 3 ? ` <small>${items.length}</small>` : ''}</span><button type="button" class="gh-link" data-th-go="">See all</button></div>
+          ${items.slice(0, 3).map((i) => `<button type="button" class="th-today-row" data-th-go="${escapeHtml(i.t.id)}"><span class="th-today-ico" aria-hidden="true">${i.ico}</span><span class="th-row-main"><span class="th-row-t">${escapeHtml(i.text)}</span><span class="pj-row-meta"><span>${escapeHtml(i.t.name)}</span>${thDueBit(i.date)}</span></span></button>`).join('')}</div>`;
+        el.classList.remove('hidden');
+      }
+
+      function bindThreads() {
+        const pane = document.getElementById('threads-pane');
+        const sheet = document.getElementById('th-sheet');
+        if (!pane || !sheet || pane.dataset.bound) return;
+        pane.dataset.bound = '1';
+        const cur = () => thOpenId && thGet(thOpenId);
+        pane.addEventListener('click', async (e) => {
+          const b = e.target.closest('button, a');
+          if (!b || !pane.contains(b)) return;
+          if (b.dataset.thOpen) { thOpenId = b.dataset.thOpen; thLogAll = false; renderPlans(); window.scrollTo(0, 0); return; }
+          const act = b.dataset.thAct;
+          if (act === 'new') { thOpenSheet({ kind: 'new' }); return; }
+          const t = cur();
+          if (!t) return;
+          if (act === 'back') { thOpenId = ''; renderPlans(); return; }
+          if (act === 'menu') thOpenSheet({ kind: 'menu', tid: t.id });
+          else if (act === 'ref') thOpenSheet({ kind: 'ref', tid: t.id });
+          else if (act === 'person') thOpenSheet({ kind: 'person', tid: t.id });
+          else if (act === 'coach') thOpenSheet({ kind: 'coach', tid: t.id });
+          else if (act === 'print') thOpenSheet({ kind: 'print', tid: t.id });
+          else if (act === 'logall') { thLogAll = true; renderPlans(); }
+          else if (b.dataset.thNew) thOpenSheet({ kind: 'log', tid: t.id, type: b.dataset.thNew });
+          else if (b.dataset.thLog) thOpenSheet({ kind: 'log', tid: t.id, id: b.dataset.thLog });
+          else if (b.dataset.thPerson) thOpenSheet({ kind: 'person', tid: t.id, id: b.dataset.thPerson });
+          else if (b.dataset.thCopy) {
+            const r = (t.refs || [])[Number(b.dataset.thCopy)];
+            if (!r) return;
+            try { await navigator.clipboard.writeText(r.value); showToast(`Copied ${r.label}`); } catch (_) { showToast(r.value); }
+          } else if (b.dataset.thFtick) { const f = (t.follow || []).find((x) => x.id === b.dataset.thFtick); if (f) thFollowTick(t, f); }
+          else if (b.dataset.thFtoday) { const f = (t.follow || []).find((x) => x.id === b.dataset.thFtoday); if (f) thFollowToday(t, f); }
+          else if (b.dataset.thFdel) {
+            const i = (t.follow || []).findIndex((x) => x.id === b.dataset.thFdel);
+            if (i < 0) return;
+            const [f] = t.follow.splice(i, 1);
+            state.priorities = state.priorities.filter((x) => !(x.thFollowId === f.id && !x.done));
+            thTouch(t); saveState(); renderPriorities(); renderNowCard(); renderPlans(); renderTodayTH();
+            showUndo('Follow-up removed', () => { t.follow.splice(i, 0, f); thSave(); });
+          } else if (b.dataset.thDdel) {
+            const i = (t.dates || []).findIndex((x) => x.id === b.dataset.thDdel);
+            if (i < 0) return;
+            const [d] = t.dates.splice(i, 1);
+            thTouch(t); thSave();
+            showUndo('Date removed', () => { t.dates.splice(i, 0, d); thSave(); });
+          } else if (b.dataset.thCdel) {
+            const i = (t.costs || []).findIndex((x) => x.id === b.dataset.thCdel);
+            if (i < 0) return;
+            const [c] = t.costs.splice(i, 1);
+            thTouch(t); thSave();
+            showUndo('Cost removed', () => { t.costs.splice(i, 0, c); thSave(); });
+          }
+        });
+        pane.addEventListener('change', (e) => {
+          const t = cur();
+          if (!t || e.target.dataset.thField !== 'status') return;
+          t.status = e.target.value.trim().slice(0, 600);
+          thTouch(t); saveState(); renderTodayTH();
+        });
+        pane.addEventListener('submit', (e) => {
+          const form = e.target.closest('[data-th-form]');
+          if (!form) return;
+          e.preventDefault();
+          const t = cur();
+          if (!t) return;
+          const v = (n) => ((form.elements[n] && form.elements[n].value) || '').trim();
+          const kind = form.dataset.thForm;
+          if (kind === 'follow') {
+            if (!v('text')) return;
+            (t.follow = t.follow || []).push({ id: thNewId('tf'), text: v('text').slice(0, 140), due: v('due'), done: false });
+          } else if (kind === 'date') {
+            if (!v('label') || !v('date')) return;
+            (t.dates = t.dates || []).push({ id: thNewId('td'), label: v('label').slice(0, 100), date: v('date') });
+          } else if (kind === 'cost') {
+            const amt = parseFloat(v('amount').replace(/[^\d.]/g, ''));
+            if (!v('label') || !(amt > 0)) { showToast('Add what it was for and an amount.'); return; }
+            (t.costs = t.costs || []).push({ id: thNewId('tc'), label: v('label').slice(0, 80), amount: Math.round(amt * 100) / 100, date: v('date') || todayKey() });
+          }
+          thTouch(t); thSave();
+          if (kind === 'cost') { const d = document.querySelector('#threads-pane .th-costs'); if (d) d.open = true; }
+          const again = document.querySelector(`#threads-pane [data-th-form="${kind}"] input`);
+          if (again) try { again.focus({ preventScroll: true }); } catch (_) {}
+        });
+
+        sheet.addEventListener('click', async (e) => {
+          if (e.target === sheet) { thCloseSheet(); return; }
+          const b = e.target.closest('button');
+          if (!b || !thSheetState) return;
+          const s = thSheetState;
+          const t = s.tid ? thGet(s.tid) : null;
+          const sa = b.dataset.thSheet;
+          if (sa === 'close') { thCloseSheet(); return; }
+          if (b.dataset.thAct === 'coach' && t) { thOpenSheet({ kind: 'coach', tid: t.id }); return; }
+          if (!t) return;
+          if (sa === 'copy') { try { await navigator.clipboard.writeText(s.text || ''); showToast('Copied'); } catch (_) { showToast('Could not copy on this device'); } return; }
+          if (sa === 'savenote') { thAddLog(t, { type: 'note', with: 'Coach', text: `${s.title}\n\n${s.text || ''}`.slice(0, 6000) }); thSave(); showToast('Saved to the log'); return; }
+          if (sa === 'delete') {
+            if (s.kind === 'log') {
+              const i = (t.log || []).findIndex((x) => x.id === s.id); if (i < 0) return;
+              const [en] = t.log.splice(i, 1); thTouch(t); thSave(); thCloseSheet();
+              showUndo('Entry deleted', () => { t.log.splice(i, 0, en); thSave(); });
+            } else if (s.kind === 'person') {
+              const i = (t.people || []).findIndex((x) => x.id === s.id); if (i < 0) return;
+              const [p] = t.people.splice(i, 1); thTouch(t); thSave(); thCloseSheet();
+              showUndo(`${p.name} removed`, () => { t.people.splice(i, 0, p); thSave(); });
+            } else if (s.kind === 'refedit') {
+              const [r] = t.refs.splice(s.idx, 1); thTouch(t); thSave(); thCloseSheet();
+              showUndo(`${r.label} removed`, () => { t.refs.splice(s.idx, 0, r); thSave(); });
+            }
+            return;
+          }
+          if (b.dataset.thRefedit) { thOpenSheet({ kind: 'refedit', tid: t.id, idx: Number(b.dataset.thRefedit) }); return; }
+          if (b.dataset.thAsk) {
+            const a = TH_ASKS[b.dataset.thAsk];
+            if (a.paste) thOpenSheet({ kind: 'paste', tid: t.id, ask: b.dataset.thAsk });
+            else thAsk(t, a.label, a.ask, '');
+            return;
+          }
+          const m = b.dataset.thMenu;
+          if (!m) return;
+          if (m === 'rename') thOpenSheet({ kind: 'rename', tid: t.id });
+          else if (m === 'refs') thOpenSheet({ kind: 'refs', tid: t.id });
+          else if (m === 'print') thOpenSheet({ kind: 'print', tid: t.id });
+          else if (m === 'local') { thCloseSheet(); thSetLocal(t, !t.local); }
+          else if (m === 'finish') { thCloseSheet(); t.finished = !t.finished; thTouch(t); thSave(); showToast(t.finished ? 'Marked as finished. Well done for seeing it through.' : 'Thread reopened'); }
+          else if (m === 'delete') {
+            thCloseSheet();
+            const list = thList(t);
+            const i = list.indexOf(t);
+            if (i < 0) return;
+            list.splice(i, 1);
+            state.priorities = state.priorities.filter((x) => !(x.threadId === t.id && !x.done));
+            thOpenId = '';
+            saveState(); renderPriorities(); renderNowCard(); renderPlans(); renderTodayTH();
+            showUndo('Thread deleted', () => { thList(t).splice(i, 0, t); thOpenId = t.id; thSave(); });
+          }
+        });
+        sheet.addEventListener('submit', (e) => {
+          const form = e.target.closest('[data-th-sheetform]');
+          if (!form || !thSheetState) return;
+          e.preventDefault();
+          const s = thSheetState;
+          const v = (n) => ((form.elements[n] && form.elements[n].value) || '').trim();
+          const kind = form.dataset.thSheetform;
+          if (kind === 'new') {
+            if (!v('name')) return;
+            const k = TH_KINDS.find((x) => x.key === v('kind')) || TH_KINDS[0];
+            const t = { id: thNewId('th'), name: v('name').slice(0, 80), kind: k.key, emoji: k.emoji, status: '', refs: [], people: [], log: [], follow: [], dates: [], costs: [], createdAt: Date.now(), updatedAt: Date.now(), finished: false, local: !!form.elements.local.checked };
+            thList(t).push(t);
+            thCloseSheet();
+            thOpenId = t.id; thLogAll = false;
+            thSave(); window.scrollTo(0, 0);
+            showToast(t.local ? 'Thread started, kept on this phone only' : 'Thread started');
+            return;
+          }
+          const t = s.tid ? thGet(s.tid) : null;
+          if (!t) { thCloseSheet(); return; }
+          if (kind === 'log') {
+            const data = { type: TH_TYPES[v('type')] ? v('type') : 'note', at: v('at') || thNowLocal(), with: v('with').slice(0, 80), text: v('text').slice(0, 6000), next: v('next').slice(0, 140) };
+            if (!data.text && !data.next && !data.with) { showToast('Add a few words about what happened.'); return; }
+            if (s.id) { const en = (t.log || []).find((x) => x.id === s.id); if (en) Object.assign(en, data); thTouch(t); }
+            else {
+              thAddLog(t, data);
+              if (data.next || v('by')) (t.follow = t.follow || []).push({ id: thNewId('tf'), text: (data.next || `Follow up${data.with ? ` with ${data.with}` : ''}`).slice(0, 140), due: v('by'), done: false });
+            }
+            thCloseSheet(); thSave();
+            showToast(s.id ? 'Saved' : (data.next || v('by')) ? 'Added to the log and your follow-ups' : 'Added to the log');
+          } else if (kind === 'person') {
+            if (!v('name')) return;
+            const data = { name: v('name').slice(0, 80), role: v('role').slice(0, 60), org: v('org').slice(0, 80), phone: v('phone').slice(0, 30), email: v('email').slice(0, 120) };
+            if (s.id) { const p = (t.people || []).find((x) => x.id === s.id); if (p) Object.assign(p, data); }
+            else (t.people = t.people || []).push({ id: thNewId('tp'), ...data });
+            thTouch(t); thCloseSheet(); thSave();
+          } else if (kind === 'ref' || kind === 'refedit') {
+            if (!v('value')) return;
+            const data = { label: (v('label') || 'Reference number').slice(0, 50), value: v('value').slice(0, 60) };
+            if (kind === 'refedit') Object.assign(t.refs[s.idx], data); else (t.refs = t.refs || []).push(data);
+            thTouch(t); thCloseSheet(); thSave();
+          } else if (kind === 'rename') {
+            if (!v('name')) return;
+            t.name = v('name').slice(0, 80); thTouch(t); thCloseSheet(); thSave();
+          } else if (kind === 'print') {
+            const range = v('range') || 'all';
+            const costs = !!form.elements.costs.checked;
+            thCloseSheet();
+            thPrint(t, range, costs);
+          } else if (kind === 'ask') {
+            if (!v('q')) return;
+            thAsk(t, v('q').slice(0, 80), v('q'), '');
+          } else if (kind === 'paste') {
+            const a = TH_ASKS[s.ask];
+            const pasted = v('paste');
+            if (!pasted) return;
+            if (form.elements.save.checked) { thAddLog(t, { type: 'letter', text: pasted.slice(0, 6000) }); saveState(); renderPlans(); }
+            thAsk(t, a.label, `${a.ask}${v('say') ? `\nWhat I want to say: ${v('say')}` : ''}`, pasted);
+          }
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && thSheetState) { e.stopPropagation(); thCloseSheet(); } }, true);
+        document.getElementById('th-strip').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-th-go]');
+          if (b) openThread(b.dataset.thGo);
+        });
+      }
+
       function renderPlans() {
         const tab = document.getElementById('tab-goals');
         if (!tab) return;
         const hasGoals = (state.goals || []).some((g) => !g.done) || (state.habits || []).length > 0;
-        let view = state.plansView === 'goals' || state.plansView === 'projects' ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
+        let view = state.plansView === 'goals' || state.plansView === 'projects' || state.plansView === 'threads' ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
         const laOn = true;
         if (state.plansView === 'admin' && laOn) view = 'admin';
         const aBtn = document.querySelector('[data-plans="admin"]');
         if (aBtn) aBtn.classList.toggle('hidden', !laOn);
         const seg = document.querySelector('.plans-seg');
-        if (seg) seg.classList.toggle('has-admin', laOn);
+        if (seg) { seg.classList.toggle('has-admin', laOn); seg.classList.add('has-threads'); }
+        tab.classList.toggle('show-threads', view === 'threads');
         tab.classList.toggle('show-admin', view === 'admin');
         const gBtn = document.querySelector('[data-plans="goals"]');
         if (gBtn && typeof pendingReviews === 'function') gBtn.classList.toggle('has-dot', view !== 'goals' && pendingReviews().length > 0);
         tab.classList.toggle('show-goals', view === 'goals');
         document.querySelectorAll('[data-plans]').forEach((b) => { const on = b.dataset.plans === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-        document.getElementById('plans-sub').textContent = view === 'admin'
+        document.getElementById('plans-sub').textContent = view === 'threads'
+          ? 'Long-running things you’re managing. People, calls, dates and notes, all in one place.'
+          : view === 'admin'
           ? 'Tasks tagged Bill, Appointment or Booking, in date order. Tick them off here or on Today.'
           : view === 'goals'
           ? "A few things that matter this week and month. If something gets in the way, reflect, don't judge."
           : 'Bigger things, broken into small steps. Send one step to Today when you’re ready.';
         if (view === 'admin') { renderLaPage(); return; }
+        if (view === 'threads') { renderThreadsPane(); return; }
         if (view !== 'projects') return;
         const open = pjOpenId && pjGet(pjOpenId);
         document.getElementById('pj-list-view').classList.toggle('hidden', !!open);
@@ -12271,6 +13056,7 @@
         }
       }
       function bindProjects() {
+        bindThreads();
         document.querySelectorAll('[data-plans]').forEach((b) => b.addEventListener('click', () => { state.plansView = b.dataset.plans; saveState(); renderPlans(); }));
         document.getElementById('pj-new').addEventListener('click', openNewProject);
         document.getElementById('pj-modal-close').addEventListener('click', closeNewProject);
@@ -13407,6 +14193,7 @@
           if (idx >= 0) state.wins.splice(idx, 1);
         }
         if (typeof syncProjectsFromToday === 'function') syncProjectsFromToday();
+        if (typeof syncThreadsFromToday === 'function') syncThreadsFromToday();
         saveState();
         renderPriorities();
         renderTimerAnchorOptions();
@@ -16576,6 +17363,7 @@ Reply with JSON only, no other text:
         if (params.get('plans') === '1') { history.replaceState(null, '', location.pathname); setTimeout(() => openPlus(), 400); }
         loadAppGate();
         if (params.get('plans') === 'admin') { state.plansView = 'admin'; switchTab('goals'); renderPlans(); }
+        if (params.get('plans') === 'threads') setTimeout(() => openThread(''), 350);
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
         handleLaunchParams(params);
