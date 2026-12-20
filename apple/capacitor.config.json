@@ -1,0 +1,7 @@
+{
+  "appId": "org.diverseuniverse.app",
+  "appName": "Diverse Universe",
+  "webDir": "www",
+  "backgroundColor": "#FFFFFF",
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false }
+}

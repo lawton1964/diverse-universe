@@ -26,6 +26,11 @@
       window.addEventListener('orientationchange', fitPhone);
     })();
   </script>
+  <script>
+    /* Inside the iPhone and iPad app from the App Store (never true in a browser or a home screen web app) */
+    window.duApple = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    if (window.duApple) document.documentElement.classList.add('in-apple');
+  </script>
   <title>Diverse Universe</title>
 
   <!-- Standalone App / PWA Metadata (iOS, Android, Windows & Mac) -->
@@ -3681,6 +3686,9 @@
       html[data-soft] body .nav-btn.active, html[data-soft] body .nav-btn:hover { background: var(--today); color: var(--text-primary); }
       html body #now-card.nc-hero { margin-top: 26px; }
     }
+  
+    /* In the Apple app: no install prompts and no Android tips. Google sign-in returns with Apple's own sign-in (stage 3) */
+    html.in-apple #open-install-btn, html.in-apple #set-install, html.in-apple #google-btn, html.in-apple #reel-google, html.in-apple .not-apple { display: none !important; }
   </style>
 </head>
 <body>
@@ -5213,7 +5221,7 @@
       </div>
       <div class="va-block">
         <h3>Share from any app</h3>
-        <p>On Android, tap <b>Share</b> on an email, message or web page, then pick <b>Diverse Universe</b>. I'll suggest tasks and dates. Nothing is added until you say yes.</p>
+        <p class="not-apple">On Android, tap <b>Share</b> on an email, message or web page, then pick <b>Diverse Universe</b>. I'll suggest tasks and dates. Nothing is added until you say yes.</p>
         <p class="va-small">On iPhone, copy the text and paste it into Brain dump.</p>
       </div>
       <div class="va-block">
@@ -5227,7 +5235,7 @@
         <p class="va-small">Sign in first so tasks added this way sync into the app.</p>
         <div class="va-link"><code id="va-url"></code><button id="va-copy" type="button" class="btn-secondary">Copy link</button></div>
       </div>
-      <div class="va-block">
+      <div class="va-block not-apple">
         <h3>Android: quick add</h3>
         <ul>
           <li>Hold the app icon and tap <b>Add a task</b>, <b>Brain dump</b> or <b>Start focus</b>. Drag one onto your home screen for one-tap adding.</li>
@@ -8644,7 +8652,7 @@
       }
 
       async function shareApp() {
-        const url = location.origin + location.pathname;
+        const url = window.duApple ? 'https://app.diverseuniverse.org/' : location.origin + location.pathname;
         const data = { title: 'Diverse Universe', text: 'A calm focus app with a coach, wins tracker and a rabbit that climbs out of rabbit holes. Try it free for 7 days:', url };
         try {
           if (navigator.share) { await navigator.share(data); return; }
@@ -9921,7 +9929,7 @@
         if (used) history.replaceState(null, '', location.pathname);
       }
       function openVoiceAdd() {
-        document.getElementById('va-url').textContent = `${location.origin}${location.pathname}?add=`;
+        document.getElementById('va-url').textContent = `${window.duApple ? 'https://app.diverseuniverse.org/' : location.origin + location.pathname}?add=`;
         document.getElementById('voiceadd-modal').classList.remove('hidden');
       }
 
@@ -10965,7 +10973,7 @@
         return nudgeDeviceOn;
       }
 
-      const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !isFileProtocol;
+      const pushSupported = () => !window.duApple && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !isFileProtocol;
       const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
@@ -11085,7 +11093,7 @@
         document.getElementById('nudge-modal').classList.remove('hidden');
         if (!signedIn()) { nudgeNote('Sign in to get nudges. They come from the Diverse Universe server, so they need your account.'); renderNudgeSheet(); return; }
         if (!pushSupported()) {
-          nudgeNote(isIOS() ? 'On iPhone, nudges work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer. Open it from the home-screen icon, then come back here.' : 'This browser can’t show notifications. Try Chrome on Android, or install the app.');
+          nudgeNote(window.duApple ? 'Nudges are coming to the Apple app soon.' : isIOS() ? 'On iPhone, nudges work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer. Open it from the home-screen icon, then come back here.' : 'This browser can’t show notifications. Try Chrome on Android, or install the app.');
           renderNudgeSheet();
           return;
         }
@@ -11282,7 +11290,7 @@
           return;
         }
         if (!signedIn()) { ciNote('Sign in to get phone notifications. They come from the Diverse Universe server, so they need your account. The pop-up works without signing in.'); return; }
-        if (!pushSupported()) { ciNote(isIOS() ? 'On iPhone, notifications work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer.' : 'This browser can’t show notifications. The pop-up still works.'); return; }
+        if (!pushSupported()) { ciNote(window.duApple ? 'Notifications are coming to the Apple app soon. The pop-up still works.' : isIOS() ? 'On iPhone, notifications work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer.' : 'This browser can’t show notifications. The pop-up still works.'); return; }
         btn.disabled = true;
         try {
           const perm = await Notification.requestPermission();
@@ -11623,7 +11631,10 @@
         try { if (document.referrer.startsWith('android-app://io.github.lawton1964.diverseuniverse')) localStorage.setItem('du_twa', '1'); } catch (e) {}
         return localStorage.getItem('du_twa') === '1';
       }
+      // In the Apple app. Everything is open while we test, until Apple payments are added. Apple doesn't allow web payments there
+      const inAppleApp = () => window.duApple === true;
       const planLevel = () => {
+        if (inAppleApp()) return 'all';
         // The Android app stays fully free until Google Play payments are added (Play doesn't allow web payments there)
         if (inAndroidApp()) return 'all';
         if (!signedIn()) return appGate.gate && cloudReady() && deviceTrialOver() ? 'signin' : 'all';
@@ -11689,6 +11700,7 @@
         note.classList.add('hidden');
         btn.dataset.act = '';
         if (inAndroidApp()) { btn.disabled = true; btn.textContent = 'Coming soon in the Android app'; return; }
+        if (inAppleApp()) { btn.disabled = true; btn.textContent = 'Coming soon in the Apple app'; return; }
         if (!on) { btn.disabled = true; btn.textContent = 'Coming soon'; return; }
         btn.disabled = false;
         if (!signedIn()) { btn.textContent = 'Create a free account to start'; btn.dataset.act = 'signup'; return; }
@@ -14950,7 +14962,7 @@ Reply with JSON only, no other text:
         if (isStandalone) document.getElementById('open-install-btn')?.classList.add('hidden');
         if (isFileProtocol) document.getElementById('install-file-note')?.classList.remove('hidden');
 
-        const canUseServiceWorker = 'serviceWorker' in navigator &&
+        const canUseServiceWorker = !window.duApple && 'serviceWorker' in navigator &&
           (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
         if (canUseServiceWorker) {
           const hadController = !!navigator.serviceWorker.controller;

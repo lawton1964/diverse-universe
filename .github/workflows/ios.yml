@@ -1,0 +1,90 @@
+# Builds the iPhone and iPad app on one of GitHub's Macs.
+# "try" opens it on a pretend iPhone and iPad and saves pictures to the ios-pictures branch.
+# "testflight" sends it to Apple, and only runs once the four Apple secrets are in the repo. Keys never go in the code or logs.
+name: Apple app
+
+on:
+  push:
+    branches: [ios-app]
+    paths:
+      - 'apple/**'
+      - 'index.html'
+      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apple-app
+  cancel-in-progress: true
+
+jobs:
+  try:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Put the screens inside the app
+        working-directory: apple
+        run: npm ci && npm run sync
+      - name: Build for the simulator
+        working-directory: apple/ios/App
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/build.log | grep -E "error:|warning: .*Info.plist|BUILD" || { tail -60 /tmp/build.log; exit 1; }
+      - name: Open it on a pretend iPhone and iPad, with our servers cut off
+        run: bash apple/try.sh
+      - name: Save the pictures
+        if: always()
+        run: |
+          mkdir -p shots && cd shots && git init -q -b ios-pictures
+          git add -A && git -c user.name="github-actions" -c user.email="github-actions@github.com" commit -q -m "Pictures from build ${{ github.run_number }}" --allow-empty
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ios-pictures
+
+  testflight:
+    needs: try
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Are the Apple secrets here yet?
+        id: ready
+        run: |
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ] && [ -n "$APPLE_TEAM_ID" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "Not yet, so nothing was sent to Apple."; fi
+      - if: steps.ready.outputs.yes
+        uses: actions/checkout@v4
+      - if: steps.ready.outputs.yes
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - if: steps.ready.outputs.yes
+        working-directory: apple
+        run: npm ci && npm run sync
+      - name: Sign and send to TestFlight
+        if: steps.ready.outputs.yes
+        working-directory: apple/ios/App
+        run: |
+          umask 077
+          KEY="$RUNNER_TEMP/AuthKey.p8"; printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          trap 'rm -f "$KEY"' EXIT
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION="${{ github.run_number }}" "${AUTH[@]}" archive | tail -40
+          cat > "$RUNNER_TEMP/export.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$APPLE_TEAM_ID</string><key>signingStyle</key><string>automatic</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" "${AUTH[@]}" | tail -40

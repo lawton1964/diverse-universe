@@ -1,0 +1,9 @@
+{
+  "name": "diverse-universe-apple",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The iPhone and iPad app. The screens come from ../index.html and are copied in by build-www.sh",
+  "scripts": { "www": "sh build-www.sh", "sync": "sh build-www.sh && cap sync ios" },
+  "dependencies": { "@capacitor/core": "9.2.0", "@capacitor/ios": "9.2.0" },
+  "devDependencies": { "@capacitor/cli": "9.2.0" }
+}
