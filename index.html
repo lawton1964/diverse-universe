@@ -1437,6 +1437,33 @@
     .th-today-row { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border: 0; border-top: 1px solid var(--border-subtle); background: none; color: var(--text-primary); text-align: left; font: inherit; cursor: pointer; }
     .th-today .gh-head + .th-today-row { border-top: 0; }
     .th-today-ico { width: 24px; text-align: center; font-size: 1rem; }
+    /* Threads in the app's section style (same as Goals): tinted section cards, white rounded rows */
+    #threads-pane .card.th-top, #threads-pane .card.th-sec { --tone: var(--t-later); border: 0; box-shadow: none; border-radius: 20px; background: color-mix(in srgb, var(--tone) 16%, var(--bg-base)); }
+    #threads-pane .card.th-top { --tone: var(--t-today); }
+    html[data-soft] body #threads-pane .card.th-sec { background: var(--week); }
+    html[data-soft] body #threads-pane .card.th-top { background: var(--today); }
+    #threads-pane .card.th-sec { padding: 14px 10px 10px; }
+    #threads-pane .th-sec-h { margin: 0 4px 6px; }
+    #threads-pane .th-sec-h h4 { font-size: 1.02rem; font-weight: 800; }
+    #threads-pane .th-sec .th-row, #threads-pane .th-sec .th-log { margin-top: 6px; padding: 10px 12px; border: 0; border-radius: 14px; background: var(--bg-card); }
+    #threads-pane .th-sec .pj-done-fold .th-row { opacity: 0.85; }
+    #threads-pane .th-sec .th-none, #threads-pane .th-sec > .th-mini, #threads-pane .th-sec-h .th-mini { margin-left: 4px; margin-right: 4px; }
+    #threads-pane .th-sec .th-none { color: var(--text-secondary); }
+    #threads-pane .th-sec .pj-done-fold { margin: 8px 4px 0; }
+    #threads-pane .th-sec .pj-done-fold > summary { padding-left: 0; }
+    #threads-pane .th-add { padding: 10px 0 4px; }
+    #threads-pane .th-add .input-field, #threads-pane .th-top .input-field { background: var(--bg-card); font-size: 0.95rem; }
+    #threads-pane .th-add .btn-secondary { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
+    #threads-pane .th-sec .pj-tick { border-radius: 50%; }
+    #threads-pane .th-log-ico, #threads-pane .th-cal, #threads-pane .th-icon-btn { background: color-mix(in srgb, var(--tone, var(--t-later)) 16%, var(--bg-base)); }
+    html[data-soft] body #threads-pane :is(.th-log-ico, .th-cal, .th-icon-btn) { background: var(--week); }
+    html[data-soft] body #threads-pane .th-daterow.soon .th-cal { background: var(--today); color: var(--text-primary); }
+    #threads-pane .th-ref, #threads-pane .th-quick button { background: var(--bg-card); border-color: transparent; }
+    #threads-pane .th-quick .th-coach-btn { background: var(--accent-primary); color: var(--accent-text); }
+    #threads-pane .th-quick .th-coach-btn > span { filter: grayscale(1) brightness(3); }
+    #threads-pane details.th-costs > summary { margin: 0 4px; }
+    html[data-soft] body #threads-pane .th-empty { background: var(--today); border: 0; box-shadow: none; }
+    html[data-soft] body #threads-pane .pj-new { background: transparent; }
     /* Thread summary print */
     .th-ps-printed { font-size: 9.5pt; color: #626B7E; }
     .th-ps-title { font-size: 20pt; font-weight: 700; line-height: 1.2; }
@@ -12278,7 +12305,7 @@ How to reply:
         const actions = (save, del) => `<div class="th-sheet-acts">${del ? `<button type="button" class="btn-ghost th-del" data-th-sheet="delete">${del}</button>` : '<span></span>'}<div class="th-sheet-right"><button type="button" class="btn-secondary" data-th-sheet="close">Cancel</button><button type="submit" class="btn-primary">${save}</button></div></div>`;
         if (s.kind === 'new') {
           return `${head('Threads', 'New thread')}<form class="stack-md" data-th-sheetform="new" autocomplete="off">
-            <div><label class="field-label" for="th-n-name">What is it?</label><input id="th-n-name" name="name" class="input-field" maxlength="80" placeholder="e.g. Back injury, Mum's care, Rental bond" required autofocus></div>
+            <div><label class="field-label" for="th-n-name">What is it?</label><input id="th-n-name" name="name" class="input-field" maxlength="80" placeholder="e.g. Mum's care, Rental bond, Car repairs" required autofocus></div>
             <div><span class="field-label">Type</span><div class="th-kinds" role="radiogroup" aria-label="Type">${TH_KINDS.map((k, i) => `<label class="th-kind"><input type="radio" name="kind" value="${k.key}" ${i === 0 ? 'checked' : ''}><span><span aria-hidden="true">${k.emoji}</span>${escapeHtml(k.label)}</span></label>`).join('')}</div><p class="help-text">The type only changes the suggested roles and reference names.</p></div>
             <label class="th-check"><input type="checkbox" name="local"><span><b>Keep on this phone only</b><small>It won't sync to your other devices or the cloud. Good for very personal things.</small></span></label>
             ${actions('Start thread')}</form>`;
