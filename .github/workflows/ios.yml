@@ -40,6 +40,7 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/build.log | grep -E "error:|warning: .*Info.plist|BUILD" || { tail -60 /tmp/build.log; exit 1; }
       - name: Open it on a pretend iPhone and iPad, with our servers cut off
+        timeout-minutes: 22
         run: bash apple/try.sh
       - name: Save the pictures
         if: always()

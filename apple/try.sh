@@ -14,16 +14,21 @@ import json,sys
 d=json.load(sys.stdin)['devices']
 c=[x for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('$1')]
 print((c[-1] if '$1'=='iPad' else c[0])['udid'])"; }
-shoot() { # name, device
-  xcrun simctl boot "$2" || true
-  xcrun simctl bootstatus "$2" -b >/dev/null
-  xcrun simctl status_bar "$2" override --time 9:41 --batteryLevel 100 --wifiBars 0 --dataNetwork hide || true
-  xcrun simctl uninstall "$2" $ID || true
-  xcrun simctl install "$2" "$3"
-  (xcrun simctl launch --console-pty "$2" $ID > "$OUT/$1.log" 2>&1 &)
-  sleep 2; xcrun simctl io "$2" screenshot "$OUT/$1-a-start.png" || true
-  sleep 18; xcrun simctl io "$2" screenshot "$OUT/$1-b-open.png"
-  xcrun simctl terminate "$2" $ID || true
+# Macs have no "timeout" command, so this stands in for it
+lim() { local n=$1; shift; perl -e 'alarm shift; exec @ARGV' "$n" "$@"; }
+say() { echo "$(date +%T) $*"; }
+shoot() { # name, device, app
+  say "$1: starting the device"; lim 60 xcrun simctl boot "$2" || true
+  lim 420 xcrun simctl bootstatus "$2" || say "still not fully started, carrying on"
+  say "$1: started"
+  lim 30 xcrun simctl status_bar "$2" override --time 9:41 --batteryLevel 100 || true
+  lim 60 xcrun simctl terminate "$2" $ID || true
+  lim 60 xcrun simctl uninstall "$2" $ID || true
+  lim 120 xcrun simctl install "$2" "$3"; say "$1: installed"
+  lim 120 xcrun simctl launch --stdout="$OUT/$1.log" --stderr="$OUT/$1.err" "$2" $ID || say "launch problem"
+  sleep 2; lim 60 xcrun simctl io "$2" screenshot "$OUT/$1-a-start.png" || true
+  sleep 25; lim 60 xcrun simctl io "$2" screenshot "$OUT/$1-b-open.png" || true
+  say "$1: pictures taken"
 }
 PHONE=$(pick iPhone); PAD=$(pick iPad)
 shoot iphone "$PHONE" "$APP"
