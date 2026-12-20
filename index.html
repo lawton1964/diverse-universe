@@ -3828,6 +3828,18 @@
     .tour-foot div { display: flex; align-items: center; gap: 6px; }
     .tour-foot button { min-height: 48px; padding: 0 20px; border-radius: 14px; border: 0; background: var(--t-ink); color: #fff; font: inherit; font-weight: 800; }
     .tour-foot .tour-end { background: none; color: #4A556B; padding: 0 12px; font-weight: 700; }
+    .idea { margin: 14px 0 4px; padding: 16px 18px 10px; border-radius: 22px; border: 2px solid var(--hero); background: var(--bg-card); color: var(--text-primary); }
+    html body #tab-priorities.tab-panel > .idea { order: 4; }
+    html body #tab-priorities.tab-panel.is-empty > .idea { order: 7; }
+    html body #tab-priorities.tab-panel:is(.is-focusing, .list-open) > .idea { display: none !important; }
+    .idea.hidden { display: none !important; }
+    .idea small { display: block; font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); }
+    .idea b.idea-t { display: block; margin-top: 2px; font-size: 1.15rem; font-weight: 700; line-height: 1.25; }
+    .idea p { margin: 4px 0 0; font-size: 0.98rem; line-height: 1.45; color: var(--text-secondary); }
+    .idea-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 4px; margin-top: 12px; }
+    .idea-acts button { min-height: 46px; padding: 0 10px; border-radius: 14px; font: inherit; font-size: 0.98rem; font-weight: 700; border: 0; background: none; color: var(--text-primary); }
+    .idea-acts .idea-go { padding: 0 16px; background: var(--accent-primary); color: var(--accent-text, #fff); }
+    .idea-acts .idea-off { margin-left: auto; padding: 0 4px; font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); }
     .first-tip { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 16px; padding: 14px 14px 14px 16px; border-radius: 20px; background: #FFA898; color: #15223C; }
     .first-tip p { flex: 1; margin: 0; font-size: 1rem; line-height: 1.45; color: inherit; }
     .first-tip button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: #15223C; color: #fff; font: inherit; font-weight: 700; }
@@ -4040,6 +4052,9 @@
         <!-- Today's habits and this week's goal, one tap away -->
         <div id="gh-strip" class="gh-strip hidden" role="group" aria-label="Habits and goals"></div>
         <div id="th-strip" class="gh-strip hidden" role="group" aria-label="From your threads"></div>
+
+        <!-- First few weeks: one small feature idea at a time -->
+        <div id="idea-card" class="idea hidden" role="note" aria-label="An idea to try"></div>
 
         <!-- Quick tools: brain dump, rabbit hole, park -->
         <div id="today-pills" class="today-pills" role="group" aria-label="Quick tools">
@@ -6234,6 +6249,16 @@
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l4-4M14.5 4.5l5 5L10 19H5v-5z"></path></svg></span>
           <span class="set-text"><b>Set-up guide</b><span>Colours, text size, focus length and reminders</span></span>
           <span class="chev-r">›</span>
+        </button>
+        <button id="set-idea" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.3 1-1.8A6 6 0 0 0 12 3z"></path></svg></span>
+          <span class="set-text"><b>Give me an idea</b><span>Something you haven’t tried yet</span></span>
+          <span class="chev-r">›</span>
+        </button>
+        <button id="set-ideas" type="button" class="set-row" role="switch" aria-checked="true">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></span>
+          <span class="set-text"><b>Ideas on Today</b><span>One now and then in your first few weeks</span></span>
+          <span class="switch" aria-hidden="true"></span>
         </button></div>
         </section>
         </div>
@@ -8383,6 +8408,13 @@
         out.wins.sort((x, y) => idTime(x.id) - idTime(y.id));
         out.reflections.sort((x, y) => idTime(x.id) - idTime(y.id));
         out.__savedAt = Math.max(a.__savedAt || 0, b.__savedAt || 0);
+        if (a.tour || b.tour) {
+          // The tour and ideas you've already seen stay seen, whichever device you saw them on
+          const n = newer.tour || {}, o = older.tour || {};
+          out.tour = { ...o, ...n, seen: !!(n.seen || o.seen), tips: [...new Set([...(o.tips || []), ...(n.tips || [])])], ideas: { ...(o.ideas || {}), ...(n.ideas || {}) } };
+          const starts = [n.start, o.start].filter(Boolean).sort();
+          if (starts.length) out.tour.start = starts[0];
+        }
         out.gone = mergeGone(a.gone, b.gone);
         return dropGone(out);
       }
@@ -9208,6 +9240,7 @@
         const el = document.getElementById('now-card');
         if (!el) return;
         const item = currentOneThing();
+        renderIdea();
         const mins = Math.round(timerTotalSeconds / 60);
         const tab = document.getElementById('tab-priorities');
         const empty = !item;
@@ -11832,6 +11865,7 @@
       function endTour(skipped) {
         const t = tourState();
         t.seen = true;
+        if (!t.start) t.start = todayKey();
         suState().seen = true;
         saveState();
         tourEl('tour').classList.add('hidden');
@@ -11863,8 +11897,127 @@
           else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         });
         window.addEventListener('resize', () => { if (tourOpen()) placeStop(false); });
+        bindIdeas();
         // People who are already signed in but never got going
         setTimeout(() => { if (signedIn() && !/[?&](do|add|text|title|url|plans|plan)=/.test(location.search)) maybeOfferSetup(); }, 2500);
+      }
+
+      /* ----------------------------------------------------------------------
+         IDEAS: for the first few weeks, one feature at a time on Today.
+         Skips anything already used, anything not on your plan, and never shows two in a day.
+         Things on the Everything plan come first, while the free week is on.
+         ---------------------------------------------------------------------- */
+      const IDEA_WEEKS = 5;
+      const goPlans = (view) => { state.plansView = view; saveState(); switchTab('goals'); renderPlans(); };
+      const isIosWeb = () => isIOS() && !isStandalone();
+      const IDEAS = [
+        { id: 'stuck', day: 1, t: 'Can’t get going?', p: 'Tap I’m stuck on any task. You’ll get a first step that takes a couple of minutes.', b: 'Try it', can: () => !!currentOneThing(), go: () => { const x = document.querySelector('#now-card [data-now="stuck"]'); if (x) x.click(); } },
+        { id: 'dump', day: 2, t: 'Got a lot on your mind?', p: 'Do a brain dump. Say it or type it, messy is fine, and it gets sorted into tasks.', b: 'Brain dump', can: () => !!currentOneThing(), go: () => openDump() },
+        { id: 'home', day: 3, t: 'Keep it one tap away', p: 'Put Diverse Universe on your home screen so it opens like any other app.', b: 'Show me how', can: () => isIosWeb() || (!isStandalone() && !!deferredInstallPrompt), go: () => { if (isIosWeb()) location.href = 'apple.html'; else { deferredInstallPrompt.prompt(); deferredInstallPrompt = null; } } },
+        { id: 'habit', day: 4, t: 'Want to build a habit?', p: 'Start with one small thing, like a short walk. Tick it off from Today.', b: 'Add a habit', need: 'all', used: () => (state.habits || []).length > 0, go: () => goPlans('goals') },
+        { id: 'share', day: 5, t: 'Need a hand with something?', p: 'Send a task to someone. They can reply without getting the app.', b: 'Send one', need: 'all', can: () => signedIn() && !!currentOneThing(), used: () => Object.keys(state.shares || {}).length > 0, go: () => openSend(currentOneThing()) },
+        { id: 'admin', day: 6, t: 'Bill or appointment coming up?', p: 'Put it in Life admin with a date, so you don’t have to keep it in your head.', b: 'Open Life admin', need: 'all', used: () => state.priorities.some((x) => (x.tags || []).some((g) => ['bill', 'appt', 'booking'].includes(g))), go: () => goPlans('admin') },
+        { id: 'park', day: 8, t: 'Good idea, wrong time?', p: 'Park it. It’s saved for later and you can get back to what you were doing.', b: 'Open Park', used: () => state.parkItems.length > 0, go: () => switchTab('park') },
+        { id: 'mins', day: 10, t: () => `Is ${Math.round(timerTotalSeconds / 60)} minutes too long?`, p: 'Try 15. A short block is easier to start, and you can always do another.', b: 'Change it', can: () => !!currentOneThing() && timerTotalSeconds > 25 * 60, used: () => !!state.focusDefault, go: () => openMins() },
+        { id: 'remind', day: 12, t: 'Want a gentle reminder?', p: 'Pick a time, and your phone can remind you about your one thing.', b: 'Set one up', can: () => signedIn(), used: () => !!(nudgePrefs && nudgePrefs.enabled), go: () => openNudges() },
+        { id: 'mood', day: 14, t: 'How was your day?', p: 'Check in with your mood. It takes about 10 seconds, and you can look back later.', b: 'Check in', used: () => state.feelingsLogs.length > 0, go: () => switchTab('feelings') },
+        { id: 'project', day: 17, t: 'Something bigger on?', p: 'Make it a project. Break it into steps and send one to Today when you’re ready.', b: 'Open Projects', need: 'all', used: () => pjList().length > 0, go: () => goPlans('projects') },
+        { id: 'wins', day: 20, t: 'See what you’ve done', p: 'Everything you tick off is saved in Wins. Have a look, especially after a hard week.', b: 'See my wins', can: () => state.wins.length >= 3, go: () => switchTab('pulse') },
+        { id: 'look', day: 23, t: 'Make it easier on your eyes', p: 'Try another colour, bigger text or a different reading font.', b: 'Change the look', used: () => state.textSize === 'large' || state.font !== 'standard' || state.theme !== 'light' || state.palette !== 'coral', go: () => openSettings('look') },
+        { id: 'thread', day: 26, t: 'Dealing with something that drags on?', p: 'Keep the calls, people and dates together in a Thread. Good for things like insurance or a move.', b: 'Open Threads', used: () => (state.threads || []).length + (state.localThreads || []).length > 0, go: () => goPlans('threads') }
+      ];
+      // Using a feature on your own means you don't need to be told about it
+      const IDEA_USED = [['[data-now="stuck"]', 'stuck'], ['#dump-sort', 'dump'], ['.nav-btn[data-tab="pulse"], [data-go="pulse"]', 'wins']];
+      function ideaState() {
+        const t = tourState();
+        if (!t.ideas || typeof t.ideas !== 'object') t.ideas = {};
+        return t;
+      }
+      const daysSince = (key) => Math.round((new Date(todayKey() + 'T12:00:00') - new Date(key + 'T12:00:00')) / 86400000);
+      const ideaFits = (i) => (!i.need || planAllows(i.need)) && planAllows('base') && (!i.can || i.can()) && !(i.used && i.used());
+      function pickIdea() {
+        const t = ideaState();
+        if (signedIn() && navigator.onLine && !plusAsked) return null; // wait until we know the plan
+        if (t.ideaCur) {
+          const cur = IDEAS.find((i) => i.id === t.ideaCur);
+          if (cur && !t.ideas[cur.id] && ideaFits(cur) && daysSince(t.ideaSince) < 3) return cur;
+          if (cur && !t.ideas[cur.id] && daysSince(t.ideaSince) >= 3) { t.ideas[cur.id] = 'left'; t.ideaLast = todayKey(); }
+          t.ideaCur = '';
+          saveState();
+        }
+        if (t.ideasOff || !t.start || t.ideaLast === todayKey()) return null;
+        const day = daysSince(t.start);
+        if (day > IDEA_WEEKS * 7) return null;
+        const next = IDEAS.find((i) => i.day <= day && !t.ideas[i.id] && ideaFits(i));
+        if (!next) return null;
+        t.ideaCur = next.id;
+        t.ideaSince = todayKey();
+        saveState();
+        return next;
+      }
+      let ideaBusy = false;
+      function renderIdea() {
+        const box = document.getElementById('idea-card');
+        if (!box || ideaBusy) return;
+        ideaBusy = true; // choosing can save, and saving can draw again
+        try {
+          const idea = pickIdea();
+          box.classList.toggle('hidden', !idea);
+          const key = idea ? idea.id : '';
+          const title = idea ? (typeof idea.t === 'function' ? idea.t() : idea.t) : '';
+          if (box.dataset.key === key + title) return;
+          box.dataset.key = key + title;
+          box.innerHTML = !idea ? '' : `<small>An idea to try</small><b class="idea-t">${title}</b><p>${idea.p}</p>
+            <div class="idea-acts"><button type="button" class="idea-go" data-idea-act="go">${idea.b}</button><button type="button" data-idea-act="no">Not now</button><button type="button" class="idea-off" data-idea-act="off">Stop these</button></div>`;
+        } finally { ideaBusy = false; }
+      }
+      function closeIdea(how) {
+        const t = ideaState();
+        if (t.ideaCur) t.ideas[t.ideaCur] = how;
+        t.ideaCur = '';
+        t.ideaLast = todayKey();
+        saveState();
+        renderIdea();
+      }
+      function renderIdeaSwitch() { suSwitch('set-ideas', !ideaState().ideasOff); }
+      function bindIdeas() {
+        document.getElementById('idea-card').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-idea-act]');
+          if (!b) return;
+          const idea = IDEAS.find((i) => i.id === ideaState().ideaCur);
+          const act = b.dataset.ideaAct;
+          if (act === 'off') { ideaState().ideasOff = true; closeIdea('no'); renderIdeaSwitch(); showToast('Ideas are off. Turn them back on in Settings, under Help'); return; }
+          closeIdea(act === 'go' ? 'tried' : 'no');
+          if (act === 'go' && idea) idea.go();
+        });
+        document.addEventListener('click', (e) => {
+          const hit = e.target && e.target.closest && IDEA_USED.find(([sel]) => e.target.closest(sel));
+          if (!hit || ideaState().ideas[hit[1]]) return;
+          ideaState().ideas[hit[1]] = 'used';
+          saveState();
+        });
+        document.getElementById('set-idea').addEventListener('click', () => {
+          const t = ideaState();
+          const next = IDEAS.find((i) => !t.ideas[i.id] && ideaFits(i)) || IDEAS.find((i) => t.ideas[i.id] !== 'used' && t.ideas[i.id] !== 'tried' && ideaFits(i));
+          if (!next) { showToast('You’ve tried them all. Nice work'); return; }
+          delete t.ideas[next.id];
+          t.ideaCur = next.id;
+          t.ideaSince = todayKey();
+          saveState();
+          closeSettings();
+          switchTab('priorities');
+          renderIdea();
+          document.getElementById('idea-card').scrollIntoView({ block: 'center', behavior: 'auto' });
+        });
+        document.getElementById('set-ideas').addEventListener('click', () => {
+          const t = ideaState();
+          t.ideasOff = !t.ideasOff;
+          if (t.ideasOff) t.ideaCur = '';
+          saveState(); renderIdeaSwitch(); renderIdea();
+        });
+        renderIdeaSwitch();
+        // People who joined before this get their first idea tomorrow
+        setTimeout(() => { const t = ideaState(); if (signedIn() && !t.start && state.priorities.length) { t.start = todayKey(); saveState(); } }, 4000);
       }
 
       /* One line of help the first time each page is opened */
@@ -11974,6 +12127,7 @@
          PLANS: 7-day free trial, then Base or Everything (server switch 'plus_gate')
          ---------------------------------------------------------------------- */
       let plusStatus = null;
+      let plusAsked = false; // true once we've tried to find out which plan this person has
       async function loadPlusStatus() {
         if (!signedIn()) { plusStatus = null; return null; }
         try {
@@ -11984,6 +12138,8 @@
           if (res.ok) plusStatus = await res.json();
         } catch (e) {}
         renderPlusRow();
+        plusAsked = true;
+        if (typeof renderIdea === 'function') renderIdea();
         return plusStatus;
       }
       function plusDaysLeft() {
