@@ -1363,7 +1363,7 @@
     .sl-filters button { min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
     .sl-filters button[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-primary, #fff); }
     .sl-items { list-style: none; margin: 0; padding: 4px 12px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
-    .sl-row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border-subtle); }
+    .sl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border-bottom: 1px solid var(--border-subtle); }
     .sl-row:last-child { border-bottom: 0; }
     .sl-tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
     .sl-row.done .cl-box { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text, #fff); opacity: 1; }
@@ -3735,6 +3735,17 @@
     .tsx-star svg { width: 22px; height: 22px; }
     .tsx-acts { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 10px; margin-top: 16px; }
     .tsx-acts .tsx-done { padding: 0 10px; white-space: nowrap; }
+    .rep-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 12px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border-color, rgba(0,0,0,.14)); background: var(--bg-card); color: var(--text-primary); font: inherit; cursor: pointer; }
+    .rep-toggle span { color: var(--text-secondary); font-weight: 600; }
+    .rep-toggle b { flex: 1; text-align: left; }
+    .rep-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .rep-chips { margin-top: 10px; }
+    .tsx-move { width: 100%; margin-top: 10px; }
+    .tsx-movebox { margin-top: 10px; padding: 12px; border-radius: 14px; background: var(--accent-primary-soft); display: flex; flex-direction: column; gap: 8px; }
+    .tsx-movebox .cm-label { margin: 0; }
+    .tsx-movebox small { opacity: .7; font-weight: 600; }
+    .sl-rowacts { flex-basis: 100%; display: flex; gap: 10px; align-items: center; padding: 4px 0 6px 40px; }
+    .sl-rowacts .btn-secondary { min-height: 40px; padding: 0 14px; }
     .tsx-saves { margin: 8px 0 0; font-size: 0.8rem; color: var(--text-muted); text-align: center; }
     .who-add { display: flex; gap: 8px; margin-top: 10px; }
     .who-add .who-in { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--border-color, rgba(0,0,0,.15)); background: var(--bg-card); color: var(--text-primary); padding: 0 12px; font: inherit; }
@@ -12197,9 +12208,9 @@
         if (state.plansView === 'shared' && !document.querySelector('#shared-pane input:focus')) renderShared();
       }
       async function slOp(tok, op) {
-        const l = slGet(tok); if (!l) return;
-        try { const d = await callLists({ action: 'list_op', token: tok, op }); if (d.list) { slPut(d.list); renderShared(); } }
-        catch (e) { showToast('That didn’t save. Try again'); slRefresh(true); }
+        const l = slGet(tok); if (!l) return false;
+        try { const d = await callLists({ action: 'list_op', token: tok, op }); if (d.list) { slPut(d.list); renderShared(); } return true; }
+        catch (e) { showToast('That didn’t save. Try again'); slRefresh(true); return false; }
       }
       const slAgo = (iso) => { const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return !(m >= 0) ? '' : m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); };
       const SL_FACE = (ch, them) => `<span class="sl-face ${them ? 'them' : ''}" aria-hidden="true">${escapeHtml((ch || '?').charAt(0).toUpperCase())}</span>`;
@@ -12208,6 +12219,7 @@
         if (!g) return '';
         return `${g.by === 'them' ? slThem(l) : 'You'} ${g.text} · ${slAgo(g.at)}`;
       }
+      let slRowOpen = '';
       function slFormHtml(l) {
         const isNew = !l;
         return `<form class="sl-form" id="sl-form" data-sl-form="${isNew ? 'new' : escapeHtml(l.token)}">
@@ -12260,7 +12272,8 @@
           <ul class="sl-items">${shown.length ? shown.map((i) => `<li class="sl-row ${i.done ? 'done' : ''}">
               <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${escapeHtml(i.text)}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'them' ? escapeHtml(them) : 'you'}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
               <button type="button" class="sl-who ${i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who === 'them' ? escapeHtml(them) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
-              <button type="button" class="cl-del" data-sl-del="${escapeHtml(i.id)}" aria-label="Remove ${escapeHtml(i.text)}">×</button>
+              <button type="button" class="cl-del sl-more" data-sl-more="${escapeHtml(i.id)}" aria-expanded="${slRowOpen === i.id}" aria-label="More for ${escapeHtml(i.text)}">⋯</button>
+              ${slRowOpen === i.id ? `<div class="sl-rowacts">${i.done ? '' : `<button type="button" class="btn-secondary" data-sl-mine="${escapeHtml(i.id)}">Move to my tasks</button>`}<button type="button" class="sg-skip" data-sl-del="${escapeHtml(i.id)}">Remove</button></div>` : ''}
             </li>`).join('') : `<li class="sl-help">${slFilter === 'all' ? 'Nothing on it yet. Add the first thing below.' : 'Nothing here.'}</li>`}</ul>
           <form class="cl-new" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}"><button type="submit" class="btn-primary">Add</button></form>
           ${items.some((i) => i.done) ? '<button type="button" class="link-btn sl-clear" data-sl="clear">Clear ticked</button>' : ''}
@@ -12308,7 +12321,18 @@
           if (b.dataset.slF) { slFilter = b.dataset.slF; renderShared(); return; }
           if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) { it.done = !it.done; it.doneBy = it.done ? 'me' : ''; if (it.done) { sfx('task'); buzz(8); } renderShared(); slOp(l.token, { type: 'tick', id: it.id, done: it.done }); } return; }
           if (b.dataset.slWho && l) { const it = l.items.find((x) => x.id === b.dataset.slWho); if (it) { it.who = it.who === '' ? 'me' : it.who === 'me' ? 'them' : ''; renderShared(); slOp(l.token, { type: 'assign', id: it.id, who: it.who }); } return; }
-          if (b.dataset.slDel && l) { const it = l.items.find((x) => x.id === b.dataset.slDel); if (it) { l.items = l.items.filter((x) => x !== it); renderShared(); slOp(l.token, { type: 'remove', id: it.id }); showToast('Removed'); } return; }
+          if (b.dataset.slMore) { slRowOpen = slRowOpen === b.dataset.slMore ? '' : b.dataset.slMore; renderShared(); return; }
+          if (b.dataset.slMine && l) {
+            const it = l.items.find((x) => x.id === b.dataset.slMine); if (!it) return;
+            const np = { id: 'p_' + Date.now(), text: it.text, role: it.who === 'them' ? 'Delegate' : 'Do', owner: it.who === 'them' ? slThem(l) : '', isPriority: !state.priorities.some((p) => !p.done), done: false, date: todayKey() };
+            const ok = await slOp(l.token, { type: 'remove', id: it.id });
+            if (!ok) return;
+            slRowOpen = '';
+            state.priorities.push(np); saveState(); renderPriorities(); renderTimerAnchorOptions(); renderShared();
+            showUndo('Moved to your tasks', () => { state.priorities = state.priorities.filter((p) => p.id !== np.id); saveState(); renderPriorities(); renderTimerAnchorOptions(); slOp(l.token, { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), who: it.who }); });
+            return;
+          }
+          if (b.dataset.slDel && l) { slRowOpen = ''; const it = l.items.find((x) => x.id === b.dataset.slDel); if (it) { l.items = l.items.filter((x) => x !== it); renderShared(); slOp(l.token, { type: 'remove', id: it.id }); showToast('Removed'); } return; }
           const act = b.dataset.sl; if (!act) return;
           if (act === 'plans') openPlus('shared');
           else if (act === 'new') { slMode = 'new'; renderShared(); }
@@ -16976,8 +17000,16 @@ Reply with JSON only, no other text:
           } else if (e.target.closest('.card-more')) {
             openCardId = openCardId === item.id ? '' : item.id;
             renderPriorities();
+          } else if (e.target.closest('[data-rep-open]')) {
+            repOpen = repOpen === item.id ? '' : item.id; renderTaskSheet();
+          } else if (e.target.closest('[data-move-open]')) {
+            moveOpen = moveOpen === item.id ? '' : item.id; renderTaskSheet();
+            if (moveOpen) slRefresh(true).then(() => { if (moveOpen === item.id) renderTaskSheet(); });
+          } else if (e.target.closest('[data-move-to]')) {
+            moveTaskToList(item, e.target.closest('[data-move-to]').dataset.moveTo);
           } else if (e.target.closest('[data-rep-set]')) {
             const k = e.target.closest('[data-rep-set]').dataset.repSet;
+            repOpen = '';
             if (k) { item.repeat = k; if (!item.due) item.due = todayKey(); } else delete item.repeat;
             saveState();
             renderPriorities();
@@ -18140,6 +18172,8 @@ Reply with JSON only, no other text:
       }
       // People you've given tasks to before, newest first, plus who you share lists with
       let whoAdding = '';
+      let repOpen = '';
+      let moveOpen = '';
       function knownPeople() {
         const names = [...(state.people || [])];
         state.priorities.slice().reverse().forEach((p) => { if (p.owner && p.role !== 'Do') names.push(p.owner); });
@@ -18160,6 +18194,33 @@ Reply with JSON only, no other text:
           </div>
           ${whoAdding === item.id ? `<div class="who-add"><input type="text" class="who-in" maxlength="40" placeholder="Their name" aria-label="Their name" enterkeyhint="done"><button type="button" class="btn-secondary" data-who-add="1">Add</button></div>` : ''}
         </section>`;
+      }
+      function moveSectionHtml(item) {
+        if (item.done || !signedIn() || !planAllows('all')) return '';
+        const lists = (typeof slLists !== 'undefined' ? slLists : []);
+        if (moveOpen !== item.id) return '<button type="button" class="btn-secondary tsx-move" data-move-open="1">Move to a shared list</button>';
+        return `<div class="tsx-movebox"><p class="cm-label">Move “${escapeHtml(item.text.slice(0, 40))}” to</p>
+          ${lists.length ? `<div class="row-wrap">${lists.map((l) => `<button type="button" class="chip-sm due-chip" data-move-to="${escapeHtml(l.token)}">${escapeHtml(l.name)}${l.guest_name ? ` <small>with ${escapeHtml(l.guest_name)}</small>` : ''}</button>`).join('')}</div>` : '<p class="cm-remind">No shared lists yet. Make one in Plans, then Shared.</p>'}
+          <button type="button" class="sg-skip" data-move-open="1">Cancel</button></div>`;
+      }
+      // Your task goes onto a shared list (and off your list). Undo brings it back
+      async function moveTaskToList(item, tok) {
+        const l = slGet(tok); if (!l) return;
+        const them = (l.guest_name || '').toLowerCase();
+        const who = item.role === 'Do' || !item.owner ? 'me' : (them && item.owner.toLowerCase() === them ? 'them' : '');
+        const text = item.text.slice(0, 160);
+        const ok = await slOp(tok, { type: 'add', text: text.replace(/[,;\n]+/g, ' '), who });
+        if (!ok) return;
+        moveOpen = '';
+        closeTaskSheet();
+        const at = state.priorities.indexOf(item);
+        state.priorities = state.priorities.filter((p) => p !== item);
+        saveState(); renderPriorities(); renderTimerAnchorOptions(); if (typeof renderNowCard === 'function') renderNowCard();
+        const added = slGet(tok) && slGet(tok).items.slice().reverse().find((x) => x.text.toLowerCase() === text.replace(/[,;\n]+/g, ' ').trim().toLowerCase());
+        showUndo(`Moved to ${l.name}`, () => {
+          state.priorities.splice(Math.min(at, state.priorities.length), 0, item); saveState(); renderPriorities(); renderTimerAnchorOptions();
+          if (added) slOp(tok, { type: 'remove', id: added.id });
+        });
       }
       function setWho(item, name) {
         name = String(name || '').trim().slice(0, 40);
@@ -18199,8 +18260,8 @@ Reply with JSON only, no other text:
               <input type="time" class="cm-due cm-time" value="${item.dueTime || ''}" aria-label="Time">
             </div>
             ${item.dueTime ? `<p class="cm-remind">${nudgeLeadLine()}</p>` : ''}
-            <p class="cm-label rep-h">Repeat</p>
-            <div class="row-wrap">${REPEATS.map(([k, l]) => `<button type="button" class="chip-sm due-chip" data-rep-set="${k}" aria-pressed="${(item.repeat || '') === k}">${k ? l : 'No'}</button>`).join('')}</div>
+            <button type="button" class="rep-toggle" data-rep-open="1" aria-expanded="${repOpen === item.id}"><span>Repeat</span><b>${item.repeat ? escapeHtml(repeatLabel(item.repeat)) : 'No'}</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+            ${repOpen === item.id ? `<div class="row-wrap rep-chips">${REPEATS.map(([k, l]) => `<button type="button" class="chip-sm due-chip" data-rep-set="${k}" aria-pressed="${(item.repeat || '') === k}">${k ? l : 'No'}</button>`).join('')}</div>` : ''}
             ${item.repeat ? `<p class="cm-remind">When you tick it off, the next one goes on your list ${escapeHtml(whenNext(nextRepeatDate(item.due, item.repeat)))}.</p>` : ''}
           </section>
           ${whoSectionHtml(item)}
@@ -18221,6 +18282,7 @@ Reply with JSON only, no other text:
           </details>
           <div class="tsx-foot">
             <div class="tsx-two"><button type="button" class="add-to-cal btn-secondary">Add to calendar</button><button type="button" class="send-task btn-secondary">Send to someone</button></div>
+            ${moveSectionHtml(item)}
             <button type="button" class="delete-priority tsx-del">Delete task</button>
           </div>
         </div>`;
