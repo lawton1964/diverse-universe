@@ -1352,6 +1352,18 @@
     .shc-next { font-size: 0.98rem; }
     html[data-theme="dark"] .tk-side[aria-pressed="false"] .late-pill, html[data-theme="dark"] .sl-card:not(:first-child) .late-pill { background: #FFC0A8; color: #2B1F27; }
     @media (max-width: 374px) { .tk-side { padding: 12px; } .tk-side .news { width: 12px; height: 12px; padding: 0; font-size: 0; } }
+    .doing-btn { width: 100%; min-height: 48px; margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 14px; border: 2px dashed currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+    .doing-btn[aria-pressed="true"] { border: 2px solid #15223C; background: #15223C; color: #FFFFFF; }
+    html[data-theme="dark"] .doing-btn[aria-pressed="true"] { border-color: #FFC0A8; background: #FFC0A8; color: #2B1F27; }
+    .sl-edit .doing-btn { margin-top: 0; }
+    .doing-ico { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+    .sl-text .sl-doing { display: flex; align-items: center; gap: 6px; width: fit-content; margin-top: 4px; padding: 3px 11px 3px 8px; border-radius: 99px; background: #15223C; color: #FFFFFF; font-weight: 700; opacity: 1; }
+    .sl-doing .doing-ico { width: 11px; height: 11px; border-width: 2px; }
+    html[data-theme="dark"] .sl-text .sl-doing { background: #FFC0A8; color: #2B1F27; }
+    .tk-group.g-doing { --tone: #15223C; }
+    html[data-soft] body .tk-group.g-doing { background: var(--bg-card); box-shadow: inset 0 0 0 2.5px var(--accent-primary); }
+    .g-doing .tk-gh .doing-ico { width: 18px; height: 18px; min-width: 0; padding: 0; background: linear-gradient(90deg, currentColor 50%, transparent 50%) !important; color: inherit !important; border-radius: 50%; }
+    html[data-soft] body .g-doing .tk-row:not(.is-one) { background: var(--bg-input); }
     #nav-tasks-dot { left: 17%; }
     #tab-shared.inside .sh-page-head, #tab-shared.inside .tk-switch { display: none; }
     #tk-sub { display: none; }
@@ -9417,6 +9429,35 @@
         return anchored || kept || open.find((p) => p.isPriority) || open[0] || null;
       }
 
+      /* ---------- In progress: what you're working on now, in your own tasks and in shared lists ---------- */
+      const slItemOf = (p) => { const l = p && p.slTok && slGet(p.slTok); return (l && (l.items || []).find((x) => x.id === p.slItem)) || null; };
+      // A task that's a copy of a shared one takes its answer from the shared list, so the two never disagree
+      const tkDoing = (p) => { if (!p || p.done) return false; const it = slItemOf(p); return it ? it.doing === 'me' : !!p.doing; };
+      // Shared things you're on that aren't already on your own list
+      const shDoing = () => !shHave() ? [] : slLists.flatMap((l) => (l.items || []).filter((i) => !i.done && i.doing === 'me' && !state.priorities.some((p) => !p.done && p.slTok === l.token && p.slItem === i.id)).map((i) => ({ l, i })));
+      function doingNote(on) {
+        const n = state.priorities.filter(tkDoing).length + shDoing().length;
+        showToast(!on ? 'Paused. It’s still on your list' : n > 3 ? `That’s ${n} on the go. Finishing one first might feel lighter` : 'In progress. It’s at the top of Tasks');
+      }
+      function drawDoing() {
+        if (document.getElementById('tab-tasks').classList.contains('active')) renderTasksPage();
+        if (shOnPage()) renderShared();
+      }
+      function setDoing(p, on, quiet) {
+        if (!p || p.done || tkDoing(p) === !!on) return;
+        const it = slItemOf(p);
+        if (it) { slSetDoing(slGet(p.slTok), it, on, quiet); return; }
+        if (on) p.doing = true; else delete p.doing;
+        saveState(); drawDoing();
+        if (!quiet) doingNote(on);
+      }
+      function slSetDoing(l, it, on, quiet) {
+        it.doing = on ? 'me' : '';
+        drawDoing();
+        slOp(l.token, { type: 'edit', id: it.id, doing: !!on }).then(drawDoing);
+        if (!quiet) doingNote(on);
+      }
+
       let todayListOpen = false;
 
 
@@ -9450,11 +9491,12 @@
           if (tkFilter === 'admin') return (p.tags || []).some((t) => TK_LA.includes(t));
           return true;
         });
-        const groups = [['late', 'Overdue', []], ['today', 'Today', []], ['week', 'This week', []], ['waiting', 'Waiting on someone', []], ['later', 'Later', []]];
+        const groups = [['doing', 'In progress', []], ['late', 'Overdue', []], ['today', 'Today', []], ['week', 'This week', []], ['waiting', 'Waiting on someone', []], ['later', 'Later', []]];
         const G = Object.fromEntries(groups.map((g) => [g[0], g[2]]));
         items.forEach((p) => {
           const d = tkDays(p.due);
-          if (d !== null && d < 0) G.late.push(p);
+          if (tkDoing(p)) G.doing.push(p);
+          else if (d !== null && d < 0) G.late.push(p);
           else if (tkWaiting(p)) G.waiting.push(p);
           else if (d === null || d === 0) G.today.push(p);
           else if (d <= 7) G.week.push(p);
@@ -9463,14 +9505,17 @@
         Object.values(G).forEach((arr) => arr.sort((a, b) => (b.isPriority - a.isPriority) || (a.due || '9999').localeCompare(b.due || '9999')));
         const row = (p) => {
           const d = tkDays(p.due);
-          const sub = [p.dueTime ? laTime(p.dueTime) : '', one && one.id === p.id ? 'Your one thing' : ''].filter(Boolean).join(' · ');
+          const sub = [tkDoing(p) && p.due ? `${d < 0 ? 'Was due' : 'Due'} ${slDueText(p.due)}` : '', p.dueTime ? laTime(p.dueTime) : '', one && one.id === p.id ? 'Your one thing' : ''].filter(Boolean).join(' · ');
           return `<div class="tk-row ${one && one.id === p.id ? 'is-one' : ''}">
             <button type="button" class="un-tick" data-tk-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
             <button type="button" class="tk-text" data-tk-open="${p.id}"><span>${escapeHtml(p.text)}</span>${sub ? `<small class="${d !== null && d < 0 ? 'late' : ''}">${escapeHtml(sub)}</small>` : ''}${listChip(p) || tagPills(p) || projectTagHtml(p) ? `<span class="tk-tags">${listChip(p)}${tagPills(p) || projectTagHtml(p)}</span>` : ''}</button>
             ${one && one.id === p.id ? '' : `<button type="button" class="un-up" data-tk-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>`}
           </div>`;
         };
-        const html = groups.filter((g) => g[2].length).map((g) => `<section class="tk-group g-${g[0]}"><h3 class="tk-gh ${g[0] === 'late' ? 'late' : ''}">${g[1]} <span>${g[2].length}</span></h3>${g[2].map(row).join('')}</section>`).join('');
+        const sharedOn = tkFilter === 'all' ? shDoing().filter((x) => !q || x.i.text.toLowerCase().includes(q)) : [];
+        const shRowOn = ({ l, i }) => `<div class="tk-row"><button type="button" class="un-tick" data-dg-done="${escapeHtml(i.id)}" data-dg-list="${escapeHtml(l.token)}" aria-label="Mark done: ${escapeHtml(i.text)}"></button><button type="button" class="tk-text" data-dg-open="${escapeHtml(l.token)}"><span>${escapeHtml(i.text)}</span><small class="${i.due && i.due < todayKey() ? 'late' : ''}">${escapeHtml([l.name, i.due ? `${i.due < todayKey() ? 'was due' : 'due'} ${slDueText(i.due)}` : ''].filter(Boolean).join(' · '))}</small></button></div>`;
+        const size = (g) => g[2].length + (g[0] === 'doing' ? sharedOn.length : 0);
+        const html = groups.filter(size).map((g) => `<section class="tk-group g-${g[0]}"><h3 class="tk-gh ${g[0] === 'late' ? 'late' : ''}">${g[0] === 'doing' ? '<i class="doing-ico" aria-hidden="true"></i>' : ''}${g[1]} <span>${size(g)}</span></h3>${g[2].map(row).join('')}${g[0] === 'doing' ? sharedOn.map(shRowOn).join('') : ''}</section>`).join('');
         const doneToday = state.priorities.filter((p) => p.done).length;
         list.innerHTML = (html || `${!q && tkFilter === 'all' ? `<div class="bun-mid">${bunny()}</div>` : ''}<p class="tk-empty">${q ? `Nothing matches “${escapeHtml(q)}”. Tap Add to make it a task.` : tkFilter === 'all' ? 'No open tasks. Enjoy the space.' : 'Nothing here right now.'}</p>`) + (doneToday ? `<p class="tk-done">${doneToday} done today ✔</p>` : '');
       }
@@ -9490,6 +9535,14 @@
           showToast('Added to your tasks');
         });
         document.getElementById('tk-list').addEventListener('click', (e) => {
+          const dg = e.target.closest('[data-dg-done]'), dgo = e.target.closest('[data-dg-open]');
+          if (dg) {
+            const l = slGet(dg.dataset.dgList), it = l && l.items.find((x) => x.id === dg.dataset.dgDone); if (!it) return;
+            it.done = true; it.doneBy = 'me'; it.doing = ''; slTickLinked(l, it); sfx('task'); buzz(8); confetti({ count: 45 });
+            renderTasksPage(); renderTkSwitch(); slOp(l.token, { type: 'tick', id: it.id, done: true }).then(() => { slOpAt = Date.now(); drawDoing(); renderTkSwitch(); });
+            showToast('Ticked off for both of you'); return;
+          }
+          if (dgo) { shGo(dgo.dataset.dgOpen); return; }
           const done = e.target.closest('[data-tk-done]'), pick = e.target.closest('[data-tk-pick]'), open = e.target.closest('[data-tk-open]');
           if (done) {
             const toggle = document.querySelector(`#priorities-list [data-priority-id="${done.dataset.tkDone}"] .toggle-priority-done`);
@@ -12586,17 +12639,19 @@
       const SL_FLAG = '<svg class="sl-flag" width="16" height="16" viewBox="0 0 24 24" fill="#FF8552" stroke="currentColor" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Priority"><path d="M5 21V4h13l-3 4.5 3 4.5H5"></path></svg>';
       const SL_CHAT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>';
       const slTalk = (by, them) => `<small class="sl-talk">${SL_CHAT}To discuss${by !== 'me' ? ` · ${escapeHtml(slWho(by, them))}` : ''}</small>`;
+      const slOnIt = (by, them) => `<small class="sl-doing"><i class="doing-ico" aria-hidden="true"></i>In progress · ${by === 'me' ? 'You' : escapeHtml(slWho(by, them))}</small>`;
       const slDay = (n) => { const d = new Date(todayKey() + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
       const slDueText = (due) => due === slDay(0) ? 'today' : due === slDay(1) ? 'tomorrow' : due === slDay(-1) ? 'yesterday' : laShort(due);
       // Ticked things last. By date: soonest day first, no date after, with things to discuss and priority at the top of each day
       const slMarks = (a, b) => a.done ? 0 : (b.talk ? 1 : 0) - (a.talk ? 1 : 0) || (b.flag ? 1 : 0) - (a.flag ? 1 : 0);
       // Which heading a task sits under
-      const slDayOf = (i) => i.done ? 'Done' : !i.due ? 'No date' : i.due < slDay(0) ? 'Overdue' : i.due === slDay(0) ? 'Today' : i.due === slDay(1) ? 'Tomorrow' : new Date(i.due + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short', ...(i.due.slice(0, 4) !== slDay(0).slice(0, 4) && i.due > slDay(180) ? { year: 'numeric' } : {}) }).replace(',', '');
-      const slOrder = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (slSort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0) || slMarks(a, b);
+      const slDayOf = (i) => i.done ? 'Done' : i.doing ? 'In progress' : !i.due ? 'No date' : i.due < slDay(0) ? 'Overdue' : i.due === slDay(0) ? 'Today' : i.due === slDay(1) ? 'Tomorrow' : new Date(i.due + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short', ...(i.due.slice(0, 4) !== slDay(0).slice(0, 4) && i.due > slDay(180) ? { year: 'numeric' } : {}) }).replace(',', '');
+      const slOrder = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.done ? 0 : (b.doing ? 1 : 0) - (a.doing ? 1 : 0)) || (slSort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0) || slMarks(a, b);
       function slEditHtml(i, l) {
         const d = slDraft && slDraft.id === i.id ? slDraft : (slDraft = { id: i.id, text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk, who: i.who || '', np: { name: '', email: '' }, was: { who: i.who || '', text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk } });
         const chip = (v, t) => `<button type="button" data-sl-due="${v}" aria-pressed="${d.due === v}">${t}</button>`;
         return `<div class="sl-edit">
+          ${i.done ? '' : `${i.doing && i.doing !== 'me' ? `<p class="sl-help">${escapeHtml(slWho(i.doing, slThem(l)))} is working on this.</p>` : ''}<button type="button" class="doing-btn" data-sl-doing="${escapeHtml(i.id)}" aria-pressed="${i.doing === 'me'}"><i class="doing-ico" aria-hidden="true"></i>${i.doing === 'me' ? 'In progress. Tap to pause' : i.doing ? 'I’m on it now' : 'Mark in progress'}</button>`}
           <label>Task<input type="text" id="sl-e-text" maxlength="160" autocomplete="off" value="${escapeHtml(d.text)}"></label>
           <label>Due date<input type="date" id="sl-e-due" value="${escapeHtml(d.due)}"></label>
           <div class="sl-filters" role="group" aria-label="Quick dates">${chip(slDay(0), 'Today')}${chip(slDay(1), 'Tomorrow')}${chip('', 'No date')}</div>
@@ -12724,11 +12779,13 @@
         nc.textContent = n > 99 ? '99+' : String(n); nc.classList.toggle('hidden', !n);
       }
       // One card per shared list or project: how much is left, what's late, and what's next
-      function shCard(attr, name, faces, items, note, talk) {
+      function shCard(attr, name, faces, items, note, talk, them) {
         const c = openLate(items), all = (items || []).length;
-        const next = (items || []).filter((i) => !i.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'))[0];
+        const on = (items || []).filter((i) => !i.done && i.doing).sort((a, b) => (b.doing === 'me' ? 1 : 0) - (a.doing === 'me' ? 1 : 0));
+        const next = on.length ? null : (items || []).filter((i) => !i.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'))[0];
         return `<button type="button" class="sl-card" ${attr}><span class="sl-card-top"><b>${escapeHtml(name)}</b><span class="sl-faces">${faces}</span></span>
           <span class="shc-big">${c.open ? `<span>${c.open}</span> <small>to do</small>` : `<small style="margin: 0">${all ? 'All done' : 'Nothing on it yet'}</small>`}${c.late ? ` <span class="late-pill">${c.late} late</span>` : ''}</span>
+          ${on.slice(0, 2).map((i) => `<span class="shc-next"><i class="doing-ico" style="display: inline-block; vertical-align: -2px; margin-right: 7px" aria-hidden="true"></i>In progress: <b>${escapeHtml(i.text)}</b> · ${i.doing === 'me' ? 'You' : escapeHtml(slWho(i.doing, them || 'Them'))}</span>`).join('')}
           ${next ? `<span class="shc-next">Next: <b>${escapeHtml(next.text)}</b>${next.due ? ` · ${slDueText(next.due)}` : ''}</span>` : ''}
           ${note || talk ? `<span class="sl-card-sub">${escapeHtml(note)}${note ? talk : talk.replace(/^ · /, '')}</span>` : ''}
           ${all ? `<span class="sl-bar"><i style="width: ${Math.round(((all - c.open) / all) * 100)}%"></i></span>` : ''}</button>`;
@@ -12959,7 +13016,7 @@ renderTkSwitch(fresh.length);
             ${talk.length ? `<h3 class="sl-h">To discuss</h3><div class="gh-card sh-talk">${talk.map((x) => shRow(x, SL_CHAT, x.item.text, `${x.item.talk === 'me' ? 'You' : x.them} · ${x.name}`)).join('')}</div>` : ''}
             ${prj.length && slLists.length ? '<h3 class="sl-h">Lists</h3>' : ''}
             ${slLists.length ? slLists.map((x) => {
-              return shCard(`data-sl-open="${escapeHtml(x.token)}"`, x.name, `${SL_FACE(x.from_name || slMine() || 'Me')}${x.guest_email ? SL_FACE(slThem(x), true) : ''}`, x.items, x.guest_email ? '' : 'Not shared yet', slTalks(x.items));
+              return shCard(`data-sl-open="${escapeHtml(x.token)}"`, x.name, `${SL_FACE(x.from_name || slMine() || 'Me')}${x.guest_email ? SL_FACE(slThem(x), true) : ''}`, x.items, x.guest_email ? '' : 'Not shared yet', slTalks(x.items), slThem(x));
             }).join('') : prj.length ? '' : (slLoaded ? '<div class="sl-empty"><p>Make a list you and someone else can both add to and tick off. Shopping, the house, a trip.</p></div>' : '<p class="sl-help">Loading…</p>')}
             ${prj.length ? '<h3 class="sl-h">Projects</h3>' + prj.map((p) => { const r = pjRows[p.share.tok]; return shCard(`data-sh-go="${escapeHtml(p.share.tok)}"`, `${p.emoji || ''} ${p.name}`.trim(), `${SL_FACE((r && r.from_name) || slMine() || 'Me')}${SL_FACE(p.share.guest, true)}`, p.tasks, '', slTalks(p.tasks)); }).join('') : ''}
             ${slPeople.length ? '<h3 class="sl-h">People with single tasks</h3><div class="gh-card sh-talk">' + slPeople.map((p) => { const n = slTasksOf(p.pid).filter((x) => !x.item.done).length, a = slAsks(p).length; return shRow({ tok: p.token }, SL_FACE(p.guest_name, true), p.guest_name, `${n} to do${a ? ` · ${a} request${a === 1 ? '' : 's'}` : ''}`); }).join('') + '</div>' : ''}
@@ -12993,7 +13050,7 @@ renderTkSwitch(fresh.length);
               <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
           <div class="sl-filters" role="group" aria-label="Show">${[['all', `All ${items.length}`], ['mine', 'Mine'], ['them', escapeHtml(them)]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
           <ul class="sl-items">${shown.length ? shown.map((i, n) => `${dayHead(n)}<li class="sl-row ${i.done ? 'done' : ''} ${byDay && days[n + 1] !== days[n] ? 'last' : ''}">
-              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due && (!byDay || i.done || i.due < slDay(0)) ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(!i.done && i.due < slDay(0) ? slDueText(i.due).replace(/^\w{3} /, '') : slDueText(i.due))}</small>` : ''}${i.talk && !i.done ? slTalk(i.talk, them) : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'me' ? 'you' : escapeHtml(slWho(i.doneBy, them))}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
+              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due && (!byDay || i.done || i.doing || i.due < slDay(0)) ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(!i.done && i.due < slDay(0) ? slDueText(i.due).replace(/^\w{3} /, '') : slDueText(i.due))}</small>` : ''}${i.doing && !i.done ? slOnIt(i.doing, them) : ''}${i.talk && !i.done ? slTalk(i.talk, them) : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'me' ? 'you' : escapeHtml(slWho(i.doneBy, them))}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
               <button type="button" class="sl-who ${isPid(i.who) ? 'pid' : i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who ? escapeHtml(slWho(i.who, them)) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
               <button type="button" class="cl-del sl-more" data-sl-more="${escapeHtml(i.id)}" aria-expanded="${slRowOpen === i.id}" aria-label="Edit ${escapeHtml(i.text)}">⋯</button>
               ${slStepsHtml(i)}${slRowOpen === i.id ? slEditHtml(i, l) : ''}
@@ -13064,7 +13121,8 @@ renderTkSwitch(fresh.length);
           if (b.dataset.shGo !== undefined) { shGo(b.dataset.shGo); return; }
           if (b.dataset.slOpen) { slOpenTok = b.dataset.slOpen; slMode = ''; slFilter = 'all'; renderShared(); window.scrollTo({ top: 0 }); return; }
           if (b.dataset.slF) { slFilter = b.dataset.slF; renderShared(); return; }
-          if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) { it.done = !it.done; it.doneBy = it.done ? 'me' : ''; if (!slTickLinked(l, it) && it.done) { sfx('task'); buzz(8); } renderShared(); slOp(l.token, { type: 'tick', id: it.id, done: it.done }).then(() => { slOpAt = Date.now(); }); } return; }
+          if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) { it.done = !it.done; it.doneBy = it.done ? 'me' : ''; it.doing = ''; if (!slTickLinked(l, it) && it.done) { sfx('task'); buzz(8); } renderShared(); slOp(l.token, { type: 'tick', id: it.id, done: it.done }).then(() => { slOpAt = Date.now(); }); } return; }
+          if (b.dataset.slDoing && l) { const it = l.items.find((x) => x.id === b.dataset.slDoing); if (it) { const id = it.id, on = it.doing !== 'me'; if (slDraft) slSaveEdit(l, id); const now = slGet(l.token).items.find((x) => x.id === id) || it; slRowOpen = ''; slSetDoing(slGet(l.token), now, on); } return; }
           if (b.dataset.slFocus && l) { slFocus(l, b.dataset.slFocus); return; }
           if (b.dataset.slFnext !== undefined && l) { const m = slMayFocus(l), at = m.findIndex((i) => i.id === slPick[l.token]); slPick[l.token] = (m[(Math.max(at, 0) + 1) % m.length] || {}).id; slDrawWheels(); const n = document.querySelector('[data-sl-fnext]'); if (n) n.focus({ preventScroll: true }); return; }
           if (b.dataset.slFdone !== undefined && l) { const on = slFocusing(l), t = on && pane.querySelector(`[data-sl-tick="${CSS.escape(on.id)}"]`); if (on && !t) { slFilter = 'all'; renderShared(); } const tk = on && pane.querySelector(`[data-sl-tick="${CSS.escape(on.id)}"]`); if (tk) tk.click(); return; }
@@ -16628,6 +16686,7 @@ How to reply:
         if (freshBlock && timerTotalSeconds >= 5 * 60) setTimeout(maybeDndPrompt, state.funMode ? 1600 : 500);
         timerRunning = true;
         timerEndsAt = Date.now() + timerRemainingSeconds * 1000;
+        setDoing(currentOneThing(), true, true); // starting a focus means you're on it
         runStart();
         persistTimer();
         scheduleFocusNudges();
@@ -18167,6 +18226,12 @@ Reply with JSON only, no other text:
         };
         document.getElementById('priorities-list').addEventListener('click', onPriorityClick);
         document.getElementById('task-sheet-body').addEventListener('click', onPriorityClick);
+        document.getElementById('task-sheet-body').addEventListener('click', (e) => {
+          if (!e.target.closest('[data-doing]')) return;
+          const it = state.priorities.find((p) => p.id === sheetTaskId); if (!it) return;
+          setDoing(it, !tkDoing(it)); renderTaskSheet();
+          const b = document.querySelector('#task-sheet-body [data-doing]'); if (b) b.focus({ preventScroll: true });
+        });
         document.getElementById('task-sheet-body').addEventListener('keydown', (e) => {
           if (e.key !== 'Enter' || !e.target.matches('.who-in')) return;
           e.preventDefault();
@@ -19435,6 +19500,7 @@ Reply with JSON only, no other text:
               ${item.done ? '' : `<button type="button" class="btn-go start-timer-on-priority">${ICON_PLAY}Focus</button>`}
               <button type="button" class="tsx-done toggle-priority-done">${item.done ? 'Mark as not done' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Mark complete'}</button>
             </div>
+            ${item.done ? '' : `<button type="button" class="doing-btn" data-doing aria-pressed="${tkDoing(item)}"><i class="doing-ico" aria-hidden="true"></i>${tkDoing(item) ? 'In progress. Tap to pause' : 'Mark in progress'}</button>`}
             <p class="tsx-saves">Changes save as you go.</p>
           </div>
           ${taskStatusHtml(item)}

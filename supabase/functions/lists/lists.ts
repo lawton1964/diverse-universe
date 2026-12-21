@@ -83,7 +83,7 @@ function cleanItems(list: any[]) {
   return (Array.isArray(list) ? list : []).slice(0, MAX_ITEMS).map((x: any) => ({
     id: String(x?.id || "").slice(0, 40), text: String(x?.text || "").trim().slice(0, 160), who: side(x?.who),
     done: !!x?.done, by: x?.by === "them" ? "them" : "me", at: String(x?.at || "").slice(0, 30), doneBy: side(x?.doneBy),
-    due: goodDate(x?.due), flag: !!x?.flag, talk: side(x?.talk), steps: cleanSteps(x?.steps), ...(x?.st === "no" ? { st: "no" } : {}),
+    due: goodDate(x?.due), flag: !!x?.flag, talk: side(x?.talk), doing: x?.done ? "" : side(x?.doing), steps: cleanSteps(x?.steps), ...(x?.st === "no" ? { st: "no" } : {}),
   })).filter((x) => x.id && x.text);
 }
 const shapeForOwner = (r: any) => ({ token: r.token, kind: r.kind || "list", pid: r.pid || "", emoji: r.emoji || "", name: r.name, from_name: r.from_name, guest_name: r.guest_name, guest_email: r.guest_email, items: r.items, notes: r.notes, log: r.log, updated_at: r.updated_at });
@@ -91,9 +91,9 @@ const shapeForOwner = (r: any) => ({ token: r.token, kind: r.kind || "list", pid
 function shapeForGuest(r: any, ppl: People) {
   const mine = Object.keys(ppl).find((k) => ppl[k].email === r.guest_email) || "-";
   const me = (v: string) => (v === mine ? "them" : v);
-  const items = cleanItems(r.items).map((i) => ({ ...i, who: me(i.who), doneBy: me(i.doneBy), talk: me(i.talk) }));
+  const items = cleanItems(r.items).map((i) => ({ ...i, who: me(i.who), doneBy: me(i.doneBy), talk: me(i.talk), doing: me(i.doing) }));
   const people: Record<string, string> = {};
-  for (const i of items) for (const k of [i.who, i.doneBy, i.talk]) if (isPid(k)) people[k] = ppl[k]?.name || "Someone else";
+  for (const i of items) for (const k of [i.who, i.doneBy, i.talk, i.doing]) if (isPid(k)) people[k] = ppl[k]?.name || "Someone else";
   return { t: r.token, kind: r.kind || "list", emoji: r.emoji || "", name: r.name, from: r.from_name, me: r.guest_name, items, people, notes: r.notes.slice(-60), updated_at: r.updated_at };
 }
 // Which list a task sits on, without giving the list away
@@ -107,13 +107,13 @@ async function shapeForPerson(p: any, rows: any[]) {
     if (!own.length) continue;
     const ref = await refOf(r.token, p.token);
     if (new Date(r.updated_at) > new Date(at)) at = r.updated_at;
-    for (const i of own) items.push({ id: ref + "." + i.id, text: i.text, due: i.due, flag: i.flag, done: i.done, steps: i.steps, who: "them", by: "me", doneBy: i.doneBy === p.pid ? "them" : i.doneBy ? "me" : "", talk: i.talk === p.pid ? "them" : i.talk === "me" ? "me" : "", ...(r.kind === "project" ? { nosteps: true } : {}) });
+    for (const i of own) items.push({ id: ref + "." + i.id, text: i.text, due: i.due, flag: i.flag, done: i.done, steps: i.steps, who: "them", by: "me", doneBy: i.doneBy === p.pid ? "them" : i.doneBy ? "me" : "", talk: i.talk === p.pid ? "them" : i.talk === "me" ? "me" : "", doing: i.doing === p.pid ? "them" : i.doing === "me" ? "me" : "", ...(r.kind === "project" ? { nosteps: true } : {}) });
   }
   return { t: p.token, kind: "person", emoji: "", name: p.name, from: p.from_name, me: p.guest_name, items, people: {}, asks: cleanItems(p.items).map((x: any) => ({ id: x.id, text: x.text, st: x.st || "" })), notes: p.notes.slice(-60).map((n: any) => ({ id: n.id, text: n.text, by: n.by, at: n.at, about: n.about || "" })), updated_at: at };
 }
 
 // One change to a list. `by` is "me" (the owner) or "them" (the person it's shared with).
-// A pid means someone with single tasks: they can only tick, add or tick steps and mark "to discuss", and only on a task that is theirs.
+// A pid means someone with single tasks: they can only tick, add or tick steps and mark "to discuss" or "in progress", and only on a task that is theirs.
 function apply(row: any, op: any, by: string, clip: Deps["clip"], ppl: People) {
   if ((row.kind === "person") !== PERSON_OPS.slice(0, 4).includes(op?.type) && !(op?.type === "note")) return null;
   const items = cleanItems(row.items);
@@ -123,7 +123,7 @@ function apply(row: any, op: any, by: string, clip: Deps["clip"], ppl: People) {
   const theirName = row.guest_name || "They";
   if (isPid(by)) {
     if (!["tick", "step_add", "step_tick", "edit"].includes(op?.type) || find(op.id)?.who !== by) return null;
-    if (op.type === "edit") op = { type: "edit", id: op.id, talk: !!op.talk };
+    if (op.type === "edit") op = { type: "edit", id: op.id, ...(op.talk !== undefined ? { talk: !!op.talk } : {}), ...(op.doing !== undefined ? { doing: !!op.doing } : {}) };
   }
   // Someone new can only be put on a task by the owner. The person the list is shared with can pick from people already on it
   const okWho = (w: unknown) => WHO.includes(w as string) || (isPid(w) && !!ppl[w as string] && (by === "me" || items.some((x) => x.who === w)));
@@ -146,7 +146,7 @@ function apply(row: any, op: any, by: string, clip: Deps["clip"], ppl: People) {
     }
     case "tick": {
       const it = find(op.id); if (!it) return null;
-      it.done = !!op.done; it.doneBy = it.done ? by : "";
+      it.done = !!op.done; it.doneBy = it.done ? by : ""; it.doing = "";
       line = `${it.done ? "ticked" : "unticked"} ${clip(it.text, 60)}`;
       break;
     }
@@ -168,6 +168,8 @@ function apply(row: any, op: any, by: string, clip: Deps["clip"], ppl: People) {
       if (op.due !== undefined) { const due = goodDate(op.due); if (op.due && !due) return null; if (due !== it.due) { it.due = due; said.push(due ? `set ${clip(it.text, 50)} for ${sayDate(due)}` : `took the date off ${clip(it.text, 50)}`); } }
       if (op.flag !== undefined && !!op.flag !== it.flag) { it.flag = !!op.flag; said.push(it.flag ? `made ${clip(it.text, 50)} a priority` : `took the priority off ${clip(it.text, 50)}`); }
       if (op.who !== undefined) { if (!okWho(op.who)) return null; const w = toWho(op.who); if (w !== it.who) { it.who = w; const n = w === "me" ? row.from_name || "the owner" : w === "them" ? row.guest_name || "the other person" : w ? ppl[w].name : "anyone"; said.push(`put ${n} on ${clip(it.text, 50)}`); } }
+      // "In progress" remembers who is on it. Starting it takes it over; either person can stop it
+      if (op.doing !== undefined && !it.done) { const now = op.doing ? by : ""; if (now !== it.doing) { it.doing = now; said.push(now ? `started ${clip(it.text, 50)}` : `paused ${clip(it.text, 50)}`); } }
       // "To discuss" remembers who raised it. Either person can clear it
       let talk = "";
       if (op.talk !== undefined && !!op.talk !== !!it.talk) { it.talk = op.talk ? by : ""; talk = it.talk ? `marked ${clip(it.text, 50)} to discuss` : `marked ${clip(it.text, 50)} as sorted`; }
@@ -202,7 +204,7 @@ function apply(row: any, op: any, by: string, clip: Deps["clip"], ppl: People) {
     case "unassign": case "claim": {
       if (by !== "me" || !isPid(op.pid)) return null;
       const to = op.type === "claim" ? "them" : "";
-      for (const x of items) { if (x.who === op.pid) x.who = to; if (x.talk === op.pid) x.talk = to; if (x.doneBy === op.pid && to) x.doneBy = to; }
+      for (const x of items) { if (x.who === op.pid) x.who = to; if (x.talk === op.pid) x.talk = to; if (x.doing === op.pid) x.doing = to; if (x.doneBy === op.pid && to) x.doneBy = to; }
       break;
     }
     // Requests, on a person's own row
@@ -334,7 +336,7 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
       } else if (op.type === "ask" || op.type === "ask_remove") res = await commit(row, { type: op.type, id: op.id, text: op.text }, "them", ppl);
       else {
         const hit = await own(op.id); if (!hit) return json({ error: "bad_op" }, 400);
-        res = await commit(hit.r, { type: op.type, id: hit.it.id, done: op.done, step: op.step, text: op.text, talk: op.talk }, row.pid, ppl);
+        res = await commit(hit.r, { type: op.type, id: hit.it.id, done: op.done, step: op.step, text: op.text, talk: op.talk, doing: op.doing }, row.pid, ppl);
       }
       const no = answer(res); if (no) return no;
       if (res.line) await tell(res.row, res.line);
