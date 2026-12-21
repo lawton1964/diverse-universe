@@ -1367,6 +1367,7 @@
     .sl-row:last-child, .sl-row.last { border-bottom: 0; }
     .sl-day { display: flex; justify-content: space-between; align-items: center; margin: 4px -8px 0; padding: 7px 12px; border-radius: 12px; background: var(--quiet, var(--bg-card-elevated)); color: var(--text-primary); font-size: 0.9rem; font-weight: 700; }
     .sl-day:first-child { margin-top: 4px; }
+    .pj-group-label.late { width: fit-content; padding: 3px 10px; border-radius: 99px; background: #FFC2A0; color: #15223C; }
     .sl-day span { font-weight: 600; color: var(--text-secondary); }
     .sl-day.late { background: #FFC2A0; color: #15223C; }
     .sl-day.late span { color: #15223C; }
@@ -14095,12 +14096,12 @@ How to reply:
       let pjEditFocus = '';
       let pjSheetId = '';
       const pjGuestOf = (t) => { const p = pjList().find((x) => x.share && (x.tasks || []).includes(t)); return p ? p.share.guest : 'Them'; };
-      function pjRowMeta(t, isToday) {
+      function pjRowMeta(t, isToday, underDay) {
         const bits = [];
         const late = !t.done && t.due && t.due < todayKey();
         if (t.start && t.due) bits.push(`<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : ''}${escapeHtml(pjShortDate(t.start))} to ${escapeHtml(pjShortDate(t.due))}</span>`);
-        else if (t.due) bits.push(`<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : 'Due '}${escapeHtml(pjShortDate(t.due))}</span>`);
-        else if (t.start) bits.push(`<span>From ${escapeHtml(pjShortDate(t.start))}</span>`);
+        else if (t.due && (!underDay || late)) bits.push(`<span class="${late ? 'late' : ''}">${late ? (underDay ? 'Was due ' : 'Overdue · ') : 'Due '}${escapeHtml(pjShortDate(t.due))}</span>`);
+        else if (t.start && !t.due) bits.push(`<span>From ${escapeHtml(pjShortDate(t.start))}</span>`);
         if (t.repeat) bits.push(`<span>↻ ${escapeHtml(repeatLabel(t.repeat))}</span>`);
         if (t.owner) {
           const me = /^(me|i|myself)$/i.test(t.owner.trim());
@@ -14150,10 +14151,10 @@ How to reply:
         const done = all.filter((t) => t.done);
         renderPjShare(p);
         const MORE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>';
-        const row = (t, showToday) => `
+        const row = (t, showToday, underDay) => `
           <div class="pj-task ${t.done ? 'done' : ''}">
             <button type="button" class="pj-tick" data-pj-tick="${escapeHtml(t.id)}" aria-pressed="${!!t.done}" aria-label="${t.done ? 'Undo' : 'Done'}: ${escapeHtml(t.text)}">${t.done ? TICK : ''}</button>
-            <span class="pj-text"><button type="button" class="pj-text-btn pj-name" data-pj-edit="${escapeHtml(t.id)}" aria-expanded="${pjEditId === t.id}" title="Tap for step details">${t.flag ? SL_FLAG : ''}${escapeHtml(t.text)}</button>${pjRowMeta(t, onToday.has(t.id))}${t.link ? `<span class="link-row">${linkChip(t.link)}</span>` : ''}</span>
+            <span class="pj-text"><button type="button" class="pj-text-btn pj-name" data-pj-edit="${escapeHtml(t.id)}" aria-expanded="${pjEditId === t.id}" title="Tap for step details">${t.flag ? SL_FLAG : ''}${escapeHtml(t.text)}</button>${pjRowMeta(t, onToday.has(t.id), underDay)}${t.link ? `<span class="link-row">${linkChip(t.link)}</span>` : ''}</span>
             ${showToday && !t.done && !pjTheirs(p, t) ? `<button type="button" class="pj-today ${onToday.has(t.id) ? 'on' : ''}" data-pj-today="${escapeHtml(t.id)}">${onToday.has(t.id) ? 'On Today' : 'Today'}</button>` : ''}
             <button type="button" class="pj-more" data-pj-more="${escapeHtml(t.id)}" aria-haspopup="dialog" aria-label="More for ${escapeHtml(t.text)}">${MORE}</button>
           </div>
@@ -14177,7 +14178,16 @@ How to reply:
         const doneOpen = pjDoneOpen || done.some((t) => t.id === pjEditId);
         let html = '';
         if (open.length) html += `<p class="pj-group-label">Up next</p><div class="pj-group pj-group-next">${row(open[0], true)}</div>`;
-        if (open.length > 1) html += `<p class="pj-group-label">Coming up · ${open.length - 1}</p><div class="pj-group">${open.slice(1).map((t) => row(t, false)).join('')}</div>`;
+        const later = open.slice(1);
+        if (later.some((t) => t.due)) {
+          // Split by day, soonest first. Steps on the same day, or with no date, keep the order you gave them
+          later.sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || slMarks(a, b));
+          const days = later.map(slDayOf);
+          [...new Set(days)].forEach((d) => {
+            const g = later.filter((_, n) => days[n] === d);
+            html += `<p class="pj-group-label ${d === 'Overdue' ? 'late' : ''}">${escapeHtml(d)} · ${g.length}</p><div class="pj-group">${g.map((t) => row(t, false, true)).join('')}</div>`;
+          });
+        } else if (later.length) html += `<p class="pj-group-label">Coming up · ${later.length}</p><div class="pj-group">${later.map((t) => row(t, false)).join('')}</div>`;
         if (done.length) html += `<details class="pj-done-fold" ${doneOpen ? 'open' : ''}><summary>Done · ${done.length}</summary><div class="pj-group">${done.map((t) => row(t, false)).join('')}</div></details>`;
         document.getElementById('pj-tasks').innerHTML = html || '<p class="help-text" style="padding: 6px 0;">Add the first small step below, or let me break it down.</p>';
         const fold = document.querySelector('#pj-tasks .pj-done-fold');
