@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Diverse Universe" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="description" content="Calm focus, priorities and an AI coach for ADHD and dyslexic leaders. Works offline." />
+  <meta name="description" content="A calm focus app for everyone, built with ADHD and dyslexia in mind. One thing at a time." />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://accounts.google.com/gsi/ https://api.anthropic.com https://generativelanguage.googleapis.com https://*.supabase.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/rabbit-favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/rabbit-apple-touch-icon.png" />
@@ -44,7 +44,7 @@
   <script>
     try {
       var de = document.documentElement;
-      if (!localStorage.getItem('du_cloud_session_v1')) de.classList.add('gated');
+      if (!localStorage.getItem('du_cloud_session_v1') && localStorage.getItem('du_guest_v1') !== 'true') de.classList.add('gated');
       var st = JSON.parse(localStorage.getItem('diverse_universe_worksafe_v3') || '{}');
       var t = st.theme;
       if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -173,7 +173,7 @@
     .pal-sw i:nth-child(2) { width: 45%; opacity: 0.5; }
     .pal-sw b { width: 18px; height: 18px; border-radius: 50%; align-self: flex-end; margin-top: -26px; }
     .pal-name { font-size: 0.8rem; font-weight: 600; line-height: 1.2; }
-    .pal-note { font-size: 0.7rem; color: var(--text-muted); line-height: 1.2; margin-top: -4px; }
+    .pal-note { font-size: 0.76rem; color: var(--text-muted); line-height: 1.2; margin-top: -4px; }
     .pal-dark-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; }
 
     /* ======================= MIDNIGHT NAVY (dark) ======================= */
@@ -524,7 +524,7 @@
     }
     .det-sub {
       font-family: 'Arial Black', 'Impact', 'Trebuchet MS', sans-serif;
-      font-size: 0.6rem;
+      font-size: 0.76rem;
       font-weight: 900;
       letter-spacing: 0.2em;
       color: #2B2118;
@@ -645,7 +645,7 @@
       line-height: 1.15;
       color: var(--text-primary);
     }
-    .stat-label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+    .stat-label { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
     .stat-bump { animation: statBump 0.5s cubic-bezier(0.3, 1.8, 0.5, 1); }
     @keyframes statBump { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
@@ -668,9 +668,9 @@
     }
     .week-bar { width: 100%; border-radius: 8px 8px 0 0; background-color: var(--accent-primary); min-height: 0; }
     .week-col.today .week-bar { background-color: var(--delegate-text); }
-    .week-day { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
+    .week-day { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
     .week-col.today .week-day { color: var(--text-primary); }
-    .week-tasks { font-size: 0.66rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .week-tasks { font-size: 0.76rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
     .badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .win-badge {
@@ -683,7 +683,7 @@
       border: 1px dashed var(--border-strong);
       color: var(--text-muted);
       text-align: center;
-      font-size: 0.7rem;
+      font-size: 0.76rem;
       font-weight: 600;
       line-height: 1.25;
     }
@@ -705,7 +705,7 @@
       border-top: 1px solid var(--border-subtle);
     }
     .win-log-row:first-child { border-top: none; }
-    .win-log-time { font-size: 0.74rem; color: var(--text-muted); min-width: 44px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+    .win-log-time { font-size: 0.76rem; color: var(--text-muted); min-width: 44px; padding-top: 2px; font-variant-numeric: tabular-nums; }
     .win-log-icon { color: var(--coach-text); flex-shrink: 0; padding-top: 2px; }
 
     /* ---------- Climb Out of the Rabbit Hole ---------- */
@@ -868,7 +868,7 @@
     .habit-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .habit-day {
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 0.66rem; font-weight: 600; color: var(--text-muted);
+      font-size: 0.76rem; font-weight: 600; color: var(--text-muted);
     }
     .habit-dot {
       width: 34px; height: 34px; border-radius: 50%;
@@ -916,7 +916,7 @@
     .face-tile:not(.selected) .face-svg { opacity: 0.92; }
     .face-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 600; padding: 2px 8px 2px 2px; border-radius: var(--radius-pill); background-color: var(--bg-card-elevated); }
     .mood-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .mood-day { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 600; color: var(--text-muted); }
+    .mood-day { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
     .mood-day.today { color: var(--text-primary); }
     .mood-empty { width: 34px; height: 34px; border-radius: 50%; border: 2px dashed var(--border-strong); }
     .energy-btn svg rect[fill] { transition: fill 0.15s ease; }
@@ -1013,6 +1013,10 @@
     .reel-dot::after { content: ''; width: 8px; height: 8px; border-radius: 4px; background-color: var(--border-strong); transition: width 0.3s ease, background-color 0.3s ease; }
     .reel-dot.on::after { width: 20px; background-color: var(--accent-primary); }
     .reel-cta { width: 100%; min-height: 52px; font-size: 1rem; }
+    html body #welcome-banner { background: var(--accent-primary-soft); border-color: var(--accent-primary-border); color: var(--text-primary); }
+    html[data-palette="coral"] body #welcome-banner { background: #FFEDE9; border-color: #FFA898; }
+    #welcome-banner #welcome-signup { background: var(--grad); color: var(--grad-text); border-color: transparent; }
+    .reel-price { margin: 0; text-align: center; font-size: 0.92rem; line-height: 1.45; color: var(--text-primary); }
     .reel-inapp { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 18px; background: #fff; color: #15223C; }
     .reel-inapp.hidden { display: none; }
     .reel-inapp p { margin: 0; font-size: 0.95rem; line-height: 1.4; }
@@ -1177,7 +1181,7 @@
       content: ''; position: absolute; inset: -40% -20% auto auto; width: 220px; height: 220px; border-radius: 50%;
       background: none; pointer-events: none;
     }
-    .eyebrow { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .eyebrow { display: block; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
     .now-title { font-size: 1.35rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; margin-bottom: 8px; word-break: break-word; }
     .go-btn {
       width: 100%; margin-top: 14px; min-height: 58px; border-radius: 16px;
@@ -1194,7 +1198,7 @@
     .today-stat { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 10px 6px; text-align: center; }
     .today-stat b { display: block; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .today-stat b i { font-style: normal; font-size: 0.9rem; color: var(--text-muted); }
-    .today-stat span { font-size: 0.74rem; color: var(--text-muted); }
+    .today-stat span { font-size: 0.76rem; color: var(--text-muted); }
 
     /* Sleek focus button (default): the FOCUS-O-MATIC appears in Fun mode */
     .detonator .sleek { display: none; }
@@ -1276,7 +1280,7 @@
     .pj-text { flex: 1; min-width: 0; font-size: 0.94rem; word-break: break-word; }
     .pj-task.done .pj-text { color: var(--text-muted); }
     .pj-task.done .pj-text-btn { text-decoration: line-through; }
-    .pj-next { display: inline-block; margin-left: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--accent-primary); }
+    .pj-next { display: inline-block; margin-left: 6px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--accent-primary); }
     .pj-today { min-height: 32px; padding: 0 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; flex-shrink: 0; border: 1px solid var(--accent-primary-border); color: var(--accent-primary); background: transparent; }
     .pj-today.on { background: var(--accent-primary-soft); border-color: transparent; }
     .pj-text-btn { text-align: left; color: inherit; font: inherit; padding: 0; background: none; border: 0; }
@@ -1309,7 +1313,7 @@
     .pj-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: 0.76rem; color: var(--text-muted); }
     .pj-row-meta .late { color: #B4612B; font-weight: 600; }
     .pj-av { display: inline-flex; align-items: center; gap: 5px; }
-    .pj-av i { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 0.66rem; font-weight: 800; color: #fff; background: #5B7BD5; }
+    .pj-av i { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 0.76rem; font-weight: 800; color: #fff; background: #5B7BD5; }
     .pj-av.me i { background: #EE8A2E; }
     .pj-on-today { color: var(--accent-primary); font-weight: 600; }
     .pj-note-ico { font-size: 0.82rem; line-height: 1; }
@@ -1452,7 +1456,7 @@
     .sl-notes h3 { margin: 0; font-size: 1rem; }
     .sl-note { max-width: 88%; padding: 8px 12px; border-radius: 14px; background: var(--accent-primary-soft); }
     .sl-note.mine { align-self: flex-end; background: var(--text-primary); color: var(--bg-primary, #fff); }
-    .sl-note b { display: block; font-size: 0.75rem; opacity: 0.8; }
+    .sl-note b { display: block; font-size: 0.76rem; opacity: 0.8; }
     .sl-note p { margin: 0; white-space: pre-wrap; }
     .sl-form { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: var(--bg-card); border: 2px solid var(--hero, #FFA898); }
     .sl-form h3 { margin: 0; font-size: 1.15rem; }
@@ -1479,7 +1483,7 @@
     .th-top textarea.th-status { min-height: 62px; resize: vertical; font: inherit; }
     .th-refs { display: flex; flex-wrap: wrap; gap: 8px; }
     .th-ref { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--bg-card-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary); text-align: left; min-width: 0; max-width: 100%; }
-    .th-ref small { grid-column: 1; font-size: 0.72rem; color: var(--text-muted); font-weight: 600; }
+    .th-ref small { grid-column: 1; font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
     .th-ref b { grid-column: 1; font-size: 0.98rem; letter-spacing: 0.02em; word-break: break-all; }
     .th-ref span { grid-column: 2; grid-row: 1 / span 2; font-size: 0.76rem; font-weight: 700; color: var(--accent-primary); }
     .th-mini { align-self: flex-start; min-height: 40px; padding: 0 2px; background: none; border: 0; color: var(--accent-primary); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
@@ -1520,7 +1524,7 @@
     }
     .th-cal { width: 42px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 3px 0; border-radius: 10px; background: var(--bg-card-elevated); line-height: 1.1; }
     .th-cal b { font-size: 1.02rem; }
-    .th-cal small { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .th-cal small { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
     .th-daterow.soon .th-cal { background: var(--accent-primary-soft); color: var(--accent-primary); }
     .th-daterow.soon .th-cal small { color: inherit; }
     .th-person { align-items: center; }
@@ -1641,12 +1645,12 @@
     .gt-row { min-height: 40px; border-bottom: 1px solid var(--border-subtle); }
     .gt-label { padding: 6px 8px 6px 0; min-width: 0; }
     .gt-label b { display: block; font-weight: 600; font-size: 0.82rem; line-height: 1.25; word-break: break-word; }
-    .gt-label small { display: block; font-size: 0.7rem; color: var(--text-muted); }
+    .gt-label small { display: block; font-size: 0.76rem; color: var(--text-muted); }
     .gt-row.done .gt-label b { color: var(--text-muted); text-decoration: line-through; }
     .gt-track { position: relative; height: 100%; min-height: 40px; }
     .gt-head .gt-track { min-height: 26px; }
     .gt-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--border-subtle); }
-    .gt-tick span { position: absolute; top: 5px; left: 3px; font-size: 0.66rem; color: var(--text-muted); white-space: nowrap; }
+    .gt-tick span { position: absolute; top: 5px; left: 3px; font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; }
     .gt-bar { position: absolute; top: 50%; height: 14px; margin-top: -7px; min-width: 6px; border-radius: 7px; background: var(--grad); }
     .gt-bar.done { background: var(--border-strong); opacity: 0.7; }
     .gt-bar.late { box-shadow: 0 0 0 2px #D9822B; }
@@ -1657,7 +1661,7 @@
     .gt-due { border-left: 2px dashed var(--accent-primary); }
     .gt-body { position: relative; }
     .gt-lines { position: absolute; top: 0; bottom: 0; right: 0; left: var(--gt-label); pointer-events: none; }
-    .gt-key { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 0.72rem; color: var(--text-muted); }
+    .gt-key { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 0.76rem; color: var(--text-muted); }
     .gt-key i { display: inline-block; width: 14px; height: 8px; border-radius: 4px; background: var(--grad); margin-right: 5px; vertical-align: 0; }
     .gt-key i.k-ms { width: 9px; height: 9px; border-radius: 1px; transform: rotate(45deg); background: var(--accent-primary); }
     .gt-key i.k-today { width: 0; height: 11px; border-radius: 0; border-left: 2px solid #D9822B; background: none; }
@@ -1691,7 +1695,7 @@
     .pj-tpl span { font-size: 1.35rem; }
     .pj-tpl[aria-checked="true"] { border-color: var(--accent-primary); background: var(--accent-primary-soft); }
     .now-proj { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
-    .pj-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: var(--accent-primary-soft); color: var(--accent-primary); vertical-align: middle; }
+    .pj-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--accent-primary-soft); color: var(--accent-primary); vertical-align: middle; }
 
     /* ======================= SLEEP ======================= */
     .sl-score-in { display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -1706,14 +1710,14 @@
     .sl-today { display: flex; align-items: center; gap: 16px; }
     .sl-big { width: 92px; height: 92px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--grad); color: var(--grad-text); flex-shrink: 0; }
     .sl-big b { font-size: 2.1rem; line-height: 1; }
-    .sl-big small { font-size: 0.7rem; opacity: 0.85; margin-top: 2px; }
+    .sl-big small { font-size: 0.76rem; opacity: 0.85; margin-top: 2px; }
     .sl-today-text { flex: 1; min-width: 0; }
     .sl-today-text b { display: block; font-size: 1.05rem; }
     .sl-today-text span { display: block; font-size: 0.86rem; color: var(--text-secondary); margin-top: 2px; }
     .sl-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .sl-stat { background: var(--bg-card-elevated); border-radius: 14px; padding: 10px; text-align: center; }
     .sl-stat b { display: block; font-size: 1.3rem; }
-    .sl-stat small { font-size: 0.74rem; color: var(--text-muted); }
+    .sl-stat small { font-size: 0.76rem; color: var(--text-muted); }
     .sl-chart { width: 100%; height: auto; display: block; }
     .sl-insight { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.45; color: var(--text-secondary); }
     .sl-insight svg { flex-shrink: 0; color: var(--accent-primary); margin-top: 2px; }
@@ -1724,7 +1728,7 @@
     .sl-hist .sl-m { flex: 1; min-width: 0; color: var(--text-secondary); }
 
     /* ======================= DIVERSE UNIVERSE PLUS ======================= */
-    .plus-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; background: var(--grad); color: var(--grad-text); }
+    .plus-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.04em; background: var(--grad); color: var(--grad-text); }
     .plus-hero { text-align: center; }
     .plus-hero h2 { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
     .plus-status { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; background: var(--accent-primary-soft); color: var(--accent-primary); }
@@ -1850,7 +1854,7 @@
     .su-min small { font-size: 0.78rem; color: var(--text-muted); }
     .su-min.on { background: var(--grad); color: var(--grad-text); border-color: transparent; }
     .su-min.on small { color: var(--grad-text); opacity: 0.85; }
-    .su-min .su-tag { position: absolute; top: -8px; right: 8px; font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg-card); color: var(--accent-primary); border: 1px solid var(--accent-primary-border); }
+    .su-min .su-tag { position: absolute; top: -8px; right: 8px; font-size: 0.76rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg-card); color: var(--accent-primary); border: 1px solid var(--accent-primary-border); }
     .su-group { border-radius: 16px; background: var(--bg-card-elevated); padding: 2px 12px; }
     .su-group .set-row { border-top: 1px solid var(--border-subtle); }
     .su-group .set-row:first-child { border-top: none; }
@@ -1909,11 +1913,11 @@
     .step-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border-subtle); font-size: 0.93rem; }
     .step-row:first-child { border-top: none; }
     .step-row.done span:last-child { color: var(--text-muted); text-decoration: line-through; }
-    .step-num { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; background: var(--accent-primary-soft); color: var(--accent-primary); flex-shrink: 0; }
+    .step-num { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 700; background: var(--accent-primary-soft); color: var(--accent-primary); flex-shrink: 0; }
     .step-row.done .step-num { background: var(--grad); color: var(--grad-text); }
     .now-step { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--accent-primary-soft); width: 100%; text-align: left; }
     .now-step .step-num { background: var(--bg-card); }
-    .now-step b { display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+    .now-step b { display: block; font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
     .now-step span.t { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
 
 
@@ -2019,7 +2023,7 @@
     .det-box::before, .det-box::after { width: 8px; height: 8px; background: rgba(255, 255, 255, 0.45); box-shadow: none; }
     .det-box::before { left: 14px; } .det-box::after { right: 14px; }
     .det-label { font-family: inherit; font-weight: 800; font-size: 1.75rem; letter-spacing: 0.03em; color: var(--grad-text); -webkit-text-stroke: 0; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.14); }
-    .det-sub { font-family: inherit; font-weight: 700; font-size: 0.64rem; letter-spacing: 0.18em; color: var(--accent-primary); background: var(--bg-card); border: none; border-radius: 8px; padding: 3px 10px; }
+    .det-sub { font-family: inherit; font-weight: 700; font-size: 0.76rem; letter-spacing: 0.18em; color: var(--accent-primary); background: var(--bg-card); border: none; border-radius: 8px; padding: 3px 10px; }
     .detonator:active .det-box, .detonator[data-state="running"] .det-box { transform: translateY(5px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent-primary) 62%, #000), 0 6px 14px rgba(14, 30, 40, 0.14); }
     .detonator[data-state="running"] .det-bar { background: linear-gradient(180deg, #CDEBEF, #9ED3DB); box-shadow: 0 3px 0 rgba(58, 38, 30, 0.35), inset 0 3px 0 rgba(255, 255, 255, 0.5); }
     .detonator:focus-visible { border-radius: 24px; }
@@ -2102,7 +2106,7 @@
     .un-tick { width: 44px; height: 44px; margin: 0 -10px 0 -10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: none; border: none; }
     .un-tick::before { content: ''; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); }
     .un-pick { flex: 1; min-width: 0; min-height: 44px; text-align: left; font-size: 0.98rem; color: var(--text-primary); background: none; border: none; overflow-wrap: anywhere; }
-    .un-top { font-size: 0.74rem; font-weight: 600; color: var(--accent-primary); background: var(--accent-primary-soft); padding: 3px 8px; border-radius: 10px; flex-shrink: 0; }
+    .un-top { font-size: 0.76rem; font-weight: 600; color: var(--accent-primary); background: var(--accent-primary-soft); padding: 3px 8px; border-radius: 10px; flex-shrink: 0; }
     .un-none { font-size: 0.9rem; color: var(--text-muted); padding: 8px 2px; }
 
     .quick-add { display: flex; gap: 8px; margin: 4px 0 16px; }
@@ -2231,7 +2235,7 @@
     .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ph a { display: block; width: 100%; height: 100%; }
     .ph-x { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 50%; background: rgba(15, 25, 35, 0.7); color: #fff; display: grid; place-items: center; font-size: 15px; line-height: 1; border: none; }
-    .ph-add { width: 72px; height: 72px; border-radius: 12px; border: 1.5px dashed var(--accent-primary-border); color: var(--accent-primary); background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.72rem; font-weight: 700; }
+    .ph-add { width: 72px; height: 72px; border-radius: 12px; border: 1.5px dashed var(--accent-primary-border); color: var(--accent-primary); background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.76rem; font-weight: 700; }
     .ph-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
     .ph-row.small .ph { width: 56px; height: 56px; }
     .rp-suggest { background: #FDE9D2; color: #8A4A0E; }
@@ -2327,7 +2331,7 @@
     .un-row { min-height: 56px; }
     .now-card .nc-links { margin-top: 12px; }
     .tag-row { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 8px; vertical-align: middle; }
-    .tag-pill { display: inline-flex; align-items: center; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .tag-pill { display: inline-flex; align-items: center; font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
     .tag-urgent { background: #FDE2D2; color: #8A3A0E; }
     .tag-quick { background: #D9F0EC; color: #145A4E; }
     .tag-waiting { background: #E6E0F7; color: #46377A; }
@@ -2414,7 +2418,7 @@
     .climb-dive { text-align: left; min-height: 44px; font-size: 0.88rem; font-weight: 600; color: var(--accent-primary); background: none; border: none; text-decoration: underline; text-underline-offset: 3px; }
     .mins-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .mins-chip { min-height: 64px; border-radius: 16px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); font-size: 1.2rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
-    .mins-chip small { font-size: 0.72rem; font-weight: 500; color: var(--text-muted); }
+    .mins-chip small { font-size: 0.76rem; font-weight: 500; color: var(--text-muted); }
     .mins-chip[aria-pressed="true"] { background: var(--grad); color: var(--grad-text); border-color: transparent; }
     .mins-chip[aria-pressed="true"] small { color: inherit; opacity: 0.8; }
     .mins-own { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -2524,7 +2528,7 @@
     .theme-swatch-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     .theme-swatch-line { height: 4px; border-radius: 2px; flex: 1; opacity: 0.7; }
     .theme-option-name { font-size: 0.86rem; font-weight: 600; color: var(--text-primary); }
-    .theme-option-note { font-size: 0.72rem; color: var(--text-muted); line-height: 1.3; }
+    .theme-option-note { font-size: 0.76rem; color: var(--text-muted); line-height: 1.3; }
 
     /* ==========================================================================
        2. RESET & BASE LAYOUT
@@ -2760,7 +2764,7 @@
     }
 
     .list-group-label {
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -3011,7 +3015,7 @@
       justify-content: center;
       gap: 4px;
       border-radius: 12px;
-      font-size: 0.66rem;
+      font-size: 0.76rem;
       font-weight: 600;
       letter-spacing: 0;
       word-spacing: 0;
@@ -3199,7 +3203,7 @@
     }
 
     .msg-time {
-      font-size: 0.68rem;
+      font-size: 0.76rem;
       opacity: 0.65;
       margin-top: 6px;
     }
@@ -3324,7 +3328,7 @@
 
     .field-label {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -3410,7 +3414,7 @@
     }
     /* ===================== Reflection sheet: colour, icons and numbered steps ===================== */
     .rf-card { --rf-amber: #E8962E; --rf-violet: #7C6BD6; --rf-blue: #3B82C4; --rf-teal: #2A8C82; --rf-rose: #D0607A; --rf-green: #2F9E6E; }
-    .rf-eyebrow { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-primary); margin-bottom: 2px; }
+    .rf-eyebrow { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-primary); margin-bottom: 2px; }
     .rf-item { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 14px; border-radius: 999px; font-size: 0.95rem; font-weight: 700;
       background: color-mix(in srgb, var(--rf-amber) 14%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--rf-amber) 35%, transparent); color: var(--text-primary); }
     .rf-kind { margin-top: 10px; padding: 10px 14px; border-radius: 14px; font-size: 0.9rem; color: var(--text-secondary);
@@ -3505,7 +3509,7 @@
     .cm-item { padding: 10px 12px; border-radius: 14px; background: var(--bg-card-elevated); max-width: 92%; }
     .cm-item.mine { align-self: flex-end; background: var(--accent-primary-soft); border: 1px solid var(--accent-primary-border); }
     .cm-item.theirs { align-self: flex-start; }
-    .cm-meta { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 2px; }
+    .cm-meta { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; color: var(--text-muted); margin-bottom: 2px; }
     .cm-meta b { color: var(--text-secondary); }
     .cm-item p { font-size: 0.92rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-primary); }
     .cm-del { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; border: none; background: transparent; color: var(--text-muted); font-size: 16px; line-height: 1; }
@@ -3562,6 +3566,7 @@
     .fo-opt:first-child { border-top: none; }
     .fo-opt.on { background: var(--accent-primary-soft); font-weight: 600; }
     .fo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); flex-shrink: 0; margin: 0 3px; }
+    .qa-follow:not(.more) .qf-extra, .qa-follow.more .qf-more { display: none; }
     .preset-row { display: flex; gap: 6px; flex-wrap: nowrap; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
 
     .preset-row::-webkit-scrollbar { display: none; }
@@ -3614,11 +3619,11 @@
     .la-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; margin-bottom: 8px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); scroll-margin-top: 90px; }
     .la-item.focus { box-shadow: 0 0 0 2px var(--rh-border); border-color: var(--rh-border); }
     .la-date { width: 42px; flex-shrink: 0; text-align: center; line-height: 1.1; }
-    .la-date small { display: block; font-size: 0.68rem; font-weight: 700; color: var(--rh-sub); letter-spacing: 0.04em; }
+    .la-date small { display: block; font-size: 0.76rem; font-weight: 700; color: var(--rh-sub); letter-spacing: 0.04em; }
     .la-date b { display: block; font-size: 1.2rem; }
     .la-body { flex: 1; min-width: 0; }
     .la-title { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 600; min-height: 24px; }
-    .la-tag { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: 0.68rem; font-weight: 700; vertical-align: 2px; }
+    .la-tag { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: 0.76rem; font-weight: 700; vertical-align: 2px; }
     .la-tag.bill { color: var(--rh-sub); }
     .la-tag.appt { color: var(--accent-primary); }
     .la-tag.booking { color: var(--text-secondary); }
@@ -3643,7 +3648,7 @@
     .la-rm-x { flex-shrink: 0; width: 44px; background: none; border: 0; color: var(--rh-sub); display: flex; align-items: center; justify-content: center; }
     .la-strip { flex-direction: column; padding: 10px 14px; }
     .la-strip-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .la-strip-row .lbl { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--rh-sub); }
+    .la-strip-row .lbl { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--rh-sub); }
     .la-strip-row button { min-height: 40px; background: none; border: 0; color: var(--rh-sub); font-weight: 700; font-size: 0.86rem; }
     .la-strip-item { font-size: 0.93rem; padding: 2px 0; }
     .la-strip-item span { opacity: 0.8; }
@@ -3728,7 +3733,7 @@
     #tab-priorities.tab-panel.active { padding-bottom: 96px; }
     html body #tab-priorities.tab-panel > #qa-open { display: none !important; }
     .nav-btn { position: relative; }
-    .nav-count { position: absolute; top: 2px; left: 54%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #F29B3C; color: #1A1206; font-size: 0.68rem; font-weight: 800; font-style: normal; display: grid; place-items: center; line-height: 1; }
+    .nav-count { position: absolute; top: 2px; left: 54%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #F29B3C; color: #1A1206; font-size: 0.76rem; font-weight: 800; font-style: normal; display: grid; place-items: center; line-height: 1; }
     .nav-count.hidden { display: none; }
     .tk-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
     .tk-dump { width: 50px; height: 50px; flex-shrink: 0; border-radius: 16px; border: 2px solid #F3A54A; background: var(--hero); font-size: 24px; box-shadow: 0 0 0 4px rgba(242, 155, 60, 0.16), 0 8px 18px rgba(242, 155, 60, 0.28); cursor: pointer; }
@@ -4103,7 +4108,7 @@
     html[data-soft] body #goals-pane .step-btn { background: var(--today); }
     #goals-pane .habit-dot.on { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
     #goals-pane .habit-dot.today:not(.on) { border-color: var(--accent-primary); box-shadow: none; }
-    #goals-pane .habit-meta { font-size: 0.82rem; color: var(--text-secondary); } #goals-pane .habit-day { font-size: 0.74rem; }
+    #goals-pane .habit-meta { font-size: 0.82rem; color: var(--text-secondary); } #goals-pane .habit-day { font-size: 0.76rem; }
     #goals-pane .add-row .input-field { background: var(--bg-card); font-size: 0.95rem; }
     /* On a computer: Add a task sits under your one thing, and the menu highlight uses the theme */
     @media (min-width: 1024px) {
@@ -4231,7 +4236,7 @@
 
         <!-- Welcome: invite new people to create an account -->
         <div id="welcome-banner" class="banner pill-primary hidden" role="status" style="flex-direction: column; align-items: stretch;">
-          <p><strong>Welcome to Diverse Universe!</strong> Create a free account to keep your data safe and pick up where you left off on your phone or PC.</p>
+          <p><strong>Your list is only on this device.</strong> Create an account to keep it safe and use it on your phone and computer.</p>
           <div class="row-wrap">
             <button id="welcome-signup" type="button" class="chip-sm pill-primary" style="border-width: 2px;">Create account</button>
             <button id="welcome-signin" type="button" class="chip-sm pill-neutral">I have one</button>
@@ -4366,15 +4371,16 @@
             <p class="qf-title"><b>Added to Tasks:</b> <span id="qf-name"></span></p>
             <button type="button" class="qf-view" data-qf="view">See it</button>
           </div>
-          <p class="qf-sub">Add a due date, a type, or send it to someone?</p>
+          <p class="qf-sub">Is there a day for it?</p>
           <div class="qa-chips">
             <button type="button" class="chip-sm pill-neutral" data-qf="today">Due today</button>
             <button type="button" class="chip-sm pill-neutral" data-qf="tomorrow">Tomorrow</button>
-            <button type="button" class="chip-sm pill-neutral" data-qf="pick">Pick a date</button>
-            <button type="button" class="chip-sm pill-neutral" data-qf="send">Send</button>
-            <button type="button" class="chip-sm tag-chip tag-bill" data-qf="tag:bill">Bill</button>
-            <button type="button" class="chip-sm tag-chip tag-appt" data-qf="tag:appt">Appointment</button>
-            <button type="button" class="chip-sm tag-chip tag-booking" data-qf="tag:booking">Booking</button>
+            <button type="button" class="chip-sm qf-extra pill-neutral" data-qf="pick">Pick a date</button>
+            <button type="button" class="chip-sm qf-extra pill-neutral" data-qf="send">Send</button>
+            <button type="button" class="chip-sm qf-extra tag-chip tag-bill" data-qf="tag:bill">Bill</button>
+            <button type="button" class="chip-sm qf-extra tag-chip tag-appt" data-qf="tag:appt">Appointment</button>
+            <button type="button" class="chip-sm qf-extra tag-chip tag-booking" data-qf="tag:booking">Booking</button>
+            <button type="button" class="chip-sm pill-neutral qf-more" data-qf="more" aria-expanded="false">More</button>
             <button type="button" class="chip-sm qf-skip" data-qf="skip" style="color: var(--text-muted);">No thanks</button>
           </div>
         </div>
@@ -4496,11 +4502,11 @@
 
           <!-- Presets -->
           <div class="preset-row" role="group" aria-label="Focus length">
+            <button type="button" data-minutes="10" class="preset-btn chip-btn pill-neutral">10m</button>
             <button type="button" data-minutes="15" class="preset-btn chip-btn pill-neutral">15m</button>
             <button type="button" data-minutes="25" class="preset-btn chip-btn pill-neutral">25m</button>
             <button type="button" data-minutes="45" class="preset-btn chip-btn pill-primary">45m</button>
             <button type="button" data-minutes="60" class="preset-btn chip-btn pill-neutral">60m</button>
-            <button type="button" data-minutes="90" class="preset-btn chip-btn pill-neutral">90m</button>
             <button id="timer-own" type="button" class="chip-btn pill-neutral">Other</button>
           </div>
 
@@ -4568,6 +4574,7 @@
           <button type="button" role="tab" data-plans="admin" class="hidden"><span class="seg-long">Life admin</span><span class="seg-short">Admin</span></button>
           <button type="button" role="tab" data-plans="threads">Threads</button>
           <button type="button" role="tab" data-plans="shared">Shared</button>
+          <button type="button" id="plans-more" aria-label="Show more kinds of plans">More</button>
         </div>
 
         <div id="projects-pane">
@@ -5220,7 +5227,7 @@
         </div>
         <div>
           <h2 id="coach-title" style="font-size: 0.95rem; font-weight: 600; line-height: 1.2;">Focus Coach</h2>
-          <p id="coach-mode-sub" style="font-size: 0.72rem; color: var(--text-muted);">Built-in Offline Coach</p>
+          <p id="coach-mode-sub" style="font-size: 0.76rem; color: var(--text-muted);">Built-in Offline Coach</p>
         </div>
       </div>
 
@@ -5252,7 +5259,7 @@
       </div>
 
       <div id="voice-live-box" class="card hidden" style="padding: 10px 14px; border-color: var(--coach-border); font-size: 0.86rem;">
-        <p style="font-size: 0.75rem; font-weight: 600; color: var(--coach-text); margin-bottom: 4px;">Listening... tap mic to stop &amp; send</p>
+        <p style="font-size: 0.76rem; font-weight: 600; color: var(--coach-text); margin-bottom: 4px;">Listening... tap mic to stop &amp; send</p>
         <p id="voice-live-text" style="font-style: italic; color: var(--text-secondary);">Say what's on your mind...</p>
       </div>
 
@@ -5280,7 +5287,7 @@
     <div class="card card-lg modal-card stack-md">
       <div class="row-between">
         <div>
-          <p id="drift-eyebrow" style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Quick check-in</p>
+          <p id="drift-eyebrow" style="font-size: 0.76rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Quick check-in</p>
           <h2 id="drift-modal-title" style="font-size: 1.35rem; font-weight: 600;">How’s it going?</h2>
         </div>
         <img class="drift-only" src="icons/rabbit-icon-192.png" alt="" width="50" height="50" style="border-radius: 14px; box-shadow: 0 4px 12px rgba(242, 155, 60, 0.28); flex-shrink: 0;" />
@@ -5518,7 +5525,7 @@
     <div class="card card-lg modal-card stack-md">
       <div class="row-between" style="flex-wrap: nowrap;">
         <div>
-          <p style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Diverse Universe</p>
+          <p style="font-size: 0.76rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Diverse Universe</p>
           <h2 id="account-title" style="font-size: 1.3rem; font-weight: 600;">Your account</h2>
         </div>
         <button id="account-close" type="button" class="icon-sm-btn" aria-label="Close">
@@ -5595,7 +5602,7 @@
       <!-- Not configured yet -->
       <p id="account-not-ready" class="status-line pill-delegate hidden">Cloud accounts aren't switched on yet. Your data is saved on this device.</p>
 
-      <p style="font-size: 0.76rem; color: var(--text-muted);"><a href="privacy.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Privacy policy</a> · <a href="delete-account.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Deleting your data</a></p>
+      <p style="font-size: 0.76rem; color: var(--text-muted);"><a href="privacy.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Privacy policy</a> · <a href="https://diverseuniverse.org/terms/" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Terms</a> · <a href="delete-account.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Deleting your data</a></p>
     </div>
   </div>
 
@@ -5939,7 +5946,7 @@
         </section>
       </div>
       <button id="plus-buy" type="button" class="btn-primary" style="width: 100%;" disabled>Coming soon</button>
-      <p id="plus-pay-note" class="plus-note hidden">Pay with a card, Google Pay or Apple Pay. Cancel any time.</p>
+      <p id="plus-pay-note" class="plus-note hidden">Pay with a card, Google Pay or Apple Pay. It renews each month until you cancel, and you can cancel any time. <a href="https://diverseuniverse.org/terms/" target="_blank" rel="noopener" class="link-btn">Terms and refunds</a></p>
       <p id="plus-note" class="plus-note">While we get ready, everything is free.</p>
       <p class="plus-note">Your list is always yours. Even without a plan you can see it, tick things off and export it.</p>
     </div>
@@ -6431,7 +6438,7 @@
         </div>
 
         </details>
-<p class="set-links" style="font-size: 0.76rem; color: var(--text-muted);"><a href="privacy.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Privacy policy</a> · <a href="delete-account.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Deleting your data</a></p>
+<p class="set-links" style="font-size: 0.76rem; color: var(--text-muted);"><a href="privacy.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Privacy policy</a> · <a href="https://diverseuniverse.org/terms/" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Terms</a> · <a href="delete-account.html" target="_blank" rel="noopener" class="link-btn" style="font-size: 0.76rem;">Deleting your data</a></p>
         </section>
         <section id="set-pane-help" class="set-pane stack-md" data-pane="help" aria-label="Help" hidden>
           <h3 class="set-pane-title">Help</h3>
@@ -6481,7 +6488,7 @@
     <form id="ai-settings-form" class="card card-lg modal-card stack-md" autocomplete="off">
       <div class="row-between">
         <div>
-          <p style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Online AI Coach</p>
+          <p style="font-size: 0.76rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Online AI Coach</p>
           <h2 id="ai-settings-title" style="font-size: 1.3rem; font-weight: 600;">Coach Settings</h2>
         </div>
         <div class="emblem-box pill-coach" aria-hidden="true">
@@ -6654,7 +6661,9 @@
       <p id="reel-offline" class="reel-offline hidden">You're offline. Connect to the internet to create your account.</p>
       <div id="reel-inapp" class="reel-inapp hidden"><p id="reel-inapp-t"></p><a id="reel-inapp-go" class="btn-primary reel-cta" href="#">Open in your browser</a><p id="reel-inapp-how" class="how"></p></div>
       <button id="reel-google" type="button" class="google-btn hidden"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
-      <button id="reel-signup" type="button" class="btn-primary reel-cta">Create your free account</button>
+      <button id="reel-try" type="button" class="btn-primary reel-cta hidden">Start now</button>
+      <p id="reel-price" class="reel-price hidden"></p>
+      <button id="reel-signup" type="button" class="btn-primary reel-cta">Create an account</button>
       <button id="reel-signin" type="button" class="link-btn" style="align-self: center; min-height: 40px;">I already have an account</button>
     </div>
   </div>
@@ -7511,7 +7520,7 @@
           <div class="win-badge ${earned.has(m.id) ? 'earned' : ''}" title="${m.note}">
             ${BADGE_ICONS[m.icon]}
             <span>${m.name}</span>
-            <span style="font-weight: 400; font-size: 0.66rem;">${m.note}</span>
+            <span style="font-weight: 400; font-size: 0.76rem;">${m.note}</span>
           </div>`).join('');
 
         // Log
@@ -7974,7 +7983,7 @@
                 <button type="button" class="goal-toggle check-btn" aria-label="${g.done ? 'Mark not done' : 'Mark done'}">
                   <span class="check-box ${g.done ? 'checked' : ''}">${g.done ? ICON_TICK : ''}</span>
                 </button>
-                <p class="item-text ${g.done ? 'done' : ''}">${escapeHtml(g.text)}${g.rolledFrom ? ' <span class="badge pill-neutral" style="font-size: 0.66rem; padding: 1px 6px;">rolled over</span>' : ''}${g.link ? `<span class="link-row">${linkChip(g.link)}</span>` : ''}</p>
+                <p class="item-text ${g.done ? 'done' : ''}">${escapeHtml(g.text)}${g.rolledFrom ? ' <span class="badge pill-neutral" style="font-size: 0.76rem; padding: 1px 6px;">rolled over</span>' : ''}${g.link ? `<span class="link-row">${linkChip(g.link)}</span>` : ''}</p>
                 <div class="goal-actions">
                   ${g.done ? '' : `<button type="button" class="goal-reflect icon-sm-btn" aria-label="Something got in the way? Reflect" title="Something got in the way?">${ICON_REFLECT}</button>`}
                   <button type="button" class="goal-link icon-sm-btn" aria-label="${g.link ? 'Change link' : 'Add a link'}" title="${g.link ? 'Change link' : 'Add a link'}">${LINK_ICON}</button>
@@ -8079,7 +8088,7 @@
             <div class="reflection-row">
               <div class="row-between" style="flex-wrap: nowrap; align-items: flex-start;">
                 <span style="font-weight: 600; word-break: break-word;">${escapeHtml(r.itemText)}</span>
-                <span style="font-size: 0.72rem; color: var(--text-muted); white-space: nowrap;">${formatFriendlyDate(r.date)}</span>
+                <span style="font-size: 0.76rem; color: var(--text-muted); white-space: nowrap;">${formatFriendlyDate(r.date)}</span>
               </div>
               ${r.blockers.length ? `<p style="color: var(--text-secondary);">In the way: ${escapeHtml(r.blockers.join(', '))}</p>` : ''}
               ${r.note ? `<p style="color: var(--text-secondary);">"${escapeHtml(r.note)}"</p>` : ''}
@@ -8687,7 +8696,9 @@
             syncMeta.lastSyncedAt = remote.updated_at;
             saveSyncMeta();
           } else {
-            applyRemoteState(mergeStates(syncableState(), remote.data || {}));
+            const mine = syncableState();
+            if (guestJoining) mine.__savedAt = 1; // keep both lists, but the account's own settings win
+            applyRemoteState(mergeStates(mine, remote.data || {}));
             await pushRemote();
           }
           syncMeta.lastSyncAt = Date.now();
@@ -8769,7 +8780,26 @@
       let reelBuilt = false;
       const REEL_INTERVAL = 5200;
 
-      const gateActive = () => cloudReady() && !signedIn();
+      // Trying the app without an account. Only on a device that has never held someone's account,
+      // so signing out still hides everything behind the sign-in screen.
+      const GUEST_KEY = 'du_guest_v1';
+      const canTry = () => cloudReady() && !signedIn() && !syncMeta.userId;
+      const guesting = () => canTry() && readJSON(GUEST_KEY, false) === true;
+      const gateActive = () => cloudReady() && !signedIn() && !guesting();
+      let guestJoining = false; // true while a person who was trying the app signs in
+      function startGuest() {
+        if (!canTry()) return;
+        writeJSON(GUEST_KEY, true);
+        // The free week starts the first time they really use the app, not when they first saw the welcome screen
+        try {
+          if (!localStorage.getItem('du_guest_since')) {
+            localStorage.setItem('du_guest_since', String(Date.now()));
+            localStorage.setItem('du_first_open', String(Date.now()));
+          }
+        } catch (e) {}
+        renderWelcome();
+        maybeOfferSetup();
+      }
 
       function buildReel() {
         if (reelBuilt) return;
@@ -8796,6 +8826,7 @@
           if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { goReel(reelIndex + (dx < 0 ? 1 : -1)); pauseReel(); }
           else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { goReel(reelIndex + 1); pauseReel(); }
         });
+        document.getElementById('reel-try').addEventListener('click', startGuest);
         document.getElementById('reel-signup').addEventListener('click', () => openAccount('signup'));
         document.getElementById('reel-signin').addEventListener('click', () => openAccount('signin'));
         document.getElementById('reel-signin-top').addEventListener('click', () => openAccount('signin'));
@@ -8821,8 +8852,16 @@
       const pauseReel = () => { reelPausedUntil = Date.now() + 12000; };
 
       function renderReelExtras() {
-        document.getElementById('reel-offline').classList.toggle('hidden', navigator.onLine);
-        document.getElementById('reel-google').classList.toggle('hidden', !providers.google || !!inAppName);
+        const can = canTry();
+        const tryBtn = document.getElementById('reel-try');
+        tryBtn.classList.toggle('hidden', !can);
+        tryBtn.className = tryBtn.className.replace(/btn-(primary|secondary)/, inAppName ? 'btn-secondary' : 'btn-primary');
+        tryBtn.textContent = inAppName ? 'Or start here' : 'Start now';
+        document.getElementById('reel-price').classList.toggle('hidden', !can);
+        document.getElementById('reel-price').textContent = inAndroidApp() ? 'No account needed to start.' : 'No account or card needed. 7 days free, then from A$2.49 a month.';
+        document.getElementById('reel-signup').classList.toggle('hidden', can);
+        document.getElementById('reel-offline').classList.toggle('hidden', can || navigator.onLine);
+        document.getElementById('reel-google').classList.toggle('hidden', can || !providers.google || !!inAppName);
         renderInApp();
       }
 
@@ -8856,7 +8895,7 @@
         renderGate();
         const banner = document.getElementById('welcome-banner');
         if (!banner) return;
-        const show = cloudReady() && !signedIn() && !readJSON(WELCOME_KEY, false);
+        const show = cloudReady() && !signedIn() && hasMeaningfulData(state) && !readJSON(WELCOME_KEY, false);
         banner.classList.toggle('hidden', !show);
       }
 
@@ -8877,7 +8916,7 @@
           const creating = authMode === 'signup';
           document.getElementById('account-title').textContent = creating ? 'Create your account' : 'Your account';
           document.getElementById('auth-intro').textContent = creating
-            ? "Free and private. Your data is saved to your own account so you can switch between phone and PC."
+            ?  inAndroidApp() ? 'Private to you. Your list is saved so you can use it on your phone and computer.' : '7 days free with everything on. No card needed. After that it’s from A$2.49 a month, only if you pick a plan.'
             : 'Sign in to keep your data safe and use the app on your phone and PC.';
           document.getElementById('auth-submit').textContent = creating ? 'Create account' : 'Sign in';
           document.getElementById('auth-switch').textContent = creating ? 'Have an account? Sign in' : 'New here? Create an account';
@@ -8912,6 +8951,8 @@
 
       async function afterSignIn(isNew) {
         const uid = session.user.id;
+        guestJoining = readJSON(GUEST_KEY, false) === true && !syncMeta.userId;
+        writeJSON(GUEST_KEY, null);
         if (syncMeta.userId && syncMeta.userId !== uid) {
           // This device held someone else's data: don't mix it into this account
           applyRemoteState({ ...defaultState, theme: state.theme });
@@ -8927,9 +8968,13 @@
         sfx('badge');
         showToast(isNew ? 'Account created. Your data is now backed up' : 'Signed in. Syncing your data');
         await syncNow('signin');
+        const joined = guestJoining && isNew;
+        guestJoining = false;
         renderAccount();
         loadPlusStatus();
-        maybeOfferSetup();
+        // They skipped the AI question while trying the app, because AI needs an account
+        if (joined && tourState().seen && state.workSafeMode && !anyModalOpen()) { tourEl('tour').classList.remove('hidden'); tourCard('ai'); }
+        else maybeOfferSetup();
       }
 
       async function submitAuth() {
@@ -9025,6 +9070,7 @@
         try { await cloudFetch('/auth/v1/logout', { method: 'POST', auth: true }); } catch (e) {}
         session = null;
         writeJSON(SESSION_KEY, null);
+        writeJSON(GUEST_KEY, null);
         if (clearDevice) {
           stopTimer();
           state.timerState = null;
@@ -9050,6 +9096,13 @@
         deleteArmed = false;
         btn.disabled = true;
         try {
+          // Stop any paid plan first. If that can't be done, keep the account so they're never charged without one
+          if (!plusStatus) await loadPlusStatus();
+          if (!plusStatus || plusStatus.paid) {
+            let closed = null;
+            try { closed = await billing('close'); } catch (e) { if (e && e.offline) throw e; }
+            if (!closed || !closed.ok) throw new Error('your plan couldn’t be stopped. Try again, or cancel it in Plans first');
+          }
           await restFetch('rpc/delete_my_account', { method: 'POST', body: {} });
           session = null;
           writeJSON(SESSION_KEY, null);
@@ -9095,8 +9148,8 @@
         document.getElementById('reel-inapp').classList.toggle('hidden', !inAppName);
         if (!inAppName) return;
         const ios = isIOS(), where = ios ? 'Safari' : 'Chrome';
-        const url = location.origin + location.pathname + '?source=site';
-        document.getElementById('reel-inapp-t').textContent = `You’re inside ${inAppName}. Open this in ${where} to sign in with Google and keep the app on your phone.`;
+        const url = location.origin + location.pathname + '?try=1&source=site';
+        document.getElementById('reel-inapp-t').textContent = `You’re inside ${inAppName}. Open this in ${where} so your list stays on your phone.`;
         const go = document.getElementById('reel-inapp-go');
         go.textContent = `Open in ${where}`;
         go.href = ios ? 'x-safari-' + url : 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
@@ -10607,7 +10660,7 @@
           document.querySelectorAll('#qa-follow [data-qf^="tag:"]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
           const sk = document.querySelector('#qa-follow .qf-skip'); if (sk) { sk.textContent = 'No thanks'; sk.classList.remove('qf-done'); }
           const box = document.getElementById('qa-follow');
-          box.classList.remove('hidden');
+          box.classList.remove('hidden', 'more');
           clearTimeout(showQaFollow.t);
           showQaFollow.t = setTimeout(hideQaFollow, 15000);
         }
@@ -10617,6 +10670,7 @@
           if (!b) return;
           const item = state.priorities.find((p) => p.id === qaFollowId);
           const act = b.dataset.qf;
+          if (act === 'more') { document.getElementById('qa-follow').classList.add('more'); const f = document.querySelector('#qa-follow .qf-extra'); if (f) f.focus({ preventScroll: true }); clearTimeout(showQaFollow.t); showQaFollow.t = setTimeout(hideQaFollow, 15000); return; }
           if (item && act.startsWith('tag:')) {
             const tg = act.slice(4);
             item.tags = (item.tags || []).filter((t) => !['bill', 'appt', 'booking'].includes(t) || t === tg);
@@ -12096,7 +12150,10 @@
           const won = name === 'win';
           const head = `${won ? TOUR_BUN : ''}<h2 id="tour-title" tabindex="-1">${won ? 'That’s your first win.' : 'No rush. It’s on your list.'}</h2>`;
           const canAsk = signedIn() && !(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn);
-          if (canAsk && pushSupported() && Notification.permission !== 'denied') {
+          if (guesting()) {
+            box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : 'It’ll be waiting on Today when you’re ready.'}</p><p>Right now your list is only on this device. Make an account to keep it safe and use it anywhere.</p>${inAndroidApp() ? '' : '<p class="tour-note">7 days free, then from A$2.49 a month if you want to keep going. No card needed.</p>'}
+              <div class="tour-acts"><button type="button" class="tour-btn" data-tour="save">Save my list</button><button type="button" class="tour-btn alt" data-tour="look">Not now</button></div>`;
+          } else if (canAsk && pushSupported() && Notification.permission !== 'denied') {
             box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : ''} Want a gentle reminder tomorrow morning? One message, once a day.</p>
               <div class="tour-ideas" role="group" aria-label="What time">${[['07:30', '7:30 am'], ['08:30', '8:30 am'], ['09:30', '9:30 am']].map(([v, l]) => `<button type="button" data-at="${v}" aria-pressed="${v === tourAt}">${l}</button>`).join('')}</div>
               <p id="tour-note" class="tour-note" role="status"></p>
@@ -12120,7 +12177,7 @@
         if (currentOneThing()) tourAfterTask(); else tourCard('task');
       }
       function tourAfterTask() {
-        if (state.workSafeMode) tourCard('ai'); else startStops();
+        if (state.workSafeMode && signedIn()) tourCard('ai'); else startStops();
       }
       function tourAddTask(text) {
         const t = String(text || '').trim();
@@ -12189,7 +12246,7 @@
         saveState();
         applyThemeAndPrefs();
         renderCoachMessages();
-        startStops();
+        if (tourState().seen) endTour(false); else startStops();
       }
       function startStops() {
         tourEl('tour-full').hidden = true;
@@ -12268,6 +12325,7 @@
           else if (go === 'remind') tourRemind(b);
           else if (go === 'no-remind') { tourDone('no'); tourCard('look'); }
           else if (go === 'look') tourCard('look');
+          else if (go === 'save') { endTour(false); openAccount('signup'); }
           else if (go === 'around') tourAfterTask();
           else if (go === 'start') endTour(false);
           else if (go === 'ai-on' || go === 'ai-off') tourSetAi(go === 'ai-on');
@@ -12285,7 +12343,7 @@
         window.addEventListener('resize', () => { if (tourOpen()) placeStop(false); });
         bindIdeas();
         // People who are already signed in but never got going
-        setTimeout(() => { if (signedIn() && !/[?&](do|add|text|title|url|plans|plan)=/.test(location.search)) maybeOfferSetup(); }, 2500);
+        setTimeout(() => { if ((signedIn() || guesting()) && !/[?&](do|add|text|title|url|plans|plan)=/.test(location.search)) maybeOfferSetup(); }, 2500);
       }
 
       /* ----------------------------------------------------------------------
@@ -13269,6 +13327,8 @@
         const t = tourState();
         const started = state.priorities.length || state.wins.length || (state.projects || []).length || (state.threads || []).length;
         if (t.seen || suState().done || started) return;
+        // New people start with a short block. Anyone who has picked a length keeps it
+        if (!state.focusDefault) { state.focusDefault = 10; saveState(); applyFocusDefault(); }
         setTimeout(() => { if (!anyModalOpen() && !tourState().seen && !state.priorities.length) openTour(); }, 700);
       }
       /* ----------------------------------------------------------------------
@@ -13400,7 +13460,7 @@
       };
       function planGuard(need) {
         if (planAllows(need)) return true;
-        if (planLevel() === 'signin') { showToast('Your free week on this phone has finished. Create a free account to keep adding, with 7 more days free.'); openAccount('signup'); return false; }
+        if (planLevel() === 'signin') { showToast('Your free week on this phone has finished. Create an account to keep adding. You get 7 more days free.'); openAccount('signup'); return false; }
         openPlus(planLevel() === 'none' ? PLAN_WHY.base : PLAN_WHY.all);
         return false;
       }
@@ -13417,7 +13477,7 @@
 
       function plusSummary() {
         if (!cloudReady()) return 'Not available on this copy';
-        if (!signedIn()) return '7 days free when you create an account';
+        if (!signedIn()) return 'Free for 7 days. No card needed';
         if (!plusStatus) return 'Checking…';
         if (!plusStatus.gate) return 'Everything is free while we get ready';
         if (plusStatus.paid) return plusStatus.tier === 'base' ? 'You’re on Base. Thank you' : 'You’re on Everything. Thank you';
@@ -13455,7 +13515,7 @@
         if (inAndroidApp()) { btn.disabled = true; btn.textContent = 'Coming soon in the Android app'; return; }
         if (!on) { btn.disabled = true; btn.textContent = 'Coming soon'; return; }
         btn.disabled = false;
-        if (!signedIn()) { btn.textContent = 'Create a free account to start'; btn.dataset.act = 'signup'; return; }
+        if (!signedIn()) { btn.textContent = 'Create an account to start'; btn.dataset.act = 'signup'; return; }
         if (plusStatus && plusStatus.paid && plusStatus.tier) { btn.textContent = 'Change or cancel my plan'; btn.dataset.act = 'portal'; return; }
         btn.textContent = `Continue with ${PLAN_LABEL[selectedPlan]}`;
         btn.dataset.act = 'checkout';
@@ -14356,9 +14416,25 @@ How to reply:
         const seg = document.querySelector('.plans-seg');
         // Shared comes first once you've shared something
         const shB = seg && seg.querySelector('[data-plans="shared"]');
-        if (shB) { const first = shHave(); if (first && seg.firstElementChild !== shB) seg.prepend(shB); else if (!first && seg.lastElementChild !== shB) seg.append(shB); }
+        if (shB) { const first = shHave(); if (first && seg.firstElementChild !== shB) seg.prepend(shB); else if (!first) seg.append(shB); }
         renderShStrip();
-        if (seg) { seg.classList.toggle('has-admin', laOn); seg.classList.add('has-threads', 'has-shared'); }
+        if (seg) {
+          seg.classList.toggle('has-admin', laOn); seg.classList.add('has-threads', 'has-shared');
+          // Start with Projects and Shared. The rest show once they're used, open, or asked for with More
+          const used = {
+            projects: true, shared: true,
+            goals: (state.goals || []).length > 0 || (state.habits || []).length > 0,
+            admin: state.priorities.some((x) => (x.tags || []).some((g) => ['bill', 'appt', 'booking'].includes(g))),
+            threads: (state.threads || []).length > 0 || (state.localThreads || []).length > 0
+          };
+          const tabs = [...seg.querySelectorAll('[data-plans]')];
+          tabs.forEach((b) => b.classList.toggle('hidden', !(state.plansAll || used[b.dataset.plans] || b.dataset.plans === view)));
+          const showing = tabs.filter((b) => !b.classList.contains('hidden')).length;
+          const more = document.getElementById('plans-more');
+          more.classList.toggle('hidden', showing === tabs.length);
+          seg.append(more);
+          seg.style.gridTemplateColumns = `repeat(${showing + (showing === tabs.length ? 0 : 1)}, 1fr)`;
+        }
         tab.classList.toggle('show-shared', view === 'shared');
         tab.classList.toggle('show-threads', view === 'threads');
         tab.classList.toggle('show-admin', view === 'admin');
@@ -14717,6 +14793,7 @@ How to reply:
       }
       function bindProjects() {
         bindThreads();
+        document.getElementById('plans-more').addEventListener('click', () => { state.plansAll = true; saveState(); renderPlans(); const f = document.querySelector('.plans-seg [data-plans="goals"]'); if (f) f.focus({ preventScroll: true }); });
         document.querySelectorAll('[data-plans]').forEach((b) => b.addEventListener('click', () => { state.plansView = b.dataset.plans; saveState(); renderPlans(); }));
         document.getElementById('pj-new').addEventListener('click', openNewProject);
         document.getElementById('pj-modal-close').addEventListener('click', closeNewProject);
@@ -17638,6 +17715,11 @@ Reply with JSON only, no other text:
           deferredInstallPrompt = e;
           renderInstallHow();
         });
+        // From the website's Try it free button: straight in, no account. Inside Instagram and similar, offer the real browser first
+        if (/[?&]try=1/.test(location.search)) {
+          history.replaceState(null, '', location.pathname + location.search.replace(/[?&]try=1/, '').replace(/^&/, '?') + location.hash);
+          if (!inAppName) setTimeout(startGuest, 0);
+        }
         // From the website's Sign in link
         if (/[?&]signin=1/.test(location.search)) {
           history.replaceState(null, '', location.pathname + location.search.replace(/[?&]signin=1/, '').replace(/^&/, '?') + location.hash);

@@ -184,6 +184,20 @@ Deno.serve(async (req) => {
       });
       return json({ url: session.url });
     }
+    // Deleting an account: stop every plan first, so nobody is charged after they've gone
+    if (body.action === "close") {
+      const { data: row } = await db.from("billing_customers").select("stripe_customer_id").eq("user_id", user.id).maybeSingle();
+      let stopped = 0;
+      if (row?.stripe_customer_id) {
+        const subs = await stripe(`subscriptions?customer=${row.stripe_customer_id}&status=all&limit=100`);
+        for (const x of subs.data || []) {
+          if (["canceled", "incomplete_expired"].includes(x.status)) continue;
+          await stripe(`subscriptions/${x.id}`, "DELETE");
+          stopped++;
+        }
+      }
+      return json({ ok: true, stopped });
+    }
     if (body.action === "portal") {
       const cust = await customerFor(user);
       const portal = await stripe("billing_portal/sessions", "POST", { customer: cust.stripe_customer_id, return_url: backTo(req) + "?plans=1" });
