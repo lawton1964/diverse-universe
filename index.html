@@ -1364,7 +1364,12 @@
     .sl-filters button[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-primary, #fff); }
     .sl-items { list-style: none; margin: 0; padding: 4px 12px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
     .sl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border-bottom: 1px solid var(--border-subtle); }
-    .sl-row:last-child { border-bottom: 0; }
+    .sl-row:last-child, .sl-row.last { border-bottom: 0; }
+    .sl-day { display: flex; justify-content: space-between; align-items: center; margin: 4px -8px 0; padding: 7px 12px; border-radius: 12px; background: var(--quiet, var(--bg-card-elevated)); color: var(--text-primary); font-size: 0.9rem; font-weight: 700; }
+    .sl-day:first-child { margin-top: 4px; }
+    .sl-day span { font-weight: 600; color: var(--text-secondary); }
+    .sl-day.late { background: #FFC2A0; color: #15223C; }
+    .sl-day.late span { color: #15223C; }
     .sl-tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
     .sl-row.done .cl-box { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text, #fff); opacity: 1; }
     .sl-row.done .sl-text { text-decoration: line-through; opacity: 0.6; }
@@ -12286,8 +12291,11 @@
       const slTalk = (by, them) => `<small class="sl-talk">${SL_CHAT}To discuss${by === 'them' ? ` · ${escapeHtml(them)}` : ''}</small>`;
       const slDay = (n) => { const d = new Date(todayKey() + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
       const slDueText = (due) => due === slDay(0) ? 'today' : due === slDay(1) ? 'tomorrow' : due === slDay(-1) ? 'yesterday' : laShort(due);
-      // Ticked things last. Then things to discuss, priority, then the soonest date, then no date
-      const slOrder = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.done ? 0 : (b.talk ? 1 : 0) - (a.talk ? 1 : 0) || (b.flag ? 1 : 0) - (a.flag ? 1 : 0)) || (slSort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0);
+      // Ticked things last. By date: soonest day first, no date after, with things to discuss and priority at the top of each day
+      const slMarks = (a, b) => a.done ? 0 : (b.talk ? 1 : 0) - (a.talk ? 1 : 0) || (b.flag ? 1 : 0) - (a.flag ? 1 : 0);
+      // Which heading a task sits under
+      const slDayOf = (i) => i.done ? 'Done' : !i.due ? 'No date' : i.due < slDay(0) ? 'Overdue' : i.due === slDay(0) ? 'Today' : i.due === slDay(1) ? 'Tomorrow' : new Date(i.due + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short', ...(i.due.slice(0, 4) !== slDay(0).slice(0, 4) && i.due > slDay(180) ? { year: 'numeric' } : {}) }).replace(',', '');
+      const slOrder = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (slSort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0) || slMarks(a, b);
       function slEditHtml(i) {
         const d = slDraft && slDraft.id === i.id ? slDraft : (slDraft = { id: i.id, text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk, was: { text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk } });
         const chip = (v, t) => `<button type="button" data-sl-due="${v}" aria-pressed="${d.due === v}">${t}</button>`;
@@ -12454,6 +12462,10 @@
         const oldAdd = document.getElementById('sl-add');
         const keepAdd = oldAdd && oldAdd.dataset.tok === l.token ? oldAdd.value : '';
         const shown = items.filter((i) => slFilter === 'all' || (slFilter === 'mine' ? i.who === 'me' : i.who === 'them')).sort(slOrder);
+        // Day headings, unless everything would sit under the same one
+        const days = slSort === 'date' ? shown.map(slDayOf) : [];
+        const byDay = new Set(days).size > 1 || (days[0] && !['No date', 'Done'].includes(days[0]));
+        const dayHead = (n) => !byDay || days[n] === days[n - 1] ? '' : `<li class="sl-day ${days[n] === 'Overdue' ? 'late' : ''}" role="heading" aria-level="4">${escapeHtml(days[n])}<span>${days.filter((d) => d === days[n]).length}</span></li>`;
         const whoChip = (i) => i.who === 'me' ? '<span>Me</span>' : i.who === 'them' ? `<span>${escapeHtml(them)}</span>` : '<span>Anyone</span>';
         const notes = (l.notes || []).slice(-6);
         pane.innerHTML = `
@@ -12465,8 +12477,8 @@
           ${slMode === 'share' ? (l.guest_email ? `<div class="sl-form"><h3>Shared with ${escapeHtml(them)}</h3><p class="sl-help">${escapeHtml(l.guest_email)}. Only they can open it, with a code sent to that email.</p>
               <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
           <div class="sl-filters" role="group" aria-label="Show">${[['all', `All ${items.length}`], ['mine', 'Mine'], ['them', escapeHtml(them)]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
-          <ul class="sl-items">${shown.length ? shown.map((i) => `<li class="sl-row ${i.done ? 'done' : ''}">
-              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(!i.done && i.due < slDay(0) ? slDueText(i.due).replace(/^\w{3} /, '') : slDueText(i.due))}</small>` : ''}${i.talk && !i.done ? slTalk(i.talk, them) : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'them' ? escapeHtml(them) : 'you'}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
+          <ul class="sl-items">${shown.length ? shown.map((i, n) => `${dayHead(n)}<li class="sl-row ${i.done ? 'done' : ''} ${byDay && days[n + 1] !== days[n] ? 'last' : ''}">
+              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due && (!byDay || i.done || i.due < slDay(0)) ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(!i.done && i.due < slDay(0) ? slDueText(i.due).replace(/^\w{3} /, '') : slDueText(i.due))}</small>` : ''}${i.talk && !i.done ? slTalk(i.talk, them) : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'them' ? escapeHtml(them) : 'you'}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
               <button type="button" class="sl-who ${i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who === 'them' ? escapeHtml(them) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
               <button type="button" class="cl-del sl-more" data-sl-more="${escapeHtml(i.id)}" aria-expanded="${slRowOpen === i.id}" aria-label="Edit ${escapeHtml(i.text)}">⋯</button>
               ${slStepsHtml(i)}${slRowOpen === i.id ? slEditHtml(i) : ''}
