@@ -1333,6 +1333,59 @@
     .pj-sheet-list .ss-danger { color: var(--danger, #B4463C); }
     .pj-sheet-cancel { width: 100%; margin-top: 10px; }
     @media (min-width: 700px) { .modal-backdrop.pj-sheet-bd { align-items: center; padding: 16px; } .modal-card.pj-sheet { border-radius: 22px; padding-bottom: 16px; } .pj-sheet-grab { display: none; } }
+    /* ======================= SHARED LISTS ======================= */
+    #tab-goals.show-shared #projects-pane, #tab-goals.show-shared #goals-pane, #tab-goals.show-shared #la-pane, #tab-goals.show-shared #threads-pane, #tab-goals:not(.show-shared) #shared-pane { display: none !important; }
+    .plans-seg.has-admin.has-threads.has-shared { grid-template-columns: repeat(5, 1fr); }
+    #shared-pane { display: flex; flex-direction: column; gap: 12px; }
+    .sl-card { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 22px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); cursor: pointer; }
+    .sl-card:first-child { background: var(--hero, #FFA898); border-color: transparent; color: var(--hero-ink, #15223C); }
+    .sl-card:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
+    .sl-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .sl-card-top b { font-size: 1.15rem; }
+    .sl-card-sub { font-size: 0.9rem; opacity: 0.85; }
+    .sl-bar { height: 8px; border-radius: 99px; background: rgba(127,127,127,0.18); overflow: hidden; }
+    .sl-bar i { display: block; height: 100%; background: currentColor; border-radius: 99px; }
+    .sl-faces, .sl-people { display: inline-flex; align-items: center; }
+    .sl-face { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 0.78rem; font-weight: 800; background: #15223C; color: #fff; border: 2px solid var(--bg-card, #fff); }
+    .sl-face.them { background: #FF8552; color: #15223C; margin-left: -8px; }
+    .sl-people { gap: 4px; min-height: 44px; padding: 4px 12px 4px 6px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .sl-plus { margin-left: 6px; }
+    .sl-new { min-height: 56px; border-radius: 18px; border: 2px dashed currentColor; background: none; color: var(--text-primary); font: inherit; font-weight: 800; cursor: pointer; }
+    .sl-help { margin: 0; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.45; }
+    .sl-empty { padding: 18px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+    .sl-empty p { margin: 0; }
+    .sl-back { align-self: flex-start; }
+    .sl-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .sl-head h3 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+    .sl-live { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px; border-radius: 99px; background: var(--accent-primary-soft); font-size: 0.85rem; font-weight: 600; }
+    .sl-live i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2E7D5B; }
+    .sl-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sl-filters button { min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .sl-filters button[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-primary, #fff); }
+    .sl-items { list-style: none; margin: 0; padding: 4px 12px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
+    .sl-row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border-subtle); }
+    .sl-row:last-child { border-bottom: 0; }
+    .sl-tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .sl-row.done .cl-box { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text, #fff); opacity: 1; }
+    .sl-row.done .sl-text { text-decoration: line-through; opacity: 0.6; }
+    .sl-text { overflow-wrap: anywhere; }
+    .sl-text small { display: block; font-size: 0.76rem; text-decoration: none; opacity: 0.8; }
+    .sl-who { flex: none; min-height: 36px; padding: 0 10px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .sl-who.me { background: #15223C; border-color: #15223C; color: #fff; }
+    .sl-who.them { background: #FF8552; border-color: #FF8552; color: #15223C; }
+    .sl-clear { align-self: flex-start; }
+    .sl-notes { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
+    .sl-notes h3 { margin: 0; font-size: 1rem; }
+    .sl-note { max-width: 88%; padding: 8px 12px; border-radius: 14px; background: var(--accent-primary-soft); }
+    .sl-note.mine { align-self: flex-end; background: var(--text-primary); color: var(--bg-primary, #fff); }
+    .sl-note b { display: block; font-size: 0.75rem; opacity: 0.8; }
+    .sl-note p { margin: 0; white-space: pre-wrap; }
+    .sl-form { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: var(--bg-card); border: 2px solid var(--hero, #FFA898); }
+    .sl-form h3 { margin: 0; font-size: 1.15rem; }
+    .sl-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; font-weight: 700; }
+    .sl-form input { min-height: 50px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border-subtle); background: var(--bg-primary, #fff); color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 400; }
+    .sl-acts { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .sl-acts.wrap { justify-content: flex-start; }
     /* ======================= THREADS ======================= */
     .seg-short { display: none; }
     @media (max-width: 520px) {
@@ -4395,8 +4448,9 @@
         <div class="seg plans-seg" role="tablist" aria-label="Plans">
           <button type="button" role="tab" data-plans="projects">Projects</button>
           <button type="button" role="tab" data-plans="goals"><span class="seg-long">Goals &amp; habits</span><span class="seg-short">Goals</span></button>
-          <button type="button" role="tab" data-plans="admin" class="hidden">Life admin</button>
+          <button type="button" role="tab" data-plans="admin" class="hidden"><span class="seg-long">Life admin</span><span class="seg-short">Admin</span></button>
           <button type="button" role="tab" data-plans="threads">Threads</button>
+          <button type="button" role="tab" data-plans="shared">Shared</button>
         </div>
 
         <div id="projects-pane">
@@ -4489,6 +4543,7 @@
         </div>
 
         <div id="threads-pane"></div>
+        <div id="shared-pane"></div>
 
         <div id="goals-pane">
         <div id="goals-review-banner" class="banner pill-delegate hidden" role="status" style="flex-direction: column; align-items: stretch;">
@@ -12056,6 +12111,170 @@
         if (head) head.after(el); else panel.prepend(el);
       }
 
+      /* ----------------------------------------------------------------------
+         SHARED LISTS: a list you share with one person by email. They use a private page
+         on diverseuniverse.org/l (a code by email the first time). The list lives on the server.
+         ---------------------------------------------------------------------- */
+      let slLists = (() => { try { return JSON.parse(localStorage.getItem('du_shared_cache') || '[]'); } catch (e) { return []; } })();
+      let slOpenTok = '';
+      let slFilter = 'all';
+      let slBusy = false;
+      let slLoaded = false;
+      let slMode = ''; // '' | 'new' | 'share'
+      const slSave = () => { try { localStorage.setItem('du_shared_cache', JSON.stringify(slLists.slice(0, 40))); } catch (e) {} };
+      const slGet = (t) => slLists.find((l) => l.token === t);
+      const slMine = () => myName() || ((session && session.user && session.user.user_metadata && (session.user.user_metadata.full_name || session.user.user_metadata.name)) || '').split(' ')[0] || '';
+      const slThem = (l) => (l && l.guest_name) || 'Them';
+      async function callLists(body) {
+        await ensureFreshSession();
+        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/lists`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(body) }, 20000);
+        let data = null; try { data = await res.json(); } catch (e) {}
+        if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; throw err; }
+        return data || {};
+      }
+      function slPut(l) { const i = slLists.findIndex((x) => x.token === l.token); if (i >= 0) slLists[i] = l; else slLists.push(l); slSave(); }
+      async function slRefresh(quiet) {
+        if (!signedIn() || slBusy) return;
+        slBusy = true;
+        try { const d = await callLists({ action: 'list_mine' }); slLists = d.lists || []; slLoaded = true; slSave(); }
+        catch (e) { if (!quiet) showToast('Couldn’t load shared lists. Check your connection'); }
+        slBusy = false;
+        if (state.plansView === 'shared' && !document.querySelector('#shared-pane input:focus')) renderShared();
+      }
+      async function slOp(tok, op) {
+        const l = slGet(tok); if (!l) return;
+        try { const d = await callLists({ action: 'list_op', token: tok, op }); if (d.list) { slPut(d.list); renderShared(); } }
+        catch (e) { showToast('That didn’t save. Try again'); slRefresh(true); }
+      }
+      const slAgo = (iso) => { const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return !(m >= 0) ? '' : m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); };
+      const SL_FACE = (ch, them) => `<span class="sl-face ${them ? 'them' : ''}" aria-hidden="true">${escapeHtml((ch || '?').charAt(0).toUpperCase())}</span>`;
+      function slLastLine(l) {
+        const g = (l.log || []).slice(-1)[0];
+        if (!g) return '';
+        return `${g.by === 'them' ? slThem(l) : 'You'} ${g.text} · ${slAgo(g.at)}`;
+      }
+      function slFormHtml(l) {
+        const isNew = !l;
+        return `<form class="sl-form" id="sl-form" data-sl-form="${isNew ? 'new' : escapeHtml(l.token)}">
+          <h3>${isNew ? 'New shared list' : `Share “${escapeHtml(l.name)}”`}</h3>
+          ${isNew ? '<label>List name<input type="text" id="sl-f-name" maxlength="80" placeholder="e.g. Shopping" required></label>' : ''}
+          <label>Their name<input type="text" id="sl-f-guest" maxlength="40" placeholder="e.g. Eliza" value="${escapeHtml((l && l.guest_name) || '')}"></label>
+          <label>Their email<input type="email" id="sl-f-email" maxlength="254" inputmode="email" autocomplete="off" placeholder="name@example.com" value="${escapeHtml((l && l.guest_email) || '')}"></label>
+          <label>Your name, as they’ll see it<input type="text" id="sl-f-me" maxlength="40" value="${escapeHtml((l && l.from_name) || slMine())}"></label>
+          <p class="sl-help">We email them a link. The first time they open it, they get a code by email, so only they can see the list. They don’t need the app or to pay.</p>
+          <div class="sl-acts"><button type="button" class="sg-skip" data-sl="cancel">Cancel</button><button type="submit" class="btn-primary">${isNew ? 'Make it and send' : 'Send invite'}</button></div>
+        </form>`;
+      }
+      function renderShared() {
+        const pane = document.getElementById('shared-pane');
+        if (!pane) return;
+        if (!signedIn()) { pane.innerHTML = '<div class="sl-empty"><p>Sign in to share lists with someone, like a partner or housemate.</p></div>'; return; }
+        if (!planAllows('all')) { pane.innerHTML = '<div class="sl-empty"><p><b>Shared lists are on the Everything plan.</b> The person you share with joins free.</p><button type="button" class="btn-primary" data-sl="plans">See plans</button></div>'; return; }
+        const l = slOpenTok && slGet(slOpenTok);
+        if (!l) {
+          slOpenTok = '';
+          pane.innerHTML = (slMode === 'new' ? slFormHtml(null) : `
+            ${slLists.length ? slLists.map((x) => {
+              const open = (x.items || []).filter((i) => !i.done).length;
+              const all = (x.items || []).length;
+              return `<button type="button" class="sl-card" data-sl-open="${escapeHtml(x.token)}">
+                <span class="sl-card-top"><b>${escapeHtml(x.name)}</b><span class="sl-faces">${SL_FACE(x.from_name || slMine() || 'Me')}${x.guest_email ? SL_FACE(slThem(x), true) : ''}</span></span>
+                <span class="sl-card-sub">${open} to do${x.guest_email ? ` · with ${escapeHtml(slThem(x))}` : ' · not shared yet'}</span>
+                ${slLastLine(x) ? `<span class="sl-card-sub">${escapeHtml(slLastLine(x))}</span>` : ''}
+                ${all ? `<span class="sl-bar"><i style="width: ${Math.round(((all - open) / all) * 100)}%"></i></span>` : ''}
+              </button>`;
+            }).join('') : (slLoaded ? '<div class="sl-empty"><p>Make a list you and someone else can both add to and tick off. Shopping, the house, a trip.</p></div>' : '<p class="sl-help">Loading…</p>')}
+            <button type="button" class="sl-new" data-sl="new">+ New shared list</button>
+            <p class="sl-help">Only these lists are shared. Your own tasks, mood, sleep and Park stay private.</p>`);
+          if (slMode === 'new') setTimeout(() => { const f = document.getElementById('sl-f-name'); if (f) f.focus(); }, 30);
+          return;
+        }
+        const items = l.items || [];
+        const them = slThem(l);
+        const shown = items.filter((i) => slFilter === 'all' || (slFilter === 'mine' ? i.who === 'me' : i.who === 'them')).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+        const whoChip = (i) => i.who === 'me' ? '<span>Me</span>' : i.who === 'them' ? `<span>${escapeHtml(them)}</span>` : '<span>Anyone</span>';
+        const notes = (l.notes || []).slice(-6);
+        pane.innerHTML = `
+          <button type="button" class="link-btn sl-back" data-sl="back">‹ Shared lists</button>
+          <div class="sl-head"><h3>${escapeHtml(l.name)}</h3>
+            <button type="button" class="sl-people" data-sl="share" aria-label="${l.guest_email ? `Shared with ${escapeHtml(them)}. Manage` : 'Share this list'}">${SL_FACE(l.from_name || slMine() || 'Me')}${l.guest_email ? SL_FACE(them, true) : '<span class="sl-plus">+ Share</span>'}</button></div>
+          ${slLastLine(l) ? `<p class="sl-live"><i aria-hidden="true"></i>${escapeHtml(slLastLine(l))}</p>` : ''}
+          ${slMode === 'share' ? (l.guest_email ? `<div class="sl-form"><h3>Shared with ${escapeHtml(them)}</h3><p class="sl-help">${escapeHtml(l.guest_email)}. Only they can open it, with a code sent to that email.</p>
+              <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
+          <div class="sl-filters" role="group" aria-label="Show">${[['all', `All ${items.length}`], ['mine', 'Mine'], ['them', escapeHtml(them)]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}</div>
+          <ul class="sl-items">${shown.length ? shown.map((i) => `<li class="sl-row ${i.done ? 'done' : ''}">
+              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${escapeHtml(i.text)}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'them' ? escapeHtml(them) : 'you'}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
+              <button type="button" class="sl-who ${i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who === 'them' ? escapeHtml(them) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
+              <button type="button" class="cl-del" data-sl-del="${escapeHtml(i.id)}" aria-label="Remove ${escapeHtml(i.text)}">×</button>
+            </li>`).join('') : `<li class="sl-help">${slFilter === 'all' ? 'Nothing on it yet. Add the first thing below.' : 'Nothing here.'}</li>`}</ul>
+          <form class="cl-new" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}"><button type="submit" class="btn-primary">Add</button></form>
+          ${items.some((i) => i.done) ? '<button type="button" class="link-btn sl-clear" data-sl="clear">Clear ticked</button>' : ''}
+          <section class="sl-notes"><h3>Messages</h3>
+            ${notes.length ? notes.map((n) => { const it = n.item_id && items.find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : escapeHtml(them)}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${escapeHtml(them)} show here.</p>`}
+            <form class="cl-new" data-sl-note><input id="sl-note" type="text" maxlength="600" autocomplete="off" placeholder="Message ${escapeHtml(them)}" aria-label="Message ${escapeHtml(them)}"><button type="submit" class="btn-secondary">Send</button></form>
+          </section>`;
+      }
+      async function slSubmitForm(form) {
+        const g = (id) => (document.getElementById(id) || {}).value || '';
+        const email = g('sl-f-email').trim(), me = g('sl-f-me').trim();
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showToast('That email doesn’t look right'); document.getElementById('sl-f-email').focus(); return; }
+        if (me) { try { localStorage.setItem('du_my_name', me); } catch (e) {} }
+        const btn = form.querySelector('[type=submit]'); btn.disabled = true;
+        try {
+          if (form.dataset.slForm === 'new') {
+            const name = g('sl-f-name').trim(); if (!name) { btn.disabled = false; document.getElementById('sl-f-name').focus(); return; }
+            const d = await callLists({ action: 'list_create', name, guest_name: g('sl-f-guest').trim(), guest_email: email, from_name: me });
+            slPut(d.list); slOpenTok = d.list.token; slMode = '';
+            showToast(email ? (d.sent ? `List made. Invite sent to ${g('sl-f-guest').trim() || email}` : 'List made, but the invite email didn’t send. Try Send again') : 'List made. Share it any time');
+          } else {
+            if (!email) { btn.disabled = false; document.getElementById('sl-f-email').focus(); return; }
+            const d = await callLists({ action: 'list_invite', token: form.dataset.slForm, guest_name: g('sl-f-guest').trim(), guest_email: email, from_name: me });
+            slPut(d.list); slMode = '';
+            showToast(d.sent ? 'Invite sent' : 'The invite email didn’t send. Try again');
+          }
+        } catch (e) { showToast('Couldn’t do that. Check your connection'); btn.disabled = false; return; }
+        renderShared();
+      }
+      function bindShared() {
+        const pane = document.getElementById('shared-pane');
+        pane.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const f = e.target;
+          if (f.matches('[data-sl-form]')) { slSubmitForm(f); return; }
+          const inp = f.querySelector('input'); const t = inp.value.trim(); if (!t) return;
+          inp.value = '';
+          if (f.matches('[data-sl-add]')) slOp(slOpenTok, { type: 'add', text: t, who: '' }).then(() => { const n = document.getElementById('sl-add'); if (n) n.focus({ preventScroll: true }); });
+          else if (f.matches('[data-sl-note]')) slOp(slOpenTok, { type: 'note', text: t });
+        });
+        pane.addEventListener('click', async (e) => {
+          const b = e.target.closest('button'); if (!b) return;
+          const l = slGet(slOpenTok);
+          if (b.dataset.slOpen) { slOpenTok = b.dataset.slOpen; slMode = ''; slFilter = 'all'; renderShared(); window.scrollTo({ top: 0 }); return; }
+          if (b.dataset.slF) { slFilter = b.dataset.slF; renderShared(); return; }
+          if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) { it.done = !it.done; it.doneBy = it.done ? 'me' : ''; if (it.done) { sfx('task'); buzz(8); } renderShared(); slOp(l.token, { type: 'tick', id: it.id, done: it.done }); } return; }
+          if (b.dataset.slWho && l) { const it = l.items.find((x) => x.id === b.dataset.slWho); if (it) { it.who = it.who === '' ? 'me' : it.who === 'me' ? 'them' : ''; renderShared(); slOp(l.token, { type: 'assign', id: it.id, who: it.who }); } return; }
+          if (b.dataset.slDel && l) { const it = l.items.find((x) => x.id === b.dataset.slDel); if (it) { l.items = l.items.filter((x) => x !== it); renderShared(); slOp(l.token, { type: 'remove', id: it.id }); showToast('Removed'); } return; }
+          const act = b.dataset.sl; if (!act) return;
+          if (act === 'plans') openPlus('shared');
+          else if (act === 'new') { slMode = 'new'; renderShared(); }
+          else if (act === 'cancel') { slMode = ''; renderShared(); }
+          else if (act === 'back') { slOpenTok = ''; slMode = ''; renderShared(); slRefresh(true); }
+          else if (act === 'share') { slMode = slMode === 'share' ? '' : 'share'; renderShared(); }
+          else if (act === 'clear' && l) { l.items = l.items.filter((x) => !x.done); renderShared(); slOp(l.token, { type: 'clear_done' }); }
+          else if (act === 'resend' && l) { try { const d = await callLists({ action: 'list_invite', token: l.token, guest_email: l.guest_email, guest_name: l.guest_name, from_name: l.from_name }); showToast(d.sent ? 'Invite sent again' : 'The email didn’t send. Try again'); } catch (err) { showToast('Couldn’t send. Check your connection'); } }
+          else if (act === 'unshare' && l) {
+            if (!confirm(`Stop sharing “${l.name}” with ${slThem(l)}? Their link will stop working.`)) return;
+            try { const d = await callLists({ action: 'list_unshare', token: l.token }); slPut(d.list); slMode = ''; renderShared(); showToast('Stopped sharing'); } catch (err) { showToast('Couldn’t do that. Try again'); }
+          } else if (act === 'delete' && l) {
+            if (!confirm(`Delete “${l.name}” for both of you? This can’t be undone.`)) return;
+            try { await callLists({ action: 'list_delete', token: l.token }); slLists = slLists.filter((x) => x !== l); slSave(); slOpenTok = ''; slMode = ''; renderShared(); showToast('List deleted'); } catch (err) { showToast('Couldn’t delete. Try again'); }
+          }
+        });
+        // Keep it up to date while you're looking at it
+        setInterval(() => { if (state.plansView === 'shared' && document.getElementById('tab-goals').classList.contains('active') && document.visibilityState === 'visible') slRefresh(true); }, 15000);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.plansView === 'shared') slRefresh(true); });
+      }
+
       function maybeOfferSetup() {
         const t = tourState();
         const started = state.priorities.length || state.wins.length || (state.projects || []).length || (state.threads || []).length;
@@ -13138,26 +13357,30 @@ How to reply:
         const tab = document.getElementById('tab-goals');
         if (!tab) return;
         const hasGoals = (state.goals || []).some((g) => !g.done) || (state.habits || []).length > 0;
-        let view = state.plansView === 'goals' || state.plansView === 'projects' || state.plansView === 'threads' ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
+        let view = ['goals', 'projects', 'threads', 'shared'].includes(state.plansView) ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
         const laOn = true;
         if (state.plansView === 'admin' && laOn) view = 'admin';
         const aBtn = document.querySelector('[data-plans="admin"]');
         if (aBtn) aBtn.classList.toggle('hidden', !laOn);
         const seg = document.querySelector('.plans-seg');
-        if (seg) { seg.classList.toggle('has-admin', laOn); seg.classList.add('has-threads'); }
+        if (seg) { seg.classList.toggle('has-admin', laOn); seg.classList.add('has-threads', 'has-shared'); }
+        tab.classList.toggle('show-shared', view === 'shared');
         tab.classList.toggle('show-threads', view === 'threads');
         tab.classList.toggle('show-admin', view === 'admin');
         const gBtn = document.querySelector('[data-plans="goals"]');
         if (gBtn && typeof pendingReviews === 'function') gBtn.classList.toggle('has-dot', view !== 'goals' && pendingReviews().length > 0);
         tab.classList.toggle('show-goals', view === 'goals');
         document.querySelectorAll('[data-plans]').forEach((b) => { const on = b.dataset.plans === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-        document.getElementById('plans-sub').textContent = view === 'threads'
+        document.getElementById('plans-sub').textContent = view === 'shared'
+          ? 'Lists you share with someone. You both add things and tick them off.'
+          : view === 'threads'
           ? 'Long-running things you’re managing. People, calls, dates and notes, all in one place.'
           : view === 'admin'
           ? 'Tasks tagged Bill, Appointment or Booking, in date order. Tick them off here or on Today.'
           : view === 'goals'
           ? "A few things that matter this week and month. If something gets in the way, reflect, don't judge."
           : 'Bigger things, broken into small steps. Send one step to Today when you’re ready.';
+        if (view === 'shared') { renderShared(); if (!slLoaded || Date.now() - (renderPlans.slAt || 0) > 10000) { renderPlans.slAt = Date.now(); slRefresh(true); } return; }
         if (view === 'admin') { renderLaPage(); return; }
         if (view === 'threads') { renderThreadsPane(); return; }
         if (view !== 'projects') return;
@@ -14104,7 +14327,7 @@ How to reply:
         });
         document.getElementById('ci-pop').addEventListener('click', (e) => { if (e.target.id === 'ci-pop') { ciState().snoozeUntil = Date.now() + 60 * 60000; saveState(); closeCheckinPop(); } });
         // Opened from the check-in notification
-        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
+        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { state.plansView = 'shared'; switchTab('goals'); renderPlans(); slRefresh(true); } if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
         renderCheckinCard();
         setInterval(maybeShowCheckinPopup, 5 * 60000);
         setTimeout(maybeShowCheckinPopup, 1500);
@@ -17970,6 +18193,7 @@ Reply with JSON only, no other text:
         bindCheckin();
         bindSetup();
         bindTour();
+        bindShared();
         bindPaper();
         bindPlus();
         bindSleep();
@@ -17997,6 +18221,7 @@ Reply with JSON only, no other text:
         loadAppGate();
         if (params.get('plans') === 'admin') { state.plansView = 'admin'; switchTab('goals'); renderPlans(); }
         if (params.get('plans') === 'threads') setTimeout(() => openThread(''), 350);
+        if (params.get('plans') === 'shared') { history.replaceState(null, '', location.pathname); state.plansView = 'shared'; switchTab('goals'); renderPlans(); }
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
         handleLaunchParams(params);
