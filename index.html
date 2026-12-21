@@ -8966,6 +8966,8 @@
         if (!signedIn() && cloudReady()) setTimeout(() => document.getElementById('auth-email').focus({ preventScroll: true }), 60);
       }
       const closeAccount = () => document.getElementById('account-modal').classList.add('hidden');
+      // Closed by the person. If they were part way through the welcome, pick it up again
+      function leaveAccount() { closeAccount(); if (!signedIn() && tourState().saving) offerLook(); }
 
       function showAuthError(id, msg) {
         const el = document.getElementById(id);
@@ -8997,7 +8999,8 @@
         renderAccount();
         loadPlusStatus();
         // They skipped the AI question while trying the app, because AI needs an account
-        if (joined && tourState().seen && state.workSafeMode && !anyModalOpen()) { tourEl('tour').classList.remove('hidden'); tourCard('ai'); }
+        if (joined && tourState().seen && state.workSafeMode && !anyModalOpen()) { tourJoin = true; tourEl('tour').classList.remove('hidden'); tourCard('ai'); }
+        else if (signedIn() && tourState().saving && !anyModalOpen()) offerLook();
         else maybeOfferSetup();
       }
 
@@ -9352,8 +9355,8 @@
       function bindCloud() {
         document.getElementById('google-btn').addEventListener('click', startGoogleSignIn);
         document.getElementById('account-btn').addEventListener('click', () => openAccount(signedIn() ? null : 'signin'));
-        document.getElementById('account-close').addEventListener('click', closeAccount);
-        document.getElementById('account-modal').addEventListener('click', (e) => { if (e.target.id === 'account-modal') closeAccount(); });
+        document.getElementById('account-close').addEventListener('click', leaveAccount);
+        document.getElementById('account-modal').addEventListener('click', (e) => { if (e.target.id === 'account-modal') leaveAccount(); });
         document.getElementById('auth-form').addEventListener('submit', (e) => { e.preventDefault(); submitAuth(); });
         document.getElementById('auth-switch').addEventListener('click', () => {
           authMode = authMode === 'signup' ? 'signin' : 'signup';
@@ -12168,6 +12171,7 @@
         tourTick = setInterval(draw, 500);
       }
       let tourStops = [];
+      let tourJoin = false; // the AI question on its own, straight after someone makes an account
       let tourBack = null;
       const tourEl = (id) => document.getElementById(id);
       const tourOpen = () => !tourEl('tour').classList.contains('hidden');
@@ -12183,6 +12187,7 @@
         if (typeof closeSettings === 'function') closeSettings();
         switchTab('priorities');
         tourBack = document.activeElement;
+        tourState().begun = true; saveState();
         tourEl('tour').classList.remove('hidden');
         tourCard('hello');
       }
@@ -12194,7 +12199,7 @@
         const box = tourEl('tour-in');
         if (name === 'hello') {
           box.innerHTML = `${TOUR_BUN}<h2 id="tour-title" tabindex="-1">Hi. Let’s start with one thing.</h2><p>This app shows you one thing at a time, so your day feels lighter. Let’s get your first one moving. It takes a couple of minutes.</p>
-            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="hello">Let’s go</button></div>`;
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="hello">Let’s go</button><button type="button" class="tour-btn alt" data-tour="around">Show me around first</button></div>`;
         } else if (name === 'task') {
           box.innerHTML = `<h2 id="tour-title" tabindex="-1">What’s one thing you need to do?</h2><p>Small is good. This goes on your list for real.</p>
             <input id="tour-task" class="tour-field" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-labelledby="tour-title" placeholder="e.g. Call the dentist" />
@@ -12205,7 +12210,7 @@
           box.innerHTML = `<span class="tour-task">${escapeHtml(it ? it.text : '')}</span><h2 id="tour-title" tabindex="-1">What’s the first two minutes of it?</h2><p>Not the whole job. Just enough to get moving.</p>
             <input id="tour-step" class="tour-field" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-labelledby="tour-title" placeholder="Type it, or tap one below" />
             <div class="tour-ideas" role="group" aria-label="Ideas">${tinyFor(it ? it.text : '').map((x) => `<button type="button" data-tiny="${escapeHtml(x)}">${escapeHtml(x)}</button>`).join('')}</div>
-            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="step">Next</button></div>`;
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="step">Next</button><button type="button" class="tour-btn alt" data-tour="later">Skip this bit</button></div>`;
         } else if (name === 'doit') {
           box.innerHTML = `<h2 id="tour-title" tabindex="-1">${escapeHtml(tourTiny)}</h2><p>Go and do it now. I’ll wait here.</p>
             <svg class="tour-clock" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="56" fill="#fff" stroke="rgba(21,34,60,0.18)" stroke-width="9"></circle><circle id="tour-ring" cx="66" cy="66" r="56" fill="none" stroke="#15223C" stroke-width="9" stroke-linecap="round" stroke-dasharray="352" transform="rotate(-90 66 66)"></circle><text id="tour-time" x="66" y="75" text-anchor="middle">2:00</text></svg>
@@ -12242,8 +12247,15 @@
       function tourAfterHello() {
         if (currentOneThing()) tourAfterTask(); else tourCard('task');
       }
+      // The quick look around, for people who paused the welcome to save their list, or left part way through
+      function offerLook() {
+        delete tourState().saving; saveState();
+        switchTab('priorities');
+        tourEl('tour').classList.remove('hidden');
+        tourCard('look');
+      }
       function tourAfterTask() {
-        if (state.workSafeMode && signedIn()) tourCard('ai'); else startStops();
+        if (state.workSafeMode && signedIn() && !tourState().aiAsked) tourCard('ai'); else startStops();
       }
       function tourAddTask(text) {
         const t = String(text || '').trim();
@@ -12309,10 +12321,12 @@
       }
       function tourSetAi(on) {
         state.workSafeMode = !on;
+        tourState().aiAsked = true;
         saveState();
         applyThemeAndPrefs();
         renderCoachMessages();
-        if (tourState().seen) endTour(false); else startStops();
+        if (tourState().saving) offerLook(); else if (tourJoin) endTour(false); else startStops();
+        tourJoin = false;
       }
       function startStops() {
         tourEl('tour-full').hidden = true;
@@ -12391,7 +12405,7 @@
           else if (go === 'remind') tourRemind(b);
           else if (go === 'no-remind') { tourDone('no'); tourCard('look'); }
           else if (go === 'look') tourCard('look');
-          else if (go === 'save') { endTour(false); openAccount('signup'); }
+          else if (go === 'save') { tourState().saving = true; endTour(false); openAccount('signup'); }
           else if (go === 'around') tourAfterTask();
           else if (go === 'start') endTour(false);
           else if (go === 'ai-on' || go === 'ai-off') tourSetAi(go === 'ai-on');
@@ -13439,6 +13453,8 @@ renderTkSwitch(fresh.length);
       function maybeOfferSetup() {
         const t = tourState();
         const started = state.priorities.length || state.wins.length || (state.projects || []).length || (state.threads || []).length;
+        // Left part way through last time: don't start again, just offer the quick look
+        if (t.begun && !t.seen && started) { setTimeout(() => { if (!anyModalOpen() && !tourState().seen) offerLook(); }, 700); return; }
         if (t.seen || suState().done || started) return;
         // New people start with a short block. Anyone who has picked a length keeps it
         if (!state.focusDefault) { state.focusDefault = 10; saveState(); applyFocusDefault(); }
@@ -18563,7 +18579,7 @@ Reply with JSON only, no other text:
           else if (!document.getElementById('settings-modal').classList.contains('hidden')) {
             if (!settingsWide() && document.querySelector('#settings-modal .set-sheet').dataset.view === 'pane') settingsGo(null); else closeSettings();
           }
-          else if (!document.getElementById('account-modal').classList.contains('hidden')) closeAccount();
+          else if (!document.getElementById('account-modal').classList.contains('hidden')) leaveAccount();
           else if (!document.getElementById('reflect-modal').classList.contains('hidden')) closeReflection();
           else if (!document.getElementById('climb-modal').classList.contains('hidden')) closeClimbOut();
           else if (!document.getElementById('theme-modal').classList.contains('hidden')) closeThemeModal();
