@@ -1013,6 +1013,11 @@
     .reel-dot::after { content: ''; width: 8px; height: 8px; border-radius: 4px; background-color: var(--border-strong); transition: width 0.3s ease, background-color 0.3s ease; }
     .reel-dot.on::after { width: 20px; background-color: var(--accent-primary); }
     .reel-cta { width: 100%; min-height: 52px; font-size: 1rem; }
+    .reel-inapp { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 18px; background: #fff; color: #15223C; }
+    .reel-inapp.hidden { display: none; }
+    .reel-inapp p { margin: 0; font-size: 0.95rem; line-height: 1.4; }
+    .reel-inapp .how { font-size: 0.86rem; color: #4A556B; }
+    .reel-inapp a { display: flex; align-items: center; justify-content: center; text-decoration: none; }
     .reel-offline { font-size: 0.84rem; text-align: center; color: var(--delegate-text); }
 
     /* slide art: only animates while its slide is showing */
@@ -6647,6 +6652,7 @@
     <div class="reel-bottom">
       <div id="reel-dots" class="reel-dots" role="tablist" aria-label="Choose a highlight"></div>
       <p id="reel-offline" class="reel-offline hidden">You're offline. Connect to the internet to create your account.</p>
+      <div id="reel-inapp" class="reel-inapp hidden"><p id="reel-inapp-t"></p><a id="reel-inapp-go" class="btn-primary reel-cta" href="#">Open in your browser</a><p id="reel-inapp-how" class="how"></p></div>
       <button id="reel-google" type="button" class="google-btn hidden"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
       <button id="reel-signup" type="button" class="btn-primary reel-cta">Create your free account</button>
       <button id="reel-signin" type="button" class="link-btn" style="align-self: center; min-height: 40px;">I already have an account</button>
@@ -8816,7 +8822,8 @@
 
       function renderReelExtras() {
         document.getElementById('reel-offline').classList.toggle('hidden', navigator.onLine);
-        document.getElementById('reel-google').classList.toggle('hidden', !providers.google);
+        document.getElementById('reel-google').classList.toggle('hidden', !providers.google || !!inAppName);
+        renderInApp();
       }
 
       function startReel() {
@@ -8877,7 +8884,7 @@
           document.getElementById('auth-password').setAttribute('autocomplete', creating ? 'new-password' : 'current-password');
           document.getElementById('auth-pw-help').classList.toggle('hidden', !creating);
           document.getElementById('auth-forgot').classList.toggle('hidden', creating);
-          const google = !!providers.google;
+          const google = !!providers.google && !inAppName;
           document.getElementById('google-btn').classList.toggle('hidden', !google);
           document.getElementById('auth-or').classList.toggle('hidden', !google);
           document.getElementById('google-btn').querySelector('span').textContent = creating ? 'Sign up with Google' : 'Continue with Google';
@@ -9077,6 +9084,24 @@
       }
 
 
+      /* ---------- Opened from inside Instagram, Facebook and similar ----------
+         Google won't sign people in there, and the app can't be added to a home screen, so offer the real browser first. */
+      const inAppName = (() => {
+        const ua = navigator.userAgent || '';
+        const hit = [[/Instagram/i, 'Instagram'], [/Messenger/i, 'Messenger'], [/FBAN|FBAV|FB_IAB/i, 'Facebook'], [/LinkedInApp/i, 'LinkedIn'], [/TikTok|musical_ly|BytedanceWebview/i, 'TikTok'], [/Snapchat/i, 'Snapchat']].find(([re]) => re.test(ua));
+        return hit ? hit[1] : '';
+      })();
+      function renderInApp() {
+        document.getElementById('reel-inapp').classList.toggle('hidden', !inAppName);
+        if (!inAppName) return;
+        const ios = isIOS(), where = ios ? 'Safari' : 'Chrome';
+        const url = location.origin + location.pathname + '?source=site';
+        document.getElementById('reel-inapp-t').textContent = `You’re inside ${inAppName}. Open this in ${where} to sign in with Google and keep the app on your phone.`;
+        const go = document.getElementById('reel-inapp-go');
+        go.textContent = `Open in ${where}`;
+        go.href = ios ? 'x-safari-' + url : 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+        document.getElementById('reel-inapp-how').textContent = 'Not working? Tap the dots at the top, then Open in browser.';
+      }
       /* ---------- Continue with Google (shown only once switched on in Supabase) ---------- */
       const PROVIDERS_KEY = 'du_auth_providers_v1';
       const OAUTH_PENDING_KEY = 'du_oauth_pending_v1';
@@ -17613,6 +17638,11 @@ Reply with JSON only, no other text:
           deferredInstallPrompt = e;
           renderInstallHow();
         });
+        // From the website's Sign in link
+        if (/[?&]signin=1/.test(location.search)) {
+          history.replaceState(null, '', location.pathname + location.search.replace(/[?&]signin=1/, '').replace(/^&/, '?') + location.hash);
+          if (!signedIn()) setTimeout(() => openAccount('signin'), 500);
+        }
         // From the website's Get the app button
         if (/[?&]install=1/.test(location.search)) {
           history.replaceState(null, '', location.pathname + location.search.replace(/[?&]install=1/, '').replace(/^&/, '?') + location.hash);
