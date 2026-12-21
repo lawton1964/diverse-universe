@@ -4001,6 +4001,11 @@
     .tour-field::placeholder { color: #5B6579; opacity: 1; }
     .tour-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .tour-ideas button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.6); color: var(--t-ink); font: inherit; font-size: 0.98rem; font-weight: 700; }
+    .tour-ideas button[aria-pressed="true"] { background: var(--t-ink); color: #fff; }
+    .tour-task { display: inline-block; margin: 0 0 14px; padding: 6px 14px; border-radius: 99px; background: rgba(255, 255, 255, 0.55); font-size: 0.95rem; font-weight: 700; overflow-wrap: anywhere; }
+    .tour-clock { display: block; width: 132px; height: 132px; margin: 22px auto 0; }
+    .tour-clock text { font: 800 26px 'DM Sans', sans-serif; fill: #15223C; }
+    .tour-note { min-height: 1.4em; margin-top: 12px; font-weight: 700; }
     .tour-hole { position: absolute; border-radius: 26px; box-shadow: 0 0 0 4px #FFA898, 0 0 0 200vmax rgba(13, 21, 38, 0.72); transition: all 0.3s ease; pointer-events: none; }
     .tour-tip { position: absolute; left: 50%; transform: translateX(-50%); width: min(400px, calc(100% - 28px)); padding: 20px 20px 16px; border-radius: 24px; background: #fff; color: var(--t-ink); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3); }
     .tour-tip h2 { margin: 0; font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: inherit; }
@@ -11962,6 +11967,41 @@
         { at: '#settings-btn', title: 'Make it yours', text: () => 'Tap here to change colours, text size and the reading font. You can watch this tour again from <b>Help</b>.' }
       ];
       let tourStep = 0;
+      /* The first win: one real task, one two-minute step, done. Then an offer of one reminder a morning */
+      let tourItem = '';
+      let tourTiny = '';
+      let tourTick = 0;
+      let tourAt = '08:30';
+      const TOUR_SMALL = ['Reply to one email', 'Drink some water', 'Put one thing away'];
+      const TINY = [
+        [/\b(call|phone|ring)\b/i, ['Find the number', 'Write down what you’ll say first']],
+        [/\b(email|reply|message|text|write|letter)\b/i, ['Open it and type one line', 'Write down the main point']],
+        [/\b(pay|bill|rego|invoice|tax)\b/i, ['Find the bill', 'Check the amount and the date']],
+        [/\b(book|appointment|dentist|doctor|gp|haircut)\b/i, ['Find the number or website', 'Pick two times that suit']],
+        [/\b(clean|tidy|wash|dishes|laundry|vacuum|declutter|garage|kitchen|bathroom)\b/i, ['Clear one small spot', 'Get out what you need']],
+        [/\b(buy|shop|shopping|groceries|order|gift|present)\b/i, ['Write down three things you need', 'Check what you already have']],
+        [/\b(study|read|report|assignment|essay|presentation|slides|form|application)\b/i, ['Open it and read the first line', 'Write one messy sentence']],
+        [/\b(walk|run|gym|exercise|stretch|swim|ride)\b/i, ['Put your shoes on', 'Get your things ready']],
+        [/\b(fix|repair|build|paint|hang|install)\b/i, ['Find the tools', 'Have a look at what’s needed']],
+        [/\b(plan|organise|organize|sort|pack)\b/i, ['Write down the first three things', 'Pick where to start']]
+      ];
+      const tinyFor = (t) => (TINY.find(([re]) => re.test(t)) || [0, ['Get out what you need', 'Look at it for two minutes']])[1];
+      const tourTask = () => state.priorities.find((x) => x.id === tourItem) || null;
+      function tourStopClock() { clearInterval(tourTick); tourTick = 0; }
+      function tourClock() {
+        tourStopClock();
+        const end = Date.now() + 120000;
+        const draw = () => {
+          const ring = tourEl('tour-ring'), txt = tourEl('tour-time');
+          if (!ring) { tourStopClock(); return; }
+          const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+          ring.style.strokeDashoffset = String(352 * (1 - s / 120));
+          txt.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+          if (!s) { tourStopClock(); tourEl('tour-note').textContent = 'That’s two minutes. Started counts as done.'; }
+        };
+        draw();
+        tourTick = setInterval(draw, 500);
+      }
       let tourStops = [];
       let tourBack = null;
       const tourEl = (id) => document.getElementById(id);
@@ -11982,18 +12022,47 @@
         tourCard('hello');
       }
       function tourCard(name) {
+        tourStopClock();
         tourEl('tour-full').hidden = false;
         tourEl('tour-spot').hidden = true;
         tourEl('tour-tip').innerHTML = '';
         const box = tourEl('tour-in');
         if (name === 'hello') {
-          box.innerHTML = `${TOUR_BUN}<h2 id="tour-title" tabindex="-1">Hi. Let’s start with one thing.</h2><p>This app shows you one thing at a time, so your day feels lighter. I’ll show you how. It takes about a minute.</p>
-            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="hello">Show me</button></div>`;
+          box.innerHTML = `${TOUR_BUN}<h2 id="tour-title" tabindex="-1">Hi. Let’s start with one thing.</h2><p>This app shows you one thing at a time, so your day feels lighter. Let’s get your first one moving. It takes a couple of minutes.</p>
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="hello">Let’s go</button></div>`;
         } else if (name === 'task') {
           box.innerHTML = `<h2 id="tour-title" tabindex="-1">What’s one thing you need to do?</h2><p>Small is good. This goes on your list for real.</p>
             <input id="tour-task" class="tour-field" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-labelledby="tour-title" placeholder="e.g. Call the dentist" />
             <div class="tour-ideas" role="group" aria-label="Ideas"><button type="button" data-idea="Reply to one email">Reply to one email</button><button type="button" data-idea="Drink some water">Drink some water</button><button type="button" data-idea="Put one thing away">Put one thing away</button></div>
             <div class="tour-acts"><button type="button" class="tour-btn" data-tour="task">Add it</button></div>`;
+        } else if (name === 'step') {
+          const it = tourTask();
+          box.innerHTML = `<span class="tour-task">${escapeHtml(it ? it.text : '')}</span><h2 id="tour-title" tabindex="-1">What’s the first two minutes of it?</h2><p>Not the whole job. Just enough to get moving.</p>
+            <input id="tour-step" class="tour-field" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-labelledby="tour-title" placeholder="Type it, or tap one below" />
+            <div class="tour-ideas" role="group" aria-label="Ideas">${tinyFor(it ? it.text : '').map((x) => `<button type="button" data-tiny="${escapeHtml(x)}">${escapeHtml(x)}</button>`).join('')}</div>
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="step">Next</button></div>`;
+        } else if (name === 'doit') {
+          box.innerHTML = `<h2 id="tour-title" tabindex="-1">${escapeHtml(tourTiny)}</h2><p>Go and do it now. I’ll wait here.</p>
+            <svg class="tour-clock" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="56" fill="#fff" stroke="rgba(21,34,60,0.18)" stroke-width="9"></circle><circle id="tour-ring" cx="66" cy="66" r="56" fill="none" stroke="#15223C" stroke-width="9" stroke-linecap="round" stroke-dasharray="352" transform="rotate(-90 66 66)"></circle><text id="tour-time" x="66" y="75" text-anchor="middle">2:00</text></svg>
+            <p id="tour-note" class="tour-note" role="status"></p>
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="did">Done it</button><button type="button" class="tour-btn alt" data-tour="later">I’ll do it later</button></div>`;
+          tourClock();
+        } else if (name === 'win' || name === 'later') {
+          const won = name === 'win';
+          const head = `${won ? TOUR_BUN : ''}<h2 id="tour-title" tabindex="-1">${won ? 'That’s your first win.' : 'No rush. It’s on your list.'}</h2>`;
+          const canAsk = signedIn() && !(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn);
+          if (canAsk && pushSupported() && Notification.permission !== 'denied') {
+            box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : ''} Want a gentle reminder tomorrow morning? One message, once a day.</p>
+              <div class="tour-ideas" role="group" aria-label="What time">${[['07:30', '7:30 am'], ['08:30', '8:30 am'], ['09:30', '9:30 am']].map(([v, l]) => `<button type="button" data-at="${v}" aria-pressed="${v === tourAt}">${l}</button>`).join('')}</div>
+              <p id="tour-note" class="tour-note" role="status"></p>
+              <div class="tour-acts"><button type="button" class="tour-btn" data-tour="remind">Yes, remind me</button><button type="button" class="tour-btn alt" data-tour="no-remind">No thanks</button></div>`;
+          } else {
+            box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : 'It’ll be waiting on Today when you’re ready.'}</p>${canAsk && isIosWeb() ? '<p>Want reminders? On iPhone and iPad they work once the app is on your home screen. You’ll find how in Settings.</p>' : ''}
+              <div class="tour-acts"><button type="button" class="tour-btn" data-tour="look">Next</button></div>`;
+          }
+        } else if (name === 'look') {
+          box.innerHTML = `<h2 id="tour-title" tabindex="-1">Want a quick look around?</h2><p>It takes about 30 seconds. You can always find it later in Settings, under Help.</p>
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="around">Show me</button><button type="button" class="tour-btn alt" data-tour="start">Start my day</button></div>`;
         } else {
           box.innerHTML = `<h2 id="tour-title" tabindex="-1">Want AI to help?</h2><p>It can sort a messy list, read a photo of your notes and break down a task when you’re stuck. Talking to the app needs this on too.</p>
             <p>When you use it, what you type, plus a short summary of your day, goes to Claude, the AI we use. You can turn it off in Settings.</p>
@@ -12011,14 +12080,64 @@
       function tourAddTask(text) {
         const t = String(text || '').trim();
         if (!t) { const f = tourEl('tour-task'); f.placeholder = 'Type one thing, or tap an idea'; f.focus(); return; }
-        state.priorities.push({ id: 'p_' + Date.now(), text: t.charAt(0).toUpperCase() + t.slice(1), role: 'Do', isPriority: true, done: false, date: todayKey() });
+        tourItem = 'p_' + Date.now();
+        state.priorities.push({ id: tourItem, text: t.charAt(0).toUpperCase() + t.slice(1), role: 'Do', isPriority: true, done: false, date: todayKey() });
         if (document.activeElement) document.activeElement.blur();
         saveState();
         renderPriorities();
         renderTimerAnchorOptions();
         renderNowCard();
         sfx('task');
-        tourAfterTask();
+        // Something tiny already? Skip straight to doing it
+        if (TOUR_SMALL.includes(t)) { tourTiny = t; tourCard('doit'); } else { tourTiny = ''; tourCard('step'); }
+      }
+      function tourSetStep(text) {
+        const t = String(text || '').trim();
+        if (!t) { const f = tourEl('tour-step'); f.placeholder = 'Type one small step, or tap an idea'; f.focus(); return; }
+        tourTiny = t.charAt(0).toUpperCase() + t.slice(1);
+        const it = tourTask();
+        if (it) { it.steps = [{ id: 's_' + Date.now(), text: tourTiny, done: false }]; saveState(); renderNowCard(); }
+        if (document.activeElement) document.activeElement.blur();
+        tourCard('doit');
+      }
+      function tourDid() {
+        const it = tourTask();
+        const st = it && (it.steps || [])[0];
+        if (st) {
+          st.done = true;
+          addWin({ type: 'task', text: st.text, taskId: st.id, top: false });
+          saveState(); renderPriorities(); renderNowCard(); renderWins(); renderTodayStats();
+          sfx('task'); buzz(14); confetti({ count: 60 });
+        } else if (it) setTaskDone(it, true);
+        tourState().first = 'done'; saveState();
+        tourCard('win');
+      }
+      // One message each morning and nothing else, apart from tasks they give a time or date themselves
+      async function tourRemind(btn) {
+        const note = (m) => { const n = tourEl('tour-note'); if (n) n.textContent = m; };
+        btn.disabled = true;
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm !== 'granted') { note(perm === 'denied' ? 'Your phone is blocking them. You can allow them in its settings, then turn reminders on in Settings here.' : 'No problem. You can turn it on later in Settings.'); tourDone('no'); btn.textContent = 'Next'; btn.dataset.tour = 'look'; const alt = btn.nextElementSibling; if (alt) alt.remove(); return; }
+          note('Setting it up…');
+          await loadNudgePrefs();
+          await subscribeThisDevice();
+          nudgeDeviceOn = true;
+          Object.assign(nudgePrefs, { enabled: true, morning: true, morning_at: tourAt, midday: false, evening: false, comeback: false, weekly: false, goals_habits: false });
+          await saveNudgePrefs();
+          renderNudgeSettingsRow();
+          tourDone('yes');
+          showToast(`Done. See you at ${tourAt.replace(/^0/, '')} am`);
+          tourCard('look');
+        } catch (e) { note('That didn’t work. Check your connection and try again, or turn it on later in Settings.'); }
+        finally { btn.disabled = false; }
+      }
+      function tourDone(how) {
+        const t = tourState();
+        if (!t.ideas || typeof t.ideas !== 'object') t.ideas = {};
+        t.ideas.remind = how === 'yes' ? 'used' : 'no';
+        t.remind = how;
+        saveState();
       }
       function tourSetAi(on) {
         state.workSafeMode = !on;
@@ -12071,6 +12190,7 @@
         tip.style.top = `${side ? Math.max(24, (H - th) / 3) : below + th < H - 10 ? below : above > 10 ? above : Math.max(10, H - th - 14)}px`;
       }
       function endTour(skipped) {
+        tourStopClock();
         const t = tourState();
         t.seen = true;
         if (!t.start) t.start = todayKey();
@@ -12087,17 +12207,30 @@
         tourEl('tour').addEventListener('click', (e) => {
           const idea = e.target.closest('[data-idea]');
           if (idea) { tourAddTask(idea.dataset.idea); return; }
+          const tiny = e.target.closest('[data-tiny]');
+          if (tiny) { tourSetStep(tiny.dataset.tiny); return; }
+          const at = e.target.closest('[data-at]');
+          if (at) { tourAt = at.dataset.at; tourEl('tour').querySelectorAll('[data-at]').forEach((x) => x.setAttribute('aria-pressed', String(x === at))); return; }
           const b = e.target.closest('[data-tour]');
           if (!b) return;
           const go = b.dataset.tour;
           if (go === 'skip') endTour(true);
           else if (go === 'hello') tourAfterHello();
           else if (go === 'task') tourAddTask(tourEl('tour-task').value);
+          else if (go === 'step') tourSetStep(tourEl('tour-step').value);
+          else if (go === 'did') tourDid();
+          else if (go === 'later') { tourState().first = 'later'; saveState(); tourCard('later'); }
+          else if (go === 'remind') tourRemind(b);
+          else if (go === 'no-remind') { tourDone('no'); tourCard('look'); }
+          else if (go === 'look') tourCard('look');
+          else if (go === 'around') tourAfterTask();
+          else if (go === 'start') endTour(false);
           else if (go === 'ai-on' || go === 'ai-off') tourSetAi(go === 'ai-on');
           else if (go === 'next') { tourStep += 1; showStop(); }
         });
         tourEl('tour').addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && e.target.id === 'tour-task') { e.preventDefault(); tourAddTask(e.target.value); return; }
+          if (e.key === 'Enter' && e.target.id === 'tour-step') { e.preventDefault(); tourSetStep(e.target.value); return; }
           if (e.key !== 'Tab') return; // keep the keyboard inside the tour
           const f = [...tourEl('tour').querySelectorAll('button, input')].filter((x) => x.getClientRects().length);
           const first = f[0], last = f[f.length - 1];
@@ -12119,6 +12252,7 @@
       const goPlans = (view) => { state.plansView = view; saveState(); switchTab('goals'); renderPlans(); };
       const isIosWeb = () => isIOS() && !isStandalone();
       const IDEAS = [
+        { id: 'remind', day: 0, t: 'Want a nudge tomorrow morning?', p: 'Pick a time, and your phone can remind you about your one thing.', b: 'Set one up', can: () => signedIn() && pushSupported() && state.wins.some((w) => w.type === 'task'), used: () => !!(nudgePrefs && nudgePrefs.enabled), go: () => openNudges() },
         { id: 'stuck', day: 1, t: 'Can’t get going?', p: 'Tap I’m stuck on any task. You’ll get a first step that takes a couple of minutes.', b: 'Try it', can: () => !!currentOneThing(), go: () => { const x = document.querySelector('#now-card [data-now="stuck"]'); if (x) x.click(); } },
         { id: 'dump', day: 2, t: 'Got a lot on your mind?', p: 'Do a brain dump. Say it or type it, messy is fine, and it gets sorted into tasks.', b: 'Brain dump', can: () => !!currentOneThing(), go: () => openDump() },
         { id: 'home', day: 3, t: 'Keep it one tap away', p: 'Put Diverse Universe on your home screen so it opens like any other app.', b: 'Show me how', can: () => isIosWeb() || (!isStandalone() && !!deferredInstallPrompt), go: () => { if (isIosWeb()) location.href = 'apple.html'; else { deferredInstallPrompt.prompt(); deferredInstallPrompt = null; } } },
@@ -12127,7 +12261,6 @@
         { id: 'admin', day: 6, t: 'Bill or appointment coming up?', p: 'Put it in Life admin with a date, so you don’t have to keep it in your head.', b: 'Open Life admin', need: 'all', used: () => state.priorities.some((x) => (x.tags || []).some((g) => ['bill', 'appt', 'booking'].includes(g))), go: () => goPlans('admin') },
         { id: 'park', day: 8, t: 'Good idea, wrong time?', p: 'Park it. It’s saved for later and you can get back to what you were doing.', b: 'Open Park', used: () => state.parkItems.length > 0, go: () => switchTab('park') },
         { id: 'mins', day: 10, t: () => `Is ${Math.round(timerTotalSeconds / 60)} minutes too long?`, p: 'Try 15. A short block is easier to start, and you can always do another.', b: 'Change it', can: () => !!currentOneThing() && timerTotalSeconds > 25 * 60, used: () => !!state.focusDefault, go: () => openMins() },
-        { id: 'remind', day: 12, t: 'Want a gentle reminder?', p: 'Pick a time, and your phone can remind you about your one thing.', b: 'Set one up', can: () => signedIn(), used: () => !!(nudgePrefs && nudgePrefs.enabled), go: () => openNudges() },
         { id: 'mood', day: 14, t: 'How was your day?', p: 'Check in with your mood. It takes about 10 seconds, and you can look back later.', b: 'Check in', used: () => state.feelingsLogs.length > 0, go: () => switchTab('feelings') },
         { id: 'project', day: 17, t: 'Something bigger on?', p: 'Make it a project. Break it into steps and send one to Today when you’re ready.', b: 'Open Projects', need: 'all', used: () => pjList().length > 0, go: () => goPlans('projects') },
         { id: 'wins', day: 20, t: 'See what you’ve done', p: 'Everything you tick off is saved in Wins. Have a look, especially after a hard week.', b: 'See my wins', can: () => state.wins.length >= 3, go: () => switchTab('pulse') },
