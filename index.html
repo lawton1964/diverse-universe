@@ -1343,8 +1343,15 @@
     .pj-sheet-cancel { width: 100%; margin-top: 10px; }
     @media (min-width: 700px) { .modal-backdrop.pj-sheet-bd { align-items: center; padding: 16px; } .modal-card.pj-sheet { border-radius: 22px; padding-bottom: 16px; } .pj-sheet-grab { display: none; } }
     /* ======================= SHARED LISTS ======================= */
-    #tab-goals.show-shared #projects-pane, #tab-goals.show-shared #goals-pane, #tab-goals.show-shared #la-pane, #tab-goals.show-shared #threads-pane, #tab-goals:not(.show-shared) #shared-pane { display: none !important; }
-    .plans-seg.has-admin.has-threads.has-shared { grid-template-columns: repeat(5, 1fr); }
+    .tk-shared { all: unset; box-sizing: border-box; width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 14px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); color: var(--text-primary); cursor: pointer; }
+    html[data-palette="coral"] .tk-shared { background: #FFF1EE; border-color: #FFF1EE; }
+    .tk-shared:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
+    .tk-shared-ico { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--accent-primary); color: var(--accent-text); position: relative; }
+    .tk-shared-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+    .tk-shared-tx small { font-size: 0.86rem; color: var(--text-secondary); }
+    .tk-shared .new { flex: none; padding: 3px 10px; border-radius: 999px; background: #FF8552; color: #15223C; font-size: 0.8rem; font-weight: 700; }
+    #nav-tasks-dot { left: 17%; }
+    #tab-shared.inside .sh-page-head { display: none; }
     #shared-pane { display: flex; flex-direction: column; gap: 12px; }
     .sl-card { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 22px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); cursor: pointer; }
     .sl-card:first-child { background: var(--hero, #FFA898); border-color: transparent; color: var(--hero-ink, #15223C); }
@@ -4568,12 +4575,12 @@
           <div class="emblem-box" style="color: var(--accent-primary);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg></div>
         </div>
 
+        <div id="sh-moved" class="first-tip hidden" role="note"><p>Shared has moved to Tasks.</p><button type="button" data-moved="show">Show me</button><button type="button" data-moved="ok">OK</button></div>
         <div class="seg plans-seg" role="tablist" aria-label="Plans">
           <button type="button" role="tab" data-plans="projects">Projects</button>
           <button type="button" role="tab" data-plans="goals"><span class="seg-long">Goals &amp; habits</span><span class="seg-short">Goals</span></button>
           <button type="button" role="tab" data-plans="admin" class="hidden"><span class="seg-long">Life admin</span><span class="seg-short">Admin</span></button>
           <button type="button" role="tab" data-plans="threads">Threads</button>
-          <button type="button" role="tab" data-plans="shared">Shared</button>
           <button type="button" id="plans-more" aria-label="Show more kinds of plans">More</button>
         </div>
 
@@ -4670,7 +4677,6 @@
         </div>
 
         <div id="threads-pane"></div>
-        <div id="shared-pane"></div>
 
         <div id="goals-pane">
         <div id="goals-review-banner" class="banner pill-delegate hidden" role="status" style="flex-direction: column; align-items: stretch;">
@@ -4745,6 +4751,12 @@
           </div>
           <button id="tk-dump" type="button" class="tk-dump" aria-label="Brain dump"><span aria-hidden="true"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span></button>
         </div>
+        <button id="tk-shared" type="button" class="tk-shared">
+          <span class="tk-shared-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"></circle><path d="M2.8 19.5c.5-3.6 2.900-5.500 6.200-5.500s5.700 1.900 6.200 5.500"></path><path d="M15.800 4.900a3.300 3.300 0 0 1 0 6.300M18 14.500c1.900.8 3 2.500 3.300 5"></path></svg></span>
+          <span class="tk-shared-tx"><b>Shared</b><small id="tk-shared-sub"></small></span>
+          <span id="tk-shared-new" class="new hidden">New</span>
+          <span class="chev-r" aria-hidden="true">›</span>
+        </button>
         <form id="tk-form" class="tk-form" autocomplete="off">
           <label for="tk-search" class="sr-only">Search or add a task</label>
           <input id="tk-search" type="search" maxlength="120" class="input-field" placeholder="Search or add a task…" enterkeyhint="done" />
@@ -4754,6 +4766,15 @@
         <div id="tk-filters" class="tk-filters" role="group" aria-label="Show"></div>
         <div id="tk-list" class="tk-list"></div>
         <p class="tk-hint">Tap ↑ to make it your one thing on Today.</p>
+      </section>
+
+      <section id="tab-shared" class="tab-panel" aria-labelledby="shared-heading">
+        <div class="sh-page-head">
+          <button id="shared-back" type="button" class="pj-back">‹ Tasks</button>
+          <h2 id="shared-heading" class="section-title">Shared</h2>
+          <p class="section-sub" style="margin-bottom: 14px;">Everything you share, in one place.</p>
+        </div>
+        <div id="shared-pane"></div>
       </section>
 
       <section id="tab-park" class="tab-panel" aria-labelledby="park-heading">
@@ -5168,12 +5189,12 @@
 
       <button type="button" data-tab="tasks" class="nav-btn">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"></path><path d="M4 6l1.2 1.2L7.5 5M4 12l1.2 1.2L7.5 11M4 18l1.2 1.2 2.3-2.2"></path></svg>
-        <span>Tasks</span><i id="nav-tasks-count" class="nav-count hidden"></i>
+        <span>Tasks</span><i id="nav-tasks-count" class="nav-count hidden"></i><i id="nav-tasks-dot" class="nav-dot hidden"></i>
       </button>
 
       <button type="button" data-tab="goals" class="nav-btn">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg>
-        <span>Plans</span><i id="nav-plans-dot" class="nav-dot hidden"></i>
+        <span>Plans</span>
       </button>
 
       <button type="button" data-tab="park" class="nav-btn">
@@ -12057,7 +12078,7 @@
          FIRST-TIME WALKTHROUGH: add one real thing, choose AI or not, then a look around
          ---------------------------------------------------------------------- */
       const TOUR_BUN = '<svg class="tour-bun" viewBox="0 0 190 132" aria-hidden="true"><defs><clipPath id="tb-clip"><path d="M0-60H190V104A95 22 0 0 1 0 104Z"></path></clipPath></defs><ellipse cx="95" cy="106" rx="92" ry="23" fill="#15223C"></ellipse><g clip-path="url(#tb-clip)"><g class="tb-up" stroke="#15223C" stroke-width="4"><ellipse cx="74" cy="36" rx="13" ry="34" fill="#fff" transform="rotate(-8 74 66)"></ellipse><ellipse cx="116" cy="36" rx="13" ry="34" fill="#fff" transform="rotate(8 116 66)"></ellipse><ellipse cx="74" cy="40" rx="5.5" ry="22" fill="#FFA898" stroke="none" transform="rotate(-8 74 66)"></ellipse><ellipse cx="116" cy="40" rx="5.5" ry="22" fill="#FFA898" stroke="none" transform="rotate(8 116 66)"></ellipse><ellipse cx="95" cy="92" rx="45" ry="38" fill="#fff"></ellipse><g fill="none" stroke-width="3.6" stroke-linecap="round"><path d="M72 88q6-8 12 0M106 88q6-8 12 0M89 99q3 4 6 0q3 4 6 0"></path></g><g fill="#FFB9AC" stroke="none"><ellipse cx="67" cy="99" rx="6.5" ry="4"></ellipse><ellipse cx="123" cy="99" rx="6.5" ry="4"></ellipse></g></g></g></svg>';
-      const TOUR_NAV = [['tasks', 'Tasks', 'your full list'], ['goals', 'Plans', 'projects, goals and habits'], ['park', 'Park', 'ideas for later'], ['me', 'Me', 'mood, sleep and wins']];
+      const TOUR_NAV = [['tasks', 'Tasks', 'your full list, and shared lists'], ['goals', 'Plans', 'projects, goals and habits'], ['park', 'Park', 'ideas for later'], ['me', 'Me', 'mood, sleep and wins']];
       const TOUR_STOPS = [
         { at: '#now-card', title: 'Your one thing', text: () => currentOneThing() ? 'You only see one thing here, so it’s easier to start. Tap <b>Begin</b> for a focus timer, or <b>I’m stuck</b> for tiny first steps.' : 'Add a task and it shows up here, one at a time, so it’s easier to start.' },
         { at: '[data-pill="dump"], #dump-open, .et-card', title: 'Head full?', text: () => 'Use <b>Brain dump</b>. Type it, say it or snap a photo of your notes. It turns the mess into tasks.' },
@@ -12472,7 +12493,7 @@
         me: 'Your mood, sleep and wins. Use what helps and leave the rest.'
       };
       function showFirstTip(tab) {
-        document.querySelectorAll('.first-tip').forEach((e) => e.remove());
+        document.querySelectorAll('.first-tip:not(#sh-moved)').forEach((e) => e.remove());
         const t = tourState();
         if (!FIRST_TIPS[tab] || !t.seen || t.tips.includes(tab)) return;
         const panel = document.getElementById(`tab-${tab}`);
@@ -12553,7 +12574,7 @@
         catch (e) { if (!quiet) showToast('Couldn’t load shared lists. Check your connection'); }
         slBusy = false;
         renderShStrip();
-        if (state.plansView === 'shared' && !document.querySelector('#shared-pane input:focus')) renderShared();
+        if (shOnPage() && !document.querySelector('#shared-pane input:focus')) renderShared();
       }
       async function slOp(tok, op) {
         const l = slGet(tok); if (!l) return false;
@@ -12644,6 +12665,13 @@
       let shOpen = false;
       const SH_SEEN = 'du_shared_seen';
       const shSeen = () => { try { return JSON.parse(localStorage.getItem(SH_SEEN) || '{}') || {}; } catch (e) { return {}; } };
+      // Shared has its own page, opened from the button on Tasks
+      const shOnPage = () => document.getElementById('tab-shared').classList.contains('active');
+      function openShared() { slOpenTok = ''; slMode = ''; switchTab('shared'); }
+      function renderSharedPage() {
+        renderShared();
+        if (!slLoaded || Date.now() - (renderSharedPage.at || 0) > 10000) { renderSharedPage.at = Date.now(); slRefresh(true); }
+      }
       const shHave = () => signedIn() && planAllows('all') && (slLists.length > 0 || slPeople.length > 0 || pjList().some((p) => p.share));
       const shLastAt = (r) => ((r.log || []).slice(-1)[0] || {}).at || '0';
       // Everything shared, lists and projects alike
@@ -12655,7 +12683,7 @@
         ];
       }
       function shMark(tok, row) {
-        if (!row || !document.getElementById('tab-goals').classList.contains('active') || document.visibilityState !== 'visible') return;
+        if (!row || !(shOnPage() || document.getElementById('tab-goals').classList.contains('active')) || document.visibilityState !== 'visible') return;
         const s = shSeen(), at = shLastAt(row);
         if (s[tok] === at) return;
         s[tok] = at;
@@ -12686,9 +12714,11 @@
       function renderShStrip() {
         const el = document.getElementById('sh-strip'), have = shHave();
         const fresh = have ? shNews() : [], news = fresh.filter((x) => x.n), talk = have ? shTalk(false) : [];
-        document.getElementById('nav-plans-dot').classList.toggle('hidden', !fresh.length);
-        const seg = document.querySelector('[data-plans="shared"]');
-        if (seg) seg.classList.toggle('has-dot', fresh.length > 0 && state.plansView !== 'shared');
+        document.getElementById('nav-tasks-dot').classList.toggle('hidden', !fresh.length);
+        document.getElementById('tk-shared-new').classList.toggle('hidden', !fresh.length);
+        const nl = slLists.length, np = pjList().filter((p) => p.share).length;
+        const what = [nl ? `${nl} list${nl === 1 ? '' : 's'}` : '', np ? `${np} project${np === 1 ? '' : 's'}` : ''].filter(Boolean).join(', ');
+        document.getElementById('tk-shared-sub').textContent = have ? what || 'Tasks you share with someone' : 'Make a list with someone';
         el.classList.toggle('hidden', !news.length && !talk.length);
         if (!news.length && !talk.length) { el.innerHTML = ''; shOpen = false; return; }
         const people = [...new Set([...talk, ...news].map((x) => x.them))];
@@ -12701,9 +12731,19 @@
         shOpen = false;
         if (p) { state.plansView = 'projects'; switchTab('goals'); openProject(p.id); return; }
         slOpenTok = tok || ''; slMode = ''; slFilter = 'all'; slRowOpen = ''; slDraft = null;
-        state.plansView = 'shared'; switchTab('goals');
+        switchTab('shared');
       }
       function bindShStrip() {
+        document.getElementById('tk-shared').addEventListener('click', openShared);
+        document.getElementById('shared-back').addEventListener('click', () => switchTab('tasks'));
+        // People who used Shared before it moved get one note in Plans. Everyone else never sees it
+        try { if (localStorage.getItem('du_shared_moved') === null) localStorage.setItem('du_shared_moved', Object.keys(shSeen()).length ? 'tell' : 'no'); } catch (e) {}
+        document.getElementById('sh-moved').addEventListener('click', (e) => {
+          const b = e.target.closest('button'); if (!b) return;
+          try { localStorage.setItem('du_shared_moved', 'no'); } catch (err) {}
+          renderPlans();
+          if (b.dataset.moved === 'show') openShared();
+        });
         document.getElementById('sh-strip').addEventListener('click', (e) => {
           const b = e.target.closest('button'); if (!b) return;
           if (b.dataset.shToggle !== undefined) { shOpen = !shOpen; renderShStrip(); const t = document.querySelector('#sh-strip .sh-top'); if (t) t.focus({ preventScroll: true }); }
@@ -12867,7 +12907,7 @@
                 const q = state.priorities.find((x) => x.id === p.id); if (q) q.slDone = want;
                 if (d.list) slPut(d.list);
                 saveState(); // sends it again if you've changed your mind since
-                renderShStrip(); if (state.plansView === 'shared' && !document.querySelector('#shared-pane input:focus')) renderShared();
+                renderShStrip(); if (shOnPage() && !document.querySelector('#shared-pane input:focus')) renderShared();
               }).catch(() => {});
             } else if (fresh && !!it.done !== !!p.slDone) { // they ticked it on theirs
               p.slDone = !!it.done;
@@ -12883,7 +12923,8 @@
       function renderShared() {
         const pane = document.getElementById('shared-pane');
         if (!pane) return;
-        if (!signedIn()) { pane.innerHTML = '<div class="sl-empty"><p>Sign in to share lists with someone, like a partner or housemate.</p></div>'; return; }
+        document.getElementById('tab-shared').classList.toggle('inside', !!(slOpenTok && (slByTok(slOpenTok) || slGet(slOpenTok))));
+        if (!signedIn()) { pane.innerHTML = '<div class="sl-empty"><p>Share a list with a partner, housemate or friend. You need an account, so it knows who’s who. It’s free for them.</p><button type="button" class="btn-primary" data-sl="account">Create an account</button><button type="button" class="link-btn" data-sl="signin">I have one</button></div>'; return; }
         if (!planAllows('all')) { pane.innerHTML = '<div class="sl-empty"><p><b>Shared lists are on the Everything plan.</b> The person you share with joins free.</p><button type="button" class="btn-primary" data-sl="plans">See plans</button></div>'; return; }
         const person = slOpenTok && slByTok(slOpenTok);
         if (person) { shMark(person.token, person); pane.innerHTML = slPersonHtml(person); return; }
@@ -12911,7 +12952,7 @@
                 ${g.n ? `<span class="sl-bar"><i style="width: ${g.pct}%"></i></span>` : ''}</button>`; }).join('') : ''}
             ${slPeople.length ? '<h3 class="sl-h">People with single tasks</h3><div class="gh-card sh-talk">' + slPeople.map((p) => { const n = slTasksOf(p.pid).filter((x) => !x.item.done).length, a = slAsks(p).length; return shRow({ tok: p.token }, SL_FACE(p.guest_name, true), p.guest_name, `${n} to do${a ? ` · ${a} request${a === 1 ? '' : 's'}` : ''}`); }).join('') + '</div>' : ''}
             <button type="button" class="sl-new" data-sl="new">+ New shared list</button>
-            ${prj.length ? '' : '<p class="sl-help">To share a project, open it in Projects and tap Share.</p>'}
+            ${prj.length ? '' : '<p class="sl-help">To share a project, open it in Plans and tap Share.</p>'}
             <p class="sl-help">Only what’s here is shared. Your own tasks, mood, sleep and Park stay private.</p>`);
           if (slMode === 'new') setTimeout(() => { const f = document.getElementById('sl-f-name'); if (f) f.focus(); }, 30);
           return;
@@ -13052,6 +13093,8 @@
           if (b.dataset.slDel && l) { slRowOpen = ''; const it = l.items.find((x) => x.id === b.dataset.slDel); if (it) { l.items = l.items.filter((x) => x !== it); renderShared(); slOp(l.token, { type: 'remove', id: it.id }); showToast('Removed'); } return; }
           const act = b.dataset.sl; if (!act) return;
           if (act === 'plans') openPlus('shared');
+          else if (act === 'account') openAccount('signup');
+          else if (act === 'signin') openAccount('signin');
           else if (act === 'sort') { slSort = slSort === 'date' ? 'added' : 'date'; try { localStorage.setItem('du_shared_sort', slSort); } catch (err) {} renderShared(); }
           else if (act === 'new') { slMode = 'new'; renderShared(); }
           else if (act === 'cancel') { slMode = ''; renderShared(); }
@@ -13068,8 +13111,8 @@
           }
         });
         // Keep it up to date while you're looking at it
-        setInterval(() => { if (state.plansView === 'shared' && document.getElementById('tab-goals').classList.contains('active') && document.visibilityState === 'visible') slRefresh(true); }, 15000);
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.plansView === 'shared') slRefresh(true); });
+        setInterval(() => { if (shOnPage() && document.visibilityState === 'visible') slRefresh(true); }, 15000);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && shOnPage()) slRefresh(true); });
       }
 
       /* ----------------------------------------------------------------------
@@ -14408,21 +14451,19 @@ How to reply:
         const tab = document.getElementById('tab-goals');
         if (!tab) return;
         const hasGoals = (state.goals || []).some((g) => !g.done) || (state.habits || []).length > 0;
-        let view = ['goals', 'projects', 'threads', 'shared'].includes(state.plansView) ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
+        let view = ['goals', 'projects', 'threads'].includes(state.plansView) ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
         const laOn = true;
         if (state.plansView === 'admin' && laOn) view = 'admin';
         const aBtn = document.querySelector('[data-plans="admin"]');
         if (aBtn) aBtn.classList.toggle('hidden', !laOn);
         const seg = document.querySelector('.plans-seg');
-        // Shared comes first once you've shared something
-        const shB = seg && seg.querySelector('[data-plans="shared"]');
-        if (shB) { const first = shHave(); if (first && seg.firstElementChild !== shB) seg.prepend(shB); else if (!first) seg.append(shB); }
         renderShStrip();
+        { let moved = 'no'; try { moved = localStorage.getItem('du_shared_moved'); } catch (e) {} document.getElementById('sh-moved').classList.toggle('hidden', moved !== 'tell'); }
         if (seg) {
-          seg.classList.toggle('has-admin', laOn); seg.classList.add('has-threads', 'has-shared');
-          // Start with Projects and Shared. The rest show once they're used, open, or asked for with More
+          seg.classList.toggle('has-admin', laOn); seg.classList.add('has-threads');
+          // Start with Projects. The rest show once they're used, open, or asked for with More
           const used = {
-            projects: true, shared: true,
+            projects: true,
             goals: (state.goals || []).length > 0 || (state.habits || []).length > 0,
             admin: state.priorities.some((x) => (x.tags || []).some((g) => ['bill', 'appt', 'booking'].includes(g))),
             threads: (state.threads || []).length > 0 || (state.localThreads || []).length > 0
@@ -14435,23 +14476,19 @@ How to reply:
           seg.append(more);
           seg.style.gridTemplateColumns = `repeat(${showing + (showing === tabs.length ? 0 : 1)}, 1fr)`;
         }
-        tab.classList.toggle('show-shared', view === 'shared');
         tab.classList.toggle('show-threads', view === 'threads');
         tab.classList.toggle('show-admin', view === 'admin');
         const gBtn = document.querySelector('[data-plans="goals"]');
         if (gBtn && typeof pendingReviews === 'function') gBtn.classList.toggle('has-dot', view !== 'goals' && pendingReviews().length > 0);
         tab.classList.toggle('show-goals', view === 'goals');
         document.querySelectorAll('[data-plans]').forEach((b) => { const on = b.dataset.plans === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-        document.getElementById('plans-sub').textContent = view === 'shared'
-          ? 'Everything you share, in one place.'
-          : view === 'threads'
+        document.getElementById('plans-sub').textContent = view === 'threads'
           ? 'Long-running things you’re managing. People, calls, dates and notes, all in one place.'
           : view === 'admin'
           ? 'Tasks tagged Bill, Appointment or Booking, in date order. Tick them off here or on Today.'
           : view === 'goals'
           ? "A few things that matter this week and month. If something gets in the way, reflect, don't judge."
           : 'Bigger things, broken into small steps. Send one step to Today when you’re ready.';
-        if (view === 'shared') { renderShared(); if (!slLoaded || Date.now() - (renderPlans.slAt || 0) > 10000) { renderPlans.slAt = Date.now(); slRefresh(true); } return; }
         if (view === 'admin') { renderLaPage(); return; }
         if (view === 'threads') { renderThreadsPane(); return; }
         if (view !== 'projects') return;
@@ -15448,7 +15485,7 @@ How to reply:
         });
         document.getElementById('ci-pop').addEventListener('click', (e) => { if (e.target.id === 'ci-pop') { ciState().snoozeUntil = Date.now() + 60 * 60000; saveState(); closeCheckinPop(); } });
         // Opened from the check-in notification
-        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { state.plansView = 'shared'; switchTab('goals'); renderPlans(); slRefresh(true); } if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
+        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { openShared(); slRefresh(true); } if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
         renderCheckinCard();
         setInterval(maybeShowCheckinPopup, 5 * 60000);
         setTimeout(maybeShowCheckinPopup, 1500);
@@ -15745,7 +15782,7 @@ How to reply:
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
         const meTabs = ['me', 'feelings', 'sleep', 'pulse'];
         const simple = document.documentElement.getAttribute('data-layout') === 'simple';
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName || (simple && b.dataset.tab === 'me' && meTabs.includes(tabName))));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName || (b.dataset.tab === 'tasks' && tabName === 'shared') || (simple && b.dataset.tab === 'me' && meTabs.includes(tabName))));
         if (tabName === 'timer') {
           renderTimerAnchorOptions();
           renderCheckinCount();
@@ -15753,7 +15790,8 @@ How to reply:
         if (tabName === 'pulse' || tabName === 'priorities' || tabName === 'timer') renderWins();
         if (tabName === 'goals') { renderGoals(); renderPlans(); }
         if (tabName === 'sleep') renderSleep();
-        if (tabName === 'tasks') renderTasksPage();
+        if (tabName === 'tasks') { renderTasksPage(); renderShStrip(); }
+        if (tabName === 'shared') renderSharedPage();
         showFirstTip(tabName);
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (tabName === 'timer') {
@@ -19525,7 +19563,7 @@ Reply with JSON only, no other text:
           const p = pjList().find((x) => x.share && x.share.tok === tok);
           state.plansView = 'projects'; switchTab('goals'); if (p) openProject(p.id); else renderPlans();
         }
-        if (params.get('plans') === 'shared') { history.replaceState(null, '', location.pathname); state.plansView = 'shared'; switchTab('goals'); renderPlans(); }
+        if (params.get('plans') === 'shared') { history.replaceState(null, '', location.pathname); openShared(); }
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
         handleLaunchParams(params);
