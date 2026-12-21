@@ -1360,7 +1360,7 @@
     .sl-live { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px; border-radius: 99px; background: var(--accent-primary-soft); font-size: 0.85rem; font-weight: 600; }
     .sl-live i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2E7D5B; }
     .sl-filters { display: flex; gap: 6px; flex-wrap: wrap; }
-    .sl-filters button { min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .sl-filters button { min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
     .sl-filters button[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-primary, #fff); }
     .sl-items { list-style: none; margin: 0; padding: 4px 12px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
     .sl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border-bottom: 1px solid var(--border-subtle); }
@@ -1374,11 +1374,16 @@
     .sl-who.me { background: #15223C; border-color: #15223C; color: #fff; }
     .sl-who.them { background: #FF8552; border-color: #FF8552; color: #15223C; }
     .sl-clear { align-self: flex-start; }
-    .sl-flag { color: #C2410C; vertical-align: -2px; margin-right: 6px; }
-    [data-theme="dark"] .sl-flag { color: #FF8552; }
+    .sl-flag { vertical-align: -2px; margin-right: 6px; }
+    .sl-hero { position: relative; margin-top: 4px; padding: 18px; border-radius: 22px; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); display: flex; flex-direction: column; gap: 10px; }
+    .sl-hero .ears { right: 26px; }
+    .sl-hero .sl-live { background: rgba(255,255,255,0.6); color: #15223C; }
+    .sl-hero .sl-people { background: #fff; color: #15223C; border-color: transparent; }
+    .sl-steps { flex-basis: 100%; min-width: 0; padding: 0 0 8px 36px; }
+    .sl-steps-t { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 99px; background: var(--bg-card-elevated); color: var(--text-primary); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .sl-steps .cl-tick { font-size: 0.96rem; padding-left: 0; }
     .sl-text .sl-due { font-size: 0.82rem; font-weight: 600; opacity: 1; }
-    .sl-text .sl-due.late { color: #B3261E; }
-    [data-theme="dark"] .sl-text .sl-due.late { color: #FFB4AB; }
+    .sl-text .sl-due.late { width: fit-content; white-space: nowrap; margin-top: 2px; padding: 1px 8px; border-radius: 99px; background: #FFC2A0; color: #15223C; }
     .sl-sort { margin-left: auto; }
     .sl-edit { flex-basis: 100%; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 6px 0 14px; }
     .sl-edit label { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; font-weight: 700; }
@@ -1386,7 +1391,10 @@
     .sl-edit .sl-filters button { min-height: 44px; }
     .sl-prio { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
     .sl-prio[aria-pressed="true"] { background: #FF8552; border-color: #FF8552; color: #15223C; }
-    .sl-prio[aria-pressed="true"] .sl-flag { color: #15223C; }
+    .sl-prio[aria-pressed="true"] .sl-flag { fill: #fff; }
+    .sl-edit-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sl-edit-acts > button { min-height: 48px; padding: 0 8px; }
+    .sl-edit-acts > .wide { grid-column: 1 / -1; }
     .sl-notes { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
     .sl-notes h3 { margin: 0; font-size: 1rem; }
     .sl-note { max-width: 88%; padding: 8px 12px; border-radius: 14px; background: var(--accent-primary-soft); }
@@ -12240,7 +12248,7 @@
       let slRowOpen = '';
       let slDraft = null; // what you're changing on the open row, kept if the list redraws
       let slSort = (() => { try { return localStorage.getItem('du_shared_sort') === 'added' ? 'added' : 'date'; } catch (e) { return 'date'; } })();
-      const SL_FLAG = '<svg class="sl-flag" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Priority"><path d="M5 21V4h13l-3 4.5 3 4.5H5"></path></svg>';
+      const SL_FLAG = '<svg class="sl-flag" width="16" height="16" viewBox="0 0 24 24" fill="#FF8552" stroke="currentColor" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Priority"><path d="M5 21V4h13l-3 4.5 3 4.5H5"></path></svg>';
       const slDay = (n) => { const d = new Date(todayKey() + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
       const slDueText = (due) => due === slDay(0) ? 'today' : due === slDay(1) ? 'tomorrow' : due === slDay(-1) ? 'yesterday' : laShort(due);
       // Ticked things last. Then priority, then the soonest date, then no date
@@ -12253,9 +12261,21 @@
           <label>Due date<input type="date" id="sl-e-due" value="${escapeHtml(d.due)}"></label>
           <div class="sl-filters" role="group" aria-label="Quick dates">${chip(slDay(0), 'Today')}${chip(slDay(1), 'Tomorrow')}${chip('', 'No date')}</div>
           <button type="button" class="sl-prio" data-sl-prio aria-pressed="${d.flag}">${SL_FLAG.replace('role="img" aria-label="Priority"', 'aria-hidden="true"')}Priority</button>
-          <div class="sl-acts wrap"><button type="button" class="btn-primary" data-sl-save="${escapeHtml(i.id)}">Save</button>${i.done ? '' : `<button type="button" class="btn-secondary" data-sl-mine="${escapeHtml(i.id)}">Move to my tasks</button>`}<button type="button" class="sg-skip" data-sl-del="${escapeHtml(i.id)}">Remove</button></div>
+          <div class="sl-edit-acts"><button type="button" class="btn-primary wide" data-sl-save="${escapeHtml(i.id)}">Save</button>
+            <button type="button" class="btn-secondary" data-sl-steps="${escapeHtml(i.id)}">${(i.steps || []).length ? 'See steps' : '+ Add steps'}</button>${i.done ? '' : `<button type="button" class="btn-secondary" data-sl-mine="${escapeHtml(i.id)}">To my tasks</button>`}<button type="button" class="sg-skip wide" data-sl-del="${escapeHtml(i.id)}">Remove</button></div>
         </div>`;
       }
+      let slStepsOpen = '';
+      let slStepText = '';
+      function slStepsHtml(i) {
+        const st = i.steps || [], open = slStepsOpen === i.id;
+        if (!st.length && !open) return '';
+        const id = escapeHtml(i.id);
+        return `<div class="sl-steps"><button type="button" class="sl-steps-t" data-sl-steps="${id}" aria-expanded="${open}">${st.length ? `Steps ${st.filter((s) => s.done).length} of ${st.length}` : 'Steps'} <span aria-hidden="true">${open ? '▴' : '▾'}</span></button>
+          ${open ? `<ul class="cl-list">${st.map((s) => `<li class="cl-row ${s.done ? 'done' : ''}"><button type="button" class="cl-tick" data-sl-step-tick="${escapeHtml(s.id)}" data-of="${id}" aria-pressed="${!!s.done}"><span class="cl-box">${s.done ? LIST_TICK : ''}</span><span class="cl-text">${escapeHtml(s.text)}</span></button><button type="button" class="cl-del" data-sl-step-del="${escapeHtml(s.id)}" data-of="${id}" aria-label="Remove ${escapeHtml(s.text)}">×</button></li>`).join('')}</ul>
+          <form class="cl-new" data-sl-step-add="${id}"><input id="sl-step-in" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add a step" aria-label="Add a step to ${escapeHtml(i.text)}" value="${escapeHtml(slStepText)}"><button type="submit" class="btn-primary">Add</button></form>` : ''}</div>`;
+      }
+      const slFocusStep = () => { const n = document.getElementById('sl-step-in'); if (n) n.focus({ preventScroll: true }); };
       function slSaveEdit(l, id) {
         const it = l.items.find((x) => x.id === id), d = slDraft;
         if (!it || !d) return;
@@ -12316,17 +12336,18 @@
         const notes = (l.notes || []).slice(-6);
         pane.innerHTML = `
           <button type="button" class="link-btn sl-back" data-sl="back">‹ Shared lists</button>
+          <div class="sl-hero">${EARS.replace('CLS', '')}
           <div class="sl-head"><h3>${escapeHtml(l.name)}</h3>
             <button type="button" class="sl-people" data-sl="share" aria-label="${l.guest_email ? `Shared with ${escapeHtml(them)}. Manage` : 'Share this list'}">${SL_FACE(l.from_name || slMine() || 'Me')}${l.guest_email ? SL_FACE(them, true) : '<span class="sl-plus">+ Share</span>'}</button></div>
-          ${slLastLine(l) ? `<p class="sl-live"><i aria-hidden="true"></i>${escapeHtml(slLastLine(l))}</p>` : ''}
+          ${slLastLine(l) ? `<p class="sl-live"><i aria-hidden="true"></i>${escapeHtml(slLastLine(l))}</p>` : ''}</div>
           ${slMode === 'share' ? (l.guest_email ? `<div class="sl-form"><h3>Shared with ${escapeHtml(them)}</h3><p class="sl-help">${escapeHtml(l.guest_email)}. Only they can open it, with a code sent to that email.</p>
               <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
-          <div class="sl-filters" role="group" aria-label="Show">${[['all', `All ${items.length}`], ['mine', 'Mine'], ['them', escapeHtml(them)]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'By date' : 'As added'}</button></div>
+          <div class="sl-filters" role="group" aria-label="Show">${[['all', `All ${items.length}`], ['mine', 'Mine'], ['them', escapeHtml(them)]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
           <ul class="sl-items">${shown.length ? shown.map((i) => `<li class="sl-row ${i.done ? 'done' : ''}">
-              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(slDueText(i.due))}</small>` : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'them' ? escapeHtml(them) : 'you'}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
+              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(!i.done && i.due < slDay(0) ? slDueText(i.due).replace(/^\w{3} /, '') : slDueText(i.due))}</small>` : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'them' ? escapeHtml(them) : 'you'}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
               <button type="button" class="sl-who ${i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who === 'them' ? escapeHtml(them) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
               <button type="button" class="cl-del sl-more" data-sl-more="${escapeHtml(i.id)}" aria-expanded="${slRowOpen === i.id}" aria-label="Edit ${escapeHtml(i.text)}">⋯</button>
-              ${slRowOpen === i.id ? slEditHtml(i) : ''}
+              ${slStepsHtml(i)}${slRowOpen === i.id ? slEditHtml(i) : ''}
             </li>`).join('') : `<li class="sl-help">${slFilter === 'all' ? 'Nothing on it yet. Add the first thing below.' : 'Nothing here.'}</li>`}</ul>
           <form class="cl-new" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}" data-tok="${escapeHtml(l.token)}"><button type="button" class="la-mic" data-mic="sl-add" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>
           ${items.some((i) => i.done) ? '<button type="button" class="link-btn sl-clear" data-sl="clear">Clear ticked</button>' : ''}
@@ -12366,10 +12387,12 @@
           if (f.matches('[data-sl-form]')) { slSubmitForm(f); return; }
           const inp = f.querySelector('input'); const t = inp.value.trim(); if (!t) return;
           inp.value = '';
+          if (f.dataset.slStepAdd) { slStepText = ''; slOp(slOpenTok, { type: 'step_add', id: f.dataset.slStepAdd, text: t }).then(slFocusStep); return; }
           if (f.matches('[data-sl-add]')) slOp(slOpenTok, { type: 'add', text: t, who: '' }).then(() => { const n = document.getElementById('sl-add'); if (n) n.focus({ preventScroll: true }); });
           else if (f.matches('[data-sl-note]')) slOp(slOpenTok, { type: 'note', text: t });
         });
         pane.addEventListener('input', (e) => {
+          if (e.target.id === 'sl-step-in') { slStepText = e.target.value; return; }
           if (!slDraft) return;
           if (e.target.id === 'sl-e-text') slDraft.text = e.target.value;
           else if (e.target.id === 'sl-e-due') { slDraft.due = e.target.value; pane.querySelectorAll('[data-sl-due]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.slDue === slDraft.due))); }
@@ -12382,18 +12405,33 @@
           if (b.dataset.slF) { slFilter = b.dataset.slF; renderShared(); return; }
           if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) { it.done = !it.done; it.doneBy = it.done ? 'me' : ''; if (it.done) { sfx('task'); buzz(8); } renderShared(); slOp(l.token, { type: 'tick', id: it.id, done: it.done }); } return; }
           if (b.dataset.slWho && l) { const it = l.items.find((x) => x.id === b.dataset.slWho); if (it) { it.who = it.who === '' ? 'me' : it.who === 'me' ? 'them' : ''; renderShared(); slOp(l.token, { type: 'assign', id: it.id, who: it.who }); } return; }
+          if (b.dataset.slSteps) {
+            const id = b.dataset.slSteps, fromEdit = !!b.closest('.sl-edit');
+            if (fromEdit && l) slSaveEdit(l, id); // keep anything already changed
+            slStepsOpen = !fromEdit && slStepsOpen === id ? '' : id; slStepText = '';
+            renderShared(); if (fromEdit) slFocusStep();
+            return;
+          }
+          if ((b.dataset.slStepTick || b.dataset.slStepDel) && l) {
+            const it = l.items.find((x) => x.id === b.dataset.of); if (!it) return;
+            const sid = b.dataset.slStepTick || b.dataset.slStepDel, s = (it.steps || []).find((x) => x.id === sid); if (!s) return;
+            if (b.dataset.slStepDel) { it.steps = it.steps.filter((x) => x !== s); renderShared(); slOp(l.token, { type: 'step_remove', id: it.id, step: sid }); return; }
+            s.done = !s.done; if (s.done) { sfx('task'); buzz(8); }
+            renderShared(); slOp(l.token, { type: 'step_tick', id: it.id, step: sid, done: s.done });
+            return;
+          }
           if (b.dataset.slSave && l) { slSaveEdit(l, b.dataset.slSave); return; }
           if (b.dataset.slDue !== undefined && slDraft) { slDraft.due = b.dataset.slDue; renderShared(); return; }
           if (b.dataset.slPrio !== undefined && slDraft) { slDraft.flag = !slDraft.flag; renderShared(); return; }
           if (b.dataset.slMore) { slDraft = null; slRowOpen = slRowOpen === b.dataset.slMore ? '' : b.dataset.slMore; renderShared(); return; }
           if (b.dataset.slMine && l) {
             const it = l.items.find((x) => x.id === b.dataset.slMine); if (!it) return;
-            const np = { id: 'p_' + Date.now(), text: it.text, role: it.who === 'them' ? 'Delegate' : 'Do', owner: it.who === 'them' ? slThem(l) : '', isPriority: !!it.flag || !state.priorities.some((p) => !p.done), done: false, date: todayKey(), ...(it.due ? { due: it.due } : {}) };
+            const np = { id: 'p_' + Date.now(), text: it.text, role: it.who === 'them' ? 'Delegate' : 'Do', owner: it.who === 'them' ? slThem(l) : '', isPriority: !!it.flag || !state.priorities.some((p) => !p.done), done: false, date: todayKey(), ...(it.due ? { due: it.due } : {}), ...((it.steps || []).length ? { steps: it.steps.map((s) => ({ ...s })), listMode: true } : {}) };
             const ok = await slOp(l.token, { type: 'remove', id: it.id });
             if (!ok) return;
             slRowOpen = '';
             state.priorities.push(np); saveState(); renderPriorities(); renderTimerAnchorOptions(); renderShared();
-            showUndo('Moved to your tasks', () => { state.priorities = state.priorities.filter((p) => p.id !== np.id); saveState(); renderPriorities(); renderTimerAnchorOptions(); slOp(l.token, { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), who: it.who, due: it.due || '', flag: !!it.flag }); });
+            showUndo('Moved to your tasks', () => { state.priorities = state.priorities.filter((p) => p.id !== np.id); saveState(); renderPriorities(); renderTimerAnchorOptions(); slOp(l.token, { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), who: it.who, due: it.due || '', flag: !!it.flag, steps: it.steps || [] }); });
             return;
           }
           if (b.dataset.slDel && l) { slRowOpen = ''; const it = l.items.find((x) => x.id === b.dataset.slDel); if (it) { l.items = l.items.filter((x) => x !== it); renderShared(); slOp(l.token, { type: 'remove', id: it.id }); showToast('Removed'); } return; }
@@ -18356,7 +18394,7 @@ Reply with JSON only, no other text:
         const them = (l.guest_name || '').toLowerCase();
         const who = item.role === 'Do' || !item.owner ? 'me' : (them && item.owner.toLowerCase() === them ? 'them' : '');
         const text = item.text.slice(0, 160);
-        const ok = await slOp(tok, { type: 'add', text: text.replace(/[,;\n]+/g, ' '), who, due: laValidDate(item.due) ? item.due : '' });
+        const ok = await slOp(tok, { type: 'add', text: text.replace(/[,;\n]+/g, ' '), who, due: laValidDate(item.due) ? item.due : '', steps: item.steps || [] });
         if (!ok) return;
         moveOpen = '';
         closeTaskSheet();

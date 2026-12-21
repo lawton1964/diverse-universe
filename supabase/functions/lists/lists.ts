@@ -7,6 +7,7 @@ const MAIL_WORKER = "https://du-mail.lawton1964.workers.dev/";
 const PAGE = "https://diverseuniverse.org/l";
 const WHO = ["me", "them", ""];
 const MAX_ITEMS = 200;
+const MAX_STEPS = 30;
 const goodDate = (v: unknown) => { const s = String(v ?? ""); const t = /^20\d{2}-\d{2}-\d{2}$/.test(s) ? new Date(s + "T00:00:00Z") : null; return t && !isNaN(t.getTime()) && t.toISOString().slice(0, 10) === s ? s : ""; };
 const sayDate = (s: string) => new Date(s + "T00:00:00Z").toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -34,7 +35,7 @@ function longToken() {
 const sixDigits = () => { const b = new Uint32Array(1); crypto.getRandomValues(b); return String(b[0] % 1000000).padStart(6, "0"); };
 
 function mailHtml(heading: string, lines: string[], button?: { href: string; label: string }, big?: string) {
-  return `<!doctype html><html><body style="margin:0;background:#FFF6F3;font-family:Helvetica,Arial,sans-serif;color:#15223C">
+  return `<!doctype html><html><body style="margin:0;background:#FFF2EF;font-family:Helvetica,Arial,sans-serif;color:#15223C">
 <div style="max-width:480px;margin:0 auto;padding:32px 24px">
 <p style="margin:0 0 18px;font-weight:700;font-size:15px">Diverse Universe</p>
 <div style="background:#FFA898;border-radius:22px;padding:28px 24px">
@@ -63,11 +64,13 @@ async function sendInvite(d: Deps, row: any) {
     mailHtml(`${from} shared “${row.name}” with you`, ["Add things, tick them off and send messages. No app or account needed.", "The first time you open it, we’ll email you a short code to check it’s you."], { href: link, label: "Open the list" }));
 }
 
+const newId = (p: string) => p + crypto.randomUUID().replace(/-/g, "").slice(0, 14);
+const cleanSteps = (list: any) => (Array.isArray(list) ? list : []).slice(0, MAX_STEPS).map((s: any) => ({ id: String(s?.id || newId("s")).slice(0, 40), text: String(s?.text || "").trim().slice(0, 120), done: !!s?.done })).filter((s: any) => s.text);
 function cleanItems(list: any[]) {
   return (Array.isArray(list) ? list : []).slice(0, MAX_ITEMS).map((x: any) => ({
     id: String(x?.id || "").slice(0, 40), text: String(x?.text || "").trim().slice(0, 160), who: WHO.includes(x?.who) ? x.who : "",
     done: !!x?.done, by: x?.by === "them" ? "them" : "me", at: String(x?.at || "").slice(0, 30), doneBy: x?.doneBy === "them" ? "them" : x?.doneBy === "me" ? "me" : "",
-    due: goodDate(x?.due), flag: !!x?.flag,
+    due: goodDate(x?.due), flag: !!x?.flag, steps: cleanSteps(x?.steps),
   })).filter((x) => x.id && x.text);
 }
 const shapeForOwner = (r: any) => ({ token: r.token, name: r.name, from_name: r.from_name, guest_name: r.guest_name, guest_email: r.guest_email, items: r.items, notes: r.notes, log: r.log, updated_at: r.updated_at });
@@ -85,7 +88,7 @@ function apply(row: any, op: any, by: "me" | "them", clip: Deps["clip"]) {
     case "add": {
       const texts = String(op.text || "").split(/\n|,|;/).map((t) => t.trim()).filter(Boolean).slice(0, 30);
       if (!texts.length || items.length + texts.length > MAX_ITEMS) return null;
-      for (const t of texts) items.push({ id: "i" + crypto.randomUUID().replace(/-/g, "").slice(0, 14), text: clip(t.charAt(0).toUpperCase() + t.slice(1), 160), who: by === "them" ? (op.who === "" ? "" : "them") : (WHO.includes(op.who) ? op.who : ""), done: false, by, at, doneBy: "", due: goodDate(op.due), flag: !!op.flag });
+      for (const t of texts) items.push({ id: "i" + crypto.randomUUID().replace(/-/g, "").slice(0, 14), text: clip(t.charAt(0).toUpperCase() + t.slice(1), 160), who: by === "them" ? (op.who === "" ? "" : "them") : (WHO.includes(op.who) ? op.who : ""), done: false, by, at, doneBy: "", due: goodDate(op.due), flag: !!op.flag, steps: texts.length === 1 ? cleanSteps(op.steps) : [] });
       line = `added ${texts.length === 1 ? clip(texts[0], 60) : texts.length + " things"}`;
       break;
     }
@@ -104,7 +107,7 @@ function apply(row: any, op: any, by: "me" | "them", clip: Deps["clip"]) {
       const it = find(op.id); if (!it || by !== "me" || !WHO.includes(op.who)) return null;
       it.who = op.who; break;
     }
-    // Either person can change the words, the date or the priority flag. Only what was sent is changed.
+    // Either person can change the words, the date, the priority flag or who is doing it. Only what was sent is changed.
     case "edit": {
       const it = find(op.id); if (!it) return null;
       const said: string[] = [];
@@ -112,11 +115,32 @@ function apply(row: any, op: any, by: "me" | "them", clip: Deps["clip"]) {
       if (op.text !== undefined) { const t = clip(op.text, 160); if (!t) return null; if (t !== it.text) { it.text = t; said.push(`changed ${clip(was, 50)} to ${clip(t, 50)}`); } }
       if (op.due !== undefined) { const due = goodDate(op.due); if (op.due && !due) return null; if (due !== it.due) { it.due = due; said.push(due ? `set ${clip(it.text, 50)} for ${sayDate(due)}` : `took the date off ${clip(it.text, 50)}`); } }
       if (op.flag !== undefined && !!op.flag !== it.flag) { it.flag = !!op.flag; said.push(it.flag ? `made ${clip(it.text, 50)} a priority` : `took the priority off ${clip(it.text, 50)}`); }
+      if (op.who !== undefined) { if (!WHO.includes(op.who)) return null; if (op.who !== it.who) { it.who = op.who; const n = op.who === "me" ? row.from_name || "the owner" : op.who === "them" ? row.guest_name || "the other person" : "anyone"; said.push(`put ${n} on ${clip(it.text, 50)}`); } }
       line = said.length > 1 ? `updated ${clip(it.text, 60)}` : said[0] || "";
       break;
     }
+    // Steps inside a task. Either person can add, tick or remove them.
+    case "step_add": {
+      const it = find(op.id); if (!it) return null;
+      const texts = String(op.text || "").split(/\n|,|;/).map((t) => t.trim()).filter(Boolean);
+      if (!texts.length || it.steps.length + texts.length > MAX_STEPS) return null;
+      for (const t of texts) it.steps.push({ id: newId("s"), text: clip(t.charAt(0).toUpperCase() + t.slice(1), 120), done: false });
+      line = `added ${texts.length === 1 ? "a step" : texts.length + " steps"} to ${clip(it.text, 60)}`;
+      break;
+    }
+    case "step_tick": {
+      const it = find(op.id); const s = it?.steps.find((x: any) => x.id === String(op.step)); if (!it || !s) return null;
+      s.done = !!op.done; line = `${s.done ? "ticked" : "unticked"} ${clip(s.text, 40)} in ${clip(it.text, 40)}`;
+      break;
+    }
+    case "step_remove": {
+      const it = find(op.id); if (!it || !it.steps.some((x: any) => x.id === String(op.step))) return null;
+      it.steps = it.steps.filter((x: any) => x.id !== String(op.step)); break;
+    }
+    // The person it's shared with can only remove things they added themselves.
     case "remove": {
-      const i = items.findIndex((x) => x.id === String(op.id)); if (i < 0 || by !== "me") return null;
+      const i = items.findIndex((x) => x.id === String(op.id)); if (i < 0 || (by !== "me" && items[i].by !== "them")) return null;
+      if (by === "them") line = `removed ${clip(items[i].text, 60)}`;
       items.splice(i, 1); break;
     }
     case "clear_done": { if (by !== "me") return null; for (let i = items.length - 1; i >= 0; i--) if (items[i].done) items.splice(i, 1); break; }
