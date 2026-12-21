@@ -1378,6 +1378,18 @@
     .sl-text small { display: block; font-size: 0.76rem; text-decoration: none; opacity: 0.8; }
     .sl-who { flex: none; min-height: 36px; padding: 0 10px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .sl-who.me { background: #15223C; border-color: #15223C; color: #fff; }
+    .sl-who.pid { background: #FFDAD3; border-color: #FFDAD3; color: #15223C; }
+    .sl-np { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--quiet, var(--bg-card-elevated)); }
+    .sl-np.hidden { display: none; }
+    .sl-np p { margin: 0; }
+    .sl-lab { margin: 0 0 -6px; font-size: 0.88rem; font-weight: 700; }
+    .sh-ask { padding: 12px 0; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 8px; }
+    .sh-ask:first-child { border-top: 0; }
+    .sh-ask p { margin: 0; font-weight: 700; }
+    .sh-ask label { font-size: 0.84rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 4px; }
+    .sh-ask select { min-height: 46px; width: 100%; padding: 0 12px; border-radius: 14px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; }
+    .sh-ask div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sh-ask button { min-height: 46px; padding: 0 8px; }
     .sl-who.them { background: #FF8552; border-color: #FF8552; color: #15223C; }
     .sl-clear { align-self: flex-start; }
     .pj-sh { display: flex; flex-direction: column; gap: 8px; }
@@ -12262,11 +12274,45 @@
         if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; throw err; }
         return data || {};
       }
+      /* ---------- People who only get single tasks ----------
+         They see just the tasks you put them on, on their own page, and can ask you for things. */
+      let slPeople = (() => { try { const x = JSON.parse(localStorage.getItem('du_shared_people') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } })();
+      const isPid = (v) => typeof v === 'string' && /^p_[a-f0-9]{14}$/.test(v);
+      const slPerson = (pid) => slPeople.find((p) => p.pid === pid);
+      const slPName = (pid) => (slPerson(pid) || {}).guest_name || 'Someone';
+      const slByTok = (t) => slPeople.find((p) => p.token === t);
+      // me, them or a person, as a name
+      const slWho = (v, them) => v === 'me' ? 'You' : v === 'them' ? them : isPid(v) ? slPName(v) : '';
+      function slTakeRows(rows) {
+        slLists = rows.filter((x) => !x.kind || x.kind === 'list');
+        slPeople = rows.filter((x) => x.kind === 'person');
+        try { localStorage.setItem('du_shared_people', JSON.stringify(slPeople)); } catch (e) {}
+      }
+      function slPutPerson(p) {
+        const i = slPeople.findIndex((x) => x.token === p.token);
+        if (i >= 0) slPeople[i] = p; else slPeople.push(p);
+        try { localStorage.setItem('du_shared_people', JSON.stringify(slPeople)); } catch (e) {}
+      }
+      // Adds someone (or finds them again by email). Gives back 'them' if it's the person this is already shared with
+      async function slAddPerson(name, email, guestEmail) {
+        name = String(name || '').trim(); email = String(email || '').trim().toLowerCase();
+        if (!name) { showToast('Add their name'); return ''; }
+        if (/^(me|i|myself)$/i.test(name)) { showToast('Use their name, so you can tell who’s who'); return ''; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showToast('That email doesn’t look right'); return ''; }
+        if (guestEmail && email === guestEmail) return 'them';
+        try {
+          const d = await callLists({ action: 'list_person', name, guest_email: email, from_name: slMine() });
+          slPutPerson(d.person);
+          showToast(d.had ? `${d.person.guest_name} already has a page` : d.sent ? `Emailed ${d.person.guest_name} a link` : `${name} is added, but the email didn’t send. Open their page in Shared to try again`);
+          return d.person.pid;
+        } catch (e) { showToast(e.status === 429 ? 'You’ve reached the limit of people' : 'Couldn’t add them. Check your connection'); return ''; }
+      }
+      const SL_NP_HELP = 'We’ll email them a link and a code. They only see the tasks you put them on, not the rest.';
       function slPut(l) { const i = slLists.findIndex((x) => x.token === l.token); if (i >= 0) slLists[i] = l; else slLists.push(l); slSave(); }
       async function slRefresh(quiet) {
         if (!signedIn() || slBusy) return;
         slBusy = true;
-        try { const d = await callLists({ action: 'list_mine' }); slLists = (d.lists || []).filter((x) => x.kind !== 'project'); slLoaded = true; slSave(); pjTakeAll(d.lists || []); }
+        try { const d = await callLists({ action: 'list_mine' }); slTakeRows(d.lists || []); slLoaded = true; slSave(); pjTakeAll(d.lists || []); }
         catch (e) { if (!quiet) showToast('Couldn’t load shared lists. Check your connection'); }
         slBusy = false;
         renderShStrip();
@@ -12282,14 +12328,14 @@
       function slLastLine(l) {
         const g = (l.log || []).slice(-1)[0];
         if (!g) return '';
-        return `${g.by === 'them' ? slThem(l) : 'You'} ${g.text} · ${slAgo(g.at)}`;
+        return `${slWho(g.by, slThem(l))} ${g.text} · ${slAgo(g.at)}`;
       }
       let slRowOpen = '';
       let slDraft = null; // what you're changing on the open row, kept if the list redraws
       let slSort = (() => { try { return localStorage.getItem('du_shared_sort') === 'added' ? 'added' : 'date'; } catch (e) { return 'date'; } })();
       const SL_FLAG = '<svg class="sl-flag" width="16" height="16" viewBox="0 0 24 24" fill="#FF8552" stroke="currentColor" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Priority"><path d="M5 21V4h13l-3 4.5 3 4.5H5"></path></svg>';
       const SL_CHAT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>';
-      const slTalk = (by, them) => `<small class="sl-talk">${SL_CHAT}To discuss${by === 'them' ? ` · ${escapeHtml(them)}` : ''}</small>`;
+      const slTalk = (by, them) => `<small class="sl-talk">${SL_CHAT}To discuss${by !== 'me' ? ` · ${escapeHtml(slWho(by, them))}` : ''}</small>`;
       const slDay = (n) => { const d = new Date(todayKey() + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
       const slDueText = (due) => due === slDay(0) ? 'today' : due === slDay(1) ? 'tomorrow' : due === slDay(-1) ? 'yesterday' : laShort(due);
       // Ticked things last. By date: soonest day first, no date after, with things to discuss and priority at the top of each day
@@ -12297,14 +12343,17 @@
       // Which heading a task sits under
       const slDayOf = (i) => i.done ? 'Done' : !i.due ? 'No date' : i.due < slDay(0) ? 'Overdue' : i.due === slDay(0) ? 'Today' : i.due === slDay(1) ? 'Tomorrow' : new Date(i.due + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short', ...(i.due.slice(0, 4) !== slDay(0).slice(0, 4) && i.due > slDay(180) ? { year: 'numeric' } : {}) }).replace(',', '');
       const slOrder = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (slSort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0) || slMarks(a, b);
-      function slEditHtml(i) {
-        const d = slDraft && slDraft.id === i.id ? slDraft : (slDraft = { id: i.id, text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk, was: { text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk } });
+      function slEditHtml(i, l) {
+        const d = slDraft && slDraft.id === i.id ? slDraft : (slDraft = { id: i.id, text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk, who: i.who || '', np: { name: '', email: '' }, was: { who: i.who || '', text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk } });
         const chip = (v, t) => `<button type="button" data-sl-due="${v}" aria-pressed="${d.due === v}">${t}</button>`;
         return `<div class="sl-edit">
           <label>Task<input type="text" id="sl-e-text" maxlength="160" autocomplete="off" value="${escapeHtml(d.text)}"></label>
           <label>Due date<input type="date" id="sl-e-due" value="${escapeHtml(d.due)}"></label>
           <div class="sl-filters" role="group" aria-label="Quick dates">${chip(slDay(0), 'Today')}${chip(slDay(1), 'Tomorrow')}${chip('', 'No date')}</div>
           <div class="sl-marks"><button type="button" class="sl-prio" data-sl-prio aria-pressed="${d.flag}">${SL_FLAG.replace('role="img" aria-label="Priority"', 'aria-hidden="true"')}Priority</button><button type="button" class="sl-prio" data-sl-talk aria-pressed="${d.talk}">${SL_CHAT}To discuss</button></div>
+          <p class="sl-lab">Who’s doing it</p>
+          <div class="sl-filters" role="group" aria-label="Who’s doing it">${[['me', 'Me'], ...(l.guest_email ? [['them', slThem(l)]] : []), ['', 'Anyone'], ...slPeople.filter((p) => p.guest_email !== l.guest_email).map((p) => [p.pid, p.guest_name]), ['new', '+ Someone else']].map(([v, t]) => `<button type="button" data-sl-dw="${escapeHtml(v)}" aria-pressed="${d.who === v}">${escapeHtml(t)}</button>`).join('')}</div>
+          ${d.who === 'new' ? `<div class="sl-np"><label>Their name<input type="text" id="sl-np-name" maxlength="40" autocomplete="off" value="${escapeHtml(d.np.name)}"></label><label>Their email<input type="email" id="sl-np-email" maxlength="254" inputmode="email" autocomplete="off" placeholder="name@example.com" value="${escapeHtml(d.np.email)}"></label><p class="sl-help">${SL_NP_HELP}</p></div>` : ''}
           <div class="sl-edit-acts"><button type="button" class="btn-primary wide" data-sl-save="${escapeHtml(i.id)}">Save</button>
             <button type="button" class="btn-secondary" data-sl-steps="${escapeHtml(i.id)}">${(i.steps || []).length ? 'See steps' : '+ Add steps'}</button>${i.done ? '' : `<button type="button" class="btn-secondary" data-sl-mine="${escapeHtml(i.id)}">To my tasks</button>`}<button type="button" class="sg-skip wide" data-sl-del="${escapeHtml(i.id)}">Remove</button></div>
         </div>`;
@@ -12325,14 +12374,20 @@
         if (!it || !d) return;
         const text = d.text.trim();
         if (!text) { showToast('Give the task a name'); document.getElementById('sl-e-text').focus(); return; }
+        if (d.who === 'new') {
+          if (d.busy) return; d.busy = true;
+          slAddPerson(d.np.name, d.np.email, l.guest_email).then((who) => { d.busy = false; if (!who) return; d.who = who; if (slDraft === d) slSaveEdit(slGet(l.token) || l, id); });
+          return;
+        }
         // Send only what changed, so it never undoes something the other person just did
         const op = { type: 'edit', id };
+        if (d.who !== d.was.who) op.who = d.who;
         if (text !== d.was.text) op.text = text;
         if (d.due !== d.was.due) op.due = d.due;
         if (d.flag !== d.was.flag) op.flag = d.flag;
         if (d.talk !== d.was.talk) op.talk = d.talk;
         slRowOpen = ''; slDraft = null;
-        if (Object.keys(op).length > 2) { Object.assign(it, op.text !== undefined && { text }, op.due !== undefined && { due: d.due }, op.flag !== undefined && { flag: d.flag }, op.talk !== undefined && { talk: d.talk ? 'me' : '' }); slOp(l.token, op).then((ok) => { if (ok) showToast('Saved'); }); }
+        if (Object.keys(op).length > 2) { Object.assign(it, op.text !== undefined && { text }, op.due !== undefined && { due: d.due }, op.flag !== undefined && { flag: d.flag }, op.talk !== undefined && { talk: d.talk ? 'me' : '' }, op.who !== undefined && { who: d.who }); slOp(l.token, op).then((ok) => { if (ok) showToast('Saved'); }); }
         renderShared();
       }
       function slFormHtml(l) {
@@ -12352,12 +12407,13 @@
       let shOpen = false;
       const SH_SEEN = 'du_shared_seen';
       const shSeen = () => { try { return JSON.parse(localStorage.getItem(SH_SEEN) || '{}') || {}; } catch (e) { return {}; } };
-      const shHave = () => signedIn() && planAllows('all') && (slLists.length > 0 || pjList().some((p) => p.share));
+      const shHave = () => signedIn() && planAllows('all') && (slLists.length > 0 || slPeople.length > 0 || pjList().some((p) => p.share));
       const shLastAt = (r) => ((r.log || []).slice(-1)[0] || {}).at || '0';
       // Everything shared, lists and projects alike
       function shAll() {
         return [
-          ...slLists.filter((l) => l.guest_email).map((l) => ({ tok: l.token, name: l.name, them: slThem(l), row: l, items: l.items || [] })),
+          ...slPeople.map((p) => ({ tok: p.token, name: 'Requests and messages', them: p.guest_name, row: p, items: [] })),
+          ...slLists.filter((l) => l.guest_email || (l.items || []).some((i) => isPid(i.who))).map((l) => ({ tok: l.token, name: l.name, them: slThem(l), row: l, items: l.items || [] })),
           ...pjList().filter((p) => p.share).map((p) => ({ tok: p.share.tok, pid: p.id, name: p.name, them: p.share.guest, row: pjRows[p.share.tok] || null, items: p.tasks || [] }))
         ];
       }
@@ -12375,17 +12431,18 @@
         shAll().forEach((x) => {
           if (!x.row) return;
           if (seen[x.tok] === undefined) { seen[x.tok] = shLastAt(x.row); add = true; return; } // first time here: nothing old counts as new
-          const g = (x.row.log || []).filter((e) => e.by === 'them' && e.at > seen[x.tok]);
+          const g = (x.row.log || []).filter((e) => e.by !== 'me' && e.at > seen[x.tok]);
           if (!g.length) return;
           // Something to discuss has its own line, so it isn't listed twice
           const v = g.filter((e) => !/^marked .* to discuss$/.test(e.text));
+          const by = [...new Set((v.length ? v : g).map((e) => slWho(e.by, x.them)))], nm = by.length === 1 ? by[0] : by.slice(0, 2).join(' and ');
           const ticks = v.every((e) => /^ticked /.test(e.text));
-          news.push({ ...x, n: v.length, at: g[g.length - 1].at, tick: ticks, text: `${x.them} ${v.length === 1 ? v[0].text : ticks ? `ticked ${v.length} things` : `made ${v.length} changes`}` });
+          news.push({ ...x, n: v.length, at: g[g.length - 1].at, tick: ticks, them: nm, text: `${nm} ${v.length === 1 ? v[0].text : ticks ? `ticked ${v.length} things` : `made ${v.length} changes`}` });
         });
         if (add) { try { localStorage.setItem(SH_SEEN, JSON.stringify(seen)); } catch (e) {} }
         return news.sort((a, b) => (a.at < b.at ? 1 : -1));
       }
-      const shTalk = (mineToo) => shAll().flatMap((x) => x.items.filter((i) => i.talk && !i.done && (mineToo || i.talk === 'them')).map((i) => ({ ...x, item: i })));
+      const shTalk = (mineToo) => shAll().flatMap((x) => x.items.filter((i) => i.talk && !i.done && (mineToo || i.talk !== 'me')).map((i) => ({ ...x, them: i.talk === 'me' ? x.them : slWho(i.talk, x.them), item: i })));
       const SH_TICK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
       const SH_PEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>';
       const shRow = (x, ico, t, sub) => `<button type="button" class="th-today-row sh-row" data-sh-go="${escapeHtml(x.tok)}"><span class="th-today-ico" aria-hidden="true">${ico}</span><span class="th-row-main"><span class="th-row-t">${escapeHtml(t)}</span><small>${escapeHtml(sub)}</small></span></button>`;
@@ -12423,17 +12480,66 @@
         renderShStrip();
       }
       const slTalks = (items) => { const n = (items || []).filter((i) => i.talk && !i.done).length; return n ? ` · ${n} to discuss` : ''; };
+      let slAskTo = {}; // which list you've picked for each request
+      const slTasksOf = (pid) => [
+        ...slLists.flatMap((l) => (l.items || []).filter((i) => i.who === pid).map((i) => ({ tok: l.token, name: l.name, item: i }))),
+        ...pjList().filter((p) => p.share).flatMap((p) => (p.tasks || []).filter((t) => pjPid(t) === pid).map((t) => ({ tok: p.share.tok, name: p.name, item: t })))
+      ];
+      const slAsks = (p) => (p.items || []).filter((x) => x.st !== 'no');
+      function slPersonHtml(p) {
+        const nm = escapeHtml(p.guest_name), asks = slAsks(p), ts = slTasksOf(p.pid).sort((a, b) => (a.item.done ? 1 : 0) - (b.item.done ? 1 : 0) || (a.item.due || '9999').localeCompare(b.item.due || '9999'));
+        const places = [...slLists.map((l) => [l.token, l.name]), ...pjList().filter((x) => x.share).map((x) => [x.share.tok, x.name])];
+        const old = document.getElementById('sl-pnote'), keep = old && old.dataset.tok === p.token ? old.value : '', ns = (p.notes || []).slice(-8);
+        const open = ts.filter((x) => !x.item.done).length;
+        return `<button type="button" class="link-btn sl-back" data-sl="back">‹ Shared</button>
+          <div class="sl-hero">${EARS.replace('CLS', '')}<div class="sl-head"><h3>${nm}</h3></div><p class="sl-live"><i aria-hidden="true"></i>${open} to do. Only sees these tasks</p></div>
+          ${asks.length ? `<h3 class="sl-h">${nm} is asking for</h3><div class="gh-card sh-talk">${asks.map((a) => `<div class="sh-ask"><p>${escapeHtml(a.text)}</p>${places.length ? `<label>Add it to<select data-ask-to="${escapeHtml(a.id)}">${places.map(([t, n]) => `<option value="${escapeHtml(t)}" ${slAskTo[a.id] === t ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}</select></label>` : '<span class="sl-help">Make a shared list first, then you can add this to it.</span>'}<div>${places.length ? `<button type="button" class="btn-primary" data-ask-yes="${escapeHtml(a.id)}">Yes, add it</button>` : ''}<button type="button" class="btn-secondary" data-ask-no="${escapeHtml(a.id)}">Not this time</button></div></div>`).join('')}</div>` : ''}
+          <h3 class="sl-h">${nm}’s tasks</h3>
+          ${ts.length ? `<div class="gh-card sh-talk">${ts.map((x) => shRow(x, x.item.done ? SH_TICK : SH_PEN, x.item.text, [x.item.done ? 'Done' : x.item.due ? (x.item.due < slDay(0) ? 'Was due ' : 'Due ') + slDueText(x.item.due) : 'No date', x.name].join(' · '))).join('')}</div>` : `<p class="sl-help">Nothing yet. Open a task on a shared list or project and choose ${nm} under Who’s doing it.</p>`}
+          <section class="sl-notes"><h3>Messages</h3>${ns.length ? ns.map((n) => `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : nm}${n.about ? ` · ${escapeHtml(n.about)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`).join('') : `<p class="sl-help">Just between you and ${nm}.</p>`}
+            <form class="cl-new" data-p-note><input id="sl-pnote" data-tok="${escapeHtml(p.token)}" type="text" maxlength="600" autocomplete="off" placeholder="Message ${nm}" aria-label="Message ${nm}" value="${escapeHtml(keep)}"><button type="submit" class="btn-secondary">Send</button></form></section>
+          <p class="sl-help">${escapeHtml(p.guest_email)}. To share a whole list or project, use the same email and it shows on the same page.</p>
+          <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-p-act="email">Email ${nm} the link</button><button type="button" class="sg-skip" data-p-act="remove">Remove ${nm}</button></div>`;
+      }
+      async function slPersonAct(p, b) {
+        const say = () => showToast('That didn’t save. Try again');
+        const place = (tok) => pjList().find((x) => x.share && x.share.tok === tok);
+        if (b.dataset.askYes) {
+          const sel = document.querySelector(`[data-ask-to="${b.dataset.askYes}"]`); if (!sel) return;
+          b.disabled = true;
+          try {
+            const d = await callLists({ action: 'list_ask_yes', token: p.token, id: b.dataset.askYes, to: sel.value });
+            slPutPerson(d.person); if (place(sel.value)) pjShSync(true); else slPut(d.list);
+            showToast('Added. It’s on their page now');
+          } catch (e) { say(); }
+          renderShared();
+        } else if (b.dataset.askNo) {
+          try { const d = await callLists({ action: 'list_op', token: p.token, op: { type: 'ask_no', id: b.dataset.askNo } }); slPutPerson(d.list); renderShared(); } catch (e) { say(); }
+        } else if (b.dataset.pAct === 'email') {
+          b.disabled = true;
+          try { const d = await callLists({ action: 'list_invite', token: p.token, guest_email: p.guest_email, guest_name: p.guest_name }); showToast(d.sent ? 'Emailed' : 'The email didn’t send. Try again'); } catch (e) { showToast('Couldn’t send. Check your connection'); }
+          b.disabled = false;
+        } else if (b.dataset.pAct === 'remove') {
+          if (!confirm(`Remove ${p.guest_name}? They’ll be taken off their single tasks and won’t see them any more. The tasks stay on your lists.`)) return;
+          try {
+            await callLists({ action: 'list_delete', token: p.token });
+            slPeople = slPeople.filter((x) => x.token !== p.token); slOpenTok = ''; renderShared(); slRefresh(true); showToast(`${p.guest_name} is removed`);
+          } catch (e) { say(); }
+        }
+      }
       function renderShared() {
         const pane = document.getElementById('shared-pane');
         if (!pane) return;
         if (!signedIn()) { pane.innerHTML = '<div class="sl-empty"><p>Sign in to share lists with someone, like a partner or housemate.</p></div>'; return; }
         if (!planAllows('all')) { pane.innerHTML = '<div class="sl-empty"><p><b>Shared lists are on the Everything plan.</b> The person you share with joins free.</p><button type="button" class="btn-primary" data-sl="plans">See plans</button></div>'; return; }
+        const person = slOpenTok && slByTok(slOpenTok);
+        if (person) { shMark(person.token, person); pane.innerHTML = slPersonHtml(person); return; }
         const l = slOpenTok && slGet(slOpenTok);
         if (!l) {
           slOpenTok = '';
           const talk = shTalk(true), prj = pjList().filter((p) => p.share);
           pane.innerHTML = (slMode === 'new' ? slFormHtml(null) : `
-            ${talk.length ? `<h3 class="sl-h">To discuss</h3><div class="gh-card sh-talk">${talk.map((x) => shRow(x, SL_CHAT, x.item.text, `${x.item.talk === 'them' ? x.them : 'You'} · ${x.name}`)).join('')}</div>` : ''}
+            ${talk.length ? `<h3 class="sl-h">To discuss</h3><div class="gh-card sh-talk">${talk.map((x) => shRow(x, SL_CHAT, x.item.text, `${x.item.talk === 'me' ? 'You' : x.them} · ${x.name}`)).join('')}</div>` : ''}
             ${prj.length && slLists.length ? '<h3 class="sl-h">Lists</h3>' : ''}
             ${slLists.length ? slLists.map((x) => {
               const open = (x.items || []).filter((i) => !i.done).length;
@@ -12450,6 +12556,7 @@
                 <span class="sl-card-sub">${g.d} of ${g.n} done${slTalks(p.tasks)} · with ${escapeHtml(p.share.guest)}</span>
                 ${r && slLastLine(r) ? `<span class="sl-card-sub">${escapeHtml(slLastLine(r))}</span>` : ''}
                 ${g.n ? `<span class="sl-bar"><i style="width: ${g.pct}%"></i></span>` : ''}</button>`; }).join('') : ''}
+            ${slPeople.length ? '<h3 class="sl-h">People with single tasks</h3><div class="gh-card sh-talk">' + slPeople.map((p) => { const n = slTasksOf(p.pid).filter((x) => !x.item.done).length, a = slAsks(p).length; return shRow({ tok: p.token }, SL_FACE(p.guest_name, true), p.guest_name, `${n} to do${a ? ` · ${a} request${a === 1 ? '' : 's'}` : ''}`); }).join('') + '</div>' : ''}
             <button type="button" class="sl-new" data-sl="new">+ New shared list</button>
             ${prj.length ? '' : '<p class="sl-help">To share a project, open it in Projects and tap Share.</p>'}
             <p class="sl-help">Only what’s here is shared. Your own tasks, mood, sleep and Park stay private.</p>`);
@@ -12467,10 +12574,10 @@
         const days = slSort === 'date' ? shown.map(slDayOf) : [];
         const byDay = new Set(days).size > 1 || (days[0] && !['No date', 'Done'].includes(days[0]));
         const dayHead = (n) => !byDay || days[n] === days[n - 1] ? '' : `<li class="sl-day ${days[n] === 'Overdue' ? 'late' : ''}" role="heading" aria-level="4">${escapeHtml(days[n])}<span>${days.filter((d) => d === days[n]).length}</span></li>`;
-        const whoChip = (i) => i.who === 'me' ? '<span>Me</span>' : i.who === 'them' ? `<span>${escapeHtml(them)}</span>` : '<span>Anyone</span>';
+        const whoChip = (i) => i.who === 'me' ? '<span>Me</span>' : i.who ? `<span>${escapeHtml(slWho(i.who, them))}</span>` : '<span>Anyone</span>';
         const notes = (l.notes || []).slice(-6);
         pane.innerHTML = `
-          <button type="button" class="link-btn sl-back" data-sl="back">‹ Shared lists</button>
+          <button type="button" class="link-btn sl-back" data-sl="back">‹ Shared</button>
           <div class="sl-hero">${EARS.replace('CLS', '')}
           <div class="sl-head"><h3>${escapeHtml(l.name)}</h3>
             <button type="button" class="sl-people" data-sl="share" aria-label="${l.guest_email ? `Shared with ${escapeHtml(them)}. Manage` : 'Share this list'}">${SL_FACE(l.from_name || slMine() || 'Me')}${l.guest_email ? SL_FACE(them, true) : '<span class="sl-plus">+ Share</span>'}</button></div>
@@ -12479,10 +12586,10 @@
               <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
           <div class="sl-filters" role="group" aria-label="Show">${[['all', `All ${items.length}`], ['mine', 'Mine'], ['them', escapeHtml(them)]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
           <ul class="sl-items">${shown.length ? shown.map((i, n) => `${dayHead(n)}<li class="sl-row ${i.done ? 'done' : ''} ${byDay && days[n + 1] !== days[n] ? 'last' : ''}">
-              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due && (!byDay || i.done || i.due < slDay(0)) ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(!i.done && i.due < slDay(0) ? slDueText(i.due).replace(/^\w{3} /, '') : slDueText(i.due))}</small>` : ''}${i.talk && !i.done ? slTalk(i.talk, them) : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'them' ? escapeHtml(them) : 'you'}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
-              <button type="button" class="sl-who ${i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who === 'them' ? escapeHtml(them) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
+              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due && (!byDay || i.done || i.due < slDay(0)) ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(!i.done && i.due < slDay(0) ? slDueText(i.due).replace(/^\w{3} /, '') : slDueText(i.due))}</small>` : ''}${i.talk && !i.done ? slTalk(i.talk, them) : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'me' ? 'you' : escapeHtml(slWho(i.doneBy, them))}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
+              <button type="button" class="sl-who ${isPid(i.who) ? 'pid' : i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who ? escapeHtml(slWho(i.who, them)) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
               <button type="button" class="cl-del sl-more" data-sl-more="${escapeHtml(i.id)}" aria-expanded="${slRowOpen === i.id}" aria-label="Edit ${escapeHtml(i.text)}">⋯</button>
-              ${slStepsHtml(i)}${slRowOpen === i.id ? slEditHtml(i) : ''}
+              ${slStepsHtml(i)}${slRowOpen === i.id ? slEditHtml(i, l) : ''}
             </li>`).join('') : `<li class="sl-help">${slFilter === 'all' ? 'Nothing on it yet. Add the first thing below.' : 'Nothing here.'}</li>`}</ul>
           <form class="cl-new" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}" data-tok="${escapeHtml(l.token)}"><button type="button" class="la-mic" data-mic="sl-add" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>
           ${items.some((i) => i.done) ? '<button type="button" class="link-btn sl-clear" data-sl="clear">Clear ticked</button>' : ''}
@@ -12520,27 +12627,38 @@
           e.preventDefault();
           const f = e.target;
           if (f.matches('[data-sl-form]')) { slSubmitForm(f); return; }
+          if (f.matches('[data-p-note]')) {
+            const box = f.querySelector('input'), text = box.value.trim(), tok = slOpenTok; if (!text) return;
+            box.value = '';
+            callLists({ action: 'list_op', token: tok, op: { type: 'note', text } }).then((d) => { slPutPerson(d.list); box.blur(); renderShared(); }).catch(() => { box.value = text; showToast('That didn’t send. Try again'); });
+            return;
+          }
           const inp = f.querySelector('input'); const t = inp.value.trim(); if (!t) return;
           inp.value = '';
           if (f.dataset.slStepAdd) { slStepText = ''; slOp(slOpenTok, { type: 'step_add', id: f.dataset.slStepAdd, text: t }).then(slFocusStep); return; }
           if (f.matches('[data-sl-add]')) slOp(slOpenTok, { type: 'add', text: t, who: '' }).then(() => { const n = document.getElementById('sl-add'); if (n) n.focus({ preventScroll: true }); });
           else if (f.matches('[data-sl-note]')) slOp(slOpenTok, { type: 'note', text: t });
         });
+        pane.addEventListener('change', (e) => { if (e.target.dataset.askTo) slAskTo[e.target.dataset.askTo] = e.target.value; });
         pane.addEventListener('input', (e) => {
           if (e.target.id === 'sl-step-in') { slStepText = e.target.value; return; }
           if (!slDraft) return;
-          if (e.target.id === 'sl-e-text') slDraft.text = e.target.value;
+          if (e.target.id === 'sl-np-name') slDraft.np.name = e.target.value;
+          else if (e.target.id === 'sl-np-email') slDraft.np.email = e.target.value;
+          else if (e.target.id === 'sl-e-text') slDraft.text = e.target.value;
           else if (e.target.id === 'sl-e-due') { slDraft.due = e.target.value; pane.querySelectorAll('[data-sl-due]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.slDue === slDraft.due))); }
         });
-        pane.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'sl-e-text') { e.preventDefault(); const l = slGet(slOpenTok); if (l) slSaveEdit(l, slRowOpen); } });
+        pane.addEventListener('keydown', (e) => { if (e.key === 'Enter' && ['sl-e-text', 'sl-np-name', 'sl-np-email'].includes(e.target.id)) { e.preventDefault(); const l = slGet(slOpenTok); if (l) slSaveEdit(l, slRowOpen); } });
         pane.addEventListener('click', async (e) => {
           const b = e.target.closest('button'); if (!b) return;
+          const pn = slByTok(slOpenTok);
+          if (pn && (b.dataset.askYes || b.dataset.askNo || b.dataset.pAct)) { slPersonAct(pn, b); return; }
           const l = slGet(slOpenTok);
           if (b.dataset.shGo !== undefined) { shGo(b.dataset.shGo); return; }
           if (b.dataset.slOpen) { slOpenTok = b.dataset.slOpen; slMode = ''; slFilter = 'all'; renderShared(); window.scrollTo({ top: 0 }); return; }
           if (b.dataset.slF) { slFilter = b.dataset.slF; renderShared(); return; }
           if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) { it.done = !it.done; it.doneBy = it.done ? 'me' : ''; if (it.done) { sfx('task'); buzz(8); } renderShared(); slOp(l.token, { type: 'tick', id: it.id, done: it.done }); } return; }
-          if (b.dataset.slWho && l) { const it = l.items.find((x) => x.id === b.dataset.slWho); if (it) { it.who = it.who === '' ? 'me' : it.who === 'me' ? 'them' : ''; renderShared(); slOp(l.token, { type: 'assign', id: it.id, who: it.who }); } return; }
+          if (b.dataset.slWho && l) { const it = l.items.find((x) => x.id === b.dataset.slWho); if (it && isPid(it.who)) { slDraft = null; slRowOpen = slRowOpen === it.id ? '' : it.id; renderShared(); return; } if (it) { it.who = it.who === '' ? 'me' : it.who === 'me' ? 'them' : ''; renderShared(); slOp(l.token, { type: 'assign', id: it.id, who: it.who }); } return; }
           if (b.dataset.slSteps) {
             const id = b.dataset.slSteps, fromEdit = !!b.closest('.sl-edit');
             if (fromEdit && l) slSaveEdit(l, id); // keep anything already changed
@@ -12558,6 +12676,7 @@
           }
           if (b.dataset.slSave && l) { slSaveEdit(l, b.dataset.slSave); return; }
           if (b.dataset.slDue !== undefined && slDraft) { slDraft.due = b.dataset.slDue; renderShared(); return; }
+          if (b.dataset.slDw !== undefined && slDraft) { slDraft.who = b.dataset.slDw; renderShared(); if (slDraft.who === 'new') document.getElementById('sl-np-name').focus(); return; }
           if (b.dataset.slTalk !== undefined && slDraft) { slDraft.talk = !slDraft.talk; renderShared(); return; }
           if (b.dataset.slPrio !== undefined && slDraft) { slDraft.flag = !slDraft.flag; renderShared(); return; }
           if (b.dataset.slMore) { slDraft = null; slRowOpen = slRowOpen === b.dataset.slMore ? '' : b.dataset.slMore; renderShared(); return; }
@@ -12605,9 +12724,11 @@
       let pjShAgain = false;
       let pjShTimer = 0;
       const PJ_ME = /^(me|i|myself)$/i;
-      const pjTheirs = (p, t) => !!(p.share && t.owner && p.share.guest && t.owner.trim().toLowerCase() === p.share.guest.toLowerCase());
+      // Someone with single tasks, picked by you. Typing the same name yourself doesn't share anything
+      const pjPid = (t) => (isPid(t.pid) && t.owner && t.owner === t.pname ? t.pid : '');
+      const pjTheirs = (p, t) => !!(p.share && pjPid(t)) || !!(p.share && t.owner && p.share.guest && t.owner.trim().toLowerCase() === p.share.guest.toLowerCase());
       // One step the way the server keeps it
-      const pjView1 = (p, t) => ({ text: String(t.text || '').trim().slice(0, 160), done: !!t.done, due: laValidDate(t.due) ? t.due : '', flag: !!t.flag, talk: t.talk || '', who: pjTheirs(p, t) ? 'them' : PJ_ME.test((t.owner || '').trim()) ? 'me' : '' });
+      const pjView1 = (p, t) => ({ text: String(t.text || '').trim().slice(0, 160), done: !!t.done, due: laValidDate(t.due) ? t.due : '', flag: !!t.flag, talk: t.talk || '', who: (p.share && pjPid(t)) || (pjTheirs(p, t) ? 'them' : PJ_ME.test((t.owner || '').trim()) ? 'me' : '') });
       const pjView1s = (i) => ({ text: i.text, done: !!i.done, due: i.due || '', flag: !!i.flag, talk: i.talk || '', who: i.who || '' });
       const pjViewAll = (p) => Object.fromEntries((p.tasks || []).filter((t) => String(t.text || '').trim()).map((t) => [t.id, pjView1(p, t)]));
       // Projects shared before "To discuss" existed have no value for it yet
@@ -12647,7 +12768,12 @@
         const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         p.tasks = (p.tasks || []).filter((t) => onServer.has(t.id) || !sent.view[t.id] || !same(pjView1(p, t), sent.view[t.id]) || !(p.share.base || {})[t.id]);
         const setOne = (t, k, v) => {
-          if (k === 'who') { if (v === 'them') t.owner = p.share.guest; else if (v === 'me') t.owner = 'Me'; else if (pjTheirs(p, t) || PJ_ME.test((t.owner || '').trim())) delete t.owner; }
+          if (k === 'who') {
+            const had = pjPid(t); delete t.pid; delete t.pname;
+            if (isPid(v)) { t.owner = slPName(v); t.pid = v; t.pname = t.owner; return; }
+            if (had && !v) { delete t.owner; return; }
+            if (v === 'them') t.owner = p.share.guest; else if (v === 'me') t.owner = 'Me'; else if (pjTheirs(p, t) || PJ_ME.test((t.owner || '').trim())) delete t.owner;
+          }
           else if (k === 'done') t.done = v;
           else if (k === 'text') t.text = v;
           else if (v) t[k] = v; else delete t[k];
@@ -12722,6 +12848,7 @@
           }
           if (pull) {
             const d = await callLists({ action: 'list_mine' });
+            slTakeRows(d.lists || []); slSave();
             pjList().forEach((p) => { const row = p.share && (d.lists || []).find((x) => x.token === p.share.tok); if (row) changed = pjTake(p, row, pjSent2(p)) || changed; });
           }
         } catch (e) { /* offline or busy: the changes are still here and go next time */ }
@@ -12738,7 +12865,7 @@
       // People you already share something with, newest first
       function pjPeople() {
         const seen = new Map();
-        [...slLists.map((l) => [l.guest_email, l.guest_name]), ...pjList().filter((p) => p.share).map((p) => [p.share.email, p.share.guest])].forEach(([e, n]) => { if (e) { seen.delete(e); seen.set(e, n || e); } });
+        [...slPeople.map((p) => [p.guest_email, p.guest_name]), ...slLists.map((l) => [l.guest_email, l.guest_name]), ...pjList().filter((p) => p.share).map((p) => [p.share.email, p.share.guest])].forEach(([e, n]) => { if (e) { seen.delete(e); seen.set(e, n || e); } });
         return [...seen].reverse().map(([email, name]) => ({ email, name }));
       }
       function renderPjShare(p) {
@@ -14095,7 +14222,7 @@ How to reply:
       let pjDoneOpen = false;
       let pjEditFocus = '';
       let pjSheetId = '';
-      const pjGuestOf = (t) => { const p = pjList().find((x) => x.share && (x.tasks || []).includes(t)); return p ? p.share.guest : 'Them'; };
+      const pjGuestOf = (t) => { if (isPid(t.talk)) return slPName(t.talk); const p = pjList().find((x) => x.share && (x.tasks || []).includes(t)); return p ? p.share.guest : 'Them'; };
       function pjRowMeta(t, isToday, underDay) {
         const bits = [];
         const late = !t.done && t.due && t.due < todayKey();
@@ -14109,7 +14236,7 @@ How to reply:
           bits.push(`<span class="pj-av ${me ? 'me' : ''}"><i aria-hidden="true">${escapeHtml(nm.charAt(0).toUpperCase())}</i>${escapeHtml(nm)}</span>`);
         }
         if (isToday && !t.done) bits.push('<span class="pj-on-today">On Today</span>');
-        if (t.talk && !t.done) bits.push(slTalk(t.talk, t.talk === 'them' ? pjGuestOf(t) : ''));
+        if (t.talk && !t.done) bits.push(slTalk(t.talk, t.talk === 'me' ? '' : pjGuestOf(t)));
         if (t.note) bits.push(`<span class="pj-note-ico" role="img" aria-label="Has a note" title="${escapeHtml(t.note.slice(0, 120))}">📝</span>`);
         return bits.length ? `<span class="pj-row-meta">${bits.join('')}</span>` : '';
       }
@@ -14169,7 +14296,8 @@ How to reply:
             <label class="wide">Repeat<select class="input-field" data-pj-field="repeat" aria-label="Repeat ${escapeHtml(t.text)}">${REPEATS.map(([k, l]) => `<option value="${k}" ${(t.repeat || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
             <label class="wide">Priority<select class="input-field" data-pj-field="flag" aria-label="Priority"><option value="" ${t.flag ? '' : 'selected'}>No</option><option value="1" ${t.flag ? 'selected' : ''}>Yes</option></select></label>
             ${p.share ? `<label class="wide">To discuss with ${escapeHtml(p.share.guest)}<select class="input-field" data-pj-field="talk"><option value="" ${t.talk ? '' : 'selected'}>No</option><option value="1" ${t.talk ? 'selected' : ''}>Yes</option></select></label>` : ''}
-            ${p.share ? `<div class="wide pj-edit-row"><span class="pj-edit-lbl">Who’s doing it</span><div class="pj-quick">${[['Me', 'Me'], [p.share.guest, p.share.guest], ['', 'Anyone']].map(([v, l]) => `<button type="button" class="pj-q ${(t.owner || '').toLowerCase() === v.toLowerCase() ? 'on' : ''}" data-pj-who="${escapeHtml(v)}">${escapeHtml(l)}</button>`).join('')}</div></div>` : ''}
+            ${p.share ? `<div class="wide pj-edit-row"><span class="pj-edit-lbl">Who’s doing it</span><div class="pj-quick">${[['Me', 'Me'], [p.share.guest, p.share.guest], ['', 'Anyone']].map(([v, l]) => `<button type="button" class="pj-q ${!pjPid(t) && (t.owner || '').toLowerCase() === v.toLowerCase() ? 'on' : ''}" data-pj-who="${escapeHtml(v)}">${escapeHtml(l)}</button>`).join('')}${slPeople.filter((x) => x.guest_email !== p.share.email).map((x) => `<button type="button" class="pj-q ${pjPid(t) === x.pid ? 'on' : ''}" data-pj-who="${escapeHtml(x.guest_name)}" data-pid="${escapeHtml(x.pid)}">${escapeHtml(x.guest_name)}</button>`).join('')}<button type="button" class="pj-q" data-pj-who="" data-new="1">+ Someone else</button></div></div>
+            <div class="sl-np wide hidden"><label>Their name<input type="text" class="input-field" data-np="name" maxlength="40" autocomplete="off"></label><label>Their email<input type="email" class="input-field" data-np="email" maxlength="254" inputmode="email" autocomplete="off" placeholder="name@example.com"></label><p class="sl-help">${SL_NP_HELP}</p></div>` : ''}
             <label class="wide">Owner<input type="text" class="input-field" maxlength="40" placeholder="Me, or someone's name" data-pj-field="owner" value="${escapeHtml(t.owner || '')}" aria-label="Owner of ${escapeHtml(t.text)}"></label>
             <label class="wide">Link<input type="url" inputmode="url" class="input-field" maxlength="500" placeholder="Paste a web link" data-pj-field="link" value="${escapeHtml(t.link || '')}" aria-label="Web link for ${escapeHtml(t.text)}"></label>
             <label class="wide">Note<textarea class="input-field" rows="3" maxlength="1000" placeholder="Anything worth remembering" data-pj-field="note" aria-label="Note for ${escapeHtml(t.text)}">${escapeHtml(t.note || '')}</textarea></label>
@@ -14368,6 +14496,10 @@ How to reply:
             const t = (p.tasks || []).find((x) => x.id === panel.dataset.pjEditPanel); if (!t) return;
             if (b.dataset.pjWho !== undefined) {
               panel.querySelector('[data-pj-field="owner"]').value = b.dataset.pjWho;
+              panel.dataset.pid = b.dataset.pid || '';
+              const np = panel.querySelector('.sl-np');
+              np.classList.toggle('hidden', !b.dataset.new);
+              if (b.dataset.new) np.querySelector('input').focus();
               panel.querySelectorAll('[data-pj-who]').forEach((q) => q.classList.toggle('on', q === b));
               return;
             }
@@ -14379,6 +14511,19 @@ How to reply:
             }
             if (b.dataset.pjClear) { panel.querySelectorAll('[data-pj-field]:not([data-pj-field="text"])').forEach((f) => { f.value = ''; }); panel.querySelectorAll('[data-pj-quick]').forEach((q) => q.classList.remove('on')); return; }
             if (b.dataset.pjUpdate) {
+              const np = panel.querySelector('.sl-np:not(.hidden)');
+              if (np) {
+                // Add the new person first, then save the step with them on it
+                b.disabled = true;
+                slAddPerson(np.querySelector('[data-np="name"]').value, np.querySelector('[data-np="email"]').value, p.share && p.share.email).then((who) => {
+                  b.disabled = false; if (!who) return;
+                  np.classList.add('hidden');
+                  panel.dataset.pid = who === 'them' ? '' : who;
+                  panel.querySelector('[data-pj-field="owner"]').value = who === 'them' ? p.share.guest : slPName(who);
+                  b.click();
+                });
+                return;
+              }
               let ok = true;
               panel.querySelectorAll('[data-pj-field]').forEach((f) => {
                 // Only what you touched, so it can't undo something they just changed
@@ -14387,6 +14532,7 @@ How to reply:
                 if (!pjApplyField(p, t, f.dataset.pjField, f.value)) ok = false;
               });
               if (!ok) return;
+              if (panel.dataset.pid !== undefined) { if (panel.dataset.pid && t.owner === slPName(panel.dataset.pid)) { t.pid = panel.dataset.pid; t.pname = t.owner; } else { delete t.pid; delete t.pname; } }
               pjEditId = '';
               if (pjKeepOffToday(p)) renderNowCard();
               saveState(); renderPlans(); renderPriorities();
@@ -15454,7 +15600,7 @@ How to reply:
       function spawnStepRepeat(p, t) {
         if (!t.repeat || t.repeatNext) return null;
         const copy = { id: 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: t.text, done: false, repeat: t.repeat, due: nextRepeatDate(t.due, t.repeat) };
-        ['owner', 'link', 'note'].forEach((k) => { if (t[k]) copy[k] = t[k]; });
+        ['owner', 'pid', 'pname', 'link', 'note'].forEach((k) => { if (t[k]) copy[k] = t[k]; });
         t.repeatNext = copy.id;
         p.tasks = [...(p.tasks || []), copy];
         return copy;
