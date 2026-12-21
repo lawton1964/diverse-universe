@@ -1374,6 +1374,19 @@
     .sl-who.me { background: #15223C; border-color: #15223C; color: #fff; }
     .sl-who.them { background: #FF8552; border-color: #FF8552; color: #15223C; }
     .sl-clear { align-self: flex-start; }
+    .sl-flag { color: #C2410C; vertical-align: -2px; margin-right: 6px; }
+    [data-theme="dark"] .sl-flag { color: #FF8552; }
+    .sl-text .sl-due { font-size: 0.82rem; font-weight: 600; opacity: 1; }
+    .sl-text .sl-due.late { color: #B3261E; }
+    [data-theme="dark"] .sl-text .sl-due.late { color: #FFB4AB; }
+    .sl-sort { margin-left: auto; }
+    .sl-edit { flex-basis: 100%; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 6px 0 14px; }
+    .sl-edit label { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; font-weight: 700; }
+    .sl-edit input { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border-subtle); background: var(--bg-primary, #fff); color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 400; }
+    .sl-edit .sl-filters button { min-height: 44px; }
+    .sl-prio { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    .sl-prio[aria-pressed="true"] { background: #FF8552; border-color: #FF8552; color: #15223C; }
+    .sl-prio[aria-pressed="true"] .sl-flag { color: #15223C; }
     .sl-notes { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
     .sl-notes h3 { margin: 0; font-size: 1rem; }
     .sl-note { max-width: 88%; padding: 8px 12px; border-radius: 14px; background: var(--accent-primary-soft); }
@@ -12225,6 +12238,38 @@
         return `${g.by === 'them' ? slThem(l) : 'You'} ${g.text} · ${slAgo(g.at)}`;
       }
       let slRowOpen = '';
+      let slDraft = null; // what you're changing on the open row, kept if the list redraws
+      let slSort = (() => { try { return localStorage.getItem('du_shared_sort') === 'added' ? 'added' : 'date'; } catch (e) { return 'date'; } })();
+      const SL_FLAG = '<svg class="sl-flag" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Priority"><path d="M5 21V4h13l-3 4.5 3 4.5H5"></path></svg>';
+      const slDay = (n) => { const d = new Date(todayKey() + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+      const slDueText = (due) => due === slDay(0) ? 'today' : due === slDay(1) ? 'tomorrow' : due === slDay(-1) ? 'yesterday' : laShort(due);
+      // Ticked things last. Then priority, then the soonest date, then no date
+      const slOrder = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.done ? 0 : (b.flag ? 1 : 0) - (a.flag ? 1 : 0)) || (slSort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0);
+      function slEditHtml(i) {
+        const d = slDraft && slDraft.id === i.id ? slDraft : (slDraft = { id: i.id, text: i.text, due: i.due || '', flag: !!i.flag, was: { text: i.text, due: i.due || '', flag: !!i.flag } });
+        const chip = (v, t) => `<button type="button" data-sl-due="${v}" aria-pressed="${d.due === v}">${t}</button>`;
+        return `<div class="sl-edit">
+          <label>Task<input type="text" id="sl-e-text" maxlength="160" autocomplete="off" value="${escapeHtml(d.text)}"></label>
+          <label>Due date<input type="date" id="sl-e-due" value="${escapeHtml(d.due)}"></label>
+          <div class="sl-filters" role="group" aria-label="Quick dates">${chip(slDay(0), 'Today')}${chip(slDay(1), 'Tomorrow')}${chip('', 'No date')}</div>
+          <button type="button" class="sl-prio" data-sl-prio aria-pressed="${d.flag}">${SL_FLAG.replace('role="img" aria-label="Priority"', 'aria-hidden="true"')}Priority</button>
+          <div class="sl-acts wrap"><button type="button" class="btn-primary" data-sl-save="${escapeHtml(i.id)}">Save</button>${i.done ? '' : `<button type="button" class="btn-secondary" data-sl-mine="${escapeHtml(i.id)}">Move to my tasks</button>`}<button type="button" class="sg-skip" data-sl-del="${escapeHtml(i.id)}">Remove</button></div>
+        </div>`;
+      }
+      function slSaveEdit(l, id) {
+        const it = l.items.find((x) => x.id === id), d = slDraft;
+        if (!it || !d) return;
+        const text = d.text.trim();
+        if (!text) { showToast('Give the task a name'); document.getElementById('sl-e-text').focus(); return; }
+        // Send only what changed, so it never undoes something the other person just did
+        const op = { type: 'edit', id };
+        if (text !== d.was.text) op.text = text;
+        if (d.due !== d.was.due) op.due = d.due;
+        if (d.flag !== d.was.flag) op.flag = d.flag;
+        slRowOpen = ''; slDraft = null;
+        if (Object.keys(op).length > 2) { Object.assign(it, op.text !== undefined && { text }, op.due !== undefined && { due: d.due }, op.flag !== undefined && { flag: d.flag }); slOp(l.token, op).then((ok) => { if (ok) showToast('Saved'); }); }
+        renderShared();
+      }
       function slFormHtml(l) {
         const isNew = !l;
         return `<form class="sl-form" id="sl-form" data-sl-form="${isNew ? 'new' : escapeHtml(l.token)}">
@@ -12266,7 +12311,7 @@
         // Someone else's change can redraw the list. Keep whatever is half typed or said
         const oldAdd = document.getElementById('sl-add');
         const keepAdd = oldAdd && oldAdd.dataset.tok === l.token ? oldAdd.value : '';
-        const shown = items.filter((i) => slFilter === 'all' || (slFilter === 'mine' ? i.who === 'me' : i.who === 'them')).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+        const shown = items.filter((i) => slFilter === 'all' || (slFilter === 'mine' ? i.who === 'me' : i.who === 'them')).sort(slOrder);
         const whoChip = (i) => i.who === 'me' ? '<span>Me</span>' : i.who === 'them' ? `<span>${escapeHtml(them)}</span>` : '<span>Anyone</span>';
         const notes = (l.notes || []).slice(-6);
         pane.innerHTML = `
@@ -12276,12 +12321,12 @@
           ${slLastLine(l) ? `<p class="sl-live"><i aria-hidden="true"></i>${escapeHtml(slLastLine(l))}</p>` : ''}
           ${slMode === 'share' ? (l.guest_email ? `<div class="sl-form"><h3>Shared with ${escapeHtml(them)}</h3><p class="sl-help">${escapeHtml(l.guest_email)}. Only they can open it, with a code sent to that email.</p>
               <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
-          <div class="sl-filters" role="group" aria-label="Show">${[['all', `All ${items.length}`], ['mine', 'Mine'], ['them', escapeHtml(them)]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}</div>
+          <div class="sl-filters" role="group" aria-label="Show">${[['all', `All ${items.length}`], ['mine', 'Mine'], ['them', escapeHtml(them)]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'By date' : 'As added'}</button></div>
           <ul class="sl-items">${shown.length ? shown.map((i) => `<li class="sl-row ${i.done ? 'done' : ''}">
-              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${escapeHtml(i.text)}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'them' ? escapeHtml(them) : 'you'}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
+              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${!!i.done}" aria-label="${i.done ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${i.done ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(slDueText(i.due))}</small>` : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'them' ? escapeHtml(them) : 'you'}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>
               <button type="button" class="sl-who ${i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who === 'them' ? escapeHtml(them) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
-              <button type="button" class="cl-del sl-more" data-sl-more="${escapeHtml(i.id)}" aria-expanded="${slRowOpen === i.id}" aria-label="More for ${escapeHtml(i.text)}">⋯</button>
-              ${slRowOpen === i.id ? `<div class="sl-rowacts">${i.done ? '' : `<button type="button" class="btn-secondary" data-sl-mine="${escapeHtml(i.id)}">Move to my tasks</button>`}<button type="button" class="sg-skip" data-sl-del="${escapeHtml(i.id)}">Remove</button></div>` : ''}
+              <button type="button" class="cl-del sl-more" data-sl-more="${escapeHtml(i.id)}" aria-expanded="${slRowOpen === i.id}" aria-label="Edit ${escapeHtml(i.text)}">⋯</button>
+              ${slRowOpen === i.id ? slEditHtml(i) : ''}
             </li>`).join('') : `<li class="sl-help">${slFilter === 'all' ? 'Nothing on it yet. Add the first thing below.' : 'Nothing here.'}</li>`}</ul>
           <form class="cl-new" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}" data-tok="${escapeHtml(l.token)}"><button type="button" class="la-mic" data-mic="sl-add" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>
           ${items.some((i) => i.done) ? '<button type="button" class="link-btn sl-clear" data-sl="clear">Clear ticked</button>' : ''}
@@ -12324,6 +12369,12 @@
           if (f.matches('[data-sl-add]')) slOp(slOpenTok, { type: 'add', text: t, who: '' }).then(() => { const n = document.getElementById('sl-add'); if (n) n.focus({ preventScroll: true }); });
           else if (f.matches('[data-sl-note]')) slOp(slOpenTok, { type: 'note', text: t });
         });
+        pane.addEventListener('input', (e) => {
+          if (!slDraft) return;
+          if (e.target.id === 'sl-e-text') slDraft.text = e.target.value;
+          else if (e.target.id === 'sl-e-due') { slDraft.due = e.target.value; pane.querySelectorAll('[data-sl-due]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.slDue === slDraft.due))); }
+        });
+        pane.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'sl-e-text') { e.preventDefault(); const l = slGet(slOpenTok); if (l) slSaveEdit(l, slRowOpen); } });
         pane.addEventListener('click', async (e) => {
           const b = e.target.closest('button'); if (!b) return;
           const l = slGet(slOpenTok);
@@ -12331,20 +12382,24 @@
           if (b.dataset.slF) { slFilter = b.dataset.slF; renderShared(); return; }
           if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) { it.done = !it.done; it.doneBy = it.done ? 'me' : ''; if (it.done) { sfx('task'); buzz(8); } renderShared(); slOp(l.token, { type: 'tick', id: it.id, done: it.done }); } return; }
           if (b.dataset.slWho && l) { const it = l.items.find((x) => x.id === b.dataset.slWho); if (it) { it.who = it.who === '' ? 'me' : it.who === 'me' ? 'them' : ''; renderShared(); slOp(l.token, { type: 'assign', id: it.id, who: it.who }); } return; }
-          if (b.dataset.slMore) { slRowOpen = slRowOpen === b.dataset.slMore ? '' : b.dataset.slMore; renderShared(); return; }
+          if (b.dataset.slSave && l) { slSaveEdit(l, b.dataset.slSave); return; }
+          if (b.dataset.slDue !== undefined && slDraft) { slDraft.due = b.dataset.slDue; renderShared(); return; }
+          if (b.dataset.slPrio !== undefined && slDraft) { slDraft.flag = !slDraft.flag; renderShared(); return; }
+          if (b.dataset.slMore) { slDraft = null; slRowOpen = slRowOpen === b.dataset.slMore ? '' : b.dataset.slMore; renderShared(); return; }
           if (b.dataset.slMine && l) {
             const it = l.items.find((x) => x.id === b.dataset.slMine); if (!it) return;
-            const np = { id: 'p_' + Date.now(), text: it.text, role: it.who === 'them' ? 'Delegate' : 'Do', owner: it.who === 'them' ? slThem(l) : '', isPriority: !state.priorities.some((p) => !p.done), done: false, date: todayKey() };
+            const np = { id: 'p_' + Date.now(), text: it.text, role: it.who === 'them' ? 'Delegate' : 'Do', owner: it.who === 'them' ? slThem(l) : '', isPriority: !!it.flag || !state.priorities.some((p) => !p.done), done: false, date: todayKey(), ...(it.due ? { due: it.due } : {}) };
             const ok = await slOp(l.token, { type: 'remove', id: it.id });
             if (!ok) return;
             slRowOpen = '';
             state.priorities.push(np); saveState(); renderPriorities(); renderTimerAnchorOptions(); renderShared();
-            showUndo('Moved to your tasks', () => { state.priorities = state.priorities.filter((p) => p.id !== np.id); saveState(); renderPriorities(); renderTimerAnchorOptions(); slOp(l.token, { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), who: it.who }); });
+            showUndo('Moved to your tasks', () => { state.priorities = state.priorities.filter((p) => p.id !== np.id); saveState(); renderPriorities(); renderTimerAnchorOptions(); slOp(l.token, { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), who: it.who, due: it.due || '', flag: !!it.flag }); });
             return;
           }
           if (b.dataset.slDel && l) { slRowOpen = ''; const it = l.items.find((x) => x.id === b.dataset.slDel); if (it) { l.items = l.items.filter((x) => x !== it); renderShared(); slOp(l.token, { type: 'remove', id: it.id }); showToast('Removed'); } return; }
           const act = b.dataset.sl; if (!act) return;
           if (act === 'plans') openPlus('shared');
+          else if (act === 'sort') { slSort = slSort === 'date' ? 'added' : 'date'; try { localStorage.setItem('du_shared_sort', slSort); } catch (err) {} renderShared(); }
           else if (act === 'new') { slMode = 'new'; renderShared(); }
           else if (act === 'cancel') { slMode = ''; renderShared(); }
           else if (act === 'back') { slOpenTok = ''; slMode = ''; renderShared(); slRefresh(true); }
@@ -18301,7 +18356,7 @@ Reply with JSON only, no other text:
         const them = (l.guest_name || '').toLowerCase();
         const who = item.role === 'Do' || !item.owner ? 'me' : (them && item.owner.toLowerCase() === them ? 'them' : '');
         const text = item.text.slice(0, 160);
-        const ok = await slOp(tok, { type: 'add', text: text.replace(/[,;\n]+/g, ' '), who });
+        const ok = await slOp(tok, { type: 'add', text: text.replace(/[,;\n]+/g, ' '), who, due: laValidDate(item.due) ? item.due : '' });
         if (!ok) return;
         moveOpen = '';
         closeTaskSheet();
