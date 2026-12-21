@@ -1402,6 +1402,26 @@
     .sl-flag { vertical-align: -2px; margin-right: 6px; }
     .sl-hero { position: relative; margin-top: 4px; padding: 18px; border-radius: 22px; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); display: flex; flex-direction: column; gap: 10px; }
     .sl-hero .ears { right: 26px; }
+    .sl-wheels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 10px 12px; border-radius: 18px; background: #fff; color: #15223C; }
+    .sl-w { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; }
+    button.sl-w { cursor: pointer; border-radius: 16px; }
+    .sl-ring { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+    .sl-ring svg.r { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; transform: rotate(-90deg); }
+    .sl-ring .t { stroke: #FFDAD3; stroke-width: 10; }
+    .sl-ring .f { stroke: #FF8552; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+    .sl-ring .f.full { stroke: #2E7D5B; }
+    .sl-ring span { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+    .sl-ring b { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sl-ring small { font-size: 0.8rem; font-weight: 600; }
+    .sl-w.go .sl-ring > span { width: 82px; height: 82px; border-radius: 50%; background: #15223C; color: #fff; gap: 1px; }
+    .sl-w.go .sl-ring b { font-size: 1.12rem; }
+    .sl-w > em { font-style: normal; font-size: 0.88rem; font-weight: 700; }
+    .sl-next { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 8px 6px 0 8px; border-top: 1.5px solid #FFDAD3; font-size: 0.92rem; }
+    .sl-next span { min-width: 0; overflow-wrap: anywhere; }
+    .sl-next small { display: block; font-size: 0.8rem; font-weight: 600; color: #4A556B; }
+    .sl-next b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sl-next button { flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #15223C; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) { .sl-ring .f { transition: none; } }
     .sl-hero .sl-live { background: rgba(255,255,255,0.6); color: #15223C; }
     .sl-hero .sl-people { background: #fff; color: #15223C; border-color: transparent; }
     .sl-steps { flex-basis: 100%; min-width: 0; padding: 0 0 8px 36px; }
@@ -12445,7 +12465,8 @@
       async function slRefresh(quiet) {
         if (!signedIn() || slBusy) return;
         slBusy = true;
-        try { const d = await callLists({ action: 'list_mine' }); slTakeRows(d.lists || []); slLoaded = true; slSave(); pjTakeAll(d.lists || []); }
+        const began = Date.now();
+        try { const d = await callLists({ action: 'list_mine' }); slTakeRows(d.lists || []); slLoaded = true; slSave(); pjTakeAll(d.lists || []); slSync(slOpAt < began); }
         catch (e) { if (!quiet) showToast('Couldn’t load shared lists. Check your connection'); }
         slBusy = false;
         renderShStrip();
@@ -12488,7 +12509,7 @@
           <div class="sl-filters" role="group" aria-label="Who’s doing it">${[['me', 'Me'], ...(l.guest_email ? [['them', slThem(l)]] : []), ['', 'Anyone'], ...slPeople.filter((p) => p.guest_email !== l.guest_email).map((p) => [p.pid, p.guest_name]), ['new', '+ Someone else']].map(([v, t]) => `<button type="button" data-sl-dw="${escapeHtml(v)}" aria-pressed="${d.who === v}">${escapeHtml(t)}</button>`).join('')}</div>
           ${d.who === 'new' ? `<div class="sl-np"><label>Their name<input type="text" id="sl-np-name" maxlength="40" autocomplete="off" value="${escapeHtml(d.np.name)}"></label><label>Their email<input type="email" id="sl-np-email" maxlength="254" inputmode="email" autocomplete="off" placeholder="name@example.com" value="${escapeHtml(d.np.email)}"></label><p class="sl-help">${SL_NP_HELP}</p></div>` : ''}
           <div class="sl-edit-acts"><button type="button" class="btn-primary wide" data-sl-save="${escapeHtml(i.id)}">Save</button>
-            <button type="button" class="btn-secondary" data-sl-steps="${escapeHtml(i.id)}">${(i.steps || []).length ? 'See steps' : '+ Add steps'}</button>${i.done ? '' : `<button type="button" class="btn-secondary" data-sl-mine="${escapeHtml(i.id)}">To my tasks</button>`}<button type="button" class="sg-skip wide" data-sl-del="${escapeHtml(i.id)}">Remove</button></div>
+            <button type="button" class="btn-secondary" data-sl-steps="${escapeHtml(i.id)}">${(i.steps || []).length ? 'See steps' : '+ Add steps'}</button>${i.done ? '' : `<button type="button" class="btn-secondary" data-sl-focus="${escapeHtml(i.id)}">Focus on this</button><button type="button" class="btn-secondary wide" data-sl-mine="${escapeHtml(i.id)}">To my tasks</button>`}<button type="button" class="sg-skip wide" data-sl-del="${escapeHtml(i.id)}">Remove</button></div>
         </div>`;
       }
       let slStepsOpen = '';
@@ -12660,6 +12681,122 @@
           } catch (e) { say(); }
         }
       }
+      /* ---------- Two wheels at the top of a shared list: how much is done, and a focus block on one of its tasks ----------
+         Focusing puts the task on Today too (slTok + slItem say where it came from), so the usual timer, wins and
+         ticking all work. slDone is what both copies last agreed on, so a tick on either side reaches the other. */
+      let slPick = {}; // the task you've chosen to focus on, for each list
+      let slOpAt = 0; // when you last ticked something, so an older copy of the list can't undo it
+      const slLinked = (tok, id) => state.priorities.find((p) => p.slTok === tok && p.slItem === id);
+      const slMayFocus = (l) => (l.items || []).filter((i) => !i.done && (!i.who || i.who === 'me')).sort(slOrder);
+      const slPaused = () => !timerRunning && timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds;
+      function slFocusing(l) {
+        if (!timerRunning && !slPaused()) return null;
+        const p = state.priorities.find((x) => x.id === anchoredPriorityId && x.slTok === l.token && !x.done);
+        return (p && (l.items || []).find((i) => i.id === p.slItem && !i.done)) || null;
+      }
+      const slClock = () => `${Math.floor(timerRemainingSeconds / 60)}:${String(timerRemainingSeconds % 60).padStart(2, '0')}`;
+      const SL_C = 2 * Math.PI * 50;
+      const slRing = (v, inner, id = '') => `<span class="sl-ring"><svg class="r" viewBox="0 0 112 112" aria-hidden="true"><circle class="t" cx="56" cy="56" r="50"></circle><circle class="f ${v >= 1 ? 'full' : ''}" ${id ? `id="${id}"` : ''} cx="56" cy="56" r="50" stroke-dasharray="${SL_C.toFixed(1)}" stroke-dashoffset="${(SL_C * (1 - Math.max(0, Math.min(1, v)))).toFixed(1)}" ${v > 0 ? '' : 'style="opacity: 0"'}></circle></svg>${inner}</span>`;
+      function slWheelsHtml(l) {
+        const items = l.items || [], n = items.length, d = items.filter((i) => i.done).length;
+        const on = slFocusing(l), may = slMayFocus(l), next = on || may.find((i) => i.id === slPick[l.token]) || may[0] || null;
+        const mins = Math.round(timerTotalSeconds / 60), run = on && timerRunning;
+        const done = `<div class="sl-w" role="img" aria-label="${d} of ${n} done">${slRing(n ? d / n : 0, `<span><b>${d}/${n}</b><small>done</small></span>`)}<em>${d === n ? 'All done!' : `${n - d} to go`}</em></div>`;
+        if (!next) return `${done}<div class="sl-w">${slRing(0, `<span>${bunny('sl-bun')}</span>`)}<em>${d === n ? 'Have a rest' : 'Nothing for you'}</em></div>`;
+        return `${done}<button type="button" class="sl-w go" data-sl-focus="${escapeHtml(next.id)}" aria-label="${run ? 'Pause focus on' : on ? 'Resume focus on' : `Focus for ${mins} minutes on`} ${escapeHtml(next.text)}">${slRing(on ? 1 - timerRemainingSeconds / timerTotalSeconds : 0, `<span>${run ? ICON_PAUSE : ICON_PLAY}<b id="sl-clock">${on ? slClock() : `${mins} min`}</b></span>`, 'sl-frun')}<em>${run ? 'Pause' : on ? 'Resume' : 'Focus'}</em></button>
+          <p class="sl-next"><span><small>${run ? 'Focusing on' : on ? 'Paused' : 'Focus on'}</small><b>${escapeHtml(next.text)}</b></span>${on ? '<button type="button" data-sl-fdone>Mark done</button>' : may.length > 1 ? '<button type="button" data-sl-fnext>Change</button>' : ''}</p>`;
+      }
+      function slDrawWheels() {
+        const box = document.getElementById('sl-wheels'), l = box && slOpenTok && slGet(slOpenTok);
+        if (l) box.innerHTML = slWheelsHtml(l);
+      }
+      // Each second: only the clock and the ring move
+      function slTickClock() {
+        const c = document.getElementById('sl-clock'), r = document.getElementById('sl-frun'), l = c && slOpenTok && slGet(slOpenTok);
+        if (!l || !timerRunning || !slFocusing(l)) return;
+        c.textContent = slClock();
+        r.style.opacity = '1';
+        r.style.strokeDashoffset = String(SL_C * (timerRemainingSeconds / timerTotalSeconds));
+      }
+      // Stop the block that's going and keep any minutes worth keeping
+      function slBank() {
+        if (timerRunning) stopTimer();
+        const banked = creditFocus({ complete: false });
+        if (banked) { showToast(`${banked} focus minutes banked`); renderWins(); }
+        timerRemainingSeconds = timerTotalSeconds; focusBlockLogged = false;
+        setStartButton('ready', 'START!'); document.getElementById('timer-status-text').textContent = 'Ready';
+        updateTimerDisplay(); persistTimer();
+      }
+      function slFocus(l, id) {
+        const it = l.items.find((x) => x.id === id && !x.done); if (!it) return;
+        const on = slFocusing(l);
+        if (on && on.id === id && timerRunning) { stopTimer(); sfx('pause'); renderNowCard(); slDrawWheels(); return; }
+        if (!planGuard('base')) return;
+        if (!(on && on.id === id)) {
+          if (timerRunning) {
+            const cur = currentAnchorText();
+            if (!confirm(`You’re already focusing${cur ? ` on “${cur}”` : ''}. Switch to “${it.text}”?`)) return;
+          }
+          if (timerRunning || slPaused()) slBank();
+        }
+        let p = slLinked(l.token, id);
+        const fresh = !p;
+        if (!p) {
+          p = { id: 'p_' + Date.now(), text: it.text, role: 'Do', isPriority: !!it.flag || !state.priorities.some((x) => !x.done), done: false, date: todayKey(), ...(it.due ? { due: it.due } : {}), slTok: l.token, slItem: id, slDone: false };
+          state.priorities.push(p);
+        }
+        anchoredPriorityId = p.id; state.nowId = p.id;
+        saveState(); renderPriorities(); renderTimerAnchorOptions();
+        const resuming = slPaused();
+        startTimer(); sfx(resuming ? 'resume' : 'start');
+        renderNowCard(); slRowOpen = ''; slDraft = null; renderShared();
+        if (fresh) showToast('Focus started. It’s on Today too');
+      }
+      // Ticked in the list: finish its copy on Today as well, and end its focus block
+      function slTickLinked(l, it) {
+        slOpAt = Date.now();
+        const p = slLinked(l.token, it.id); if (!p) return false;
+        if (it.done && p.id === anchoredPriorityId && (timerRunning || slPaused())) slBank();
+        p.slDone = !!it.done;
+        if (!!p.done === !!it.done) return false;
+        setTaskDone(p, !!it.done);
+        return true;
+      }
+      let slSyncing = false;
+      const slTried = {};
+      // fresh: the lists have just come from the server, so what they say can be trusted
+      function slSync(fresh) {
+        if (slSyncing || !state.priorities.some((p) => p.slTok)) return;
+        slSyncing = true;
+        try {
+          let changed = false;
+          state.priorities.filter((p) => p.slTok).forEach((p) => {
+            const l = slGet(p.slTok); if (!l) return;
+            const it = (l.items || []).find((x) => x.id === p.slItem);
+            if (!it) { if (fresh) { delete p.slTok; delete p.slItem; delete p.slDone; changed = true; } return; }
+            if (!!p.done !== !!p.slDone) { // you ticked it on Today
+              if (!!it.done === !!p.done) { p.slDone = !!p.done; changed = true; return; }
+              if (!signedIn() || !navigator.onLine || Date.now() - (slTried[p.id] || 0) < 20000) return;
+              slTried[p.id] = Date.now(); slOpAt = Date.now();
+              const want = !!p.done;
+              callLists({ action: 'list_op', token: p.slTok, op: { type: 'tick', id: p.slItem, done: want } }).then((d) => {
+                slOpAt = Date.now(); delete slTried[p.id];
+                const q = state.priorities.find((x) => x.id === p.id); if (q) q.slDone = want;
+                if (d.list) slPut(d.list);
+                saveState(); // sends it again if you've changed your mind since
+                renderShStrip(); if (state.plansView === 'shared' && !document.querySelector('#shared-pane input:focus')) renderShared();
+              }).catch(() => {});
+            } else if (fresh && !!it.done !== !!p.slDone) { // they ticked it on theirs
+              p.slDone = !!it.done;
+              if (it.done && p.id === anchoredPriorityId && (timerRunning || slPaused())) slBank();
+              if (it.done && it.doneBy !== 'me') { p.done = true; showToast(`${slWho(it.doneBy, slThem(l)) || slThem(l)} finished “${p.text}”`); }
+              else setTaskDone(p, !!it.done);
+              changed = true;
+            }
+          });
+          if (changed) { saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); }
+        } finally { slSyncing = false; }
+      }
       function renderShared() {
         const pane = document.getElementById('shared-pane');
         if (!pane) return;
@@ -12714,7 +12851,8 @@
           <div class="sl-hero">${EARS.replace('CLS', '')}
           <div class="sl-head"><h3>${escapeHtml(l.name)}</h3>
             <button type="button" class="sl-people" data-sl="share" aria-label="${l.guest_email ? `Shared with ${escapeHtml(them)}. Manage` : 'Share this list'}">${SL_FACE(l.from_name || slMine() || 'Me')}${l.guest_email ? SL_FACE(them, true) : '<span class="sl-plus">+ Share</span>'}</button></div>
-          ${slLastLine(l) ? `<p class="sl-live"><i aria-hidden="true"></i>${escapeHtml(slLastLine(l))}</p>` : ''}</div>
+          ${slLastLine(l) ? `<p class="sl-live"><i aria-hidden="true"></i>${escapeHtml(slLastLine(l))}</p>` : ''}
+          ${items.length ? `<div class="sl-wheels" id="sl-wheels">${slWheelsHtml(l)}</div>` : ''}</div>
           ${slMode === 'share' ? (l.guest_email ? `<div class="sl-form"><h3>Shared with ${escapeHtml(them)}</h3><p class="sl-help">${escapeHtml(l.guest_email)}. Only they can open it, with a code sent to that email.</p>
               <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
           <div class="sl-filters" role="group" aria-label="Show">${[['all', `All ${items.length}`], ['mine', 'Mine'], ['them', escapeHtml(them)]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
@@ -12790,7 +12928,10 @@
           if (b.dataset.shGo !== undefined) { shGo(b.dataset.shGo); return; }
           if (b.dataset.slOpen) { slOpenTok = b.dataset.slOpen; slMode = ''; slFilter = 'all'; renderShared(); window.scrollTo({ top: 0 }); return; }
           if (b.dataset.slF) { slFilter = b.dataset.slF; renderShared(); return; }
-          if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) { it.done = !it.done; it.doneBy = it.done ? 'me' : ''; if (it.done) { sfx('task'); buzz(8); } renderShared(); slOp(l.token, { type: 'tick', id: it.id, done: it.done }); } return; }
+          if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) { it.done = !it.done; it.doneBy = it.done ? 'me' : ''; if (!slTickLinked(l, it) && it.done) { sfx('task'); buzz(8); } renderShared(); slOp(l.token, { type: 'tick', id: it.id, done: it.done }).then(() => { slOpAt = Date.now(); }); } return; }
+          if (b.dataset.slFocus && l) { slFocus(l, b.dataset.slFocus); return; }
+          if (b.dataset.slFnext !== undefined && l) { const m = slMayFocus(l), at = m.findIndex((i) => i.id === slPick[l.token]); slPick[l.token] = (m[(Math.max(at, 0) + 1) % m.length] || {}).id; slDrawWheels(); const n = document.querySelector('[data-sl-fnext]'); if (n) n.focus({ preventScroll: true }); return; }
+          if (b.dataset.slFdone !== undefined && l) { const on = slFocusing(l), t = on && pane.querySelector(`[data-sl-tick="${CSS.escape(on.id)}"]`); if (on && !t) { slFilter = 'all'; renderShared(); } const tk = on && pane.querySelector(`[data-sl-tick="${CSS.escape(on.id)}"]`); if (tk) tk.click(); return; }
           if (b.dataset.slWho && l) { const it = l.items.find((x) => x.id === b.dataset.slWho); if (it && isPid(it.who)) { slDraft = null; slRowOpen = slRowOpen === it.id ? '' : it.id; renderShared(); return; } if (it) { it.who = it.who === '' ? 'me' : it.who === 'me' ? 'them' : ''; renderShared(); slOp(l.token, { type: 'assign', id: it.id, who: it.who }); } return; }
           if (b.dataset.slSteps) {
             const id = b.dataset.slSteps, fromEdit = !!b.closest('.sl-edit');
@@ -12819,6 +12960,8 @@
             const ok = await slOp(l.token, { type: 'remove', id: it.id });
             if (!ok) return;
             slRowOpen = '';
+            const had = slLinked(l.token, it.id); // already on Today from a focus block
+            if (had) { delete had.slTok; delete had.slItem; delete had.slDone; saveState(); renderShared(); showToast('Moved to your tasks'); return; }
             state.priorities.push(np); saveState(); renderPriorities(); renderTimerAnchorOptions(); renderShared();
             showUndo('Moved to your tasks', () => { state.priorities = state.priorities.filter((p) => p.id !== np.id); saveState(); renderPriorities(); renderTimerAnchorOptions(); slOp(l.token, { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), who: it.who, due: it.due || '', flag: !!it.flag, steps: it.steps || [] }); });
             return;
@@ -13523,6 +13666,7 @@
       }
       // Ticking a project task on Today ticks it here too
       function syncProjectsFromToday() {
+        slSync();
         if (!Array.isArray(state.projects) || !state.projects.length) return;
         const byTask = new Map();
         state.priorities.forEach((p) => { if (p.projTaskId) byTask.set(p.projTaskId, p); });
@@ -15409,6 +15553,7 @@ How to reply:
           btn.querySelector('.sleek-ico').innerHTML = mode === 'running' ? ICON_PAUSE : ICON_PLAY;
         }
         if (typeof renderNowCard === 'function') renderNowCard();
+        slDrawWheels();
         btn.setAttribute('aria-label', mode === 'running' ? 'Pause focus block' : mode === 'paused' ? 'Resume focus block' : 'Start focus block');
       }
 
@@ -16340,6 +16485,7 @@ How to reply:
           // Based on the real clock, so it stays accurate when the tab is in the background
           timerRemainingSeconds = Math.max(0, Math.round((timerEndsAt - Date.now()) / 1000));
           updateTimerDisplay();
+          slTickClock();
           if (timerRemainingSeconds > 0) maybeOfferBreak();
           if (document.getElementById('tab-priorities').classList.contains('active') && !tickOrb()) renderNowCard();
           if (timerRemainingSeconds <= 0) {
