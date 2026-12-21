@@ -3673,6 +3673,10 @@
     .tsx-top { display: flex; align-items: flex-start; gap: 8px; }
     .tsx-title { flex: 1; min-width: 0; margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; color: var(--text-primary); }
     .tsx-title.done { text-decoration: line-through; opacity: 0.65; }
+    .tsx-title-in { display: block; width: 100%; resize: none; overflow: hidden; border: 0; border-bottom: 2px dashed transparent; border-radius: 0; background: transparent; padding: 0 0 2px; font-family: inherit; }
+    .tsx-title-in:hover { border-bottom-color: currentColor; }
+    .tsx-title-in:focus { outline: none; border-bottom-color: currentColor; }
+    .rep-h { margin: 14px 0 6px; }
     .tsx-sub { margin: 6px 0 0; font-size: 0.95rem; font-weight: 600; color: var(--text-primary); }
     .tsx .tsx-star { width: 44px; height: 44px; margin: -8px -8px 0 0; flex-shrink: 0; display: grid; place-items: center; border: 0; background: none; color: var(--text-primary); }
     .tsx-star svg { width: 22px; height: 22px; }
@@ -9137,7 +9141,7 @@
       }
 
       function currentOneThing() {
-        const open = state.priorities.filter((p) => !p.done);
+        const open = state.priorities.filter((p) => !p.done && !notYet(p));
         const anchored = open.find((p) => p.id === anchoredPriorityId);
         const kept = open.find((p) => p.id === state.nowId);
         return anchored || kept || open.find((p) => p.isPriority) || open[0] || null;
@@ -10188,7 +10192,7 @@
         const list = document.getElementById('un-list');
         const all = document.getElementById('un-all');
         if (!list || !all) return;
-        const open = state.priorities.filter((p) => !p.done && (!item || p.id !== item.id));
+        const open = state.priorities.filter((p) => !p.done && !notYet(p) && (!item || p.id !== item.id));
         const urgent = (p) => (p.tags || []).includes('urgent');
         const sorted = [...open.filter(urgent), ...open.filter((p) => !urgent(p) && p.isPriority), ...open.filter((p) => !urgent(p) && !p.isPriority)];
         list.innerHTML = sorted.length ? sorted.slice(0, 2).map((p) => `
@@ -12483,7 +12487,7 @@
         state.priorities.forEach((p) => { if (p.projTaskId) byTask.set(p.projTaskId, p); });
         state.projects.forEach((pr) => (pr.tasks || []).forEach((t) => {
           const linked = byTask.get(t.id);
-          if (linked && linked.done !== t.done) t.done = !!linked.done;
+          if (linked && linked.done !== t.done) { t.done = !!linked.done; if (t.done) { const nx = spawnStepRepeat(pr, t); if (nx) setTimeout(() => repeatToast(nx.due), 1200); } }
           if (!linked && t.todayId) t.todayId = '';
         }));
       }
@@ -13287,6 +13291,7 @@ How to reply:
       }
       function pjApplyField(p, t, key, raw) {
         let v = String(raw || '').trim().slice(0, ({ owner: 40, link: 500, text: 120, note: 1000 })[key] || 10);
+        if (key === 'repeat') { if (REPEATS.some((x) => x[0] === v) && v) { t.repeat = v; if (!t.due) t.due = todayKey(); } else delete t.repeat; return true; }
         if (key === 'text' && !v) { showToast('A step needs a name.'); return false; }
         if (key === 'link') { v = normLink(v); if (String(raw || '').trim() && !v) { showToast('That doesn’t look like a web link. Try one starting with https://'); return false; } }
         if (v) t[key] = v; else delete t[key];
@@ -13305,6 +13310,7 @@ How to reply:
         if (t.start && t.due) bits.push(`<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : ''}${escapeHtml(pjShortDate(t.start))} to ${escapeHtml(pjShortDate(t.due))}</span>`);
         else if (t.due) bits.push(`<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : 'Due '}${escapeHtml(pjShortDate(t.due))}</span>`);
         else if (t.start) bits.push(`<span>From ${escapeHtml(pjShortDate(t.start))}</span>`);
+        if (t.repeat) bits.push(`<span>↻ ${escapeHtml(repeatLabel(t.repeat))}</span>`);
         if (t.owner) {
           const me = /^(me|i|myself)$/i.test(t.owner.trim());
           const nm = me ? 'Me' : t.owner.trim();
@@ -13365,6 +13371,7 @@ How to reply:
             </div>
             <label>Due date<input type="date" class="input-field" data-pj-field="due" value="${escapeHtml(t.due || '')}" aria-label="Due date for ${escapeHtml(t.text)}"></label>
             <label>Start<input type="date" class="input-field" data-pj-field="start" value="${escapeHtml(t.start || '')}" aria-label="Start date for ${escapeHtml(t.text)}"></label>
+            <label class="wide">Repeat<select class="input-field" data-pj-field="repeat" aria-label="Repeat ${escapeHtml(t.text)}">${REPEATS.map(([k, l]) => `<option value="${k}" ${(t.repeat || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
             <label class="wide">Owner<input type="text" class="input-field" maxlength="40" placeholder="Me, or someone's name" data-pj-field="owner" value="${escapeHtml(t.owner || '')}" aria-label="Owner of ${escapeHtml(t.text)}"></label>
             <label class="wide">Link<input type="url" inputmode="url" class="input-field" maxlength="500" placeholder="Paste a web link" data-pj-field="link" value="${escapeHtml(t.link || '')}" aria-label="Web link for ${escapeHtml(t.text)}"></label>
             <label class="wide">Note<textarea class="input-field" rows="3" maxlength="1000" placeholder="Anything worth remembering" data-pj-field="note" aria-label="Note for ${escapeHtml(t.text)}">${escapeHtml(t.note || '')}</textarea></label>
@@ -13434,7 +13441,10 @@ How to reply:
         t.done = !t.done;
         const linked = state.priorities.find((x) => x.projTaskId === t.id);
         if (linked) linked.done = t.done;
-        if (t.done) {
+        if (!t.done && t.repeatNext) { p.tasks = p.tasks.filter((x) => !(x.id === t.repeatNext && !x.done)); delete t.repeatNext; }
+        const nxStep = t.done ? spawnStepRepeat(p, t) : null;
+        if (t.done && nxStep) { addWin({ type: 'task', text: t.text, taskId: linked ? linked.id : t.id, top: false }); sfx('task'); repeatToast(nxStep.due); }
+        else if (t.done) {
           addWin({ type: 'task', text: t.text, taskId: linked ? linked.id : t.id, top: false });
           sfx('task');
           const g = pjProgress(p);
@@ -14592,6 +14602,47 @@ How to reply:
       }
 
       // Tick or untick a Today task (from its card, Up next, or after a focus block)
+      /* ---------- Repeating tasks and steps ---------- */
+      const REPEATS = [['', 'Doesn’t repeat'], ['day', 'Every day'], ['weekday', 'Weekdays'], ['week', 'Every week'], ['fortnight', 'Every fortnight'], ['month', 'Every month'], ['year', 'Every year']];
+      const repeatLabel = (k) => (REPEATS.find((x) => x[0] === k) || ['', ''])[1];
+      function keyAdd(key, every) {
+        const d = new Date(key + 'T12:00:00');
+        if (every === 'day') d.setDate(d.getDate() + 1);
+        else if (every === 'weekday') { do { d.setDate(d.getDate() + 1); } while (d.getDay() === 0 || d.getDay() === 6); }
+        else if (every === 'week') d.setDate(d.getDate() + 7);
+        else if (every === 'fortnight') d.setDate(d.getDate() + 14);
+        else if (every === 'month') { const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + 1); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); }
+        else if (every === 'year') d.setFullYear(d.getFullYear() + 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      // The next date after today on the same rhythm
+      function nextRepeatDate(from, every) {
+        let k = keyAdd(from || todayKey(), every);
+        for (let i = 0; k <= todayKey() && i < 800; i++) k = keyAdd(k, every);
+        return k;
+      }
+      const notYet = (p) => !!(p.repeatOf && p.due && p.due > todayKey()); // the next one waits off Today until its day
+      function spawnRepeat(item) {
+        if (!item.repeat || item.repeatNext) return null;
+        const due = nextRepeatDate(item.due, item.repeat);
+        const copy = { id: 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: item.text, role: item.role || 'Do', isPriority: !!item.isPriority, done: false, date: todayKey(), due, repeat: item.repeat, repeatOf: item.repeatOf || item.id };
+        ['dueTime', 'tags', 'link', 'owner', 'projectId', 'goalId', 'listMode'].forEach((k) => { if (item[k] !== undefined && item[k] !== '') copy[k] = Array.isArray(item[k]) ? [...item[k]] : item[k]; });
+        if (item.listMode && (item.steps || []).length) copy.steps = item.steps.map((x) => ({ id: 's_' + Math.random().toString(36).slice(2, 8), text: x.text, done: false }));
+        item.repeatNext = copy.id;
+        state.priorities.push(copy);
+        return copy;
+      }
+      function spawnStepRepeat(p, t) {
+        if (!t.repeat || t.repeatNext) return null;
+        const copy = { id: 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: t.text, done: false, repeat: t.repeat, due: nextRepeatDate(t.due, t.repeat) };
+        ['owner', 'link', 'note'].forEach((k) => { if (t[k]) copy[k] = t[k]; });
+        t.repeatNext = copy.id;
+        p.tasks = [...(p.tasks || []), copy];
+        return copy;
+      }
+      const whenNext = (due) => { const l = dueLabelFor(due).replace(/^Due\s+/i, ''); return /^(today|tomorrow)/i.test(l) ? l.toLowerCase() : `on ${l}`; };
+      const repeatToast = (due) => showToast(`Done. The next one is ${whenNext(due)}`);
+
       function setTaskDone(item, done, fromEl) {
         if (!item || !!item.done === !!done) return;
         item.done = !!done;
@@ -14601,8 +14652,10 @@ How to reply:
           sfx('task');
           if (fromEl) confettiFrom(fromEl, { count: item.isPriority ? 60 : 35, power: 0.7 });
           else confetti({ count: item.isPriority ? 70 : 45 });
-          showToast(pick(TASK_CHEERS));
+          const nx = item.projTaskId ? null : spawnRepeat(item);
+          if (nx) repeatToast(nx.due); else showToast(pick(TASK_CHEERS));
         } else {
+          if (item.repeatNext) { state.priorities = state.priorities.filter((x) => !(x.id === item.repeatNext && !x.done)); delete item.repeatNext; }
           const idx = state.wins.map((w) => w.taskId === item.id && w.date === todayKey()).lastIndexOf(true);
           if (idx >= 0) state.wins.splice(idx, 1);
         }
@@ -14790,7 +14843,25 @@ How to reply:
           showUndo('Ticked items cleared', () => { it.steps = before; listRefresh(); });
         }
       }, true);
+      // Change a task's name from its details
+      function saveTitle(el) {
+        const it = state.priorities.find((p) => p.id === el.dataset.titleFor);
+        const v = el.value.replace(/\s+/g, ' ').trim().slice(0, 200);
+        if (!it) return;
+        if (!v) { el.value = it.text; showToast('A task needs a name'); return; }
+        if (v === it.text) return;
+        it.text = v;
+        if (it.projTaskId) (state.projects || []).forEach((pr) => (pr.tasks || []).forEach((t) => { if (t.id === it.projTaskId) t.text = v; }));
+        saveState(); renderPriorities(); renderNowCard();
+        if (typeof resyncShare === 'function') resyncShare('task', it);
+        showToast('Name changed');
+      }
+      const fitTitle = (el) => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; };
+      document.addEventListener('input', (e) => { if (e.target.matches && e.target.matches('.tsx-title-in')) fitTitle(e.target); });
+      document.addEventListener('focusout', (e) => { if (e.target.matches && e.target.matches('.tsx-title-in')) saveTitle(e.target); });
+      new MutationObserver(() => document.querySelectorAll('.tsx-title-in').forEach(fitTitle)).observe(document.getElementById('task-sheet-body'), { childList: true });
       document.addEventListener('keydown', (e) => {
+        if (e.target && e.target.matches && e.target.matches('.tsx-title-in') && e.key === 'Enter') { e.preventDefault(); e.target.blur(); return; }
         if (e.target && e.target.id === 'cl-input' && e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('[data-cl-add]'); if (b) b.click(); }
       });
 
@@ -16627,6 +16698,12 @@ Reply with JSON only, no other text:
           } else if (e.target.closest('.card-more')) {
             openCardId = openCardId === item.id ? '' : item.id;
             renderPriorities();
+          } else if (e.target.closest('[data-rep-set]')) {
+            const k = e.target.closest('[data-rep-set]').dataset.repSet;
+            if (k) { item.repeat = k; if (!item.due) item.due = todayKey(); } else delete item.repeat;
+            saveState();
+            renderPriorities();
+            renderTaskSheet();
           } else if (e.target.closest('[data-due-set]')) {
             item.due = e.target.closest('[data-due-set]').dataset.dueSet;
             if (!item.due) item.dueTime = '';
@@ -17771,14 +17848,14 @@ Reply with JSON only, no other text:
       }
       function taskSheetHtml(item) {
         const dues = [['Today', dayKeyOffset(0)], ['Tomorrow', dayKeyOffset(1)], ['Next week', dayKeyOffset(7)]];
-        const sub = [item.due ? dueLabelFor(item.due) + (item.dueTime ? ` at ${laTime(item.dueTime)}` : '') : 'No date yet', item.owner && item.role === 'Delegate' ? `with ${item.owner}` : ''].filter(Boolean).join(', ');
+        const sub = [item.due ? dueLabelFor(item.due) + (item.dueTime ? ` at ${laTime(item.dueTime)}` : '') : 'No date yet', item.repeat ? repeatLabel(item.repeat).toLowerCase() : '', item.owner && item.role === 'Delegate' ? `with ${item.owner}` : ''].filter(Boolean).join(', ');
         const ROLE = { Do: 'Me', Delegate: 'Hand it over', Coach: 'Coach someone' };
         const sh = sharesMap()[item.id];
         const foldOpen = !!(document.querySelector('#task-sheet-body .tsx-fold') || {}).open;
         return `<div class="tsx ${taskTone(item)}" data-priority-id="${item.id}">
           <div class="tsx-head">
             <div class="tsx-top">
-              <p class="tsx-title ${item.done ? 'done' : ''}">${escapeHtml(item.text)}</p>
+              <textarea class="tsx-title tsx-title-in ${item.done ? 'done' : ''}" rows="1" maxlength="200" enterkeyhint="done" aria-label="Task name. Tap to change it" data-title-for="${escapeHtml(item.id)}">${escapeHtml(item.text)}</textarea>
               <button type="button" class="toggle-priority-flag tsx-star" aria-pressed="${!!item.isPriority}" aria-label="${item.isPriority ? 'Top priority. Tap to remove' : 'Make it a top priority'}"><svg viewBox="0 0 24 24" fill="${item.isPriority ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1 6.4 20.200l1.200-6.300L3 9.600l6.300-.8z"></path></svg></button>
             </div>
             <p class="tsx-sub">${escapeHtml(sub)}</p>
@@ -17796,6 +17873,9 @@ Reply with JSON only, no other text:
               <input type="time" class="cm-due cm-time" value="${item.dueTime || ''}" aria-label="Time">
             </div>
             ${item.dueTime ? `<p class="cm-remind">${nudgeLeadLine()}</p>` : ''}
+            <p class="cm-label rep-h">Repeat</p>
+            <div class="row-wrap">${REPEATS.map(([k, l]) => `<button type="button" class="chip-sm due-chip" data-rep-set="${k}" aria-pressed="${(item.repeat || '') === k}">${k ? l : 'No'}</button>`).join('')}</div>
+            ${item.repeat ? `<p class="cm-remind">When you tick it off, the next one goes on your list ${escapeHtml(whenNext(nextRepeatDate(item.due, item.repeat)))}.</p>` : ''}
           </section>
           <section class="tsx-sec"><h3>What kind</h3>
             <div class="row-wrap">${Object.entries(TAGS).map(([k, l]) => `<button type="button" class="chip-sm tag-chip" style="--c: var(--t-${TAG_TONE[k]})" data-tag="${k}" aria-pressed="${(item.tags || []).includes(k)}">${l}</button>`).join('')}</div>
