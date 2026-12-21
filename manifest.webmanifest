@@ -37,6 +37,18 @@
   ],
   "shortcuts": [
     {
+      "name": "Add by voice",
+      "short_name": "Add by voice",
+      "url": "./?do=talk",
+      "icons": [
+        {
+          "src": "icons/rabbit-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Add a task",
       "short_name": "Add task",
       "url": "./?do=add",
@@ -64,18 +76,6 @@
       "name": "Start focus",
       "short_name": "Focus",
       "url": "./?tab=timer&start=1",
-      "icons": [
-        {
-          "src": "icons/rabbit-icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Talk to Coach",
-      "short_name": "Coach",
-      "url": "./?coach=1",
       "icons": [
         {
           "src": "icons/rabbit-icon-192.png",

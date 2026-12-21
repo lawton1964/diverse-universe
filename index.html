@@ -3733,7 +3733,12 @@
     .tsx-sub { margin: 6px 0 0; font-size: 0.95rem; font-weight: 600; color: var(--text-primary); }
     .tsx .tsx-star { width: 44px; height: 44px; margin: -8px -8px 0 0; flex-shrink: 0; display: grid; place-items: center; border: 0; background: none; color: var(--text-primary); }
     .tsx-star svg { width: 22px; height: 22px; }
-    .tsx-acts { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; margin-top: 16px; }
+    .tsx-acts { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 10px; margin-top: 16px; }
+    .tsx-acts .tsx-done { padding: 0 10px; white-space: nowrap; }
+    .tsx-saves { margin: 8px 0 0; font-size: 0.8rem; color: var(--text-muted); text-align: center; }
+    .who-add { display: flex; gap: 8px; margin-top: 10px; }
+    .who-add .who-in { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--border-color, rgba(0,0,0,.15)); background: var(--bg-card); color: var(--text-primary); padding: 0 12px; font: inherit; }
+    .who-add .btn-secondary { min-height: 44px; padding: 0 16px; }
     .tsx-done { min-height: 52px; border-radius: 14px; border: 2px solid var(--text-primary); background: var(--bg-card); color: var(--text-primary); font: inherit; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     .tsx-sec { padding: 18px 18px 0; display: flex; flex-direction: column; gap: 10px; }
     .tsx-sec > h3, .tsx .cm-thread h3 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--text-primary); }
@@ -5504,22 +5509,30 @@
         <p class="va-small">On iPhone, copy the text and paste it into Brain dump.</p>
       </div>
       <div class="va-block">
-        <h3>iPhone: "Hey Siri, add to Diverse Universe"</h3>
-        <ol>
-          <li>Open the <b>Shortcuts</b> app and tap <b>+</b>.</li>
-          <li>Add <b>Ask for Input</b>. Set the question to "What's the task?"</li>
-          <li>Add <b>Open URLs</b>. Paste the link below, then tap the end of it and pick <b>Provided Input</b>.</li>
-          <li>Name the shortcut <b>Add to Diverse Universe</b>.</li>
-        </ol>
-        <p class="va-small">Sign in first so tasks added this way sync into the app.</p>
-        <div class="va-link"><code id="va-url"></code><button id="va-copy" type="button" class="btn-secondary">Copy link</button></div>
+        <h3>iPhone: "Hey Siri, add to Diverse"</h3>
+        <p>Works from the Lock Screen. Siri asks "What's the task?", you say it, and Siri says "Added". It's on Today next time you open the app.</p>
+        <div id="va-signin" class="hidden"><p class="va-small">Sign in first. Your tasks go to your account, then into the app.</p></div>
+        <div id="va-make" class="hidden"><button id="va-make-btn" type="button" class="btn-primary">Make my Siri link</button></div>
+        <div id="va-ready" class="hidden stack-sm">
+          <p class="va-small"><b>Step 1.</b> Copy your private link.</p>
+          <div class="va-link"><code id="va-url"></code><button id="va-copy" type="button" class="btn-secondary">Copy link</button></div>
+          <p class="va-small"><b>Step 2.</b> In the <b>Shortcuts</b> app, tap <b>+</b>, then add these three:</p>
+          <ol>
+            <li><b>Ask for Input</b>. Change the question to <b>What's the task?</b></li>
+            <li><b>Get Contents of URL</b>. Tap the URL, paste your link, then tap right at the end of it and pick <b>Provided Input</b>.</li>
+            <li><b>Show Result</b>. Tap Result and pick <b>Contents of URL</b>.</li>
+          </ol>
+          <p class="va-small"><b>Step 3.</b> Tap the name at the top and call it <b>Add to Diverse</b>. Done. Say "Hey Siri, add to Diverse".</p>
+          <p class="va-small">Keep the link private. Anyone with it can add tasks to your list. <button id="va-new" type="button" class="sg-skip">Make a new link</button> turns the old one off.</p>
+        </div>
       </div>
       <div class="va-block">
-        <h3>Android: quick add</h3>
+        <h3>Android: talk to add</h3>
         <ul>
-          <li>Hold the app icon and tap <b>Add a task</b>, <b>Brain dump</b> or <b>Start focus</b>. Drag one onto your home screen for one-tap adding.</li>
-          <li>Say <b>"Hey Google, open Diverse Universe"</b>, then tap Talk in Brain dump.</li>
+          <li>Hold the app icon and tap <b>Add by voice</b>. It opens straight into listening. Drag it onto your home screen for one tap.</li>
+          <li>Or say <b>"Hey Google, open Diverse Universe"</b>, then tap Talk.</li>
         </ul>
+        <p class="va-small">Google doesn't let web apps take a task straight from "Hey Google" yet. We'll add it if they open that up.</p>
       </div>
     </div>
   </div>
@@ -10168,6 +10181,33 @@
       });
 
       /* ---------- Quick add from Siri / Google / icon shortcuts / share ---------- */
+      // One task from a spoken or typed line ("dentist tomorrow at 3" gets its date and time)
+      function addSpokenTask(raw, idSuffix = '') {
+        let t = String(raw || '').replace(/[.\s]+$/, '').trim(); t = t.charAt(0).toUpperCase() + t.slice(1);
+        const sm = laSmart(t);
+        const tagged = sm.kind && (sm.date || sm.time);
+        const np = { id: 'p_' + Date.now() + idSuffix, text: (tagged ? sm.text.charAt(0).toUpperCase() + sm.text.slice(1) : t).slice(0, 160), role: 'Do', isPriority: !state.priorities.some((p) => !p.done), done: false, date: todayKey() };
+        if (tagged) { np.tags = [sm.kind]; if (sm.date) np.due = sm.date; if (sm.time) np.dueTime = sm.time; t = np.text; }
+        state.priorities.push(np);
+        return t;
+      }
+      // Tasks you said to Siri wait on the server until the app opens, then land on Today
+      let pullingVoice = false;
+      async function pullVoice() {
+        if (!signedIn() || pullingVoice || !navigator.onLine || !voiceOn()) return;
+        pullingVoice = true;
+        try {
+          const rows = await restFetch(`voice_inbox?select=id,text&order=created_at.asc&limit=50`);
+          if (!Array.isArray(rows) || !rows.length) return;
+          const added = rows.map((r, i) => addSpokenTask(r.text, '_v' + i));
+          saveState(); renderPriorities(); renderTimerAnchorOptions(); if (typeof renderNowCard === 'function') renderNowCard();
+          await restFetch(`voice_inbox?id=in.(${rows.map((r) => r.id).join(',')})`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+          showToast(added.length === 1 ? `Added by voice: ${added[0].slice(0, 36)}` : `${added.length} tasks added by voice`);
+        } catch (e) { /* quiet: try again next time */ }
+        finally { pullingVoice = false; }
+      }
+      const voiceOn = () => !!state.voiceAdd;
+      const VOICE_FN = () => `${CLOUD.url}/functions/v1/quickadd`;
       function handleLaunchParams(params) {
         const add = (params.get('add') || '').trim();
         const doIt = params.get('do');
@@ -10177,12 +10217,7 @@
           used = true;
           switchTab('priorities');
           if (dumpLooksSingle(add)) {
-            let t = add.replace(/[.\s]+$/, ''); t = t.charAt(0).toUpperCase() + t.slice(1);
-            const sm = laSmart(t);
-            const tagged = sm.kind && (sm.date || sm.time);
-            const np = { id: 'p_' + Date.now(), text: (tagged ? sm.text.charAt(0).toUpperCase() + sm.text.slice(1) : t).slice(0, 160), role: 'Do', isPriority: !state.priorities.some((p) => !p.done), done: false, date: todayKey() };
-            if (tagged) { np.tags = [sm.kind]; if (sm.date) np.due = sm.date; if (sm.time) np.dueTime = sm.time; t = np.text; }
-            state.priorities.push(np);
+            const t = addSpokenTask(add);
             saveState(); renderPriorities(); renderTimerAnchorOptions();
             showToast(`Added: ${t.slice(0, 40)}`);
           } else {
@@ -10217,9 +10252,27 @@
         else if (doIt === 'talk') { used = true; switchTab('priorities'); setTimeout(() => { openDump(); toggleDumpMic(); }, 250); }
         if (used) history.replaceState(null, '', location.pathname);
       }
-      function openVoiceAdd() {
-        document.getElementById('va-url').textContent = `${location.origin}${location.pathname}?add=`;
+      function vaShow(which) { ['signin', 'make', 'ready'].forEach((k) => document.getElementById('va-' + k).classList.toggle('hidden', k !== which)); }
+      async function openVoiceAdd() {
         document.getElementById('voiceadd-modal').classList.remove('hidden');
+        if (!signedIn()) { vaShow('signin'); return; }
+        let key = ''; try { key = localStorage.getItem('du_voice_key') || ''; } catch (e) {}
+        if (key) { document.getElementById('va-url').textContent = `${VOICE_FN()}?k=${key}&t=`; vaShow('ready'); return; }
+        vaShow('make');
+      }
+      async function makeVoiceKey() {
+        const btn = document.getElementById('va-make-btn');
+        if (btn) btn.disabled = true;
+        try {
+          const key = await restFetch('rpc/make_voice_key', { method: 'POST', body: {} });
+          if (typeof key !== 'string' || key.length < 30) throw new Error('no key');
+          try { localStorage.setItem('du_voice_key', key); } catch (e) {}
+          if (!state.voiceAdd) { state.voiceAdd = true; saveState(); }
+          document.getElementById('va-url').textContent = `${VOICE_FN()}?k=${key}&t=`;
+          vaShow('ready');
+          showToast('Your Siri link is ready');
+        } catch (e) { showToast('Couldn’t make the link. Check you’re online and try again'); }
+        finally { if (btn) btn.disabled = false; }
       }
 
       const MINS_CHOICES = [10, 15, 20, 25, 30, 45, 60, 90];
@@ -10460,6 +10513,8 @@
         document.getElementById('set-voiceadd').addEventListener('click', () => { if (typeof closeSettings === 'function') closeSettings(); openVoiceAdd(); });
         document.getElementById('voiceadd-close').addEventListener('click', () => document.getElementById('voiceadd-modal').classList.add('hidden'));
         document.getElementById('voiceadd-modal').addEventListener('click', (e) => { if (e.target.id === 'voiceadd-modal') e.target.classList.add('hidden'); });
+        document.getElementById('va-make-btn').addEventListener('click', makeVoiceKey);
+        document.getElementById('va-new').addEventListener('click', () => { if (confirm('Make a new link? Your Siri shortcut will stop working until you paste the new link into it.')) makeVoiceKey(); });
         document.getElementById('va-copy').addEventListener('click', () => {
           const v = document.getElementById('va-url').textContent;
           (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => showToast('Link copied')).catch(() => showToast('Press and hold the link to copy it'));
@@ -16935,6 +16990,14 @@ Reply with JSON only, no other text:
             resyncShare('task', item);
           } else if (e.target.closest('[data-lens]')) {
             openLens(item.id, e.target.closest('[data-lens]').dataset.lens);
+          } else if (e.target.closest('[data-who]')) {
+            setWho(item, e.target.closest('[data-who]').dataset.who);
+          } else if (e.target.closest('[data-who-new]')) {
+            whoAdding = item.id; renderTaskSheet();
+            setTimeout(() => { const f = document.querySelector('#task-sheet-body .who-in'); if (f) f.focus(); }, 30);
+          } else if (e.target.closest('[data-who-add]')) {
+            const f = document.querySelector('#task-sheet-body .who-in');
+            if (f && f.value.trim()) setWho(item, f.value); else if (f) f.focus();
           } else if (e.target.closest('[data-tag]')) {
             const tg = e.target.closest('[data-tag]').dataset.tag;
             item.tags = (item.tags || []).includes(tg) ? item.tags.filter((x) => x !== tg) : [...(item.tags || []), tg];
@@ -16966,6 +17029,12 @@ Reply with JSON only, no other text:
         };
         document.getElementById('priorities-list').addEventListener('click', onPriorityClick);
         document.getElementById('task-sheet-body').addEventListener('click', onPriorityClick);
+        document.getElementById('task-sheet-body').addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' || !e.target.matches('.who-in')) return;
+          e.preventDefault();
+          const it = state.priorities.find((p) => p.id === sheetTaskId);
+          if (it && e.target.value.trim()) setWho(it, e.target.value);
+        });
         document.getElementById('task-sheet-close').addEventListener('click', closeTaskSheet);
         document.getElementById('task-sheet').addEventListener('click', (e) => { if (e.target.id === 'task-sheet') closeTaskSheet(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('task-sheet').classList.contains('hidden') && document.getElementById('send-modal').classList.contains('hidden') && document.getElementById('cal-modal').classList.contains('hidden')) closeTaskSheet(); });
@@ -18069,6 +18138,39 @@ Reply with JSON only, no other text:
         if (!item.done && item.due && item.due < todayKey()) return 'late';
         return ['urgent', 'bill', 'appt', 'booking', 'waiting', 'quick'].find((k) => (item.tags || []).includes(k)) || '';
       }
+      // People you've given tasks to before, newest first, plus who you share lists with
+      let whoAdding = '';
+      function knownPeople() {
+        const names = [...(state.people || [])];
+        state.priorities.slice().reverse().forEach((p) => { if (p.owner && p.role !== 'Do') names.push(p.owner); });
+        (typeof slLists !== 'undefined' ? slLists : []).forEach((l) => { if (l && l.guest_name) names.push(l.guest_name); });
+        const seen = new Set();
+        return names.map((n) => String(n || '').trim()).filter((n) => n && !/^(me|i|myself)$/i.test(n) && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, 8);
+      }
+      const isMine = (item) => !item.owner || item.role === 'Do' || !item.role;
+      function whoSectionHtml(item) {
+        const people = knownPeople();
+        if (!isMine(item) && item.owner && !people.some((n) => n.toLowerCase() === item.owner.toLowerCase())) people.unshift(item.owner);
+        const on = (n) => !isMine(item) && (item.owner || '').toLowerCase() === n.toLowerCase();
+        return `<section class="tsx-sec"><h3>Who's doing it</h3>
+          <div class="row-wrap">
+            <button type="button" class="chip-sm due-chip" data-who="" aria-pressed="${isMine(item)}">Me</button>
+            ${people.map((n) => `<button type="button" class="chip-sm due-chip" data-who="${escapeHtml(n)}" aria-pressed="${on(n)}">${escapeHtml(n)}</button>`).join('')}
+            ${whoAdding === item.id ? '' : '<button type="button" class="chip-sm due-chip who-new" data-who-new="1">+ Someone else</button>'}
+          </div>
+          ${whoAdding === item.id ? `<div class="who-add"><input type="text" class="who-in" maxlength="40" placeholder="Their name" aria-label="Their name" enterkeyhint="done"><button type="button" class="btn-secondary" data-who-add="1">Add</button></div>` : ''}
+        </section>`;
+      }
+      function setWho(item, name) {
+        name = String(name || '').trim().slice(0, 40);
+        whoAdding = '';
+        if (!name) { item.role = 'Do'; item.owner = ''; }
+        else {
+          item.role = item.role === 'Coach' ? 'Coach' : 'Delegate'; item.owner = name;
+          state.people = [name, ...(state.people || []).filter((n) => n.toLowerCase() !== name.toLowerCase())].slice(0, 12);
+        }
+        saveState(); renderPriorities(); renderTimerAnchorOptions(); renderTaskSheet();
+      }
       function taskSheetHtml(item) {
         const dues = [['Today', dayKeyOffset(0)], ['Tomorrow', dayKeyOffset(1)], ['Next week', dayKeyOffset(7)]];
         const sub = [item.due ? dueLabelFor(item.due) + (item.dueTime ? ` at ${laTime(item.dueTime)}` : '') : 'No date yet', item.repeat ? repeatLabel(item.repeat).toLowerCase() : '', item.owner && item.role === 'Delegate' ? `with ${item.owner}` : ''].filter(Boolean).join(', ');
@@ -18083,9 +18185,10 @@ Reply with JSON only, no other text:
             </div>
             <p class="tsx-sub">${escapeHtml(sub)}</p>
             <div class="tsx-acts">
-              ${item.done ? '' : `<button type="button" class="btn-go start-timer-on-priority">${ICON_PLAY}Focus on this</button>`}
-              <button type="button" class="tsx-done toggle-priority-done">${item.done ? 'Not done yet' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Done'}</button>
+              ${item.done ? '' : `<button type="button" class="btn-go start-timer-on-priority">${ICON_PLAY}Focus</button>`}
+              <button type="button" class="tsx-done toggle-priority-done">${item.done ? 'Mark as not done' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Mark complete'}</button>
             </div>
+            <p class="tsx-saves">Changes save as you go.</p>
           </div>
           ${taskStatusHtml(item)}
           ${checklistHtml(item)}
@@ -18100,15 +18203,11 @@ Reply with JSON only, no other text:
             <div class="row-wrap">${REPEATS.map(([k, l]) => `<button type="button" class="chip-sm due-chip" data-rep-set="${k}" aria-pressed="${(item.repeat || '') === k}">${k ? l : 'No'}</button>`).join('')}</div>
             ${item.repeat ? `<p class="cm-remind">When you tick it off, the next one goes on your list ${escapeHtml(whenNext(nextRepeatDate(item.due, item.repeat)))}.</p>` : ''}
           </section>
-          <section class="tsx-sec"><h3>What kind</h3>
-            <div class="row-wrap">${Object.entries(TAGS).map(([k, l]) => `<button type="button" class="chip-sm tag-chip" style="--c: var(--t-${TAG_TONE[k]})" data-tag="${k}" aria-pressed="${(item.tags || []).includes(k)}">${l}</button>`).join('')}</div>
-          </section>
+          ${whoSectionHtml(item)}
           ${item.done ? '' : `<section class="tsx-sec"><h3>Find a way in</h3><div class="lens-grid">${lensButtons('')}</div></section>`}
           <section class="tsx-sec">${commentsHtml(item)}</section>
-          <details class="tsx-fold" ${foldOpen ? 'open' : ''}><summary>Who, project and link</summary>
+          <details class="tsx-fold" ${foldOpen ? 'open' : ''}><summary>Project and link</summary>
             <div class="cm-fields">
-              <div class="cm-field"><span class="cm-label">Who does it</span><div class="row-wrap">${['Do', 'Delegate', 'Coach'].map((r) => `<button type="button" data-set-role="${r}" class="set-priority-role chip-sm due-chip" aria-pressed="${item.role === r}">${ROLE[r]}</button>`).join('')}</div></div>
-              ${item.role === 'Delegate' ? `<label class="cm-field"><span class="cm-label">Their name</span><input type="text" class="cm-owner" maxlength="40" placeholder="e.g. Sam" value="${escapeHtml(item.owner || '')}"></label>` : ''}
               <label class="cm-field"><span class="cm-label">Part of</span>
                 <select class="cm-owner cm-group">
                   <option value="">Nothing, just a task</option>
@@ -18208,7 +18307,7 @@ Reply with JSON only, no other text:
         if (state.approvedDive) startDiveTicker();
         renderAccountPill();
         renderWelcome();
-        handleOAuthReturn().then((handled) => { if (!handled && signedIn()) syncNow('open'); });
+        handleOAuthReturn().then((handled) => { if (!handled && signedIn()) syncNow('open').then(pullVoice, pullVoice); });
         refreshProviders();
 
         // App shortcuts from the installed icon (long-press / right-click)
@@ -18236,7 +18335,7 @@ Reply with JSON only, no other text:
           if (document.visibilityState !== 'visible') return;
           if (state.approvedDive) tickDive();
           renderGoals();
-          syncNow('focus');
+          syncNow('focus').then(pullVoice, pullVoice);
           pullReplies();
           document.getElementById('header-date').textContent = formatFriendlyDate();
           renderCarryOverBanner();
