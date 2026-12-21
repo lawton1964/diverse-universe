@@ -3740,6 +3740,8 @@
     .rep-toggle b { flex: 1; text-align: left; }
     .rep-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
     .rep-chips { margin-top: 10px; }
+    .help-toggle { margin-top: 0; }
+    .help-sub { margin: 10px 0 8px; }
     .tsx-move { width: 100%; margin-top: 10px; }
     .tsx-movebox { margin-top: 10px; padding: 12px; border-radius: 14px; background: var(--accent-primary-soft); display: flex; flex-direction: column; gap: 8px; }
     .tsx-movebox .cm-label { margin: 0; }
@@ -17000,6 +17002,8 @@ Reply with JSON only, no other text:
           } else if (e.target.closest('.card-more')) {
             openCardId = openCardId === item.id ? '' : item.id;
             renderPriorities();
+          } else if (e.target.closest('[data-help-open]')) {
+            helpOpen = helpOpen === item.id ? '' : item.id; renderTaskSheet();
           } else if (e.target.closest('[data-rep-open]')) {
             repOpen = repOpen === item.id ? '' : item.id; renderTaskSheet();
           } else if (e.target.closest('[data-move-open]')) {
@@ -18173,6 +18177,7 @@ Reply with JSON only, no other text:
       // People you've given tasks to before, newest first, plus who you share lists with
       let whoAdding = '';
       let repOpen = '';
+      let helpOpen = '';
       let moveOpen = '';
       function knownPeople() {
         const names = [...(state.people || [])];
@@ -18265,7 +18270,7 @@ Reply with JSON only, no other text:
             ${item.repeat ? `<p class="cm-remind">When you tick it off, the next one goes on your list ${escapeHtml(whenNext(nextRepeatDate(item.due, item.repeat)))}.</p>` : ''}
           </section>
           ${whoSectionHtml(item)}
-          ${item.done ? '' : `<section class="tsx-sec"><h3>Find a way in</h3><div class="lens-grid">${lensButtons('')}</div></section>`}
+          ${item.done ? '' : `<section class="tsx-sec"><button type="button" class="rep-toggle help-toggle" data-help-open="1" aria-expanded="${helpOpen === item.id}"><b>Help with this task</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${helpOpen === item.id ? `<p class="cm-remind help-sub">Pick a way in to find your first small step.</p><div class="lens-grid">${lensButtons('')}</div>` : ''}</section>`}
           <section class="tsx-sec">${commentsHtml(item)}</section>
           <details class="tsx-fold" ${foldOpen ? 'open' : ''}><summary>Project and link</summary>
             <div class="cm-fields">
