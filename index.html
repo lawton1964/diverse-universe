@@ -3094,6 +3094,20 @@
       overscroll-behavior: contain;
     }
 
+    .ins-card { text-align: center; max-width: 420px; }
+    .ins-icon { display: block; margin: 0 auto; border-radius: 16px; box-shadow: 0 6px 16px rgba(21, 34, 60, 0.18); }
+    .ins-title { font-size: 1.45rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+    .ins-sub { color: var(--text-secondary); font-size: 1rem; line-height: 1.5; margin-top: 6px !important; }
+    .ins-how { text-align: left; }
+    .ins-how:empty { display: none; }
+    .ins-how h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .ins-how ol { margin: 0; padding-left: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+    .ins-how li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; font-size: 1.02rem; line-height: 1.45; }
+    .ins-how li::before { content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); font-weight: 800; font-size: 0.9rem; }
+    .ins-how .ins-note { margin-top: 12px; font-size: 0.93rem; color: var(--text-secondary); }
+    .ins-go { width: 100%; min-height: 56px; font-size: 1.08rem; }
+    .ins-later, .ins-share { display: block; margin: 0 auto !important; min-height: 44px; }
+    .ins-share { font-size: 0.92rem; }
     .install-step {
       padding: 12px 14px;
       border-radius: 12px;
@@ -5092,51 +5106,15 @@
        INSTALL AS APP MODAL (iOS, Android, Windows & Mac)
        ======================================================================== -->
   <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
-    <div class="card card-lg modal-card stack-md">
-      <div class="row-between">
-        <div>
-          <p style="font-size: 0.72rem; font-weight: 600; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 2px;">Standalone App</p>
-          <h2 id="install-modal-title" style="font-size: 1.3rem; font-weight: 600;">Install Diverse Universe</h2>
-        </div>
-        <img src="icons/rabbit-icon-192.png" alt="" width="52" height="52" style="border-radius: 14px; box-shadow: 0 4px 12px rgba(58, 38, 30, 0.18); flex-shrink: 0;" />
-      </div>
-
-      <p style="font-size: 0.88rem; color: var(--text-secondary);">
-        Run Diverse Universe in its own full-screen app window with its own icon. No browser tabs, no app store needed.
-      </p>
-
-      <p id="install-file-note" class="install-step hidden">
-        <strong>You've opened the downloaded file directly.</strong><br />
-        It works fully offline like this. To install it with its own icon, open it from its web address (see the README).
-      </p>
-
-      <button id="share-app-btn" type="button" class="btn-secondary" style="width: 100%;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line></svg>
-        Share with a friend
-      </button>
-
-      <!-- Native 1-Tap Install Button (Shown when supported by Chrome/Edge) -->
-      <button id="native-install-btn" type="button" class="btn-primary hidden" style="width: 100%;">
-        Install Now (1-Tap)
-      </button>
-
-      <div class="stack-sm">
-        <div class="install-step">
-          <strong>iPhone / iPad (Safari):</strong><br />
-          Tap the <strong>Share</strong> icon (square with arrow), then scroll down and tap <strong>Add to Home Screen</strong>.<br />
-          <a href="apple.html" class="link-btn">Show me each step</a>
-        </div>
-        <div class="install-step">
-          <strong>Android (Chrome):</strong><br />
-          Tap the <strong>&#8942; menu</strong> in the top right, then tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.
-        </div>
-        <div class="install-step">
-          <strong>Windows / Mac (Chrome or Edge):</strong><br />
-          Click the <strong>Install icon</strong> in the address bar, or open the browser menu &#8594; <strong>Apps</strong> &#8594; <strong>Install this site as an app</strong>.
-        </div>
-      </div>
-
-      <button id="close-install-modal" type="button" class="btn-secondary" style="width: 100%;">Close</button>
+    <div class="card card-lg modal-card stack-md ins-card">
+      <img src="icons/rabbit-icon-192.png" alt="" width="64" height="64" class="ins-icon" />
+      <h2 id="install-modal-title" class="ins-title">Get Diverse Universe on this device</h2>
+      <p class="ins-sub">It opens from your home screen like any other app. Free, and no app store needed.</p>
+      <p id="install-file-note" class="install-step hidden"><strong>You've opened the downloaded file directly.</strong> To install it, open it from its web address.</p>
+      <div id="ins-how" class="ins-how"></div>
+      <button id="native-install-btn" type="button" class="btn-primary ins-go hidden">Install the app</button>
+      <button id="close-install-modal" type="button" class="link-btn ins-later">Not now</button>
+      <button id="share-app-btn" type="button" class="link-btn ins-share">Share with a friend</button>
     </div>
   </div>
 
@@ -14247,7 +14225,7 @@ How to reply:
         document.getElementById('set-text').addEventListener('click', () => { document.getElementById('text-size-toggle').click(); renderSettings(); });
         document.getElementById('set-worksafe').addEventListener('click', () => { document.getElementById('work-safe-toggle').click(); renderSettings(); });
         document.getElementById('set-coach').addEventListener('click', () => { closeSettings(); openCoachOverlay(); openAiSettings(); });
-        document.getElementById('set-install').addEventListener('click', () => { closeSettings(); document.getElementById('install-modal').classList.remove('hidden'); });
+        document.getElementById('set-install').addEventListener('click', () => { closeSettings(); openInstall(); });
         document.getElementById('set-share').addEventListener('click', () => shareApp());
         document.getElementById('set-backup').addEventListener('click', () => saveJsonBackup());
       }
@@ -16139,6 +16117,43 @@ Reply with JSON only, no other text:
       /* ----------------------------------------------------------------------
          9B. INSTALLABLE APP (Manifest + Service Worker for offline use)
          ---------------------------------------------------------------------- */
+      /* Install steps for the device and browser in front of us, or a one-tap button where the browser offers one */
+      function installBrowser() {
+        const ua = navigator.userAgent;
+        if (isIOS()) return /CriOS/.test(ua) ? 'ios-chrome' : /FxiOS|EdgiOS/.test(ua) ? 'ios-other' : 'ios';
+        const phone = /Android/i.test(ua);
+        if (/SamsungBrowser/.test(ua)) return 'samsung';
+        if (/Firefox/.test(ua)) return phone ? 'android-firefox' : 'desktop-firefox';
+        if (/Edg\//.test(ua)) return phone ? 'android' : 'desktop-edge';
+        if (!phone && /Safari/.test(ua) && !/Chrome|Chromium/.test(ua)) return 'mac-safari';
+        return phone ? 'android' : 'desktop';
+      }
+      const INSTALL_HOW = {
+        'ios': ['On your iPhone or iPad', ['Tap <b>Share</b> (the square with an arrow).', 'Tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.'], '<a href="apple.html" class="link-btn">Show me with pictures</a>'],
+        'ios-chrome': ['In Chrome on iPhone or iPad', ['Tap <b>Share</b> in the address bar.', 'Tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.']],
+        'ios-other': ['On your iPhone or iPad', ['Open this page in <b>Safari</b>.', 'Tap <b>Share</b>, then <b>Add to Home Screen</b>.'], '<a href="apple.html" class="link-btn">Show me with pictures</a>'],
+        'android': ['On your Android phone', ['Tap <b>&#8942;</b> at the top right.', 'Tap <b>Add to Home screen</b> or <b>Install app</b>.', 'Tap <b>Install</b>.']],
+        'samsung': ['In Samsung Internet', ['Tap <b>&#8801;</b> at the bottom right.', 'Tap <b>Add page to</b>, then <b>Home screen</b>.', 'Tap <b>Add</b>.']],
+        'android-firefox': ['In Firefox', ['Tap <b>&#8942;</b>.', 'Tap <b>Add app to Home screen</b> or <b>Install</b>.']],
+        'desktop': ['On your computer', ['Click the <b>install icon</b> at the right of the address bar.', 'Click <b>Install</b>.'], 'No icon? Open the <b>&#8942;</b> menu and look for <b>Install Diverse Universe</b>.'],
+        'desktop-edge': ['In Edge', ['Click the <b>App available</b> icon in the address bar.', 'Click <b>Install</b>.'], 'Or open the <b>&middot;&middot;&middot;</b> menu, then <b>Apps</b>, then <b>Install this site as an app</b>.'],
+        'mac-safari': ['In Safari on a Mac', ['Click <b>File</b> in the menu bar.', 'Click <b>Add to Dock</b>.']],
+        'desktop-firefox': ['In Firefox', ['Firefox can’t install apps on a computer.', 'Open this page in <b>Chrome</b> or <b>Edge</b> to install it.'], 'Or just bookmark it. It works the same in the browser.']
+      };
+      function renderInstallHow() {
+        const box = document.getElementById('ins-how');
+        const btn = document.getElementById('native-install-btn');
+        if (!box || !btn) return;
+        btn.classList.toggle('hidden', !deferredInstallPrompt);
+        if (deferredInstallPrompt) { box.innerHTML = ''; return; } // the browser can do it in one tap
+        const [title, steps, note] = INSTALL_HOW[installBrowser()];
+        box.innerHTML = `<h3>${title}</h3><ol>${steps.map((x) => `<li><span>${x}</span></li>`).join('')}</ol>${note ? `<p class="ins-note">${note}</p>` : ''}`;
+      }
+      function openInstall() {
+        renderInstallHow();
+        document.getElementById('install-modal').classList.remove('hidden');
+      }
+
       function initAppInstallSupport() {
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         if (isStandalone) document.getElementById('open-install-btn')?.classList.add('hidden');
@@ -16157,8 +16172,15 @@ Reply with JSON only, no other text:
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
           deferredInstallPrompt = e;
-          document.getElementById('native-install-btn')?.classList.remove('hidden');
+          renderInstallHow();
         });
+        // From the website's Get the app button
+        if (/[?&]install=1/.test(location.search)) {
+          history.replaceState(null, '', location.pathname + location.search.replace(/[?&]install=1/, '').replace(/^&/, '?') + location.hash);
+          if (isStandalone) showToast('You already have the app. Nice');
+          else if (isIOS() && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)) location.replace('apple.html');
+          else setTimeout(openInstall, 600);
+        }
 
         window.addEventListener('appinstalled', () => {
           deferredInstallPrompt = null;
@@ -16341,9 +16363,7 @@ Reply with JSON only, no other text:
 
         // Install App Modal
         const installModal = document.getElementById('install-modal');
-        document.getElementById('open-install-btn').addEventListener('click', () => {
-          installModal.classList.remove('hidden');
-        });
+        document.getElementById('open-install-btn').addEventListener('click', openInstall);
         document.getElementById('close-install-modal').addEventListener('click', () => {
           installModal.classList.add('hidden');
         });
@@ -16355,9 +16375,8 @@ Reply with JSON only, no other text:
           deferredInstallPrompt.prompt();
           const { outcome } = await deferredInstallPrompt.userChoice;
           deferredInstallPrompt = null;
-          if (outcome === 'accepted') {
-            installModal.classList.add('hidden');
-          }
+          if (outcome === 'accepted') installModal.classList.add('hidden');
+          else renderInstallHow();
         });
 
         // Bottom Nav
