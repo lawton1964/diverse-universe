@@ -1,6 +1,6 @@
-// Shared lists: a list the owner keeps in the app, shared with one person by email.
+// Shared lists and projects: something the owner keeps in the app, shared with one person by email.
 // The person opens one lasting link on diverseuniverse.org/l. The first time on a device they type a
-// 6-digit code we email them, then that device keeps a private key. Anyone else with the link sees nothing.
+// 6-digit code we email them, then that device keeps a private key that opens everything this owner shares with that email. Anyone else with the link sees nothing.
 // Only this function touches shared_lists, list_guest_codes, list_guest_devices and list_outbox (service role, RLS on, no policies).
 
 const MAIL_WORKER = "https://du-mail.lawton1964.workers.dev/";
@@ -59,9 +59,10 @@ async function sendMail(db: any, to: string, subject: string, text: string, html
 async function sendInvite(d: Deps, row: any) {
   const from = row.from_name || "Someone";
   const link = `${PAGE}#${row.token}`;
+  const what = row.kind === "project" ? "project" : "list";
   return sendMail(d.db, row.guest_email, `${from} shared “${row.name}” with you`,
-    `${from} shared the list "${row.name}" with you in Diverse Universe.\n\nOpen it here: ${link}\n\nThe first time, we'll email you a short code to check it's you. No app or account needed.`,
-    mailHtml(`${from} shared “${row.name}” with you`, ["Add things, tick them off and send messages. No app or account needed.", "The first time you open it, we’ll email you a short code to check it’s you."], { href: link, label: "Open the list" }));
+    `${from} shared the ${what} "${row.name}" with you in Diverse Universe.\n\nOpen it here: ${link}\n\nThe first time, we'll email you a short code to check it's you. No app or account needed.`,
+    mailHtml(`${from} shared “${row.name}” with you`, [what === "project" ? "See the steps, take some on and tick them off. No app or account needed." : "Add things, tick them off and send messages. No app or account needed.", "The first time you open it, we’ll email you a short code to check it’s you."], { href: link, label: `Open the ${what}` }));
 }
 
 const newId = (p: string) => p + crypto.randomUUID().replace(/-/g, "").slice(0, 14);
@@ -73,8 +74,8 @@ function cleanItems(list: any[]) {
     due: goodDate(x?.due), flag: !!x?.flag, steps: cleanSteps(x?.steps),
   })).filter((x) => x.id && x.text);
 }
-const shapeForOwner = (r: any) => ({ token: r.token, name: r.name, from_name: r.from_name, guest_name: r.guest_name, guest_email: r.guest_email, items: r.items, notes: r.notes, log: r.log, updated_at: r.updated_at });
-const shapeForGuest = (r: any) => ({ name: r.name, from: r.from_name, me: r.guest_name, items: r.items, notes: r.notes.slice(-60), updated_at: r.updated_at });
+const shapeForOwner = (r: any) => ({ token: r.token, kind: r.kind || "list", emoji: r.emoji || "", name: r.name, from_name: r.from_name, guest_name: r.guest_name, guest_email: r.guest_email, items: r.items, notes: r.notes, log: r.log, updated_at: r.updated_at });
+const shapeForGuest = (r: any) => ({ t: r.token, kind: r.kind || "list", emoji: r.emoji || "", name: r.name, from: r.from_name, me: r.guest_name, items: r.items, notes: r.notes.slice(-60), updated_at: r.updated_at });
 
 // One change to a list. `by` is "me" (the owner) or "them" (the person it's shared with).
 function apply(row: any, op: any, by: "me" | "them", clip: Deps["clip"]) {
@@ -86,6 +87,13 @@ function apply(row: any, op: any, by: "me" | "them", clip: Deps["clip"]) {
   let line = "";
   switch (op?.type) {
     case "add": {
+      // A project step from the owner's app keeps the id it already has there
+      if (by === "me" && op.id !== undefined) {
+        const id = String(op.id); const t = clip(op.text, 160);
+        if (!/^[A-Za-z0-9_-]{3,40}$/.test(id) || !t || find(id) || items.length >= MAX_ITEMS) return null;
+        items.push({ id, text: t, who: WHO.includes(op.who) ? op.who : "", done: !!op.done, by, at, doneBy: op.done ? "me" : "", due: goodDate(op.due), flag: !!op.flag, steps: [] });
+        line = `added ${clip(t, 60)}`; break;
+      }
       const texts = String(op.text || "").split(/\n|,|;/).map((t) => t.trim()).filter(Boolean).slice(0, 30);
       if (!texts.length || items.length + texts.length > MAX_ITEMS) return null;
       for (const t of texts) items.push({ id: "i" + crypto.randomUUID().replace(/-/g, "").slice(0, 14), text: clip(t.charAt(0).toUpperCase() + t.slice(1), 160), who: by === "them" ? (op.who === "" ? "" : "them") : (WHO.includes(op.who) ? op.who : ""), done: false, by, at, doneBy: "", due: goodDate(op.due), flag: !!op.flag, steps: texts.length === 1 ? cleanSteps(op.steps) : [] });
@@ -160,6 +168,13 @@ function apply(row: any, op: any, by: "me" | "them", clip: Deps["clip"]) {
   return { patch: { items, notes, log, name: row.name, updated_at: at }, line: line ? `${by === "them" ? theirName : row.from_name || "You"} ${line}` : "" };
 }
 
+// Several changes from the owner's app at once (projects). One that no longer fits, like editing something just removed, is skipped.
+function applyMany(row: any, ops: any[], clip: Deps["clip"]) {
+  let r = row, last: any = null;
+  for (const op of ops.slice(0, 400)) { const res = apply(r, op, "me", clip); if (res) { last = res; r = { ...r, ...res.patch }; } }
+  return last || { patch: { updated_at: new Date().toISOString() }, line: "" };
+}
+
 export async function handleList(action: string, body: any, req: Request, d: Deps): Promise<Response | null> {
   if (!action.startsWith("list_")) return null;
   const { db, json, clip } = d;
@@ -172,7 +187,7 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
   const commit = async (first: any, op: any, by: "me" | "them") => {
     let row = first;
     for (let i = 0; i < 6 && row; i++) {
-      const res = apply(row, op, by, clip);
+      const res = by === "me" && Array.isArray(op?.ops) ? applyMany(row, op.ops, clip) : apply(row, op, by, clip);
       if (!res) return { bad: true } as const;
       const { data, error } = await db.from("shared_lists").update(res.patch).eq("token", row.token).eq("updated_at", row.updated_at).select("token");
       if (error) return { failed: true } as const;
@@ -184,7 +199,7 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
   };
 
   /* ---------- The person it's shared with (link + their device key) ---------- */
-  if (action === "list_hello" || action === "list_code" || action === "list_verify" || action === "list_page" || action === "list_guest_op") {
+  if (action === "list_hello" || action === "list_code" || action === "list_verify" || action === "list_page" || action === "list_home" || action === "list_guest_op") {
     const row = await getRow(body.token);
     if (!row || !row.guest_email) return json({ error: "not_found" }, 404);
     if (action === "list_hello") return json({ from: row.from_name, email_hint: mask(row.guest_email) });
@@ -212,31 +227,42 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
       }
       await db.from("list_guest_codes").delete().eq("list_token", row.token);
       const key = longToken();
-      await db.from("list_guest_devices").insert({ key_hash: await sha(key), list_token: row.token });
+      await db.from("list_guest_devices").insert({ key_hash: await sha(key), list_token: row.token, owner: row.owner, guest_email: row.guest_email });
       return json({ key, list: shapeForGuest(row) });
     }
 
     // Everything else needs this device's key
     const key = String(body.key || "");
-    const { data: dev } = key.length >= 30 ? await db.from("list_guest_devices").select("key_hash").eq("key_hash", await sha(key)).eq("list_token", row.token).maybeSingle() : { data: null };
-    if (!dev) return json({ error: "locked", email_hint: mask(row.guest_email), from: row.from_name }, 401);
+    const { data: dev } = key.length >= 30 ? await db.from("list_guest_devices").select("key_hash,owner,guest_email").eq("key_hash", await sha(key)).maybeSingle() : { data: null };
+    // The key proves one email to one owner. It opens only what that owner shares with that same email.
+    if (!dev || dev.owner !== row.owner || dev.guest_email !== row.guest_email) return json({ error: "locked", email_hint: mask(row.guest_email), from: row.from_name }, 401);
     await db.from("list_guest_devices").update({ last_seen: new Date().toISOString() }).eq("key_hash", dev.key_hash);
     if (action === "list_page") return json({ list: shapeForGuest(row) });
+    if (action === "list_home") {
+      const { data } = await db.from("shared_lists").select("*").eq("owner", row.owner).eq("guest_email", row.guest_email).eq("revoked", false).order("created_at", { ascending: true }).limit(80);
+      return json({ lists: (data || []).map(shapeForGuest) });
+    }
 
     const res = await commit(row, body.op, "them");
     if ("bad" in res) return json({ error: "bad_op" }, 400);
     if ("failed" in res) return json({ error: "failed" }, 500);
-    if (res.line) await d.pushOwner(row.owner, { title: row.name, body: clip(res.line, 140), url: "./?plans=shared", tag: "list-" + row.token });
+    if (res.line) await d.pushOwner(row.owner, { title: row.name, body: clip(res.line, 140), url: row.kind === "project" ? "./?project=" + row.token : "./?plans=shared", tag: "list-" + row.token });
     return json({ list: shapeForGuest(res.row) });
   }
 
   /* ---------- You (signed in) ---------- */
   const owner = await d.ownerFrom(req);
   if (!owner) return json({ error: "not_signed_in" }, 401);
+  // When someone no longer has anything shared with them by this owner, their devices are forgotten
+  const forgetDevices = async (email: string) => {
+    if (!email) return;
+    const { count } = await db.from("shared_lists").select("token", { count: "exact", head: true }).eq("owner", owner).eq("guest_email", email).eq("revoked", false);
+    if (!count) await db.from("list_guest_devices").delete().eq("owner", owner).eq("guest_email", email);
+  };
   const mine = async (token: unknown) => { const r = await getRow(token); return r && r.owner === owner ? r : null; };
 
   if (action === "list_mine") {
-    const { data } = await db.from("shared_lists").select("*").eq("owner", owner).eq("revoked", false).order("created_at", { ascending: true }).limit(40);
+    const { data } = await db.from("shared_lists").select("*").eq("owner", owner).eq("revoked", false).order("created_at", { ascending: true }).limit(80);
     return json({ lists: (data || []).map(shapeForOwner) });
   }
   if (action === "list_create") {
@@ -244,13 +270,14 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
     const email = clip(body.guest_email, 254).toLowerCase();
     if (!name) return json({ error: "no_name" }, 400);
     if (email && !isEmail(email)) return json({ error: "bad_email" }, 400);
-    const { count } = await db.from("shared_lists").select("token", { count: "exact", head: true }).eq("owner", owner).eq("revoked", false);
+    const kind = body.kind === "project" ? "project" : "list";
+    const { count } = await db.from("shared_lists").select("token", { count: "exact", head: true }).eq("owner", owner).eq("kind", kind).eq("revoked", false);
     if ((count || 0) >= 40) return json({ error: "too_many" }, 429);
-    const row = { token: longToken(), owner, name, from_name: clip(body.from_name, 40), guest_name: clip(body.guest_name, 40), guest_email: email, items: cleanItems(body.items), notes: [], log: [] };
-    const { error } = await db.from("shared_lists").insert(row);
+    const row = { token: longToken(), owner, kind, emoji: clip(body.emoji, 8), name, from_name: clip(body.from_name, 40), guest_name: clip(body.guest_name, 40), guest_email: email, items: cleanItems(body.items), notes: [], log: [] };
+    const { data: made, error } = await db.from("shared_lists").insert(row).select("*").single();
     if (error) return json({ error: "failed" }, 500);
     const sent = email ? await sendInvite(d, row) : false;
-    return json({ list: shapeForOwner({ ...row, updated_at: new Date().toISOString() }), sent });
+    return json({ list: shapeForOwner(made), sent });
   }
   const row = await mine(body.token);
   if (!row) return json({ error: "not_found" }, 404);
@@ -266,20 +293,20 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
     const email = clip(body.guest_email, 254).toLowerCase();
     if (!isEmail(email)) return json({ error: "bad_email" }, 400);
     const patch: any = { guest_email: email, guest_name: clip(body.guest_name, 40) || row.guest_name, from_name: clip(body.from_name, 40) || row.from_name };
-    if (email !== row.guest_email) await db.from("list_guest_devices").delete().eq("list_token", row.token);
     await db.from("shared_lists").update(patch).eq("token", row.token);
+    if (email !== row.guest_email) { await db.from("list_guest_codes").delete().eq("list_token", row.token); await forgetDevices(row.guest_email); }
     const sent = await sendInvite(d, { ...row, ...patch });
     return json({ list: shapeForOwner({ ...row, ...patch }), sent });
   }
   if (action === "list_unshare") {
-    await db.from("list_guest_devices").delete().eq("list_token", row.token);
     await db.from("list_guest_codes").delete().eq("list_token", row.token);
     await db.from("shared_lists").update({ guest_email: "", guest_name: "" }).eq("token", row.token);
+    await forgetDevices(row.guest_email);
     return json({ list: shapeForOwner({ ...row, guest_email: "", guest_name: "" }) });
   }
   if (action === "list_delete") {
     await db.from("shared_lists").update({ revoked: true, guest_email: "" }).eq("token", row.token);
-    await db.from("list_guest_devices").delete().eq("list_token", row.token);
+    await forgetDevices(row.guest_email);
     return json({ ok: true });
   }
   return json({ error: "bad_action" }, 400);

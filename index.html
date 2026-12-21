@@ -1374,6 +1374,13 @@
     .sl-who.me { background: #15223C; border-color: #15223C; color: #fff; }
     .sl-who.them { background: #FF8552; border-color: #FF8552; color: #15223C; }
     .sl-clear { align-self: flex-start; }
+    .pj-sh { display: flex; flex-direction: column; gap: 8px; }
+    .pj-sh-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pj-sh-btns > button { flex: 1 1 auto; min-height: 48px; padding: 0 12px; }
+    .pj-sh .sl-people { align-self: flex-start; padding-right: 14px; }
+    .pj-sh .sl-people > span:last-child { margin-left: 4px; }
+    .pj-sh .sl-live { margin: 0; }
+    #pj-notes:empty, #pj-sh:empty { display: none; }
     .sl-flag { vertical-align: -2px; margin-right: 6px; }
     .sl-hero { position: relative; margin-top: 4px; padding: 18px; border-radius: 22px; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); display: flex; flex-direction: column; gap: 10px; }
     .sl-hero .ears { right: 26px; }
@@ -4522,6 +4529,7 @@
               </div>
               <div class="pj-bar"><i id="pj-d-bar"></i></div>
               <p id="pj-share-line" class="pj-share-line hidden"></p>
+              <div id="pj-sh" class="pj-sh"></div>
               <div class="seg pj-view-seg" role="tablist" aria-label="Project view">
                 <button type="button" role="tab" data-pj-view="steps">Steps</button>
                 <button type="button" role="tab" data-pj-view="timeline">Timeline</button>
@@ -4554,6 +4562,7 @@
                 <button type="submit" class="btn-primary" style="min-height: 42px; padding: 0 14px;">Add</button>
               </form>
               <button id="pj-ai" type="button" class="pj-ai"><span class="ai-spark" style="width: 28px; height: 28px; border-radius: 9px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path></svg></span><span>Break it into steps for me</span></button>
+              <div id="pj-notes"></div>
               <button id="pj-finish" type="button" class="btn-secondary hidden" style="width: 100%;">Mark project finished</button>
             </div>
           </div>
@@ -6867,6 +6876,7 @@
           }
         }
         if (typeof onLocalChange === 'function') onLocalChange();
+        if (typeof pjShChanged === 'function') pjShChanged();
       }
 
       /* ----------------------------------------------------------------------
@@ -12228,7 +12238,7 @@
       async function slRefresh(quiet) {
         if (!signedIn() || slBusy) return;
         slBusy = true;
-        try { const d = await callLists({ action: 'list_mine' }); slLists = d.lists || []; slLoaded = true; slSave(); }
+        try { const d = await callLists({ action: 'list_mine' }); slLists = (d.lists || []).filter((x) => x.kind !== 'project'); slLoaded = true; slSave(); pjTakeAll(d.lists || []); }
         catch (e) { if (!quiet) showToast('Couldn’t load shared lists. Check your connection'); }
         slBusy = false;
         if (state.plansView === 'shared' && !document.querySelector('#shared-pane input:focus')) renderShared();
@@ -12455,6 +12465,244 @@
         // Keep it up to date while you're looking at it
         setInterval(() => { if (state.plansView === 'shared' && document.getElementById('tab-goals').classList.contains('active') && document.visibilityState === 'visible') slRefresh(true); }, 15000);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.plansView === 'shared') slRefresh(true); });
+      }
+
+      /* ----------------------------------------------------------------------
+         SHARED PROJECTS: the project stays in your app. A copy of its steps lives on the server for the
+         person you share it with. `p.share.base` is what both sides last agreed on, so only real changes
+         travel each way and nobody's change is lost. Notes and links on steps are never sent.
+         ---------------------------------------------------------------------- */
+      const pjRows = {}; // the server's copy, for messages and "last change"
+      let pjShMode = ''; // '' | 'form' | 'manage'
+      let pjShBusy = false;
+      let pjShAgain = false;
+      let pjShTimer = 0;
+      const PJ_ME = /^(me|i|myself)$/i;
+      const pjTheirs = (p, t) => !!(p.share && t.owner && p.share.guest && t.owner.trim().toLowerCase() === p.share.guest.toLowerCase());
+      // One step the way the server keeps it
+      const pjView1 = (p, t) => ({ text: String(t.text || '').trim().slice(0, 160), done: !!t.done, due: laValidDate(t.due) ? t.due : '', flag: !!t.flag, who: pjTheirs(p, t) ? 'them' : PJ_ME.test((t.owner || '').trim()) ? 'me' : '' });
+      const pjView1s = (i) => ({ text: i.text, done: !!i.done, due: i.due || '', flag: !!i.flag, who: i.who || '' });
+      const pjViewAll = (p) => Object.fromEntries((p.tasks || []).filter((t) => String(t.text || '').trim()).map((t) => [t.id, pjView1(p, t)]));
+      function pjShOps(p) {
+        const base = p.share.base || {}, now = pjViewAll(p), ops = [];
+        Object.entries(now).forEach(([id, v]) => {
+          const b = base[id];
+          if (!b) { ops.push({ type: 'add', id, ...v }); return; }
+          const e = { type: 'edit', id };
+          ['text', 'due', 'flag', 'who'].forEach((k) => { if (v[k] !== b[k]) e[k] = v[k]; });
+          if (Object.keys(e).length > 2) ops.push(e);
+          if (v.done !== b.done) ops.push({ type: 'tick', id, done: v.done });
+        });
+        Object.keys(base).forEach((id) => { if (!now[id]) ops.push({ type: 'remove', id }); });
+        if (p.name !== p.share.name) ops.push({ type: 'rename', name: p.name });
+        return ops;
+      }
+      // Their steps stay off your Today
+      function pjKeepOffToday(p) {
+        if (!p.share) return false;
+        const theirs = new Set((p.tasks || []).filter((t) => pjTheirs(p, t)).map((t) => t.id));
+        const n = state.priorities.length;
+        state.priorities = state.priorities.filter((x) => !(x.projTaskId && theirs.has(x.projTaskId) && !x.done));
+        return state.priorities.length !== n;
+      }
+      // Bring the server's copy in. `sent` is how things stood here when we asked, so anything you changed since then is kept and sent next time
+      function pjTake(p, row, sent) {
+        const before = JSON.stringify([p.tasks, p.share, p.name]);
+        pjRows[row.token] = row;
+        if (!row.guest_email) { delete p.share; return true; }
+        if (p.name === sent.name) p.name = row.name;
+        p.share.guest = row.guest_name || 'Them'; p.share.email = row.guest_email; p.share.name = row.name;
+        const byId = new Map((p.tasks || []).map((t) => [t.id, t]));
+        const onServer = new Set((row.items || []).map((i) => i.id));
+        const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+        p.tasks = (p.tasks || []).filter((t) => onServer.has(t.id) || !sent.view[t.id] || !same(pjView1(p, t), sent.view[t.id]) || !(p.share.base || {})[t.id]);
+        const setOne = (t, k, v) => {
+          if (k === 'who') { if (v === 'them') t.owner = p.share.guest; else if (v === 'me') t.owner = 'Me'; else if (pjTheirs(p, t) || PJ_ME.test((t.owner || '').trim())) delete t.owner; }
+          else if (k === 'done') t.done = v;
+          else if (k === 'text') t.text = v;
+          else if (v) t[k] = v; else delete t[k];
+        };
+        (row.items || []).forEach((i) => {
+          const v = pjView1s(i), was = sent.view[i.id];
+          let t = byId.get(i.id);
+          if (!t) {
+            if (was || (p.share.base || {})[i.id]) return; // you removed it a moment ago
+            t = { id: i.id, text: v.text, done: false };
+            p.tasks.push(t);
+            Object.entries(v).forEach(([k, x]) => setOne(t, k, x));
+            return;
+          }
+          const now = pjView1(p, t);
+          Object.keys(v).forEach((k) => {
+            if (v[k] === now[k] || (was && now[k] !== was[k])) return;
+            setOne(t, k, v[k]);
+            state.priorities.filter((x) => x.projTaskId === t.id).forEach((x) => { if (k === 'done') x.done = v.done; else if (k === 'due' && !x.done) x.due = v.due; else if (k === 'text' && !x.done) x.text = v.text; });
+            if (k === 'done' && v.done) spawnStepRepeat(p, t);
+          });
+        });
+        p.share.base = Object.fromEntries((row.items || []).map((i) => [i.id, pjView1s(i)]));
+        const off = pjKeepOffToday(p);
+        return off || JSON.stringify([p.tasks, p.share, p.name]) !== before;
+      }
+      const pjSent = (p) => ({ name: p.name, view: pjViewAll(p) });
+      function pjShDraw(changed) {
+        if (changed) { saveState(); renderPriorities(); renderNowCard(); }
+        if (state.plansView !== 'projects' && state.plansView) return;
+        // Leave the page alone while you're typing on it
+        const a = document.activeElement;
+        if (pjEditId || pjShMode === 'form' || (a && a.closest && a.closest('#pj-detail') && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
+        if (pjOpenId && !pjGet(pjOpenId)) return;
+        if (document.getElementById('tab-goals').classList.contains('active')) renderPlans();
+      }
+      function pjTakeAll(rows) {
+        let changed = false;
+        pjList().forEach((p) => {
+          if (!p.share) return;
+          const row = rows.find((x) => x.token === p.share.tok);
+          if (row && !pjShBusy) changed = pjTake(p, row, pjSent2(p)) || changed;
+        });
+        pjShDraw(changed);
+      }
+      // Reading without sending: anything not agreed yet counts as changed here, so it's kept
+      const pjSent2 = (p) => ({ name: p.share.name, view: { ...(p.share.base || {}) } });
+      async function pjShSync(pull) {
+        if (!signedIn() || !navigator.onLine) return;
+        if (pjShBusy) { pjShAgain = true; return; }
+        const drops = state.shareDrop || [];
+        const shared = pjList().filter((p) => p.share);
+        if (!shared.length && !drops.length) return;
+        pjShBusy = true; pjShAgain = false;
+        let changed = false;
+        try {
+          for (const tok of drops) {
+            try { await callLists({ action: 'list_delete', token: tok }); } catch (e) { if (e.status !== 404) throw e; }
+            state.shareDrop = (state.shareDrop || []).filter((x) => x !== tok); changed = true;
+          }
+          for (const { id } of shared) {
+            let p = pjGet(id); if (!p || !p.share) continue;
+            const ops = pjShOps(p);
+            if (!ops.length) continue;
+            const tok = p.share.tok, sent = pjSent(p);
+            try {
+              const d = await callLists({ action: 'list_op', token: tok, op: { type: 'batch', ops } });
+              p = pjGet(id); // your account may have synced while we waited
+              if (p && p.share && p.share.tok === tok && d.list) changed = pjTake(p, d.list, sent) || changed;
+            } catch (e) { if (e.status === 404 && p.share) { delete p.share; changed = true; } else throw e; }
+          }
+          if (pull) {
+            const d = await callLists({ action: 'list_mine' });
+            pjList().forEach((p) => { const row = p.share && (d.lists || []).find((x) => x.token === p.share.tok); if (row) changed = pjTake(p, row, pjSent2(p)) || changed; });
+          }
+        } catch (e) { /* offline or busy: the changes are still here and go next time */ }
+        pjShBusy = false;
+        pjShDraw(changed || pull);
+        if (pjShAgain) pjShLater(400);
+      }
+      function pjShLater(ms = 1200) { clearTimeout(pjShTimer); pjShTimer = setTimeout(() => pjShSync(false), ms); }
+      // Called after every save
+      function pjShChanged() {
+        if (!signedIn()) return;
+        if ((state.shareDrop || []).length || pjList().some((p) => p.share && pjShOps(p).length)) pjShLater();
+      }
+      // People you already share something with, newest first
+      function pjPeople() {
+        const seen = new Map();
+        [...slLists.map((l) => [l.guest_email, l.guest_name]), ...pjList().filter((p) => p.share).map((p) => [p.share.email, p.share.guest])].forEach(([e, n]) => { if (e) { seen.delete(e); seen.set(e, n || e); } });
+        return [...seen].reverse().map(([email, name]) => ({ email, name }));
+      }
+      function renderPjShare(p) {
+        const box = document.getElementById('pj-sh'), notes = document.getElementById('pj-notes');
+        document.getElementById('pj-send').classList.toggle('hidden', !!p.share);
+        if (!signedIn()) { box.innerHTML = ''; notes.innerHTML = ''; return; }
+        if (!p.share) {
+          notes.innerHTML = '';
+          if (pjShMode === 'form') {
+            box.innerHTML = `<form class="sl-form" id="pj-sh-form"><h3>Share “${escapeHtml(p.name)}”</h3>
+              <label>Their name<input type="text" id="pj-sh-name" maxlength="40" autocomplete="off" required></label>
+              <label>Their email<input type="email" id="pj-sh-email" maxlength="254" inputmode="email" autocomplete="off" placeholder="name@example.com" required></label>
+              <label>Your name, as they’ll see it<input type="text" id="pj-sh-me" maxlength="40" value="${escapeHtml(slMine())}"></label>
+              <p class="sl-help">We email them a link and a code, so only they can open it. They don’t need the app or to pay.</p>
+              <div class="sl-acts"><button type="button" class="sg-skip" data-pj-sh="cancel">Cancel</button><button type="submit" class="btn-primary">Send invite</button></div></form>`;
+            return;
+          }
+          const who = pjPeople()[0];
+          box.innerHTML = `<div class="pj-sh-btns">${who ? `<button type="button" class="btn-primary" data-pj-sh="quick">Share with ${escapeHtml(who.name)}</button><button type="button" class="btn-secondary" data-pj-sh="form">Someone else</button>` : '<button type="button" class="btn-secondary" data-pj-sh="form">Share this project</button>'}</div>
+            <p class="sl-help">Only this project is shared, not your step notes or links. You can stop any time.</p>`;
+          return;
+        }
+        const row = pjRows[p.share.tok], them = escapeHtml(p.share.guest);
+        const last = row ? slLastLine(row) : '';
+        box.innerHTML = `<button type="button" class="sl-people" data-pj-sh="manage" aria-expanded="${pjShMode === 'manage'}">${SL_FACE((row && row.from_name) || slMine() || 'Me')}${SL_FACE(p.share.guest, true)}<span>Shared with ${them}</span></button>
+          ${last ? `<p class="sl-live"><i aria-hidden="true"></i>${escapeHtml(last)}</p>` : ''}
+          ${pjShMode === 'manage' ? `<div class="sl-form"><p class="sl-help">${escapeHtml(p.share.email)}. Only they can open it. ${them} can tick, edit, add steps and choose who does them.</p>
+            <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-pj-sh="resend">Send the invite again</button><button type="button" class="btn-secondary" data-pj-sh="stop">Stop sharing</button><button type="button" class="sg-skip" data-pj-sh="cancel">Close</button></div></div>` : ''}`;
+        const half = document.getElementById('pj-note-in'), keep = half && half.dataset.tok === p.share.tok ? half.value : '';
+        const ns = row ? (row.notes || []).slice(-6) : [];
+        notes.innerHTML = `<section class="sl-notes"><h3>Messages</h3>${ns.length ? ns.map((n) => { const it = n.item_id && (p.tasks || []).find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : them}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${them} show here.</p>`}
+          <form class="cl-new" id="pj-note"><input id="pj-note-in" data-tok="${escapeHtml(p.share.tok)}" type="text" maxlength="600" autocomplete="off" placeholder="Message ${them}" aria-label="Message ${them}" value="${escapeHtml(keep)}"><button type="submit" class="btn-secondary">Send</button></form></section>`;
+      }
+      async function pjShareWith(p, name, email, me, btn) {
+        if (!planGuard('all')) return;
+        if (btn) btn.disabled = true;
+        const sent = pjSent({ ...p, share: { guest: name } });
+        try {
+          const items = Object.entries(sent.view).map(([id, v]) => ({ id, ...v, by: 'me', at: new Date().toISOString(), doneBy: v.done ? 'me' : '' }));
+          const d = await callLists({ action: 'list_create', kind: 'project', emoji: p.emoji || '', name: p.name, guest_name: name, guest_email: email, from_name: me || slMine(), items });
+          const q = pjGet(p.id);
+          if (!q) { state.shareDrop = [...(state.shareDrop || []), d.list.token]; saveState(); return; }
+          q.share = { tok: d.list.token, guest: name, email, name: d.list.name, base: {} };
+          q.share.base = Object.fromEntries((d.list.items || []).map((i) => [i.id, pjView1s(i)]));
+          pjRows[d.list.token] = d.list;
+          pjShMode = '';
+          const off = pjKeepOffToday(q);
+          saveState(); if (off) { renderPriorities(); renderNowCard(); }
+          renderPlans();
+          showToast(d.sent ? `Shared. Invite sent to ${name}` : 'Shared, but the email didn’t send. Tap Shared with, then try again');
+        } catch (e) { showToast(e.status === 429 ? 'You’ve reached the limit of shared projects' : 'Couldn’t share it. Check your connection'); if (btn) btn.disabled = false; }
+      }
+      function bindPjShare() {
+        const box = document.getElementById('pj-sh');
+        box.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const p = pjGet(pjOpenId); if (!p) return;
+          const g = (id) => document.getElementById(id).value.trim();
+          const name = g('pj-sh-name'), email = g('pj-sh-email').toLowerCase(), me = g('pj-sh-me');
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showToast('That email doesn’t look right'); document.getElementById('pj-sh-email').focus(); return; }
+          if (PJ_ME.test(name)) { showToast('Use their name, so you can tell who’s who'); document.getElementById('pj-sh-name').focus(); return; }
+          if (me) { try { localStorage.setItem('du_my_name', me); } catch (err) {} }
+          pjShareWith(p, name, email, me, e.target.querySelector('[type=submit]'));
+        });
+        box.addEventListener('click', async (e) => {
+          const b = e.target.closest('[data-pj-sh]'); if (!b) return;
+          const p = pjGet(pjOpenId); if (!p) return;
+          const act = b.dataset.pjSh;
+          if (act === 'form') { if (!planGuard('all')) return; pjShMode = 'form'; renderPjShare(p); document.getElementById('pj-sh-name').focus(); }
+          else if (act === 'cancel') { pjShMode = ''; renderPjShare(p); }
+          else if (act === 'manage') { pjShMode = pjShMode === 'manage' ? '' : 'manage'; renderPjShare(p); }
+          else if (act === 'quick') {
+            const w = pjPeople()[0]; if (!w) return;
+            if (!confirm(`Share “${p.name}” with ${w.name}? We’ll email ${w.email}.`)) return;
+            pjShareWith(p, w.name, w.email, '', b);
+          } else if (act === 'resend' && p.share) {
+            try { const d = await callLists({ action: 'list_invite', token: p.share.tok, guest_email: p.share.email, guest_name: p.share.guest }); showToast(d.sent ? 'Invite sent again' : 'The email didn’t send. Try again'); } catch (err) { showToast('Couldn’t send. Check your connection'); }
+          } else if (act === 'stop' && p.share) {
+            if (!confirm(`Stop sharing “${p.name}” with ${p.share.guest}? You keep the project. They won’t see it any more.`)) return;
+            state.shareDrop = [...(state.shareDrop || []), p.share.tok];
+            delete p.share; pjShMode = ''; saveState(); renderPlans(); pjShSync(false); showToast('Stopped sharing');
+          }
+        });
+        document.getElementById('pj-notes').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const p = pjGet(pjOpenId), inp = document.getElementById('pj-note-in'), text = inp.value.trim(); if (!p || !p.share || !text) return;
+          inp.value = '';
+          try { const d = await callLists({ action: 'list_op', token: p.share.tok, op: { type: 'note', text } }); pjRows[p.share.tok] = d.list; inp.blur(); renderPjShare(p); }
+          catch (err) { inp.value = text; showToast('That didn’t send. Try again'); }
+        });
+        const look = () => { if (document.visibilityState === 'visible' && document.getElementById('tab-goals').classList.contains('active') && (state.plansView || 'projects') === 'projects') pjShSync(true); };
+        setInterval(look, 15000);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pjShSync(true); });
+        window.addEventListener('online', () => pjShSync(true));
+        setTimeout(() => pjShSync(true), 4000);
       }
 
       function maybeOfferSetup() {
@@ -12865,7 +13113,7 @@
       const pjList = () => (Array.isArray(state.projects) ? state.projects : (state.projects = []));
       const pjGet = (id) => pjList().find((p) => p.id === id) || null;
       const pjActive = () => pjList().filter((p) => !p.done);
-      const pjNext = (p) => (p.tasks || []).find((t) => !t.done) || null;
+      const pjNext = (p) => (p.tasks || []).find((t) => !t.done && !pjTheirs(p, t)) || (p.tasks || []).find((t) => !t.done) || null;
       const pjProgress = (p) => { const n = (p.tasks || []).length; const d = (p.tasks || []).filter((t) => t.done).length; return { n, d, pct: n ? Math.round((d / n) * 100) : 0 }; };
       function pjDueLabel(due) {
         if (!due) return '';
@@ -13580,7 +13828,7 @@ How to reply:
           const sub = [pjDueLabel(p.due), n ? `Next: ${n.text}` : g.n ? 'All steps done' : 'No steps yet'].filter(Boolean).join(' · ');
           return `<button type="button" class="pj-card" data-pj-open="${escapeHtml(p.id)}">
             <span class="pj-emoji" aria-hidden="true">${escapeHtml(p.emoji || '✨')}</span>
-            <span class="pj-card-body"><b>${escapeHtml(p.name)}</b><small>${escapeHtml(sub)}</small><span class="pj-bar"><i style="width:${g.pct}%"></i></span></span>
+            <span class="pj-card-body"><b>${escapeHtml(p.name)}</b><small>${escapeHtml(sub)}</small>${p.share ? `<small>Shared with ${escapeHtml(p.share.guest)}</small>` : ''}<span class="pj-bar"><i style="width:${g.pct}%"></i></span></span>
             <span class="pj-count">${g.d}/${g.n}</span>
           </button>`;
         }).join('') : `<div class="card pj-empty">Got something bigger on? A holiday, a job hunt, a move?<br/>Make it a project and take it one small step at a time.</div>`;
@@ -13696,6 +13944,7 @@ How to reply:
       }
       function pjApplyField(p, t, key, raw) {
         let v = String(raw || '').trim().slice(0, ({ owner: 40, link: 500, text: 120, note: 1000 })[key] || 10);
+        if (key === 'flag') { if (v) t.flag = true; else delete t.flag; return true; }
         if (key === 'repeat') { if (REPEATS.some((x) => x[0] === v) && v) { t.repeat = v; if (!t.due) t.due = todayKey(); } else delete t.repeat; return true; }
         if (key === 'text' && !v) { showToast('A step needs a name.'); return false; }
         if (key === 'link') { v = normLink(v); if (String(raw || '').trim() && !v) { showToast('That doesn’t look like a web link. Try one starting with https://'); return false; } }
@@ -13731,7 +13980,7 @@ How to reply:
         const on = state.priorities.some((x) => x.projTaskId === t.id && !x.done);
         document.getElementById('pj-ss-title').textContent = t.text;
         const set = (k, label, hide) => { const b = sh.querySelector(`[data-ss="${k}"]`); b.classList.toggle('hidden', !!hide); if (label) b.querySelector('b').textContent = label; };
-        set('today', on ? 'Take off Today' : 'Add to Today', t.done);
+        set('today', on ? 'Take off Today' : 'Add to Today', t.done || pjTheirs(p, t));
         set('date', t.due ? 'Change date' : 'Add a date', t.done);
         set('owner', "Who's doing it", t.done);
         set('rename', 'Rename');
@@ -13759,13 +14008,15 @@ How to reply:
         if (showTl) document.getElementById('pj-timeline').innerHTML = pjGanttHtml(p);
         const all = p.tasks || [];
         const open = all.filter((t) => !t.done);
+        if (next && open[0] !== next) { open.splice(open.indexOf(next), 1); open.unshift(next); }
         const done = all.filter((t) => t.done);
+        renderPjShare(p);
         const MORE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"></circle><circle cx="12" cy="12" r="1.9"></circle><circle cx="19" cy="12" r="1.9"></circle></svg>';
         const row = (t, showToday) => `
           <div class="pj-task ${t.done ? 'done' : ''}">
             <button type="button" class="pj-tick" data-pj-tick="${escapeHtml(t.id)}" aria-pressed="${!!t.done}" aria-label="${t.done ? 'Undo' : 'Done'}: ${escapeHtml(t.text)}">${t.done ? TICK : ''}</button>
-            <span class="pj-text"><button type="button" class="pj-text-btn pj-name" data-pj-edit="${escapeHtml(t.id)}" aria-expanded="${pjEditId === t.id}" title="Tap for step details">${escapeHtml(t.text)}</button>${pjRowMeta(t, onToday.has(t.id))}${t.link ? `<span class="link-row">${linkChip(t.link)}</span>` : ''}</span>
-            ${showToday && !t.done ? `<button type="button" class="pj-today ${onToday.has(t.id) ? 'on' : ''}" data-pj-today="${escapeHtml(t.id)}">${onToday.has(t.id) ? 'On Today' : 'Today'}</button>` : ''}
+            <span class="pj-text"><button type="button" class="pj-text-btn pj-name" data-pj-edit="${escapeHtml(t.id)}" aria-expanded="${pjEditId === t.id}" title="Tap for step details">${t.flag ? SL_FLAG : ''}${escapeHtml(t.text)}</button>${pjRowMeta(t, onToday.has(t.id))}${t.link ? `<span class="link-row">${linkChip(t.link)}</span>` : ''}</span>
+            ${showToday && !t.done && !pjTheirs(p, t) ? `<button type="button" class="pj-today ${onToday.has(t.id) ? 'on' : ''}" data-pj-today="${escapeHtml(t.id)}">${onToday.has(t.id) ? 'On Today' : 'Today'}</button>` : ''}
             <button type="button" class="pj-more" data-pj-more="${escapeHtml(t.id)}" aria-haspopup="dialog" aria-label="More for ${escapeHtml(t.text)}">${MORE}</button>
           </div>
           ${pjEditId === t.id ? `<div class="pj-edit" data-pj-edit-panel="${escapeHtml(t.id)}">
@@ -13777,6 +14028,8 @@ How to reply:
             <label>Due date<input type="date" class="input-field" data-pj-field="due" value="${escapeHtml(t.due || '')}" aria-label="Due date for ${escapeHtml(t.text)}"></label>
             <label>Start<input type="date" class="input-field" data-pj-field="start" value="${escapeHtml(t.start || '')}" aria-label="Start date for ${escapeHtml(t.text)}"></label>
             <label class="wide">Repeat<select class="input-field" data-pj-field="repeat" aria-label="Repeat ${escapeHtml(t.text)}">${REPEATS.map(([k, l]) => `<option value="${k}" ${(t.repeat || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+            <label class="wide">Priority<select class="input-field" data-pj-field="flag" aria-label="Priority"><option value="" ${t.flag ? '' : 'selected'}>No</option><option value="1" ${t.flag ? 'selected' : ''}>Yes</option></select></label>
+            ${p.share ? `<div class="wide pj-edit-row"><span class="pj-edit-lbl">Who’s doing it</span><div class="pj-quick">${[['Me', 'Me'], [p.share.guest, p.share.guest], ['', 'Anyone']].map(([v, l]) => `<button type="button" class="pj-q ${(t.owner || '').toLowerCase() === v.toLowerCase() ? 'on' : ''}" data-pj-who="${escapeHtml(v)}">${escapeHtml(l)}</button>`).join('')}</div></div>` : ''}
             <label class="wide">Owner<input type="text" class="input-field" maxlength="40" placeholder="Me, or someone's name" data-pj-field="owner" value="${escapeHtml(t.owner || '')}" aria-label="Owner of ${escapeHtml(t.text)}"></label>
             <label class="wide">Link<input type="url" inputmode="url" class="input-field" maxlength="500" placeholder="Paste a web link" data-pj-field="link" value="${escapeHtml(t.link || '')}" aria-label="Web link for ${escapeHtml(t.text)}"></label>
             <label class="wide">Note<textarea class="input-field" rows="3" maxlength="1000" placeholder="Anything worth remembering" data-pj-field="note" aria-label="Note for ${escapeHtml(t.text)}">${escapeHtml(t.note || '')}</textarea></label>
@@ -13801,7 +14054,7 @@ How to reply:
         pline.classList.toggle('hidden', !psh);
         if (psh) pline.innerHTML = `On ${escapeHtml(psh.name)}'s page${p.lastReply ? ` · last reply: ${STATUS_WORD[p.lastReply.status] || 'update'}${p.lastReply.note ? ` “${escapeHtml(p.lastReply.note)}”` : ''}` : ''} <button type="button" class="sg-skip" data-take-off="${escapeHtml(p.id)}">Take it off</button>`;
       }
-      function openProject(id) { pjOpenId = id; pjEditId = ''; pjView = 'steps'; document.getElementById('pj-menu-box').classList.add('hidden'); renderPlans(); window.scrollTo({ top: 0, behavior: 'auto' }); }
+      function openProject(id) { pjOpenId = id; pjEditId = ''; pjShMode = ''; pjView = 'steps'; document.getElementById('pj-menu-box').classList.add('hidden'); renderPlans(); window.scrollTo({ top: 0, behavior: 'auto' }); }
       function renderTemplates() {
         document.getElementById('pj-templates').innerHTML = PJ_TEMPLATES.map((t) => `<button type="button" class="pj-tpl" role="radio" data-pj-tpl="${t.key}" aria-checked="${t.key === pjTpl}"><span aria-hidden="true">${t.emoji}</span>${t.label}</button>`).join('');
         const t = PJ_TEMPLATES.find((x) => x.key === pjTpl);
@@ -13944,6 +14197,7 @@ How to reply:
           const ids = new Set((p.tasks || []).map((t) => t.id));
           state.priorities = state.priorities.filter((x) => !(x.projTaskId && ids.has(x.projTaskId) && !x.done));
           state.projects = pjList().filter((x) => x.id !== p.id);
+          if (p.share) state.shareDrop = [...(state.shareDrop || []), p.share.tok];
           pjOpenId = null; saveState(); renderPriorities(); renderNowCard(); renderPlans();
           showToast('Project deleted');
         });
@@ -13963,6 +14217,11 @@ How to reply:
           const panel = b.closest('[data-pj-edit-panel]');
           if (panel) {
             const t = (p.tasks || []).find((x) => x.id === panel.dataset.pjEditPanel); if (!t) return;
+            if (b.dataset.pjWho !== undefined) {
+              panel.querySelector('[data-pj-field="owner"]').value = b.dataset.pjWho;
+              panel.querySelectorAll('[data-pj-who]').forEach((q) => q.classList.toggle('on', q === b));
+              return;
+            }
             if (b.dataset.pjQuick) {
               const v = pjQuickDate(b.dataset.pjQuick);
               panel.querySelector('[data-pj-field="due"]').value = v;
@@ -13972,9 +14231,15 @@ How to reply:
             if (b.dataset.pjClear) { panel.querySelectorAll('[data-pj-field]:not([data-pj-field="text"])').forEach((f) => { f.value = ''; }); panel.querySelectorAll('[data-pj-quick]').forEach((q) => q.classList.remove('on')); return; }
             if (b.dataset.pjUpdate) {
               let ok = true;
-              panel.querySelectorAll('[data-pj-field]').forEach((f) => { if (!pjApplyField(p, t, f.dataset.pjField, f.value)) ok = false; });
+              panel.querySelectorAll('[data-pj-field]').forEach((f) => {
+                // Only what you touched, so it can't undo something they just changed
+                const was = f.tagName === 'SELECT' ? ([...f.options].find((o) => o.defaultSelected) || f.options[0]).value : f.defaultValue;
+                if (f.value === was) return;
+                if (!pjApplyField(p, t, f.dataset.pjField, f.value)) ok = false;
+              });
               if (!ok) return;
               pjEditId = '';
+              if (pjKeepOffToday(p)) renderNowCard();
               saveState(); renderPlans(); renderPriorities();
               resyncShare('project', p);
               showToast('Step updated');
@@ -18540,6 +18805,7 @@ Reply with JSON only, no other text:
         bindSetup();
         bindTour();
         bindShared();
+        bindPjShare();
         bindPaper();
         bindPlus();
         bindSleep();
@@ -18567,6 +18833,11 @@ Reply with JSON only, no other text:
         loadAppGate();
         if (params.get('plans') === 'admin') { state.plansView = 'admin'; switchTab('goals'); renderPlans(); }
         if (params.get('plans') === 'threads') setTimeout(() => openThread(''), 350);
+        if (params.get('project')) {
+          const tok = params.get('project'); history.replaceState(null, '', location.pathname);
+          const p = pjList().find((x) => x.share && x.share.tok === tok);
+          state.plansView = 'projects'; switchTab('goals'); if (p) openProject(p.id); else renderPlans();
+        }
         if (params.get('plans') === 'shared') { history.replaceState(null, '', location.pathname); state.plansView = 'shared'; switchTab('goals'); renderPlans(); }
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
