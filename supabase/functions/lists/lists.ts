@@ -71,7 +71,7 @@ function cleanItems(list: any[]) {
   return (Array.isArray(list) ? list : []).slice(0, MAX_ITEMS).map((x: any) => ({
     id: String(x?.id || "").slice(0, 40), text: String(x?.text || "").trim().slice(0, 160), who: WHO.includes(x?.who) ? x.who : "",
     done: !!x?.done, by: x?.by === "them" ? "them" : "me", at: String(x?.at || "").slice(0, 30), doneBy: x?.doneBy === "them" ? "them" : x?.doneBy === "me" ? "me" : "",
-    due: goodDate(x?.due), flag: !!x?.flag, steps: cleanSteps(x?.steps),
+    due: goodDate(x?.due), flag: !!x?.flag, talk: x?.talk === "them" ? "them" : x?.talk === "me" ? "me" : "", steps: cleanSteps(x?.steps),
   })).filter((x) => x.id && x.text);
 }
 const shapeForOwner = (r: any) => ({ token: r.token, kind: r.kind || "list", emoji: r.emoji || "", name: r.name, from_name: r.from_name, guest_name: r.guest_name, guest_email: r.guest_email, items: r.items, notes: r.notes, log: r.log, updated_at: r.updated_at });
@@ -91,12 +91,12 @@ function apply(row: any, op: any, by: "me" | "them", clip: Deps["clip"]) {
       if (by === "me" && op.id !== undefined) {
         const id = String(op.id); const t = clip(op.text, 160);
         if (!/^[A-Za-z0-9_-]{3,40}$/.test(id) || !t || find(id) || items.length >= MAX_ITEMS) return null;
-        items.push({ id, text: t, who: WHO.includes(op.who) ? op.who : "", done: !!op.done, by, at, doneBy: op.done ? "me" : "", due: goodDate(op.due), flag: !!op.flag, steps: [] });
+        items.push({ id, text: t, who: WHO.includes(op.who) ? op.who : "", done: !!op.done, by, at, doneBy: op.done ? "me" : "", due: goodDate(op.due), flag: !!op.flag, talk: op.talk ? "me" : "", steps: [] });
         line = `added ${clip(t, 60)}`; break;
       }
       const texts = String(op.text || "").split(/\n|,|;/).map((t) => t.trim()).filter(Boolean).slice(0, 30);
       if (!texts.length || items.length + texts.length > MAX_ITEMS) return null;
-      for (const t of texts) items.push({ id: "i" + crypto.randomUUID().replace(/-/g, "").slice(0, 14), text: clip(t.charAt(0).toUpperCase() + t.slice(1), 160), who: by === "them" ? (op.who === "" ? "" : "them") : (WHO.includes(op.who) ? op.who : ""), done: false, by, at, doneBy: "", due: goodDate(op.due), flag: !!op.flag, steps: texts.length === 1 ? cleanSteps(op.steps) : [] });
+      for (const t of texts) items.push({ id: "i" + crypto.randomUUID().replace(/-/g, "").slice(0, 14), text: clip(t.charAt(0).toUpperCase() + t.slice(1), 160), who: by === "them" ? (op.who === "" ? "" : "them") : (WHO.includes(op.who) ? op.who : ""), done: false, by, at, doneBy: "", due: goodDate(op.due), flag: !!op.flag, talk: "", steps: texts.length === 1 ? cleanSteps(op.steps) : [] });
       line = `added ${texts.length === 1 ? clip(texts[0], 60) : texts.length + " things"}`;
       break;
     }
@@ -124,7 +124,10 @@ function apply(row: any, op: any, by: "me" | "them", clip: Deps["clip"]) {
       if (op.due !== undefined) { const due = goodDate(op.due); if (op.due && !due) return null; if (due !== it.due) { it.due = due; said.push(due ? `set ${clip(it.text, 50)} for ${sayDate(due)}` : `took the date off ${clip(it.text, 50)}`); } }
       if (op.flag !== undefined && !!op.flag !== it.flag) { it.flag = !!op.flag; said.push(it.flag ? `made ${clip(it.text, 50)} a priority` : `took the priority off ${clip(it.text, 50)}`); }
       if (op.who !== undefined) { if (!WHO.includes(op.who)) return null; if (op.who !== it.who) { it.who = op.who; const n = op.who === "me" ? row.from_name || "the owner" : op.who === "them" ? row.guest_name || "the other person" : "anyone"; said.push(`put ${n} on ${clip(it.text, 50)}`); } }
-      line = said.length > 1 ? `updated ${clip(it.text, 60)}` : said[0] || "";
+      // "To discuss" remembers who raised it. Either person can clear it
+      let talk = "";
+      if (op.talk !== undefined && !!op.talk !== !!it.talk) { it.talk = op.talk ? by : ""; talk = it.talk ? `marked ${clip(it.text, 50)} to discuss` : `marked ${clip(it.text, 50)} as sorted`; }
+      line = talk || (said.length > 1 ? `updated ${clip(it.text, 60)}` : said[0] || "");
       break;
     }
     // Steps inside a task. Either person can add, tick or remove them.
