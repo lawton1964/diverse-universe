@@ -1343,15 +1343,23 @@
     .pj-sheet-cancel { width: 100%; margin-top: 10px; }
     @media (min-width: 700px) { .modal-backdrop.pj-sheet-bd { align-items: center; padding: 16px; } .modal-card.pj-sheet { border-radius: 22px; padding-bottom: 16px; } .pj-sheet-grab { display: none; } }
     /* ======================= SHARED LISTS ======================= */
-    .tk-shared { all: unset; box-sizing: border-box; width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 14px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); color: var(--text-primary); cursor: pointer; }
-    html[data-palette="coral"] .tk-shared { background: #FFF1EE; border-color: #FFF1EE; }
-    .tk-shared:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
-    .tk-shared-ico { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--accent-primary); color: var(--accent-text); position: relative; }
-    .tk-shared-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
-    .tk-shared-tx small { font-size: 0.86rem; color: var(--text-secondary); }
-    .tk-shared .new { flex: none; padding: 3px 10px; border-radius: 999px; background: #FF8552; color: #15223C; font-size: 0.8rem; font-weight: 700; }
+    .tk-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .tk-side { all: unset; box-sizing: border-box; position: relative; min-height: 92px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 12px 16px; border-radius: 22px; border: 2px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+    .tk-side[aria-pressed="true"] { background: var(--hero, #FFA898); border-color: transparent; color: var(--hero-ink, #15223C); }
+    .tk-side:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
+    .tk-side b { font-size: 1.02rem; font-weight: 700; }
+    .tk-side .num { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; font-size: 2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .tk-side .num small { font-size: 0.9rem; font-weight: 600; letter-spacing: 0; }
+    .late-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: #15223C; color: #FFFFFF; font-size: 0.82rem; font-weight: 700; letter-spacing: 0; line-height: 1.3; white-space: nowrap; }
+    .tk-side .news { position: absolute; top: 12px; right: 12px; padding: 2px 9px; border-radius: 999px; background: #FF8552; color: #15223C; font-size: 0.78rem; font-weight: 700; }
+    .shc-big { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 1.9rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+    .shc-big small { font-size: 1rem; font-weight: 600; letter-spacing: 0; margin-left: -4px; }
+    .shc-next { font-size: 0.98rem; }
+    html[data-theme="dark"] .tk-side[aria-pressed="false"] .late-pill, html[data-theme="dark"] .sl-card:not(:first-child) .late-pill { background: #FFC0A8; color: #2B1F27; }
+    @media (max-width: 374px) { .tk-side { padding: 12px; } .tk-side .news { width: 12px; height: 12px; padding: 0; font-size: 0; } }
     #nav-tasks-dot { left: 17%; }
-    #tab-shared.inside .sh-page-head { display: none; }
+    #tab-shared.inside .sh-page-head, #tab-shared.inside .tk-switch { display: none; }
+    #tk-sub { display: none; }
     #shared-pane { display: flex; flex-direction: column; gap: 12px; }
     .sl-card { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 22px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); cursor: pointer; }
     .sl-card:first-child { background: var(--hero, #FFA898); border-color: transparent; color: var(--hero-ink, #15223C); }
@@ -4751,12 +4759,7 @@
           </div>
           <button id="tk-dump" type="button" class="tk-dump" aria-label="Brain dump"><span aria-hidden="true"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span></button>
         </div>
-        <button id="tk-shared" type="button" class="tk-shared">
-          <span class="tk-shared-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"></circle><path d="M2.8 19.5c.5-3.6 2.900-5.500 6.200-5.500s5.700 1.900 6.200 5.500"></path><path d="M15.800 4.900a3.300 3.300 0 0 1 0 6.300M18 14.500c1.900.8 3 2.500 3.300 5"></path></svg></span>
-          <span class="tk-shared-tx"><b>Shared</b><small id="tk-shared-sub"></small></span>
-          <span id="tk-shared-new" class="new hidden">New</span>
-          <span class="chev-r" aria-hidden="true">›</span>
-        </button>
+        <div class="tk-switch" role="group" aria-label="Which tasks"></div>
         <form id="tk-form" class="tk-form" autocomplete="off">
           <label for="tk-search" class="sr-only">Search or add a task</label>
           <input id="tk-search" type="search" maxlength="120" class="input-field" placeholder="Search or add a task…" enterkeyhint="done" />
@@ -4769,11 +4772,8 @@
       </section>
 
       <section id="tab-shared" class="tab-panel" aria-labelledby="shared-heading">
-        <div class="sh-page-head">
-          <button id="shared-back" type="button" class="pj-back">‹ Tasks</button>
-          <h2 id="shared-heading" class="section-title">Shared</h2>
-          <p class="section-sub" style="margin-bottom: 14px;">Everything you share, in one place.</p>
-        </div>
+        <div class="sh-page-head"><h2 id="shared-heading" class="section-title" style="margin-bottom: 14px;">Tasks</h2></div>
+        <div class="tk-switch" role="group" aria-label="Which tasks"></div>
         <div id="shared-pane"></div>
       </section>
 
@@ -9448,6 +9448,8 @@
         };
         const F = [['all', 'All'], ['top', 'Top priority'], ['soon', 'Due soon'], ['waiting', 'Waiting'], ['admin', 'Life admin']];
         document.getElementById('tk-filters').innerHTML = F.map(([k, l]) => `<button type="button" class="tk-chip ${tkFilter === k ? 'on' : ''}" data-tk-filter="${k}" aria-pressed="${tkFilter === k}">${l} <b>${counts[k]}</b></button>`).join('');
+        document.getElementById('tk-filters').classList.toggle('hidden', open.length < 6 && tkFilter === 'all');
+        renderTkSwitch();
         document.getElementById('tk-sub').textContent = open.length ? `${open.length} open. Pick one, the rest can wait.` : 'Nothing open. Lovely.';
         let items = open.filter((p) => {
           if (q && !p.text.toLowerCase().includes(q)) return false;
@@ -10524,8 +10526,7 @@
         const openCount = state.priorities.filter((p) => !p.done).length;
         all.textContent = `All ${openCount} ›`;
         all.removeAttribute('aria-expanded');
-        const nc = document.getElementById('nav-tasks-count');
-        if (nc) { nc.textContent = openCount > 99 ? '99+' : String(openCount); nc.classList.toggle('hidden', !openCount); }
+        renderTasksBadge();
       }
 
       function renderTodayStats() {
@@ -12669,7 +12670,7 @@
       const shOnPage = () => document.getElementById('tab-shared').classList.contains('active');
       function openShared() { slOpenTok = ''; slMode = ''; switchTab('shared'); }
       function renderSharedPage() {
-        renderShared();
+        renderShared(); renderTkSwitch();
         if (!slLoaded || Date.now() - (renderSharedPage.at || 0) > 10000) { renderSharedPage.at = Date.now(); slRefresh(true); }
       }
       const shHave = () => signedIn() && planAllows('all') && (slLists.length > 0 || slPeople.length > 0 || pjList().some((p) => p.share));
@@ -12711,14 +12712,41 @@
       const SH_TICK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
       const SH_PEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>';
       const shRow = (x, ico, t, sub) => `<button type="button" class="th-today-row sh-row" data-sh-go="${escapeHtml(x.tok)}"><span class="th-today-ico" aria-hidden="true">${ico}</span><span class="th-row-main"><span class="th-row-t">${escapeHtml(t)}</span><small>${escapeHtml(sub)}</small></span></button>`;
+      // How much is waiting, for you and in everything you share. Shown big at the top of Tasks
+      const openLate = (items) => { const o = (items || []).filter((i) => !i.done); return { open: o.length, late: o.filter((i) => i.due && i.due < todayKey()).length }; };
+      function shLoad() {
+        if (!shHave()) return { open: 0, late: 0 };
+        return [...slLists.map((l) => l.items), ...pjList().filter((p) => p.share).map((p) => p.tasks)].map(openLate).reduce((a, x) => ({ open: a.open + x.open, late: a.late + x.late }), { open: 0, late: 0 });
+      }
+      let tkFresh = 0;
+      function renderTkSwitch(fresh) {
+        if (fresh !== undefined) tkFresh = fresh;
+        const mine = openLate(state.priorities), sh = shLoad(), have = shHave(), on = shOnPage();
+        const side = (go, name, n, pressed, extra = '') => `<button type="button" class="tk-side" data-tk-go="${go}" aria-pressed="${pressed}"><b>${name}</b>${n ? `<span class="num"><span>${n.open}</span> <small>to do</small>${n.late ? ` <span class="late-pill">${n.late} late</span>` : ''}</span>` : '<span class="sl-card-sub">Make a list with someone</span>'}${extra}</button>`;
+        const html = side('tasks', 'My tasks', mine, !on) + side('shared', 'Shared', have ? sh : null, on, tkFresh ? '<span class="news">New</span>' : '');
+        document.querySelectorAll('.tk-switch').forEach((e) => { if (e.innerHTML !== html) { const f = document.activeElement && e.contains(document.activeElement) && document.activeElement.dataset.tkGo; e.innerHTML = html; if (f) e.querySelector(`[data-tk-go="${f}"]`).focus({ preventScroll: true }); } });
+        renderTasksBadge();
+      }
+      function renderTasksBadge() {
+        const nc = document.getElementById('nav-tasks-count'); if (!nc) return;
+        const n = openLate(state.priorities).open + shLoad().open;
+        nc.textContent = n > 99 ? '99+' : String(n); nc.classList.toggle('hidden', !n);
+      }
+      // One card per shared list or project: how much is left, what's late, and what's next
+      function shCard(attr, name, faces, items, note, talk) {
+        const c = openLate(items), all = (items || []).length;
+        const next = (items || []).filter((i) => !i.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'))[0];
+        return `<button type="button" class="sl-card" ${attr}><span class="sl-card-top"><b>${escapeHtml(name)}</b><span class="sl-faces">${faces}</span></span>
+          <span class="shc-big">${c.open ? `<span>${c.open}</span> <small>to do</small>` : `<small style="margin: 0">${all ? 'All done' : 'Nothing on it yet'}</small>`}${c.late ? ` <span class="late-pill">${c.late} late</span>` : ''}</span>
+          ${next ? `<span class="shc-next">Next: <b>${escapeHtml(next.text)}</b>${next.due ? ` · ${slDueText(next.due)}` : ''}</span>` : ''}
+          ${note || talk ? `<span class="sl-card-sub">${escapeHtml(note)}${note ? talk : talk.replace(/^ · /, '')}</span>` : ''}
+          ${all ? `<span class="sl-bar"><i style="width: ${Math.round(((all - c.open) / all) * 100)}%"></i></span>` : ''}</button>`;
+      }
       function renderShStrip() {
         const el = document.getElementById('sh-strip'), have = shHave();
         const fresh = have ? shNews() : [], news = fresh.filter((x) => x.n), talk = have ? shTalk(false) : [];
         document.getElementById('nav-tasks-dot').classList.toggle('hidden', !fresh.length);
-        document.getElementById('tk-shared-new').classList.toggle('hidden', !fresh.length);
-        const nl = slLists.length, np = pjList().filter((p) => p.share).length;
-        const what = [nl ? `${nl} list${nl === 1 ? '' : 's'}` : '', np ? `${np} project${np === 1 ? '' : 's'}` : ''].filter(Boolean).join(', ');
-        document.getElementById('tk-shared-sub').textContent = have ? what || 'Tasks you share with someone' : 'Make a list with someone';
+renderTkSwitch(fresh.length);
         el.classList.toggle('hidden', !news.length && !talk.length);
         if (!news.length && !talk.length) { el.innerHTML = ''; shOpen = false; return; }
         const people = [...new Set([...talk, ...news].map((x) => x.them))];
@@ -12734,8 +12762,12 @@
         switchTab('shared');
       }
       function bindShStrip() {
-        document.getElementById('tk-shared').addEventListener('click', openShared);
-        document.getElementById('shared-back').addEventListener('click', () => switchTab('tasks'));
+        document.querySelectorAll('.tk-switch').forEach((e) => e.addEventListener('click', (ev) => {
+          const b = ev.target.closest('[data-tk-go]'); if (!b) return;
+          const go = b.dataset.tkGo;
+          if (go === 'shared') openShared(); else switchTab('tasks');
+          const f = document.querySelector(`.tab-panel.active [data-tk-go="${go}"]`); if (f) f.focus({ preventScroll: true });
+        }));
         // People who used Shared before it moved get one note in Plans. Everyone else never sees it
         try { if (localStorage.getItem('du_shared_moved') === null) localStorage.setItem('du_shared_moved', Object.keys(shSeen()).length ? 'tell' : 'no'); } catch (e) {}
         document.getElementById('sh-moved').addEventListener('click', (e) => {
@@ -12936,20 +12968,9 @@
             ${talk.length ? `<h3 class="sl-h">To discuss</h3><div class="gh-card sh-talk">${talk.map((x) => shRow(x, SL_CHAT, x.item.text, `${x.item.talk === 'me' ? 'You' : x.them} · ${x.name}`)).join('')}</div>` : ''}
             ${prj.length && slLists.length ? '<h3 class="sl-h">Lists</h3>' : ''}
             ${slLists.length ? slLists.map((x) => {
-              const open = (x.items || []).filter((i) => !i.done).length;
-              const all = (x.items || []).length;
-              return `<button type="button" class="sl-card" data-sl-open="${escapeHtml(x.token)}">
-                <span class="sl-card-top"><b>${escapeHtml(x.name)}</b><span class="sl-faces">${SL_FACE(x.from_name || slMine() || 'Me')}${x.guest_email ? SL_FACE(slThem(x), true) : ''}</span></span>
-                <span class="sl-card-sub">${open} to do${slTalks(x.items)}${x.guest_email ? ` · with ${escapeHtml(slThem(x))}` : ' · not shared yet'}</span>
-                ${slLastLine(x) ? `<span class="sl-card-sub">${escapeHtml(slLastLine(x))}</span>` : ''}
-                ${all ? `<span class="sl-bar"><i style="width: ${Math.round(((all - open) / all) * 100)}%"></i></span>` : ''}
-              </button>`;
+              return shCard(`data-sl-open="${escapeHtml(x.token)}"`, x.name, `${SL_FACE(x.from_name || slMine() || 'Me')}${x.guest_email ? SL_FACE(slThem(x), true) : ''}`, x.items, x.guest_email ? '' : 'Not shared yet', slTalks(x.items));
             }).join('') : prj.length ? '' : (slLoaded ? '<div class="sl-empty"><p>Make a list you and someone else can both add to and tick off. Shopping, the house, a trip.</p></div>' : '<p class="sl-help">Loading…</p>')}
-            ${prj.length ? '<h3 class="sl-h">Projects</h3>' + prj.map((p) => { const g = pjProgress(p), r = pjRows[p.share.tok]; return `<button type="button" class="sl-card" data-sh-go="${escapeHtml(p.share.tok)}">
-                <span class="sl-card-top"><b>${escapeHtml(`${p.emoji || ''} ${p.name}`.trim())}</b><span class="sl-faces">${SL_FACE((r && r.from_name) || slMine() || 'Me')}${SL_FACE(p.share.guest, true)}</span></span>
-                <span class="sl-card-sub">${g.d} of ${g.n} done${slTalks(p.tasks)} · with ${escapeHtml(p.share.guest)}</span>
-                ${r && slLastLine(r) ? `<span class="sl-card-sub">${escapeHtml(slLastLine(r))}</span>` : ''}
-                ${g.n ? `<span class="sl-bar"><i style="width: ${g.pct}%"></i></span>` : ''}</button>`; }).join('') : ''}
+            ${prj.length ? '<h3 class="sl-h">Projects</h3>' + prj.map((p) => { const r = pjRows[p.share.tok]; return shCard(`data-sh-go="${escapeHtml(p.share.tok)}"`, `${p.emoji || ''} ${p.name}`.trim(), `${SL_FACE((r && r.from_name) || slMine() || 'Me')}${SL_FACE(p.share.guest, true)}`, p.tasks, '', slTalks(p.tasks)); }).join('') : ''}
             ${slPeople.length ? '<h3 class="sl-h">People with single tasks</h3><div class="gh-card sh-talk">' + slPeople.map((p) => { const n = slTasksOf(p.pid).filter((x) => !x.item.done).length, a = slAsks(p).length; return shRow({ tok: p.token }, SL_FACE(p.guest_name, true), p.guest_name, `${n} to do${a ? ` · ${a} request${a === 1 ? '' : 's'}` : ''}`); }).join('') + '</div>' : ''}
             <button type="button" class="sl-new" data-sl="new">+ New shared list</button>
             ${prj.length ? '' : '<p class="sl-help">To share a project, open it in Plans and tap Share.</p>'}
@@ -15790,8 +15811,8 @@ How to reply:
         if (tabName === 'pulse' || tabName === 'priorities' || tabName === 'timer') renderWins();
         if (tabName === 'goals') { renderGoals(); renderPlans(); }
         if (tabName === 'sleep') renderSleep();
-        if (tabName === 'tasks') { renderTasksPage(); renderShStrip(); }
-        if (tabName === 'shared') renderSharedPage();
+        if (tabName === 'tasks') { renderShStrip(); renderTasksPage(); }
+        if (tabName === 'shared') { renderShStrip(); renderSharedPage(); }
         showFirstTip(tabName);
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (tabName === 'timer') {
