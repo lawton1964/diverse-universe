@@ -2051,6 +2051,34 @@
     .ts-status h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
     .ts-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.92rem; }
     .ts-row .muted { color: var(--text-muted); font-size: 0.84rem; }
+    .cl-sec h3 { display: flex; align-items: baseline; gap: 8px; }
+    .cl-count { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+    .cl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .cl-row { display: flex; align-items: center; gap: 4px; }
+    .cl-tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 4px 6px; border: 0; background: none; color: inherit; font: inherit; font-size: 1.02rem; text-align: left; border-radius: 12px; }
+    .cl-box { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 2px solid currentColor; display: grid; place-items: center; opacity: 0.75; }
+    .cl-row.done .cl-box { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text, #fff); opacity: 1; }
+    .cl-row.done .cl-text { text-decoration: line-through; opacity: 0.6; }
+    .cl-text { overflow-wrap: anywhere; }
+    .cl-del { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--text-secondary); font-size: 1.4rem; border-radius: 12px; }
+    .cl-empty, .cl-hint { margin: 4px 0 0; font-size: 0.92rem; color: var(--text-secondary); }
+    .cl-hint .link-btn { font-size: inherit; margin-left: 6px; }
+    .cl-new { display: flex; gap: 8px; margin-top: 10px; }
+    .cl-new input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 1rem; }
+    .cl-new .btn-primary { min-height: 48px; padding: 0 18px; }
+    .cl-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-secondary); font-size: 0.8rem; font-weight: 700; }
+    .cl-chip.all { color: var(--accent-primary); }
+    .cl-now { margin-top: 12px; padding: 10px 10px 6px; border-radius: 16px; background: rgba(255, 255, 255, 0.45); text-align: left; }
+    [data-theme="dark"] .cl-now { background: rgba(255, 255, 255, 0.08); }
+    .cl-now-head { display: flex; justify-content: space-between; margin: 0 6px 2px; font-size: 0.9rem; }
+    .cl-now-head span { opacity: 0.75; }
+    .cl-now .cl-tick { min-height: 42px; font-size: 1rem; }
+    html body #now-card.nc-hero .cl-now { color: var(--hero-ink, #15223C); }
+    html body #now-card.nc-hero .cl-now .cl-text, html body #now-card.nc-hero .cl-now .cl-now-head { color: inherit !important; }
+    html body #now-card.nc-hero .cl-now .cl-row.done .cl-box { background: var(--hero-ink, #15223C); border-color: var(--hero-ink, #15223C); color: #fff; }
+    [data-theme="dark"] body #now-card.nc-hero .cl-now { color: #fff; }
+    [data-theme="dark"] body #now-card.nc-hero .cl-now .cl-row.done .cl-box { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text, #15223C); }
+    .cl-more { margin: 2px 6px 4px; font-size: 0.92rem; }
     .ts-steps { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
     .ts-steps span.done { color: var(--text-muted); text-decoration: line-through; }
     .ph-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -9162,7 +9190,7 @@
           const sub = [p.dueTime ? laTime(p.dueTime) : '', one && one.id === p.id ? 'Your one thing' : ''].filter(Boolean).join(' · ');
           return `<div class="tk-row ${one && one.id === p.id ? 'is-one' : ''}">
             <button type="button" class="un-tick" data-tk-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
-            <button type="button" class="tk-text" data-tk-open="${p.id}"><span>${escapeHtml(p.text)}</span>${sub ? `<small class="${d !== null && d < 0 ? 'late' : ''}">${escapeHtml(sub)}</small>` : ''}${tagPills(p) || projectTagHtml(p) ? `<span class="tk-tags">${tagPills(p) || projectTagHtml(p)}</span>` : ''}</button>
+            <button type="button" class="tk-text" data-tk-open="${p.id}"><span>${escapeHtml(p.text)}</span>${sub ? `<small class="${d !== null && d < 0 ? 'late' : ''}">${escapeHtml(sub)}</small>` : ''}${listChip(p) || tagPills(p) || projectTagHtml(p) ? `<span class="tk-tags">${listChip(p)}${tagPills(p) || projectTagHtml(p)}</span>` : ''}</button>
             ${one && one.id === p.id ? '' : `<button type="button" class="un-up" data-tk-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>`}
           </div>`;
         };
@@ -9272,7 +9300,7 @@
             <span class="eyebrow">${running ? 'Focusing now' : 'Paused'}</span>
             <p class="now-title"><button type="button" class="now-title-btn" data-now="details" aria-label="Open details: ${escapeHtml(item.text)}">${escapeHtml(item.text)}</button></p>
             ${proj ? `<p class="now-proj">${escapeHtml((proj.emoji || '') + ' ' + proj.name)}</p>` : ''}
-            <div class="fx-meta">${tagPills(item)}${commentChip(item)}${item.link ? linkChip(item.link) : ''}<button type="button" class="fx-edit" data-now="details" aria-label="Edit this task: change the due date, or send it"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>${item.due ? 'Edit' : 'Add a due date'}</button></div>
+            <div class="fx-meta">${listChip(item)}${tagPills(item)}${commentChip(item)}${item.link ? linkChip(item.link) : ''}<button type="button" class="fx-edit" data-now="details" aria-label="Edit this task: change the due date, or send it"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>${item.due ? 'Edit' : 'Add a due date'}</button></div>
           </div>
           <div class="orb ${running ? 'running' : ''}" data-task="${item.id}">
             ${orbRingHtml(running || paused ? (timerTotalSeconds ? 1 - timerRemainingSeconds / timerTotalSeconds : 0) : 0)}
@@ -10444,6 +10472,7 @@
 
       function nextStepHtml(item) {
         const steps = item.steps || [];
+        if (item.listMode && steps.length) return nowListHtml(item);
         const idx = steps.findIndex((x) => !x.done);
         if (idx < 0) return '';
         return `<button type="button" class="now-step" data-now="step" aria-label="Mark tiny step done: ${escapeHtml(steps[idx].text)}">
@@ -14428,7 +14457,7 @@ How to reply:
                   ${item.done ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                 </span>
               </button>
-              <p class="item-text ${item.done ? 'done' : ''}">${escapeHtml(item.text)}${projectTagHtml(item)}${tagPills(item) || (item.comments || []).length ? `<span class="tag-row">${tagPills(item)}${commentChip(item)}</span>` : ''}${item.link ? `<span class="link-row">${linkChip(item.link)}</span>` : ''}</p>
+              <p class="item-text ${item.done ? 'done' : ''}">${escapeHtml(item.text)}${projectTagHtml(item)}${tagPills(item) || (item.comments || []).length || (item.listMode && (item.steps || []).length) ? `<span class="tag-row">${listChip(item)}${tagPills(item)}${commentChip(item)}</span>` : ''}${item.link ? `<span class="link-row">${linkChip(item.link)}</span>` : ''}</p>
               <button type="button" class="toggle-priority-flag del-btn" style="color: ${item.isPriority ? 'var(--accent-primary)' : 'var(--text-muted)'}; margin-right: 0;" aria-label="${item.isPriority ? 'Remove Top Priority flag' : 'Flag as Top Priority'}" title="${item.isPriority ? 'Unflag Top Priority' : 'Flag as Top Priority (max 5/day)'}">
                 ${flagIcon}
               </button>
@@ -14670,6 +14699,101 @@ How to reply:
         const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         return sameDay ? `today ${time}` : `${d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })} ${time}`;
       };
+      /* ---------- A list inside a task: shopping, packing, anything with bits ---------- */
+      const LIST_TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>';
+      function listChip(item) {
+        const st = item.listMode ? item.steps || [] : [];
+        if (!st.length) return '';
+        const n = st.filter((x) => x.done).length;
+        return `<span class="cl-chip ${n === st.length ? 'all' : ''}" aria-label="${n} of ${st.length} on the list ticked">${LIST_TICK}${n}/${st.length}</span>`;
+      }
+      function listRows(item, max) {
+        const st = item.steps || [];
+        const show = max ? st.slice(0, max) : st;
+        return show.map((x, i) => `<li class="cl-row ${x.done ? 'done' : ''}">
+            <button type="button" class="cl-tick" data-cl-tick="${i}" data-cl-task="${escapeHtml(item.id)}" aria-pressed="${!!x.done}" aria-label="${x.done ? 'Untick' : 'Tick'} ${escapeHtml(x.text)}"><span class="cl-box">${x.done ? LIST_TICK : ''}</span><span class="cl-text">${escapeHtml(x.text)}</span></button>
+            ${max ? '' : `<button type="button" class="cl-del" data-cl-del="${i}" aria-label="Remove ${escapeHtml(x.text)}">×</button>`}
+          </li>`).join('');
+      }
+      function checklistHtml(item) {
+        const st = item.steps || [];
+        const n = st.filter((x) => x.done).length;
+        const title = item.listMode || !st.length ? 'List' : 'Steps';
+        return `<section class="tsx-sec cl-sec"><h3>${title}${st.length ? ` <span class="cl-count">${n} of ${st.length}</span>` : ''}</h3>
+          ${st.length ? `<ul class="cl-list">${listRows(item)}</ul>` : '<p class="cl-empty">Add the bits that go with this, like what to buy or pack.</p>'}
+          <div class="cl-new">
+            <input id="cl-input" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="${st.length ? 'Add another' : 'e.g. gin, tonic, lemons'}" aria-label="Add to the list" />
+            <button type="button" class="btn-primary" data-cl-add="${escapeHtml(item.id)}">Add</button>
+          </div>
+          ${st.length > 1 ? `<p class="cl-hint">Tip: add a few at once with commas.${n ? ' <button type="button" class="link-btn" data-cl-clear>Clear ticked</button>' : ''}</p>` : '<p class="cl-hint">Tip: add a few at once with commas.</p>'}
+        </section>`;
+      }
+      function nowListHtml(item) {
+        const st = item.steps || [];
+        const n = st.filter((x) => x.done).length;
+        const MAX = 6;
+        return `<div class="cl-now">
+          <p class="cl-now-head"><b>On the list</b><span>${n} of ${st.length}</span></p>
+          <ul class="cl-list">${listRows(item, MAX)}</ul>
+          ${st.length > MAX ? `<button type="button" class="link-btn cl-more" data-now="details">${st.length - MAX} more</button>` : ''}
+        </div>`;
+      }
+      function addToList(item, text) {
+        const bits = String(text || '').split(/,|\n|;/).map((t) => t.trim()).filter(Boolean).slice(0, 30);
+        if (!bits.length) return false;
+        item.steps = [...(item.steps || []), ...bits.map((t) => ({ id: 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 120), done: false }))].slice(0, 60);
+        item.listMode = true;
+        return true;
+      }
+      const listRefresh = () => { saveState(); renderTaskSheet(); renderPriorities(); renderNowCard(); };
+      document.addEventListener('click', (e) => {
+        const tick = e.target.closest('[data-cl-tick]');
+        if (tick) {
+          e.stopPropagation();
+          const it = state.priorities.find((p) => p.id === tick.dataset.clTask);
+          const st = it && (it.steps || [])[Number(tick.dataset.clTick)];
+          if (!st) return;
+          st.done = !st.done;
+          if (st.done) { sfx('task'); buzz(8); }
+          listRefresh();
+          if (st.done && it.steps.every((x) => x.done)) showToast('All ticked. Mark the task done when you’re ready');
+          return;
+        }
+        const add = e.target.closest('[data-cl-add]');
+        if (add) {
+          const it = state.priorities.find((p) => p.id === add.dataset.clAdd);
+          const f = document.getElementById('cl-input');
+          if (!it || !f) return;
+          if (!addToList(it, f.value)) { f.focus(); return; }
+          listRefresh();
+          setTimeout(() => { const n = document.getElementById('cl-input'); if (n) n.focus({ preventScroll: true }); }, 40);
+          return;
+        }
+        const del = e.target.closest('[data-cl-del]');
+        if (del) {
+          const it = state.priorities.find((p) => p.id === sheetTaskId);
+          if (!it) return;
+          const i = Number(del.dataset.clDel);
+          const gone = (it.steps || [])[i];
+          if (!gone) return;
+          it.steps.splice(i, 1);
+          listRefresh();
+          showUndo('Removed from the list', () => { it.steps.splice(i, 0, gone); listRefresh(); });
+          return;
+        }
+        if (e.target.closest('[data-cl-clear]')) {
+          const it = state.priorities.find((p) => p.id === sheetTaskId);
+          if (!it) return;
+          const before = it.steps.slice();
+          it.steps = it.steps.filter((x) => !x.done);
+          listRefresh();
+          showUndo('Ticked items cleared', () => { it.steps = before; listRefresh(); });
+        }
+      }, true);
+      document.addEventListener('keydown', (e) => {
+        if (e.target && e.target.id === 'cl-input' && e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('[data-cl-add]'); if (b) b.click(); }
+      });
+
       /* ---------- Comments on a task: yours, plus notes people send back ---------- */
       const CHAT_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>';
       const commentChip = (item) => ((item.comments || []).length ? `<button type="button" class="cm-chip" data-open-comments="${escapeHtml(item.id)}" aria-label="${item.comments.length} note${item.comments.length === 1 ? '' : 's'}">${CHAT_ICON}<span>${item.comments.length}</span></button>` : '');
@@ -14742,7 +14866,7 @@ How to reply:
         if ((item.photos || []).length) rows.push(`<div class="ts-row"><span class="muted">Photos you sent</span></div>${photoThumbs(item.photos, true)}`);
         if ((item.askPhotos || []).length) rows.push(photoThumbs(item.askPhotos, true));
         if (lr) rows.push(`<div class="ts-row"><span>Latest from ${escapeHtml(lr.by || 'them')}:</span><span class="tag-pill rp-${escapeHtml(lr.status || 'update')}">${STATUS_WORD[lr.status] || 'Update'}</span><span class="muted">${escapeHtml(whenAgo(lr.at))}</span></div>${lr.note ? `<p class="rp-note" style="margin: 0;">“${escapeHtml(lr.note)}”</p>` : ''}${photoThumbs(lr.photos, true)}`);
-        if (steps.length) rows.push(`<div class="ts-steps">${steps.map((st) => `<span class="${st.done ? 'done' : ''}">${st.done ? '✓' : '○'} ${escapeHtml(st.text)}</span>`).join('')}</div>`);
+        if (steps.length && false) rows.push(`<div class="ts-steps">${steps.map((st) => `<span class="${st.done ? 'done' : ''}">${st.done ? '✓' : '○'} ${escapeHtml(st.text)}</span>`).join('')}</div>`);
         if (pend && (pend.pending || (pend.new_date && !pend.gone))) {
           rows.push(`<div class="sg-acts" style="margin-top: 4px;">
             ${pend.new_date ? `<button type="button" class="btn-primary sg-add" data-rp-date="${escapeHtml(pend.id)}">Use ${escapeHtml(whenLabel(pend.new_date, ''))}</button>` : ''}
@@ -17664,6 +17788,7 @@ Reply with JSON only, no other text:
             </div>
           </div>
           ${taskStatusHtml(item)}
+          ${checklistHtml(item)}
           <section class="tsx-sec"><h3>When</h3>
             <div class="row-wrap">${dues.map(([l, d]) => `<button type="button" class="chip-sm due-chip" data-due-set="${d}" aria-pressed="${item.due === d}">${l}</button>`).join('')}${item.due ? '<button type="button" class="chip-sm due-chip" data-due-set="">No date</button>' : ''}</div>
             <div class="tsx-two">
