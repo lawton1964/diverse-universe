@@ -4258,6 +4258,7 @@
         <form id="quick-add" class="quick-add">
           <label for="quick-add-input" class="sr-only">Add a task</label>
           <input id="quick-add-input" type="text" maxlength="120" class="input-field" placeholder="Add a task…" autocomplete="off" />
+          <button type="button" class="la-mic" data-mic="quick-add-input" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
           <button type="button" id="qa-dump" class="qa-dump" aria-label="Brain dump: type, talk or snap your notes" title="Brain dump"><span aria-hidden="true" style="font-size: 22px; line-height: 1"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span></button>
           <button type="submit" class="btn-primary qa-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add</span></button>
         </form>
@@ -4528,6 +4529,7 @@
               <form id="pj-add" class="add-row" autocomplete="off">
                 <label class="sr-only" for="pj-add-input">New task for this project</label>
                 <input id="pj-add-input" type="text" maxlength="120" class="input-field" placeholder="Add a task…" />
+                <button type="button" class="la-mic" data-mic="pj-add-input" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
                 <button type="submit" class="btn-primary" style="min-height: 42px; padding: 0 14px;">Add</button>
               </form>
               <button id="pj-ai" type="button" class="pj-ai"><span class="ai-spark" style="width: 28px; height: 28px; border-radius: 9px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path></svg></span><span>Break it into steps for me</span></button>
@@ -4639,6 +4641,7 @@
         <form id="tk-form" class="tk-form" autocomplete="off">
           <label for="tk-search" class="sr-only">Search or add a task</label>
           <input id="tk-search" type="search" maxlength="120" class="input-field" placeholder="Search or add a task…" enterkeyhint="done" />
+          <button type="button" class="la-mic" data-mic="tk-search" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
           <button type="submit" class="btn-primary tk-add" aria-label="Add as a new task">Add</button>
         </form>
         <div id="tk-filters" class="tk-filters" role="group" aria-label="Show"></div>
@@ -12260,6 +12263,9 @@
         }
         const items = l.items || [];
         const them = slThem(l);
+        // Someone else's change can redraw the list. Keep whatever is half typed or said
+        const oldAdd = document.getElementById('sl-add');
+        const keepAdd = oldAdd && oldAdd.dataset.tok === l.token ? oldAdd.value : '';
         const shown = items.filter((i) => slFilter === 'all' || (slFilter === 'mine' ? i.who === 'me' : i.who === 'them')).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
         const whoChip = (i) => i.who === 'me' ? '<span>Me</span>' : i.who === 'them' ? `<span>${escapeHtml(them)}</span>` : '<span>Anyone</span>';
         const notes = (l.notes || []).slice(-6);
@@ -12277,12 +12283,14 @@
               <button type="button" class="cl-del sl-more" data-sl-more="${escapeHtml(i.id)}" aria-expanded="${slRowOpen === i.id}" aria-label="More for ${escapeHtml(i.text)}">⋯</button>
               ${slRowOpen === i.id ? `<div class="sl-rowacts">${i.done ? '' : `<button type="button" class="btn-secondary" data-sl-mine="${escapeHtml(i.id)}">Move to my tasks</button>`}<button type="button" class="sg-skip" data-sl-del="${escapeHtml(i.id)}">Remove</button></div>` : ''}
             </li>`).join('') : `<li class="sl-help">${slFilter === 'all' ? 'Nothing on it yet. Add the first thing below.' : 'Nothing here.'}</li>`}</ul>
-          <form class="cl-new" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}"><button type="submit" class="btn-primary">Add</button></form>
+          <form class="cl-new" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}" data-tok="${escapeHtml(l.token)}"><button type="button" class="la-mic" data-mic="sl-add" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>
           ${items.some((i) => i.done) ? '<button type="button" class="link-btn sl-clear" data-sl="clear">Clear ticked</button>' : ''}
           <section class="sl-notes"><h3>Messages</h3>
             ${notes.length ? notes.map((n) => { const it = n.item_id && items.find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : escapeHtml(them)}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${escapeHtml(them)} show here.</p>`}
             <form class="cl-new" data-sl-note><input id="sl-note" type="text" maxlength="600" autocomplete="off" placeholder="Message ${escapeHtml(them)}" aria-label="Message ${escapeHtml(them)}"><button type="submit" class="btn-secondary">Send</button></form>
           </section>`;
+        if (keepAdd) document.getElementById('sl-add').value = keepAdd;
+        paintTaskMic();
       }
       async function slSubmitForm(form) {
         const g = (id) => (document.getElementById(id) || {}).value || '';
@@ -12497,7 +12505,7 @@
       }
       // One place decides what each plan can add. Seeing, ticking off and exporting are never on this list.
       const PLAN_FORMS = [['#quick-add, #priority-form, #tk-form, #park-form', 'base'], ['#pj-create, #pj-add, #la-add, .goal-add-form, #habit-form', 'all']];
-      const PLAN_TAPS = [['#dump-add', 'base'], ['#pj-new, #pj-import, #la-snap, #la-mic', 'all']];
+      const PLAN_TAPS = [['#dump-add, [data-mic="quick-add-input"]', 'base'], ['#pj-new, #pj-import, #la-snap, #la-mic, [data-mic="pj-add-input"]', 'all']];
       const planStop = (list) => (e) => {
         if (!e.target || !e.target.closest) return;
         const hit = list.find(([sel]) => e.target.closest(sel));
@@ -17710,6 +17718,85 @@ Reply with JSON only, no other text:
           laStatus(err && err.message === 'ocr_load' ? 'Couldn’t load the reader. Check you’re online the first time you use it, then it works offline.' : 'Couldn’t read that one. Try again, or type it in.');
         } finally { laBusy = false; }
       }
+
+      /* ---------- Say a task: the mic beside every Add a task box ----------
+         The words land in the box so they can be checked before tapping Add. */
+      let taskRec = null;
+      let taskMicFor = '';
+      function paintTaskMic() {
+        document.querySelectorAll('[data-mic]').forEach((b) => {
+          const on = !!taskRec && b.dataset.mic === taskMicFor;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', String(on));
+          b.setAttribute('aria-label', on ? 'Stop listening' : 'Say it');
+        });
+      }
+      function stopTaskMic() {
+        const r = taskRec;
+        taskRec = null; taskMicFor = '';
+        if (r) { try { r.abort(); } catch (e) {} }
+        paintTaskMic();
+      }
+      function startTaskMic(id) {
+        if (taskRec) { const same = taskMicFor === id; stopTaskMic(); if (same) return; }
+        if (dumpListening) stopDumpMic();
+        laStopMic();
+        const box = document.getElementById(id);
+        if (!box) return;
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (state.workSafeMode || !SR || isFileProtocol) {
+          box.focus();
+          showToast(state.workSafeMode ? 'Work-Safe keeps the app’s mic off. Use the mic on your keyboard' : 'Tap the mic on your keyboard and say it');
+          return;
+        }
+        const tok = box.dataset.tok || '';
+        const base = box.value.trim();
+        let heard = false;
+        let wait = 0;
+        const rec = new SR();
+        rec.lang = (navigator.language || 'en-AU').startsWith('en') ? navigator.language : 'en-AU';
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        const fail = (msg) => { clearTimeout(wait); stopTaskMic(); showToast(msg); };
+        rec.onstart = () => { clearTimeout(wait); if (taskRec === rec) showToast('Listening. Say your task'); };
+        rec.onresult = (e) => {
+          if (taskRec !== rec) return;
+          // Looked up each time, because a shared list can redraw while you talk
+          const el = document.getElementById(id);
+          if (!el || !el.offsetParent || (el.dataset.tok || '') !== tok) { stopTaskMic(); return; }
+          let said = Array.from(e.results).map((r) => r[0].transcript.trim()).join(' ').trim();
+          if (!said) return;
+          heard = true;
+          if (!base) said = said.charAt(0).toUpperCase() + said.slice(1);
+          el.value = [base, said].filter(Boolean).join(' ').slice(0, el.maxLength > 0 ? el.maxLength : 300);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        rec.onerror = (e) => {
+          if (taskRec !== rec || e.error === 'aborted') return;
+          fail(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Turn on the microphone for this app in your phone’s settings'
+            : e.error === 'network' ? 'Voice needs the internet. Type it for now'
+            : 'Didn’t catch that. Tap the mic to try again');
+        };
+        rec.onend = () => {
+          clearTimeout(wait);
+          if (taskRec !== rec) return;
+          taskRec = null; taskMicFor = '';
+          paintTaskMic();
+          showToast(heard ? 'Got it. Tap Add' : 'Didn’t catch that. Tap the mic to try again');
+        };
+        taskRec = rec; taskMicFor = id;
+        paintTaskMic();
+        wait = setTimeout(() => { if (taskRec === rec) fail('The mic didn’t start. Use the mic on your keyboard'); }, 15000);
+        try { rec.start(); } catch (e) { fail('Couldn’t start the mic. Use the mic on your keyboard'); }
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('[data-mic]');
+        if (b) startTaskMic(b.dataset.mic);
+        else if (taskRec && e.target.closest && e.target.closest('.nav-btn, #dump-mic, #la-mic, [data-sl="back"]')) stopTaskMic();
+      });
+      // Adding or leaving the app ends listening, so late words can't refill the box
+      document.addEventListener('submit', () => { if (taskRec) stopTaskMic(); }, true);
+      document.addEventListener('visibilitychange', () => { if (document.hidden && taskRec) stopTaskMic(); });
 
       let laRec = null;
       function laStopMic() { if (laRec) { try { laRec.abort(); } catch (e) {} laRec = null; } const b = document.getElementById('la-mic'); if (b) b.classList.remove('on'); }
