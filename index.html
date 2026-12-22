@@ -1380,6 +1380,13 @@
     .er-h { margin: 6px 0 -4px; font-size: 1.05rem; font-weight: 800; }
     .er-stops { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
     .er-stop { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 12px; border-radius: 18px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
+    .er-ended { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 18px; border: 2px solid var(--hero, #FFA898); background: var(--bg-card); }
+    .er-ended p { margin: 0; }
+    .er-ended button { align-self: flex-start; min-height: 46px; padding: 0 20px; }
+    .er-headrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .er-headrow .er-h { margin: 0; overflow-wrap: anywhere; }
+    .er-headrow .link-btn { flex: none; min-height: 44px; }
+    .er-stop.past { opacity: 0.6; }
     .er-num { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); font-weight: 800; }
     .er-stop .er-name { all: unset; box-sizing: border-box; flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; padding: 0 6px; border-radius: 12px; font-weight: 700; overflow-wrap: anywhere; cursor: pointer; }
     .er-name small { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); }
@@ -3596,9 +3603,9 @@
     .sw-armed.sw-done::before, .sw-armed.sw-park::after { opacity: 1; }
     [data-theme="dark"] .un-row::before, [data-theme="dark"] #priorities-list [data-priority-id]::before { background: #1C3328; color: #8FD3AE; }
     [data-theme="dark"] .un-row::after, [data-theme="dark"] #priorities-list [data-priority-id]::after { background: #4A2A1A; color: #F5C8AE; }
-    .undo-bar { white-space: nowrap; position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); transform: translate(-50%, 20px); z-index: 120; display: flex; align-items: center; gap: 16px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--text-primary); color: var(--bg-base); font-size: 0.92rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; max-width: calc(100vw - 32px); }
+    .undo-bar { width: max-content; max-width: calc(100vw - 24px); position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); transform: translate(-50%, 20px); z-index: 120; display: flex; align-items: center; gap: 16px; padding: 10px 10px 10px 18px; border-radius: 16px; background: var(--text-primary); color: var(--bg-base); font-size: 0.92rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; max-width: calc(100vw - 32px); }
     .undo-bar.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-    .undo-bar button { min-height: 40px; padding: 0 14px; border-radius: 12px; border: none; background: rgba(255,255,255,0.16); color: inherit; font: inherit; font-weight: 700; }
+    .undo-bar button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 12px; border: none; background: rgba(255,255,255,0.16); color: inherit; font: inherit; font-weight: 700; }
     @media (prefers-reduced-motion: no-preference) {
       .modal-backdrop:not(.hidden) { animation: duFade 0.18s ease-out; }
       .modal-backdrop:not(.hidden) .modal-card { animation: duRise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -6904,6 +6911,7 @@
         breakPrefs: { on: true, after: 60 },
         lensLog: [],
         places: [],
+        runs: [],
         run: null,
         gone: {}
       };
@@ -6976,6 +6984,7 @@
             milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {},
             approvedDive: parsed.approvedDive && typeof parsed.approvedDive === 'object' && parsed.approvedDive.endsAt ? parsed.approvedDive : null,
             places: Array.isArray(parsed.places) ? parsed.places.filter((x) => x && x.id && x.name) : [],
+            runs: Array.isArray(parsed.runs) ? parsed.runs.filter((x) => x && x.id && Array.isArray(x.stops)) : [],
             run: parsed.run && Array.isArray(parsed.run.stops) ? parsed.run : null,
             goals: Array.isArray(parsed.goals) ? parsed.goals : [],
             habits: Array.isArray(parsed.habits) ? parsed.habits : [],
@@ -6989,7 +6998,7 @@
 
       /* Deletions are remembered (id -> when), so a sync can never bring back something you cleared.
          A positive time means deleted; a negative one means it was put back (undo, restored backup). Newest wins. */
-      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'breaks', 'lensLog', 'places'];
+      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'breaks', 'lensLog', 'places', 'runs'];
       let idsSeen = null;
       let idsSeenFor = null;
       function listIds(st) {
@@ -8674,7 +8683,7 @@
         const older = aNewer ? b : a;
         const out = { ...older, ...newer };
         const byId = (x) => x && x.id;
-        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections', 'projects', 'threads', 'breaks', 'lensLog', 'places'].forEach((k) => {
+        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections', 'projects', 'threads', 'breaks', 'lensLog', 'places', 'runs'].forEach((k) => {
           out[k] = unionBy(newer[k] || [], older[k] || [], byId);
         });
         out.checkins = unionBy(newer.checkins || [], older.checkins || [], (c) => `${c.date}|${c.time}|${c.result}`);
@@ -9520,12 +9529,18 @@
 
       /* ---------- Errand run: places, the order you'll visit them, and one stop at a time ----------
          state.places: { id, name, where, items: [{ id, text, done }], list } (list is a shared list's token)
-         state.run: { stops: [place ids, in order], on, i, day, marked: [task ids it put in progress] }
+         state.runs: { id, name, stops } are the ones kept to use again
+         state.run: { id (if it's a kept one), stops: [place ids, in order], on, i, day, marked: [task ids it put in progress] }
          Nothing goes to Google until someone taps a Maps link. */
       const ER_PIN = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"></path><circle cx="12" cy="9.500" r="2.500"></circle></svg>';
       const ER_MAX = 4; // a Maps link takes three stops and an end on a phone
       let erOpen = ''; // the place being looked at or changed
       let erAdding = false;
+      let erHome = false; // looking at the list of kept runs
+      let erEditing = false; // changing the run while out on it
+      let erNaming = false;
+      let erEnded = false; // just stopped part way, so Maps may still be going
+      const erKept = (id) => (state.runs || []).find((x) => x.id === id) || null;
       let erFor = ''; // the task a new place is being made for
       const erTicked = new Set(); // ticked on this run, so they stay on screen crossed off
       const erOnPage = () => document.getElementById('tab-errands').classList.contains('active');
@@ -9582,8 +9597,9 @@ Reply with JSON only, no other text:
         return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
       }
       const erWhyNot = () => state.workSafeMode ? 'Work-Safe is on, so sorting is off. Use the arrows for now.' : !navigator.onLine ? 'You’re offline. Use the arrows for now.' : !aiReady() ? 'Sorting needs an account. Use the arrows for now.' : '';
+      const erNoGeo = () => !navigator.geolocation || inAndroidApp();
       const erHere = () => new Promise((ok, no) => {
-        if (!navigator.geolocation || inAndroidApp()) { no(new Error('none')); return; }
+        if (erNoGeo()) { no(new Error('none')); return; }
         navigator.geolocation.getCurrentPosition((g) => ok({ lat: Math.round(g.coords.latitude * 100) / 100, lng: Math.round(g.coords.longitude * 100) / 100 }), no, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
       });
       const erPt = (x) => (x && typeof x.lat === 'number' && typeof x.lng === 'number' && Math.abs(x.lat) <= 90 && Math.abs(x.lng) <= 180 && (x.lat || x.lng) ? { lat: x.lat, lng: x.lng } : null);
@@ -9629,7 +9645,7 @@ Reply with JSON only, no other text:
         try {
           let here = null;
           if (!trip.from) {
-            try { here = await erHere(); } catch (e) { erFromOpen = true; erThenSort = true; erNote = inAndroidApp() ? 'Type the suburb you’re starting from.' : 'Couldn’t get your location. Type the suburb you’re starting from.'; return; }
+            try { here = await erHere(); } catch (e) { erFromOpen = true; erThenSort = true; erNote = erNoGeo() ? 'Type the suburb you’re starting from.' : 'Couldn’t get your location. Type the suburb you’re starting from.'; return; }
           }
           const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim();
           const ans = await erAsk(`Start: ${here ? `latitude ${here.lat}, longitude ${here.lng}` : clean(trip.from)}\nTime zone: ${Intl.DateTimeFormat().resolvedOptions().timeZone || ''}\nStops:\n${names.map((p, i) => `${i + 1}. ${clean(p.name)}${p.where ? `, ${clean(p.where)}` : ''}`).join('\n')}`);
@@ -9640,9 +9656,9 @@ Reply with JSON only, no other text:
           const same = res.stops.join() === before.join();
           erNote = [same ? 'That’s already a good order.' : 'Sorted for less driving.', res.cold ? `${name(res.cold)} is last, so cold things stay cold.` : '', res.lost.length ? `I couldn’t place ${res.lost.map(name).join(' or ')}, so check that one.` : ''].filter(Boolean).join(' ');
           if (!same) {
-            state.run = { ...now, stops: res.stops }; saveState();
+            erPut(now, res.stops); saveState();
             const note = erNote;
-            showUndo('Stops sorted', () => { const x = erRun(); if (!x || x.on) return; state.run = { ...x, stops: before.filter(erPlace) }; if (erNote === note) erNote = ''; saveState(); renderErrands(); });
+            showUndo('Stops sorted', () => { const x = erRun(); if (!x || x.on) return; erPut(x, before.filter(erPlace)); if (erNote === note) erNote = ''; saveState(); renderErrands(); });
           }
         } catch (e) {
           erNote = e && (e.code === 'plus_required' || e.code === 'daily_limit') ? `${describeAiError(e)}. Use the arrows for now.` : 'Couldn’t sort them this time. Use the arrows, or try again.';
@@ -9652,24 +9668,24 @@ Reply with JSON only, no other text:
         }
       }
       function erSortHtml() {
-        const t = erTrip(), from = t.from ? escapeHtml(t.from) : inAndroidApp() ? '' : 'here';
+        const t = erTrip(), from = t.from ? escapeHtml(t.from) : erNoGeo() ? '' : 'here';
         return `<button type="button" class="btn-secondary er-sort" data-er="sort" ${erBusy ? 'disabled' : ''}>${erBusy ? 'Working it out…' : 'Sort my stops'}</button>
           <p class="sl-help er-say" role="status">${erNote ? `<b>${escapeHtml(erNote)}</b>` : ''}</p>
-          ${erFromOpen ? `<form class="sl-form" data-er-fromform><label>Starting from<input id="er-from" type="text" maxlength="120" autocomplete="off" placeholder="${inAndroidApp() ? 'e.g. Point Cook' : 'Leave empty to use where you are'}" value="${escapeHtml(t.from)}"></label>
+          ${erFromOpen ? `<form class="sl-form" data-er-fromform><label>Starting from<input id="er-from" type="text" maxlength="120" autocomplete="off" placeholder="${erNoGeo() ? 'e.g. Point Cook' : 'Leave empty to use where you are'}" value="${escapeHtml(t.from)}"></label>
             <div class="er-pick" role="group" aria-label="Where you finish"><button type="button" data-er-one="" aria-pressed="${!t.one}">Back where I started</button><button type="button" data-er-one="1" aria-pressed="${!!t.one}">At the last stop</button></div>
             <button type="submit" class="btn-primary" style="min-height: 52px">${erThenSort ? 'Sort my stops' : 'Done'}</button></form>`
-          : `<p class="sl-help er-from">${from ? `From ${from}${t.one ? '' : ' and back'}` : 'Add where you’re starting'} · <button type="button" class="link-btn" data-er="from">Change</button>${t.from || inAndroidApp() ? '' : '<br>Uses your location once. Not saved.'}</p>`}`;
+          : `<p class="sl-help er-from">${from ? `From ${from}${t.one ? '' : ' and back'}` : 'Add where you’re starting'} · <button type="button" class="link-btn" data-er="from">Change</button>${t.from || erNoGeo() ? '' : '<br>Uses your location once. Not saved.'}</p>`}`;
       }
       function renderErDoor() {
         const el = document.getElementById('tk-run'); if (!el) return;
         const run = erRun(), on = !!(run && run.on), pl = on && erPlace(run.stops[run.i]);
         el.classList.toggle('on', on);
-        el.innerHTML = `${ER_PIN}<span>${on ? `Stop ${run.i + 1} of ${run.stops.length}: ${escapeHtml(pl.name)}` : 'Errand run'}<small>${on ? 'You’re out and about. Tap to carry on' : run && run.stops.length ? `${run.stops.length} stop${run.stops.length === 1 ? '' : 's'} picked` : 'Plan your stops, then open Maps'}</small></span><span aria-hidden="true" style="flex: none">›</span>`;
+        el.innerHTML = `${ER_PIN}<span>${on ? `Stop ${run.i + 1} of ${run.stops.length}: ${escapeHtml(pl.name)}` : 'Errand run'}<small>${on ? 'You’re out and about. Tap to carry on' : run && run.stops.length ? `${(erKept(run.id) || {}).name ? `${escapeHtml(erKept(run.id).name)}: ` : ''}${run.stops.length} stop${run.stops.length === 1 ? '' : 's'} picked` : (state.runs || []).length ? 'Pick a run, or plan a new one' : 'Plan your stops, then open Maps'}</small></span><span aria-hidden="true" style="flex: none">›</span>`;
       }
       const erRow = (x, out) => `<li class="sl-row ${x.done ? 'done' : ''} ${x.k === 's' ? 'er-sub' : ''}"><button type="button" class="sl-tick" data-er-tick="${escapeHtml(x.id)}" data-k="${x.k}" data-of="${escapeHtml(x.of || '')}" aria-pressed="${x.done}" aria-label="${x.done ? 'Untick' : 'Tick'} ${escapeHtml(x.text)}"><span class="cl-box">${x.done ? LIST_TICK : ''}</span><span class="sl-text">${escapeHtml(x.text)}${x.note ? `<small>${escapeHtml(x.note)}</small>` : ''}</span></button>${x.k === 'i' && !out ? `<button type="button" class="cl-del" data-er-del="${escapeHtml(x.id)}" aria-label="Remove ${escapeHtml(x.text)}">×</button>` : ''}</li>`;
       function erListHtml(pl) {
         const t = erThings(pl);
-        return `${t.length ? `<ul class="sl-items">${t.map((x) => erRow(x, !!(state.run && state.run.on))).join('')}</ul>` : ''}
+        return `${t.length ? `<ul class="sl-items">${t.map((x) => erRow(x, !!(state.run && state.run.on && !erEditing))).join('')}</ul>` : ''}
           <form class="cl-new" data-er-item="${escapeHtml(pl.id)}" style="margin: 0"><input id="er-item" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="${t.length ? 'Add another' : 'e.g. coffee, milk'}" aria-label="Add something to get at ${escapeHtml(pl.name)}"><button type="button" class="la-mic" data-mic="er-item" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>`;
       }
       const erFields = (pl) => `<label>Name<input id="er-n" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Pet shop" value="${escapeHtml(pl ? pl.name : '')}"></label>
@@ -9694,25 +9710,37 @@ Reply with JSON only, no other text:
       }
       function erPlanHtml() {
         const run = erRun(), stops = run ? run.stops.map(erPlace) : [], rest = (state.places || []).filter((x) => !stops.includes(x));
-        const n = stops.length;
+        const n = stops.length, live = !!(run && run.on), at = live ? run.i : 0, kept = run && erKept(run.id);
         const add = erAdding || !(state.places || []).length ? erNewHtml() : '<button type="button" class="sl-new" data-er="add">+ Add a new place</button>';
-        return `${n ? `<h3 class="er-h">Today’s stops</h3>
-          <ol class="er-stops">${stops.map((p, i) => `<li class="er-stop"><span class="er-num" aria-hidden="true">${i + 1}</span><button type="button" class="er-name" data-er-open="${escapeHtml(p.id)}" aria-label="Stop ${i + 1}, ${escapeHtml(p.name)}. Open"><span>${escapeHtml(p.name)}</span><small>${escapeHtml(erCount(p))}</small></button>
-            ${n > 1 ? `<button type="button" class="er-ib" data-er-up="${escapeHtml(p.id)}" ${i ? '' : 'disabled'} aria-label="Move ${escapeHtml(p.name)} earlier">↑</button><button type="button" class="er-ib" data-er-down="${escapeHtml(p.id)}" ${i < n - 1 ? '' : 'disabled'} aria-label="Move ${escapeHtml(p.name)} later">↓</button>` : ''}<button type="button" class="er-ib" data-er-off="${escapeHtml(p.id)}" aria-label="Take ${escapeHtml(p.name)} off today">×</button></li>`).join('')}</ol>
-          ${n > 1 ? erSortHtml() : ''}
+        const head = live ? `<button type="button" class="link-btn sl-back" data-er="edited">‹ Back to the run</button><p class="sl-help">Changes here are just for today.</p><h3 class="er-h">Stops</h3>`
+          : `${(state.runs || []).length ? '<button type="button" class="link-btn sl-back" data-er="home">‹ All runs</button>' : ''}${erNaming ? `<form class="sl-form" data-er-name><label>Name this run<input id="er-rn" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Saturday run" value="${escapeHtml(kept ? kept.name : '')}"></label><button type="submit" class="btn-primary" style="min-height: 52px">Save</button><button type="button" class="sg-skip" data-er="unname">Cancel</button></form>`
+            : n || kept ? `<div class="er-headrow"><h3 class="er-h">${kept ? escapeHtml(kept.name) : 'Today’s stops'}</h3><button type="button" class="link-btn" data-er="name">${kept ? 'Rename' : 'Save this run'}</button></div>` : ''}`;
+        return `${head}${n ? `
+          <ol class="er-stops">${stops.map((p, i) => `<li class="er-stop ${i < at ? 'past' : ''}"><span class="er-num" aria-hidden="true">${i < at ? '✓' : i + 1}</span><button type="button" class="er-name" data-er-open="${escapeHtml(p.id)}" aria-label="Stop ${i + 1}, ${escapeHtml(p.name)}. Open"><span>${escapeHtml(p.name)}</span><small>${i < at ? 'Done' : live && i === at ? 'You’re here' : escapeHtml(erCount(p))}</small></button>
+            ${i < at ? '' : `${n - at > 1 ? `<button type="button" class="er-ib" data-er-up="${escapeHtml(p.id)}" ${i > at ? '' : 'disabled'} aria-label="Move ${escapeHtml(p.name)} earlier">↑</button><button type="button" class="er-ib" data-er-down="${escapeHtml(p.id)}" ${i < n - 1 ? '' : 'disabled'} aria-label="Move ${escapeHtml(p.name)} later">↓</button>` : ''}${live && n - at === 1 ? '' : `<button type="button" class="er-ib" data-er-off="${escapeHtml(p.id)}" aria-label="Take ${escapeHtml(p.name)} off this run">×</button>`}`}</li>`).join('')}</ol>
+          ${live ? '<button type="button" class="er-go" data-er="edited">Back to the run</button>' : `${n > 1 ? erSortHtml() : ''}
           ${erLink(stops, `${ER_PIN}Open Maps and go`, '', 'data-er-start')}
-          <p class="sl-help" style="text-align: center">${n > ER_MAX ? `Maps takes ${ER_MAX} stops at a time. You’ll get the rest after that.` : n > 1 ? 'Your list for each stop will be waiting here.' : 'Your list for each stop will be waiting here.'}</p>` : `<p class="sl-help">${(state.places || []).length ? 'Where are you off to today? Add the stops you need.' : 'Heading out? Add the places you need to go. You’ll see one stop at a time, with just the list for that place.'}</p>`}
-          ${rest.length ? `<h3 class="er-h">${n ? 'Your other places' : 'Your places'}</h3><ul class="er-stops">${rest.map((p) => `<li class="er-stop"><button type="button" class="er-name" data-er-open="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)}. Open"><span>${escapeHtml(p.name)}</span><small>${escapeHtml(erCount(p))}</small></button><button type="button" class="er-ib er-add" data-er-on="${escapeHtml(p.id)}" aria-label="Add ${escapeHtml(p.name)} to today">Add</button></li>`).join('')}</ul>` : ''}
-          ${add}`;
+          <p class="sl-help" style="text-align: center">${n > ER_MAX ? `Maps takes ${ER_MAX} stops at a time. You’ll get the rest after that.` : n > 1 ? 'Your list for each stop will be waiting here.' : 'Your list for each stop will be waiting here.'}</p>`}` : erNaming ? '' : `<p class="sl-help">${(state.places || []).length ? 'Where are you off to? Add the stops you need.' : 'Heading out? Add the places you need to go. You’ll see one stop at a time, with just the list for that place.'}</p>`}
+          ${rest.length ? `<h3 class="er-h">${n ? 'Your other places' : 'Your places'}</h3><ul class="er-stops">${rest.map((p) => `<li class="er-stop"><button type="button" class="er-name" data-er-open="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)}. Open"><span>${escapeHtml(p.name)}</span><small>${escapeHtml(erCount(p))}</small></button><button type="button" class="er-ib er-add" data-er-on="${escapeHtml(p.id)}" aria-label="Add ${escapeHtml(p.name)} to this run">Add</button></li>`).join('')}</ul>` : ''}
+          ${add}
+          ${kept && !live ? '<div class="er-links"><button type="button" class="link-btn" data-er="drop">Delete this run</button></div>' : ''}`;
+      }
+      const erNames = (ids) => ids.map(erPlace).filter(Boolean).map((p) => p.name);
+      function erHomeHtml() {
+        const run = erRun(), loose = run && run.stops.length && !erKept(run.id);
+        const card = (go, name, ids) => { const n = erNames(ids); return `<li class="er-stop"><button type="button" class="er-name" ${go}><span>${escapeHtml(name)}</span><small>${n.length ? escapeHtml(n.join(', ')) : 'No stops yet'}</small></button><span aria-hidden="true" style="padding: 0 10px">›</span></li>`; };
+        return `<h3 class="er-h">Your runs</h3><p class="sl-help">Tap one to go, or to change it.</p>
+          <ul class="er-stops">${loose ? card('data-er="current"', 'Today’s stops, not saved', run.stops) : ''}${state.runs.map((x) => card(`data-er-use="${escapeHtml(x.id)}"`, x.name, x.stops)).join('')}</ul>
+          <button type="button" class="sl-new" data-er="new">+ Plan a new run</button>`;
       }
       function erRunHtml(run) {
         const pl = erPlace(run.stops[run.i]), left = run.stops.slice(run.i).map(erPlace), n = run.stops.length, next = left[1];
         return `<div class="er-hero"><span class="er-k">Stop ${run.i + 1} of ${n}</span><h3>${escapeHtml(pl.name)}</h3>${pl.where ? `<p>${escapeHtml(pl.where)}</p>` : ''}
-            ${erLink(left, `${ER_PIN}Directions`, 'quiet')}</div>
+            ${run.stale ? '<p style="margin: 0"><b>Your stops changed.</b> Maps still has the old route.</p>' : ''}${erLink(left, `${ER_PIN}${run.stale ? 'Send new route to Maps' : 'Directions'}`, 'quiet', 'data-er-maps')}</div>
           <h3 class="er-h">While you’re here</h3>${erListHtml(pl)}
           <button type="button" class="er-go" data-er="next">${next ? `Done here. Next: ${escapeHtml(next.name)}` : 'All done. Finish'}</button>
           ${left.length > 2 ? `<p class="sl-help" style="text-align: center">Then ${left.slice(2).map((x) => escapeHtml(x.name)).join(', then ')}</p>` : ''}
-          <div class="er-links">${next ? '<button type="button" class="link-btn" data-er="last">Do this one last</button>' : ''}<button type="button" class="link-btn" data-er="end">End the run</button></div>`;
+          <div class="er-links">${next ? '<button type="button" class="link-btn" data-er="last">Do this one last</button>' : ''}<button type="button" class="link-btn" data-er="edit">Edit this run</button><button type="button" class="link-btn" data-er="end">End the run</button></div>`;
       }
       function renderErrands() {
         const pane = document.getElementById('errands-pane'); if (!pane) return;
@@ -9720,18 +9748,32 @@ Reply with JSON only, no other text:
         const keep = {}; pane.querySelectorAll('input').forEach((f) => { keep[f.id] = f.value; });
         const was = pane.dataset.view, f = document.activeElement, fid = f && pane.contains(f) ? f.id : '';
         const run = erRun(), pl = erOpen && erPlace(erOpen);
-        const view = run && run.on ? `run${run.stops[run.i]}` : pl ? `p${pl.id}` : `plan${erAdding}`;
-        pane.innerHTML = run && run.on ? erRunHtml(run) : pl ? erPlaceHtml(pl) : erPlanHtml();
+        if (!run || !run.on) erEditing = false;
+        const out = !!(run && run.on && !erEditing), home = !out && !erEditing && erHome && (state.runs || []).length > 0;
+        const view = out ? `run${run.stops[run.i]}` : pl ? `p${pl.id}` : home ? 'home' : `plan${erAdding}${erNaming}`;
+        const ended = erEnded && !out && !pl ? '<div class="er-ended" role="status"><p><b>Run ended.</b> Anything you didn’t tick is still here.</p><p><b>Google Maps may still be going.</b> This app can’t stop it, so close the route in Maps.</p><button type="button" class="btn-secondary" data-er="okended">Got it</button></div>' : '';
+        pane.innerHTML = ended + (out ? erRunHtml(run) : pl ? erPlaceHtml(pl) : home ? erHomeHtml() : erPlanHtml());
         pane.dataset.view = view;
         if (was === view) { Object.entries(keep).forEach(([id, v]) => { const x = document.getElementById(id); if (x) x.value = v; }); if (fid && document.getElementById(fid)) document.getElementById(fid).focus({ preventScroll: true }); }
-        document.getElementById('errands-heading').classList.toggle('sr-only', !!(pl && !(run && run.on)));
-        document.getElementById('er-back').classList.toggle('hidden', !!(pl && !(run && run.on)));
+        document.getElementById('errands-heading').classList.toggle('sr-only', !!(pl && !out));
+        document.getElementById('er-back').classList.toggle('hidden', !!(pl && !out));
         if (typeof paintTaskMic === 'function') paintTaskMic();
       }
       const erTop = () => { window.scrollTo({ top: 0 }); document.getElementById('errands-heading').focus({ preventScroll: true }); };
+      // Kept runs save as you change them. Changes made while you're out are just for that day
+      function erPut(run, stops) {
+        if (run.on) {
+          const now = stops.length - run.stops.length;
+          state.run = { ...run, stops, i: Math.min(run.i, stops.length - 1), stale: true };
+          if (now > 0) state.priorities.filter((p) => !p.done && stops.includes(p.place) && !run.stops.includes(p.place) && !tkDoing(p)).forEach((p) => { state.run.marked = [...(state.run.marked || []), p.id]; setDoing(p, true, true); });
+          return;
+        }
+        state.run = { ...run, stops };
+        const kept = erKept(run.id); if (kept) kept.stops = [...stops];
+      }
       function erStart() {
         const run = erRun(); if (!run || !run.stops.length) return;
-        run.on = true; run.i = 0; run.day = todayKey(); erTicked.clear();
+        run.on = true; erEditing = false; erEnded = false; delete run.stale; run.i = 0; run.day = todayKey(); erTicked.clear();
         const mine = state.priorities.filter((p) => !p.done && run.stops.includes(p.place) && !tkDoing(p));
         run.marked = mine.map((p) => p.id);
         mine.forEach((p) => setDoing(p, true, true));
@@ -9763,7 +9805,7 @@ Reply with JSON only, no other text:
       function bindErrands() {
         const pane = document.getElementById('errands-pane');
         document.getElementById('tk-run').addEventListener('click', () => {
-          erOpen = ''; erAdding = false; erFor = ''; erNote = ''; erFromOpen = false; erThenSort = false; switchTab('errands');
+          erOpen = ''; erAdding = false; erFor = ''; erNote = ''; erFromOpen = false; erThenSort = false; erNaming = false; erEditing = false; erHome = !(state.run && state.run.on); switchTab('errands');
           if (state.places.some((p) => p.list)) slRefresh(true);
         });
         document.getElementById('er-back').addEventListener('click', () => { erFor = ''; switchTab('tasks'); });
@@ -9781,22 +9823,29 @@ Reply with JSON only, no other text:
             erFromOpen = false; erNote = ''; const go = erThenSort; erThenSort = false;
             renderErrands(); if (go) erSort(); return;
           }
+          if (f.dataset.erName !== undefined) {
+            const nm = g('er-rn'); if (!nm) { document.getElementById('er-rn').focus(); return; }
+            const run = erRun() || { stops: [] }, kept = erKept(run.id);
+            if (kept) kept.name = nm; else { const x = { id: erId('rn_'), name: nm, stops: [...run.stops] }; state.runs = [...(state.runs || []), x]; state.run = { ...run, id: x.id }; }
+            erNaming = false; saveState(); renderErrands(); showToast(kept ? 'Renamed' : 'Saved. Changes save as you go'); return;
+          }
           const name = g('er-n'); if (!name) { document.getElementById('er-n').focus(); return; }
           if (f.dataset.erEdit) { const pl = erPlace(f.dataset.erEdit); if (pl) { pl.name = name; pl.where = g('er-w'); saveState(); showToast('Saved'); erOpen = ''; renderErrands(); erTop(); } return; }
           const pl = { id: erId('pl_'), name, where: g('er-w'), items: [] };
           state.places = [...(state.places || []), pl];
-          state.run = { ...(erRun() || {}), stops: [...((state.run || {}).stops || []), pl.id] };
+          const cur = erRun() || { stops: [] }; erPut(cur, [...cur.stops, pl.id]); erHome = false;
           const t = erFor && state.priorities.find((p) => p.id === erFor); if (t) t.place = pl.id;
           erFor = ''; erAdding = false;
           saveState(); renderErrands();
-          showToast(`${name} is on today’s run`);
+          showToast(`${name} is on this run`);
         });
         pane.addEventListener('click', (e) => {
           const go = e.target.closest('[data-er-start]');
           if (go) { setTimeout(erStart, 0); return; } // after the link has opened Maps
+          if (e.target.closest('[data-er-maps]')) { if (state.run && state.run.stale) setTimeout(() => { if (state.run) { delete state.run.stale; saveState(); renderErrands(); } }, 0); return; }
           const b = e.target.closest('button'); if (!b) return;
           const d = b.dataset, run = erRun() || { stops: [] };
-          const put = (stops, focus) => { erNote = '';  state.run = { ...run, stops }; saveState(); renderErrands(); const x = focus && pane.querySelector(focus); if (x) x.focus({ preventScroll: true }); };
+          const put = (stops, focus) => { erNote = ''; erPut(run, stops); saveState(); renderErrands(); const x = focus && pane.querySelector(focus); if (x) x.focus({ preventScroll: true }); };
           const move = (id, by) => { const s = [...run.stops], i = s.indexOf(id); if (i < 0 || !s[i + by]) return; [s[i], s[i + by]] = [s[i + by], s[i]]; put(s, `[data-er-${by < 0 ? 'up' : 'down'}="${CSS.escape(id)}"]:not(:disabled), [data-er-open="${CSS.escape(id)}"]`); };
           if (d.erTick) erTick(b);
           else if (d.erDel) { const pl = state.places.find((p) => (p.items || []).some((x) => x.id === d.erDel)); if (pl) { pl.items = pl.items.filter((x) => x.id !== d.erDel); saveState(); renderErrands(); } }
@@ -9807,6 +9856,29 @@ Reply with JSON only, no other text:
           else if (d.erOpen) { erOpen = d.erOpen; renderErrands(); window.scrollTo({ top: 0 }); if (!slLoaded) slRefresh(true); }
           else if (d.erTask) { const t = state.priorities.find((p) => p.id === d.erTask); if (t) { if (t.place === erOpen) delete t.place; else t.place = erOpen; saveState(); renderErrands(); const x = pane.querySelector(`[data-er-task="${CSS.escape(d.erTask)}"]`); if (x) x.focus({ preventScroll: true }); } }
           else if (d.erList) { const pl = erPlace(erOpen); if (pl) { pl.list = pl.list === d.erList ? '' : d.erList; saveState(); renderErrands(); const x = pane.querySelector(`[data-er-list="${CSS.escape(d.erList)}"]`); if (x) x.focus({ preventScroll: true }); } }
+          else if (d.erUse) {
+            const x = erKept(d.erUse); if (!x) return;
+            const was = run.stops.length && !erKept(run.id) ? run : null;
+            state.run = { id: x.id, stops: x.stops.filter(erPlace) }; erHome = false; erNote = ''; saveState(); renderErrands(); erTop();
+            if (was) showUndo('Your unsaved stops were put away', () => { state.run = was; saveState(); renderErrands(); });
+          }
+          else if (d.er === 'current') { erHome = false; renderErrands(); erTop(); }
+          else if (d.er === 'okended') { erEnded = false; renderErrands(); }
+          else if (d.er === 'home') { erHome = true; erNaming = false; erAdding = false; erFromOpen = false; renderErrands(); erTop(); }
+          else if (d.er === 'new') {
+            const was = run.stops.length && !erKept(run.id) ? run : null;
+            state.run = null; erHome = false; erNote = ''; saveState(); renderErrands(); erTop();
+            if (was) showUndo('Your unsaved stops were put away', () => { state.run = was; saveState(); renderErrands(); });
+          }
+          else if (d.er === 'name') { erNaming = true; renderErrands(); document.getElementById('er-rn').focus(); }
+          else if (d.er === 'unname') { erNaming = false; renderErrands(); }
+          else if (d.er === 'edit') { erEditing = true; erOpen = ''; erAdding = false; renderErrands(); erTop(); }
+          else if (d.er === 'edited') { erEditing = false; renderErrands(); erTop(); }
+          else if (d.er === 'drop') {
+            const x = erKept(run.id); if (!x) return; const at = state.runs.indexOf(x), was = state.run;
+            state.runs = state.runs.filter((y) => y !== x); state.run = null; erHome = true; saveState(); renderErrands(); erTop();
+            showUndo('Run deleted. Your places are still here', () => { state.runs = [...state.runs.slice(0, at), x, ...state.runs.slice(at)]; state.run = was; erHome = false; saveState(); renderErrands(); });
+          }
           else if (d.er === 'sort') { erFromOpen = false; erSort(); }
           else if (d.er === 'from') { erFromOpen = true; erThenSort = false; renderErrands(); document.getElementById('er-from').focus(); }
           else if (d.erOne !== undefined) { state.erTrip = { ...erTrip(), one: !!d.erOne }; saveState(); renderErrands(); const x = pane.querySelector(`[data-er-one="${d.erOne}"]`); if (x) x.focus({ preventScroll: true }); }
@@ -9818,14 +9890,14 @@ Reply with JSON only, no other text:
             const at = state.places.indexOf(pl), was = [...run.stops], tasks = state.priorities.filter((p) => p.place === pl.id);
             state.places = state.places.filter((x) => x !== pl); tasks.forEach((t) => { delete t.place; });
             erOpen = ''; saveState(); renderErrands(); erTop();
-            showUndo('Place deleted', () => { state.places.splice(Math.min(at, state.places.length), 0, pl); tasks.forEach((t) => { t.place = pl.id; }); state.run = { ...(state.run || {}), stops: was }; saveState(); renderErrands(); });
+            showUndo('Place deleted', () => { state.places.splice(Math.min(at, state.places.length), 0, pl); tasks.forEach((t) => { t.place = pl.id; }); if (state.run || was.length) state.run = { ...(state.run || {}), stops: was }; saveState(); renderErrands(); });
           }
           else if (d.er === 'next') {
             if (run.i < run.stops.length - 1) { run.i += 1; saveState(); renderErrands(); erTop(); }
-            else { erClose(); renderErrands(); erTop(); confetti({ count: 60 }); showToast('That’s the lot. Nice work'); }
+            else { erClose(); erHome = true; renderErrands(); erTop(); confetti({ count: 60 }); showToast('That’s the lot. Nice work'); }
           }
-          else if (d.er === 'last') { const s = [...run.stops], x = s.splice(run.i, 1)[0]; run.stops = [...s, x]; saveState(); renderErrands(); erTop(); }
-          else if (d.er === 'end') { erClose(); renderErrands(); erTop(); showToast('Run ended. Anything not ticked is still here'); }
+          else if (d.er === 'last') { const s = [...run.stops], x = s.splice(run.i, 1)[0]; run.stops = [...s, x]; run.stale = true; saveState(); renderErrands(); erTop(); }
+          else if (d.er === 'end') { erClose(); erHome = true; renderErrands(); erTop(); erEnded = true; renderErrands(); }
         });
       }
 
@@ -17524,6 +17596,7 @@ How to reply:
               milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {},
             approvedDive: parsed.approvedDive && typeof parsed.approvedDive === 'object' && parsed.approvedDive.endsAt ? parsed.approvedDive : null,
             places: Array.isArray(parsed.places) ? parsed.places.filter((x) => x && x.id && x.name) : [],
+            runs: Array.isArray(parsed.runs) ? parsed.runs.filter((x) => x && x.id && Array.isArray(x.stops)) : [],
             run: parsed.run && Array.isArray(parsed.run.stops) ? parsed.run : null,
             goals: Array.isArray(parsed.goals) ? parsed.goals : [],
             habits: Array.isArray(parsed.habits) ? parsed.habits : [],
@@ -19970,7 +20043,7 @@ Reply with JSON only, no other text:
         document.addEventListener('click', () => setTimeout(arm, 80));
         window.addEventListener('popstate', () => {
           if (openSheetNow()) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-          else if (erOnPage()) { if (erOpen) { erOpen = ''; renderErrands(); } else switchTab('tasks'); }
+          else if (erOnPage()) { if (erOpen) { erOpen = ''; renderErrands(); } else if (erEditing) { erEditing = false; renderErrands(); } else if (!erHome && !(state.run && state.run.on) && (state.runs || []).length) { erHome = true; renderErrands(); } else switchTab('tasks'); }
           else if (!document.getElementById('tab-priorities').classList.contains('active')) { switchTab('priorities'); renderNowCard(); }
           else if (pausedFocus()) leaveFocus();
           setTimeout(arm, 80);
