@@ -1367,6 +1367,41 @@
     #nav-tasks-dot { left: 17%; }
     #tab-shared.inside .sh-page-head, #tab-shared.inside .tk-switch { display: none; }
     #tk-sub { display: none; }
+    /* Errand run */
+    .er-door { all: unset; box-sizing: border-box; width: 100%; min-height: 60px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 8px 16px; border-radius: 18px; border: 1.5px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+    .er-door.on { background: #15223C; border-color: #15223C; color: #FFFFFF; }
+    html[data-theme="dark"] .er-door.on { background: #FFC0A8; border-color: #FFC0A8; color: #2B1F27; }
+    .er-door:focus-visible, .er-stop button:focus-visible, .er-go:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
+    .er-door svg { flex: none; }
+    .er-door span { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+    .er-door small { display: block; font-size: 0.85rem; font-weight: 500; opacity: 0.85; }
+    #tab-errands .er-title { margin: 2px 0 14px; }
+    #errands-pane { display: flex; flex-direction: column; gap: 14px; }
+    .er-h { margin: 6px 0 -4px; font-size: 1.05rem; font-weight: 800; }
+    .er-stops { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .er-stop { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 12px; border-radius: 18px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
+    .er-num { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); font-weight: 800; }
+    .er-stop .er-name { all: unset; box-sizing: border-box; flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; padding: 0 6px; border-radius: 12px; font-weight: 700; overflow-wrap: anywhere; cursor: pointer; }
+    .er-name small { font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); }
+    .er-ib { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--bg-card-elevated, transparent); color: var(--text-primary); font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+    .er-ib:disabled { opacity: 0.3; cursor: default; }
+    .er-add { width: auto; padding: 0 16px; font-size: 0.95rem; }
+    .er-go { box-sizing: border-box; width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 18px; border: 0; border-radius: 999px; background: #15223C; color: #FFFFFF; font: inherit; font-size: 1.08rem; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; }
+    html[data-theme="dark"] #errands-pane > .er-go { background: #FFC0A8; color: #2B1F27; }
+    .er-go.quiet { background: #FFFFFF; color: #15223C; }
+    .er-hero { display: flex; flex-direction: column; gap: 8px; padding: 20px 18px 18px; border-radius: 22px; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); }
+    .er-hero .er-k { font-size: 0.9rem; font-weight: 700; }
+    .er-hero h3 { margin: 0; font-size: 1.8rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+    .er-hero p { margin: 0 0 6px; }
+    .er-sub .sl-tick { padding-left: 34px; min-height: 46px; }
+    .er-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+    .er-links button, #er-back { min-height: 44px; }
+    .er-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+    html body #errands-pane .er-pick button { min-height: 46px; padding: 8px 16px; border-radius: 99px; border: 1.5px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); font-size: 0.95rem; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+    html body #errands-pane .er-pick button[aria-pressed="true"] { border-color: #15223C; background: #15223C; color: #FFFFFF; }
+    html body #errands-pane .er-pick button[aria-pressed="true"]::before { content: '✓ '; }
+    html[data-theme="dark"] body #errands-pane .er-pick button[aria-pressed="true"] { border-color: #FFC0A8; background: #FFC0A8; color: #2B1F27; }
+    @media (max-width: 374px) { ol.er-stops .er-stop { flex-wrap: wrap; justify-content: flex-end; } ol.er-stops .er-stop .er-name { flex: 1 0 calc(100% - 50px); } }
     #shared-pane { display: flex; flex-direction: column; gap: 12px; }
     .sl-card { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 22px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); cursor: pointer; }
     .sl-card:first-child { background: var(--hero, #FFA898); border-color: transparent; color: var(--hero-ink, #15223C); }
@@ -4767,6 +4802,7 @@
           <button id="tk-dump" type="button" class="tk-dump" aria-label="Brain dump"><span aria-hidden="true"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span></button>
         </div>
         <div class="tk-switch" role="group" aria-label="Which tasks"></div>
+        <button type="button" id="tk-run" class="er-door"></button>
         <form id="tk-form" class="tk-form" autocomplete="off">
           <label for="tk-search" class="sr-only">Search or add a task</label>
           <input id="tk-search" type="search" maxlength="120" class="input-field" placeholder="Search or add a task…" enterkeyhint="done" />
@@ -4782,6 +4818,12 @@
         <div class="sh-page-head"><h2 id="shared-heading" class="section-title" style="margin-bottom: 14px;">Tasks</h2></div>
         <div class="tk-switch" role="group" aria-label="Which tasks"></div>
         <div id="shared-pane"></div>
+      </section>
+
+      <section id="tab-errands" class="tab-panel" aria-labelledby="errands-heading">
+        <button type="button" class="link-btn sl-back" id="er-back">‹ Tasks</button>
+        <h2 id="errands-heading" class="section-title er-title" tabindex="-1">Errand run</h2>
+        <div id="errands-pane"></div>
       </section>
 
       <section id="tab-park" class="tab-panel" aria-labelledby="park-heading">
@@ -6853,6 +6895,8 @@
         breaks: [],
         breakPrefs: { on: true, after: 60 },
         lensLog: [],
+        places: [],
+        run: null,
         gone: {}
       };
 
@@ -6923,6 +6967,8 @@
             wins: Array.isArray(parsed.wins) ? parsed.wins : [],
             milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {},
             approvedDive: parsed.approvedDive && typeof parsed.approvedDive === 'object' && parsed.approvedDive.endsAt ? parsed.approvedDive : null,
+            places: Array.isArray(parsed.places) ? parsed.places.filter((x) => x && x.id && x.name) : [],
+            run: parsed.run && Array.isArray(parsed.run.stops) ? parsed.run : null,
             goals: Array.isArray(parsed.goals) ? parsed.goals : [],
             habits: Array.isArray(parsed.habits) ? parsed.habits : [],
             reflections: Array.isArray(parsed.reflections) ? parsed.reflections : []
@@ -6935,7 +6981,7 @@
 
       /* Deletions are remembered (id -> when), so a sync can never bring back something you cleared.
          A positive time means deleted; a negative one means it was put back (undo, restored backup). Newest wins. */
-      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'breaks', 'lensLog'];
+      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'breaks', 'lensLog', 'places'];
       let idsSeen = null;
       let idsSeenFor = null;
       function listIds(st) {
@@ -8620,7 +8666,7 @@
         const older = aNewer ? b : a;
         const out = { ...older, ...newer };
         const byId = (x) => x && x.id;
-        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections', 'projects', 'threads', 'breaks', 'lensLog'].forEach((k) => {
+        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections', 'projects', 'threads', 'breaks', 'lensLog', 'places'].forEach((k) => {
           out[k] = unionBy(newer[k] || [], older[k] || [], byId);
         });
         out.checkins = unionBy(newer.checkins || [], older.checkins || [], (c) => `${c.date}|${c.time}|${c.result}`);
@@ -9446,6 +9492,7 @@
       function drawDoing() {
         if (document.getElementById('tab-tasks').classList.contains('active')) renderTasksPage();
         if (shOnPage()) renderShared();
+        if (erOnPage()) renderErrands();
       }
       function setDoing(p, on, quiet) {
         if (!p || p.done || tkDoing(p) === !!on) return;
@@ -9460,6 +9507,211 @@
         drawDoing();
         slOp(l.token, { type: 'edit', id: it.id, doing: !!on }).then(drawDoing);
         if (!quiet) doingNote(on);
+      }
+
+
+      /* ---------- Errand run: places, the order you'll visit them, and one stop at a time ----------
+         state.places: { id, name, where, items: [{ id, text, done }], list } (list is a shared list's token)
+         state.run: { stops: [place ids, in order], on, i, day, marked: [task ids it put in progress] }
+         Nothing goes to Google until someone taps a Maps link. */
+      const ER_PIN = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"></path><circle cx="12" cy="9.500" r="2.500"></circle></svg>';
+      const ER_MAX = 4; // a Maps link takes three stops and an end on a phone
+      let erOpen = ''; // the place being looked at or changed
+      let erAdding = false;
+      let erFor = ''; // the task a new place is being made for
+      const erTicked = new Set(); // ticked on this run, so they stay on screen crossed off
+      const erOnPage = () => document.getElementById('tab-errands').classList.contains('active');
+      const erPlace = (id) => (state.places || []).find((x) => x.id === id) || null;
+      const erId = (k) => k + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      function erRun() {
+        const run = state.run; if (!run) return null;
+        const at = run.on ? run.stops[run.i] : '';
+        const stops = run.stops.filter(erPlace);
+        if (stops.length !== run.stops.length) { run.i = Math.min(stops.includes(at) ? stops.indexOf(at) : run.i || 0, Math.max(0, stops.length - 1)); run.stops = stops; if (!stops.length) run.on = false; }
+        // A run left open overnight ends by itself. Whatever wasn't ticked is still there
+        if (run.on && run.day !== todayKey()) { erClose(); return null; }
+        return run;
+      }
+      function erThings(pl) {
+        const show = (id, done) => !done || erTicked.has(id);
+        const out = (pl.items || []).map((x) => ({ k: 'i', id: x.id, text: x.text, done: !!x.done }));
+        state.priorities.filter((p) => p.place === pl.id && show(p.id, p.done)).forEach((p) => {
+          out.push({ k: 't', id: p.id, text: p.text, done: !!p.done, note: 'From your tasks' });
+          if (!p.done) (p.steps || []).forEach((x) => out.push({ k: 's', id: x.id, of: p.id, text: x.text, done: !!x.done }));
+        });
+        const l = pl.list && shHave() && slGet(pl.list);
+        if (l) (l.items || []).filter((x) => show(x.id, x.done)).forEach((x) => out.push({ k: 'l', id: x.id, of: l.token, text: x.text, done: !!x.done, note: l.name }));
+        return out;
+      }
+      function erCount(pl) {
+        const t = erThings(pl).filter((x) => !x.done && x.k !== 's').length;
+        return t ? `${t} thing${t === 1 ? '' : 's'} to do` : 'Tap to add a list';
+      }
+      const erQ = (pl) => encodeURIComponent(`${pl.name}${pl.where ? `, ${pl.where}` : ''}`.replace(/[|\s]+/g, ' ').trim());
+      // Google shows the stops in the order we send them. With no start given, it uses where you are
+      function erMapUrl(places) {
+        const leg = places.slice(0, ER_MAX), end = leg[leg.length - 1], via = leg.slice(0, -1);
+        return `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${erQ(end)}${via.length ? `&waypoints=${via.map(erQ).join('%7C')}` : ''}`;
+      }
+      const erLink = (places, text, cls = '', act = '') => `<a class="er-go ${cls}" href="${escapeHtml(erMapUrl(places))}" target="_blank" rel="noopener noreferrer" ${act}>${text}</a>`;
+      function renderErDoor() {
+        const el = document.getElementById('tk-run'); if (!el) return;
+        const run = erRun(), on = !!(run && run.on), pl = on && erPlace(run.stops[run.i]);
+        el.classList.toggle('on', on);
+        el.innerHTML = `${ER_PIN}<span>${on ? `Stop ${run.i + 1} of ${run.stops.length}: ${escapeHtml(pl.name)}` : 'Errand run'}<small>${on ? 'You’re out and about. Tap to carry on' : run && run.stops.length ? `${run.stops.length} stop${run.stops.length === 1 ? '' : 's'} picked` : 'Plan your stops, then open Maps'}</small></span><span aria-hidden="true" style="flex: none">›</span>`;
+      }
+      const erRow = (x, out) => `<li class="sl-row ${x.done ? 'done' : ''} ${x.k === 's' ? 'er-sub' : ''}"><button type="button" class="sl-tick" data-er-tick="${escapeHtml(x.id)}" data-k="${x.k}" data-of="${escapeHtml(x.of || '')}" aria-pressed="${x.done}" aria-label="${x.done ? 'Untick' : 'Tick'} ${escapeHtml(x.text)}"><span class="cl-box">${x.done ? LIST_TICK : ''}</span><span class="sl-text">${escapeHtml(x.text)}${x.note ? `<small>${escapeHtml(x.note)}</small>` : ''}</span></button>${x.k === 'i' && !out ? `<button type="button" class="cl-del" data-er-del="${escapeHtml(x.id)}" aria-label="Remove ${escapeHtml(x.text)}">×</button>` : ''}</li>`;
+      function erListHtml(pl) {
+        const t = erThings(pl);
+        return `${t.length ? `<ul class="sl-items">${t.map((x) => erRow(x, !!(state.run && state.run.on))).join('')}</ul>` : ''}
+          <form class="cl-new" data-er-item="${escapeHtml(pl.id)}" style="margin: 0"><input id="er-item" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="${t.length ? 'Add another' : 'e.g. coffee, milk'}" aria-label="Add something to get at ${escapeHtml(pl.name)}"><button type="button" class="la-mic" data-mic="er-item" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>`;
+      }
+      const erFields = (pl) => `<label>Name<input id="er-n" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Pet shop" value="${escapeHtml(pl ? pl.name : '')}"></label>
+            <label>Suburb or address<input id="er-w" type="text" maxlength="160" autocomplete="off" placeholder="e.g. Hampton" value="${escapeHtml(pl ? pl.where || '' : '')}"></label>`;
+      function erNewHtml() {
+        const t = erFor && state.priorities.find((p) => p.id === erFor);
+        return `<form class="sl-form" data-er-new><h3>Add a stop</h3>${t ? `<p class="sl-help">For “${escapeHtml(t.text)}”</p>` : ''}${erFields(null)}
+            <p class="sl-help">The suburb helps Maps find the right one.</p>
+            <button type="submit" class="btn-primary" style="min-height: 52px">Add stop</button>${(state.places || []).length ? '<button type="button" class="sg-skip" data-er="cancel">Cancel</button>' : ''}</form>`;
+      }
+      function erPlaceHtml(pl) {
+        const tasks = state.priorities.filter((p) => !p.done && !notYet(p)), lists = shHave() ? slLists : [];
+        return `<button type="button" class="link-btn sl-back" data-er="close">‹ All stops</button>
+          <h3 class="er-h" style="font-size: 1.6rem; margin: 0; overflow-wrap: anywhere">${escapeHtml(pl.name)}</h3>
+          <h3 class="er-h">To do or get here</h3>${erListHtml(pl)}
+          ${tasks.length ? `<h3 class="er-h">Tasks to do here</h3><div class="er-pick">${tasks.map((p) => `<button type="button" class="chip-sm due-chip" data-er-task="${escapeHtml(p.id)}" aria-pressed="${p.place === pl.id}">${escapeHtml(p.text)}</button>`).join('')}</div>` : ''}
+          ${lists.length ? `<h3 class="er-h">Bring a shared list</h3><div class="er-pick">${lists.map((l) => `<button type="button" class="chip-sm due-chip" data-er-list="${escapeHtml(l.token)}" aria-pressed="${pl.list === l.token}">${escapeHtml(l.name)}</button>`).join('')}</div>` : ''}
+          <form class="sl-form" data-er-edit="${escapeHtml(pl.id)}"><h3>Where it is</h3>${erFields(pl)}
+            <button type="submit" class="btn-primary" style="min-height: 52px">Save</button>
+            <a class="link-btn" style="min-height: 44px; display: inline-flex; align-items: center; justify-content: center" href="https://www.google.com/maps/search/?api=1&query=${erQ(pl)}" target="_blank" rel="noopener noreferrer">Check it on the map</a>
+            <button type="button" class="sg-skip" data-er="delete">Delete this place</button></form>`;
+      }
+      function erPlanHtml() {
+        const run = erRun(), stops = run ? run.stops.map(erPlace) : [], rest = (state.places || []).filter((x) => !stops.includes(x));
+        const n = stops.length;
+        const add = erAdding || !(state.places || []).length ? erNewHtml() : '<button type="button" class="sl-new" data-er="add">+ Add a new place</button>';
+        return `${n ? `<h3 class="er-h">Today’s stops</h3>
+          <ol class="er-stops">${stops.map((p, i) => `<li class="er-stop"><span class="er-num" aria-hidden="true">${i + 1}</span><button type="button" class="er-name" data-er-open="${escapeHtml(p.id)}" aria-label="Stop ${i + 1}, ${escapeHtml(p.name)}. Open"><span>${escapeHtml(p.name)}</span><small>${escapeHtml(erCount(p))}</small></button>
+            ${n > 1 ? `<button type="button" class="er-ib" data-er-up="${escapeHtml(p.id)}" ${i ? '' : 'disabled'} aria-label="Move ${escapeHtml(p.name)} earlier">↑</button><button type="button" class="er-ib" data-er-down="${escapeHtml(p.id)}" ${i < n - 1 ? '' : 'disabled'} aria-label="Move ${escapeHtml(p.name)} later">↓</button>` : ''}<button type="button" class="er-ib" data-er-off="${escapeHtml(p.id)}" aria-label="Take ${escapeHtml(p.name)} off today">×</button></li>`).join('')}</ol>
+          ${erLink(stops, `${ER_PIN}Open Maps and go`, '', 'data-er-start')}
+          <p class="sl-help" style="text-align: center">${n > ER_MAX ? `Maps takes ${ER_MAX} stops at a time. You’ll get the rest after that.` : n > 1 ? 'Use the arrows to change the order.' : 'Your list for each stop will be waiting here.'}</p>` : `<p class="sl-help">${(state.places || []).length ? 'Where are you off to today? Add the stops you need.' : 'Heading out? Add the places you need to go. You’ll see one stop at a time, with just the list for that place.'}</p>`}
+          ${rest.length ? `<h3 class="er-h">${n ? 'Your other places' : 'Your places'}</h3><ul class="er-stops">${rest.map((p) => `<li class="er-stop"><button type="button" class="er-name" data-er-open="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)}. Open"><span>${escapeHtml(p.name)}</span><small>${escapeHtml(erCount(p))}</small></button><button type="button" class="er-ib er-add" data-er-on="${escapeHtml(p.id)}" aria-label="Add ${escapeHtml(p.name)} to today">Add</button></li>`).join('')}</ul>` : ''}
+          ${add}`;
+      }
+      function erRunHtml(run) {
+        const pl = erPlace(run.stops[run.i]), left = run.stops.slice(run.i).map(erPlace), n = run.stops.length, next = left[1];
+        return `<div class="er-hero"><span class="er-k">Stop ${run.i + 1} of ${n}</span><h3>${escapeHtml(pl.name)}</h3>${pl.where ? `<p>${escapeHtml(pl.where)}</p>` : ''}
+            ${erLink(left, `${ER_PIN}Directions`, 'quiet')}</div>
+          <h3 class="er-h">While you’re here</h3>${erListHtml(pl)}
+          <button type="button" class="er-go" data-er="next">${next ? `Done here. Next: ${escapeHtml(next.name)}` : 'All done. Finish'}</button>
+          ${left.length > 2 ? `<p class="sl-help" style="text-align: center">Then ${left.slice(2).map((x) => escapeHtml(x.name)).join(', then ')}</p>` : ''}
+          <div class="er-links">${next ? '<button type="button" class="link-btn" data-er="last">Do this one last</button>' : ''}<button type="button" class="link-btn" data-er="end">End the run</button></div>`;
+      }
+      function renderErrands() {
+        const pane = document.getElementById('errands-pane'); if (!pane) return;
+        // A list redrawing mustn't lose what's half typed
+        const keep = {}; pane.querySelectorAll('input').forEach((f) => { keep[f.id] = f.value; });
+        const was = pane.dataset.view, f = document.activeElement, fid = f && pane.contains(f) ? f.id : '';
+        const run = erRun(), pl = erOpen && erPlace(erOpen);
+        const view = run && run.on ? `run${run.stops[run.i]}` : pl ? `p${pl.id}` : `plan${erAdding}`;
+        pane.innerHTML = run && run.on ? erRunHtml(run) : pl ? erPlaceHtml(pl) : erPlanHtml();
+        pane.dataset.view = view;
+        if (was === view) { Object.entries(keep).forEach(([id, v]) => { const x = document.getElementById(id); if (x) x.value = v; }); if (fid && document.getElementById(fid)) document.getElementById(fid).focus({ preventScroll: true }); }
+        document.getElementById('errands-heading').classList.toggle('sr-only', !!(pl && !(run && run.on)));
+        document.getElementById('er-back').classList.toggle('hidden', !!(pl && !(run && run.on)));
+        if (typeof paintTaskMic === 'function') paintTaskMic();
+      }
+      const erTop = () => { window.scrollTo({ top: 0 }); document.getElementById('errands-heading').focus({ preventScroll: true }); };
+      function erStart() {
+        const run = erRun(); if (!run || !run.stops.length) return;
+        run.on = true; run.i = 0; run.day = todayKey(); erTicked.clear();
+        const mine = state.priorities.filter((p) => !p.done && run.stops.includes(p.place) && !tkDoing(p));
+        run.marked = mine.map((p) => p.id);
+        mine.forEach((p) => setDoing(p, true, true));
+        saveState(); renderErrands(); erTop();
+      }
+      // Ends it: ticked things clear, the rest stay with their place for next time
+      function erClose() {
+        const run = state.run; state.run = null;
+        ((run && run.marked) || []).forEach((id) => { const p = state.priorities.find((x) => x.id === id); if (p) setDoing(p, false, true); });
+        state.places = (state.places || []).map((p) => (run && run.stops.includes(p.id) ? { ...p, items: (p.items || []).filter((x) => !x.done) } : p));
+        erTicked.clear(); saveState();
+      }
+      function erTick(b) {
+        const id = b.dataset.erTick, k = b.dataset.k, of = b.dataset.of;
+        if (k === 'i') { state.places.forEach((p) => (p.items || []).forEach((x) => { if (x.id === id) { x.done = !x.done; if (x.done) { sfx('task'); buzz(8); } } })); saveState(); }
+        else if (k === 't') { const p = state.priorities.find((x) => x.id === id); if (p) { erTicked.add(id); setTaskDone(p, !p.done, b); } }
+        else if (k === 's') { const p = state.priorities.find((x) => x.id === of), st = p && (p.steps || []).find((x) => x.id === id); if (st) { st.done = !st.done; if (st.done) { sfx('task'); buzz(8); } saveState(); renderPriorities(); } }
+        else if (k === 'l') {
+          const l = slGet(of), it = l && l.items.find((x) => x.id === id);
+          if (it) { erTicked.add(id); it.done = !it.done; it.doneBy = it.done ? 'me' : ''; it.doing = ''; if (!slTickLinked(l, it) && it.done) { sfx('task'); buzz(8); } slOp(of, { type: 'tick', id, done: it.done }).then(() => { slOpAt = Date.now(); if (erOnPage()) renderErrands(); }); }
+        }
+        renderErrands();
+        const again = document.querySelector(`#errands-pane [data-er-tick="${CSS.escape(id)}"]`); if (again) again.focus({ preventScroll: true });
+      }
+      function erTaskHtml(item) {
+        if (item.done) return '';
+        return `<section class="tsx-sec"><h3>Where</h3><div class="row-wrap">${(state.places || []).map((p) => `<button type="button" class="chip-sm due-chip" data-er-at="${escapeHtml(p.id)}" aria-pressed="${item.place === p.id}">${escapeHtml(p.name)}</button>`).join('')}<button type="button" class="chip-sm due-chip" data-er-newat>+ Add a place</button></div></section>`;
+      }
+      function bindErrands() {
+        const pane = document.getElementById('errands-pane');
+        document.getElementById('tk-run').addEventListener('click', () => {
+          erOpen = ''; erAdding = false; erFor = ''; switchTab('errands');
+          if (state.places.some((p) => p.list)) slRefresh(true);
+        });
+        document.getElementById('er-back').addEventListener('click', () => { erFor = ''; switchTab('tasks'); });
+        pane.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const f = e.target, g = (id) => document.getElementById(id).value.trim();
+          if (f.dataset.erItem) {
+            const pl = erPlace(f.dataset.erItem), v = g('er-item'); if (!pl || !v) return;
+            pl.items = [...(pl.items || []), ...v.split(/[,;\n]+/).map((t) => t.trim()).filter(Boolean).map((text) => ({ id: erId('ei_'), text, done: false }))];
+            document.getElementById('er-item').value = '';
+            saveState(); renderErrands(); document.getElementById('er-item').focus({ preventScroll: true }); return;
+          }
+          const name = g('er-n'); if (!name) { document.getElementById('er-n').focus(); return; }
+          if (f.dataset.erEdit) { const pl = erPlace(f.dataset.erEdit); if (pl) { pl.name = name; pl.where = g('er-w'); saveState(); showToast('Saved'); erOpen = ''; renderErrands(); erTop(); } return; }
+          const pl = { id: erId('pl_'), name, where: g('er-w'), items: [] };
+          state.places = [...(state.places || []), pl];
+          state.run = { ...(erRun() || {}), stops: [...((state.run || {}).stops || []), pl.id] };
+          const t = erFor && state.priorities.find((p) => p.id === erFor); if (t) t.place = pl.id;
+          erFor = ''; erAdding = false;
+          saveState(); renderErrands();
+          showToast(`${name} is on today’s run`);
+        });
+        pane.addEventListener('click', (e) => {
+          const go = e.target.closest('[data-er-start]');
+          if (go) { setTimeout(erStart, 0); return; } // after the link has opened Maps
+          const b = e.target.closest('button'); if (!b) return;
+          const d = b.dataset, run = erRun() || { stops: [] };
+          const put = (stops, focus) => { state.run = { ...run, stops }; saveState(); renderErrands(); const x = focus && pane.querySelector(focus); if (x) x.focus({ preventScroll: true }); };
+          const move = (id, by) => { const s = [...run.stops], i = s.indexOf(id); if (i < 0 || !s[i + by]) return; [s[i], s[i + by]] = [s[i + by], s[i]]; put(s, `[data-er-${by < 0 ? 'up' : 'down'}="${CSS.escape(id)}"]:not(:disabled), [data-er-open="${CSS.escape(id)}"]`); };
+          if (d.erTick) erTick(b);
+          else if (d.erDel) { const pl = state.places.find((p) => (p.items || []).some((x) => x.id === d.erDel)); if (pl) { pl.items = pl.items.filter((x) => x.id !== d.erDel); saveState(); renderErrands(); } }
+          else if (d.erUp) move(d.erUp, -1);
+          else if (d.erDown) move(d.erDown, 1);
+          else if (d.erOff) put(run.stops.filter((x) => x !== d.erOff), `[data-er-on="${CSS.escape(d.erOff)}"]`);
+          else if (d.erOn) put([...run.stops, d.erOn], `[data-er-open="${CSS.escape(d.erOn)}"]`);
+          else if (d.erOpen) { erOpen = d.erOpen; renderErrands(); window.scrollTo({ top: 0 }); if (!slLoaded) slRefresh(true); }
+          else if (d.erTask) { const t = state.priorities.find((p) => p.id === d.erTask); if (t) { if (t.place === erOpen) delete t.place; else t.place = erOpen; saveState(); renderErrands(); const x = pane.querySelector(`[data-er-task="${CSS.escape(d.erTask)}"]`); if (x) x.focus({ preventScroll: true }); } }
+          else if (d.erList) { const pl = erPlace(erOpen); if (pl) { pl.list = pl.list === d.erList ? '' : d.erList; saveState(); renderErrands(); const x = pane.querySelector(`[data-er-list="${CSS.escape(d.erList)}"]`); if (x) x.focus({ preventScroll: true }); } }
+          else if (d.er === 'add') { erAdding = true; renderErrands(); document.getElementById('er-n').focus(); }
+          else if (d.er === 'cancel') { erAdding = false; erFor = ''; renderErrands(); }
+          else if (d.er === 'close') { erOpen = ''; renderErrands(); erTop(); }
+          else if (d.er === 'delete') {
+            const pl = erPlace(erOpen); if (!pl) return;
+            const at = state.places.indexOf(pl), was = [...run.stops], tasks = state.priorities.filter((p) => p.place === pl.id);
+            state.places = state.places.filter((x) => x !== pl); tasks.forEach((t) => { delete t.place; });
+            erOpen = ''; saveState(); renderErrands(); erTop();
+            showUndo('Place deleted', () => { state.places.splice(Math.min(at, state.places.length), 0, pl); tasks.forEach((t) => { t.place = pl.id; }); state.run = { ...(state.run || {}), stops: was }; saveState(); renderErrands(); });
+          }
+          else if (d.er === 'next') {
+            if (run.i < run.stops.length - 1) { run.i += 1; saveState(); renderErrands(); erTop(); }
+            else { erClose(); renderErrands(); erTop(); confetti({ count: 60 }); showToast('That’s the lot. Nice work'); }
+          }
+          else if (d.er === 'last') { const s = [...run.stops], x = s.splice(run.i, 1)[0]; run.stops = [...s, x]; saveState(); renderErrands(); erTop(); }
+          else if (d.er === 'end') { erClose(); renderErrands(); erTop(); showToast('Run ended. Anything not ticked is still here'); }
+        });
       }
 
       let todayListOpen = false;
@@ -9487,7 +9739,7 @@
         const F = [['all', 'All'], ['top', 'Top priority'], ['soon', 'Due soon'], ['waiting', 'Waiting'], ['admin', 'Life admin']];
         document.getElementById('tk-filters').innerHTML = F.map(([k, l]) => `<button type="button" class="tk-chip ${tkFilter === k ? 'on' : ''}" data-tk-filter="${k}" aria-pressed="${tkFilter === k}">${l} <b>${counts[k]}</b></button>`).join('');
         document.getElementById('tk-filters').classList.toggle('hidden', open.length < 6 && tkFilter === 'all');
-        renderTkSwitch();
+        renderTkSwitch(); renderErDoor();
         document.getElementById('tk-sub').textContent = open.length ? `${open.length} open. Pick one, the rest can wait.` : 'Nothing open. Lovely.';
         let items = open.filter((p) => {
           if (q && !p.text.toLowerCase().includes(q)) return false;
@@ -12649,6 +12901,7 @@
         catch (e) { if (!quiet) showToast('Couldn’t load shared lists. Check your connection'); }
         slBusy = false;
         renderShStrip();
+        if (erOnPage()) renderErrands();
         if (shOnPage() && !document.querySelector('#shared-pane input:focus')) renderShared();
       }
       async function slOp(tok, op) {
@@ -15884,7 +16137,7 @@ How to reply:
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
         const meTabs = ['me', 'feelings', 'sleep', 'pulse'];
         const simple = document.documentElement.getAttribute('data-layout') === 'simple';
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName || (b.dataset.tab === 'tasks' && tabName === 'shared') || (simple && b.dataset.tab === 'me' && meTabs.includes(tabName))));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName || (b.dataset.tab === 'tasks' && (tabName === 'shared' || tabName === 'errands')) || (simple && b.dataset.tab === 'me' && meTabs.includes(tabName))));
         if (tabName === 'timer') {
           renderTimerAnchorOptions();
           renderCheckinCount();
@@ -15894,6 +16147,7 @@ How to reply:
         if (tabName === 'sleep') renderSleep();
         if (tabName === 'tasks') { renderShStrip(); renderTasksPage(); }
         if (tabName === 'shared') { renderShStrip(); renderSharedPage(); }
+        if (tabName === 'errands') renderErrands();
         showFirstTip(tabName);
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (tabName === 'timer') {
@@ -16111,7 +16365,7 @@ How to reply:
         if (!item.repeat || item.repeatNext) return null;
         const due = nextRepeatDate(item.due, item.repeat);
         const copy = { id: 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: item.text, role: item.role || 'Do', isPriority: !!item.isPriority, done: false, date: todayKey(), due, repeat: item.repeat, repeatOf: item.repeatOf || item.id };
-        ['dueTime', 'tags', 'link', 'owner', 'projectId', 'goalId', 'listMode'].forEach((k) => { if (item[k] !== undefined && item[k] !== '') copy[k] = Array.isArray(item[k]) ? [...item[k]] : item[k]; });
+        ['dueTime', 'tags', 'link', 'owner', 'projectId', 'goalId', 'listMode', 'place'].forEach((k) => { if (item[k] !== undefined && item[k] !== '') copy[k] = Array.isArray(item[k]) ? [...item[k]] : item[k]; });
         if (item.listMode && (item.steps || []).length) copy.steps = item.steps.map((x) => ({ id: 's_' + Math.random().toString(36).slice(2, 8), text: x.text, done: false }));
         item.repeatNext = copy.id;
         state.priorities.push(copy);
@@ -17146,6 +17400,8 @@ How to reply:
               wins: Array.isArray(parsed.wins) ? parsed.wins : [],
               milestones: parsed.milestones && typeof parsed.milestones === 'object' ? parsed.milestones : {},
             approvedDive: parsed.approvedDive && typeof parsed.approvedDive === 'object' && parsed.approvedDive.endsAt ? parsed.approvedDive : null,
+            places: Array.isArray(parsed.places) ? parsed.places.filter((x) => x && x.id && x.name) : [],
+            run: parsed.run && Array.isArray(parsed.run.stops) ? parsed.run : null,
             goals: Array.isArray(parsed.goals) ? parsed.goals : [],
             habits: Array.isArray(parsed.habits) ? parsed.habits : [],
             reflections: Array.isArray(parsed.reflections) ? parsed.reflections : []
@@ -18263,6 +18519,13 @@ Reply with JSON only, no other text:
           const it = state.priorities.find((p) => p.id === sheetTaskId); if (!it) return;
           setDoing(it, !tkDoing(it)); renderTaskSheet();
           const b = document.querySelector('#task-sheet-body [data-doing]'); if (b) b.focus({ preventScroll: true });
+        });
+        document.getElementById('task-sheet-body').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-er-at], [data-er-newat]'); if (!b) return;
+          const it = state.priorities.find((p) => p.id === sheetTaskId); if (!it) return;
+          if (b.dataset.erNewat !== undefined) { closeTaskSheet(); erFor = it.id; erAdding = true; erOpen = ''; switchTab('errands'); const f = document.getElementById('er-n'); if (f) f.focus(); return; }
+          if (it.place === b.dataset.erAt) delete it.place; else it.place = b.dataset.erAt;
+          saveState(); renderTaskSheet(); renderTasksPage();
         });
         document.getElementById('task-sheet-body').addEventListener('keydown', (e) => {
           if (e.key !== 'Enter' || !e.target.matches('.who-in')) return;
@@ -19548,6 +19811,7 @@ Reply with JSON only, no other text:
             ${repOpen === item.id ? `<div class="row-wrap rep-chips">${REPEATS.map(([k, l]) => `<button type="button" class="chip-sm due-chip" data-rep-set="${k}" aria-pressed="${(item.repeat || '') === k}">${k ? l : 'No'}</button>`).join('')}</div>` : ''}
             ${item.repeat ? `<p class="cm-remind">When you tick it off, the next one goes on your list ${escapeHtml(whenNext(nextRepeatDate(item.due, item.repeat)))}.</p>` : ''}
           </section>
+          ${erTaskHtml(item)}
           ${whoSectionHtml(item)}
           ${item.done ? '' : `<section class="tsx-sec"><button type="button" class="rep-toggle help-toggle" data-help-open="1" aria-expanded="${helpOpen === item.id}"><b>Help with this task</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${helpOpen === item.id ? `<p class="cm-remind help-sub">Pick a way in to find your first small step.</p><div class="lens-grid">${lensButtons('')}</div>` : ''}</section>`}
           <section class="tsx-sec">${commentsHtml(item)}</section>
@@ -19583,6 +19847,7 @@ Reply with JSON only, no other text:
         document.addEventListener('click', () => setTimeout(arm, 80));
         window.addEventListener('popstate', () => {
           if (openSheetNow()) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          else if (erOnPage()) { if (erOpen) { erOpen = ''; renderErrands(); } else switchTab('tasks'); }
           else if (!document.getElementById('tab-priorities').classList.contains('active')) { switchTab('priorities'); renderNowCard(); }
           else if (pausedFocus()) leaveFocus();
           setTimeout(arm, 80);
@@ -19614,6 +19879,7 @@ Reply with JSON only, no other text:
         if (typeof renderAccountPill === 'function') { renderAccountPill(); renderWelcome(); }
         renderVoiceReplyToggle();
         renderCoachMessages();
+        if (erOnPage()) renderErrands();
       }
 
       window.addEventListener('DOMContentLoaded', () => {
@@ -19626,6 +19892,7 @@ Reply with JSON only, no other text:
         bindCloud();
         bindToday();
         bindTasksPage();
+        bindErrands();
         bindSettings();
         bindDump();
         bindStuck();
@@ -19674,6 +19941,7 @@ Reply with JSON only, no other text:
           state.plansView = 'projects'; switchTab('goals'); if (p) openProject(p.id); else renderPlans();
         }
         if (params.get('plans') === 'shared') { history.replaceState(null, '', location.pathname); openShared(); }
+        if (![...params.keys()].length && !location.hash && erRun() && erRun().on) switchTab('errands'); // back from Maps: carry on where you were
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
         handleLaunchParams(params);
