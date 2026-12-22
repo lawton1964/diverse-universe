@@ -16,22 +16,28 @@ async function ownerFrom(req: Request) {
   const { data, error } = await db.auth.getUser(auth.slice(7));
   return error || !data?.user ? null : data.user.id;
 }
-let vapidReady = false;
-async function pushOwner(owner: string, payload: Record<string, unknown>) {
-  try {
-    if (!vapidReady) {
-      const { data } = await db.rpc("get_push_config");
-      if (!data?.vapid_private) return;
-      webpush.setVapidDetails(data.subject, data.vapid_public, data.vapid_private);
-      vapidReady = true;
-    }
-    const { data: subs } = await db.from("push_subscriptions").select("endpoint,p256dh,auth").eq("user_id", owner);
-    for (const s of subs || []) {
-      try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 86400, urgency: "normal" }); }
-      catch (e) { const code = (e as { statusCode?: number }).statusCode; if (code === 404 || code === 410) await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint); }
-    }
-  } catch (e) { console.error("list push failed", (e as Error).message); }
+let vapid: any = null;
+async function pushConfig() {
+  if (!vapid) {
+    const { data } = await db.rpc("get_push_config");
+    if (!data?.vapid_private) return null;
+    webpush.setVapidDetails(data.subject, data.vapid_public, data.vapid_private);
+    vapid = data;
+  }
+  return vapid;
 }
+const vapidPublic = async () => (await pushConfig())?.vapid_public || "";
+async function push(subs: { endpoint: string; p256dh: string; auth: string }[], payload: Record<string, unknown>) {
+  const gone: string[] = [];
+  if (!(await pushConfig())) return gone;
+  await Promise.all(subs.map(async (s) => {
+    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 86400, urgency: "normal", timeout: 8000 }); }
+    catch (e) { const code = (e as { statusCode?: number }).statusCode; if (code === 404 || code === 410) gone.push(s.endpoint); else console.error("push failed", code || (e as Error).message); }
+  }));
+  return gone;
+}
+// Lets the answer go back straight away while the alert is still being sent
+const later = (p: Promise<unknown>) => { const rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) { rt.waitUntil(p); return; } return p; };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -39,7 +45,7 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
   try {
-    return (await handleList(String(body?.action || ""), body, req, { db, json, clip, newToken, isToken, ownerFrom, pushOwner })) || json({ error: "bad_action" }, 400);
+    return (await handleList(String(body?.action || ""), body, req, { db, json, clip, newToken, isToken, ownerFrom, vapidPublic, push, later })) || json({ error: "bad_action" }, 400);
   } catch (e) {
     console.error("lists failed", (e as Error).message);
     return json({ error: "failed" }, 500);

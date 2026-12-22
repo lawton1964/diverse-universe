@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v154';
+const CACHE = 'diverse-universe-v155';
 // Kept small so the first visit is quick. The reading fonts are saved the first time someone picks one
 const APP_FILES = [
   './',
@@ -89,7 +89,8 @@ self.addEventListener('push', (event) => {
       icon: './icons/rabbit-icon-192.png',
       badge: './icons/rabbit-icon-192.png',
       tag: data.tag || 'nudge',
-      renotify: false,
+      renotify: !!data.renotify,
+      silent: !!data.silent,
       actions: actionsFor(data.tag),
       data: { url: data.url || './', title, body: data.body || '', tag: data.tag || 'nudge' }
     })
@@ -127,7 +128,7 @@ self.addEventListener('notificationclick', (event) => {
         if (c.url.startsWith(self.registration.scope) && 'focus' in c) {
           if (target.includes('#mood')) c.postMessage({ open: 'mood' });
           if (target.includes('#pulse')) c.postMessage({ open: 'pulse' });
-          if (target.includes('#replies')) c.postMessage({ open: 'replies' }); if (target.includes('plans=shared')) c.postMessage({ open: 'shared' });
+          if (target.includes('#replies')) c.postMessage({ open: 'replies' }); if (target.includes('plans=shared')) c.postMessage({ open: 'shared', list: named.searchParams.get('list') || '' });
           return c.focus();
         }
       }
