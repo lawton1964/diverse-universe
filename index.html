@@ -1381,6 +1381,12 @@
     .sl-face.them { background: #FF8552; color: #15223C; margin-left: -8px; }
     .sl-people { gap: 4px; min-height: 44px; padding: 4px 12px 4px 6px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
     .sl-plus { margin-left: 6px; }
+    .al-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--bg-card); border: 2px solid var(--hero, #FFA898); }
+    .al-card p { margin: 0; line-height: 1.45; }
+    .al-acts { display: flex; align-items: center; gap: 14px; }
+    .al-acts .btn-primary { min-height: 46px; padding: 0 22px; }
+    .sl-notes .al-card { margin-top: 12px; }
+    .sl-notes .link-btn { min-height: 44px; font-size: inherit; }
     .sl-new { min-height: 56px; border-radius: 18px; border: 2px dashed currentColor; background: none; color: var(--text-primary); font: inherit; font-weight: 800; cursor: pointer; }
     .sl-help { margin: 0; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.45; }
     .sl-empty { padding: 18px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
@@ -2491,6 +2497,7 @@
     @media (prefers-reduced-motion: reduce) { .mot-text.swap { animation: none; } }
 
     /* Gentle nudges */
+    .nudge-h { margin: 10px 0 2px; font-size: 1rem; font-weight: 700; }
     .nudge-row { border-top: 1px solid var(--border-subtle); }
     .nudge-row .set-row { border-top: none; width: 100%; }
     .nudge-row .nudge-time { display: block; width: 132px !important; max-width: 132px; margin: -4px 0 10px auto; min-height: 40px; padding: 6px 10px; font-size: 0.92rem; }
@@ -6192,6 +6199,29 @@
         <span class="set-text"><b>Send me nudges</b><span id="nudge-master-sub">On this device</span></span>
         <span class="switch" aria-hidden="true"></span>
       </button>
+      <div id="nudge-share" class="hidden">
+        <h3 class="nudge-h">Shared lists</h3>
+        <div class="nudge-row">
+          <button id="nudge-share-msgs" type="button" class="set-row nudge-toggle" role="switch" aria-checked="false">
+            <span class="set-text"><b>Messages</b><span>When someone you share with writes to you. Works without the nudges</span></span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="nudge-share-more">
+        <div class="nudge-row">
+          <button id="nudge-share-changes" type="button" class="set-row nudge-toggle" role="switch" aria-checked="false">
+            <span class="set-text"><b>Every change too</b><span>When they add something or tick it off</span></span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="nudge-row">
+          <button id="nudge-share-show" type="button" class="set-row nudge-toggle" role="switch" aria-checked="false">
+            <span class="set-text"><b>Show the words</b><span>Puts the message on the lock screen</span></span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </div>
+        </div>
+      </div>
       <div id="nudge-options" class="hidden">
         <div class="nudge-row">
           <button id="nudge-tasktime" type="button" class="set-row nudge-toggle" role="switch" aria-checked="true">
@@ -11689,6 +11719,9 @@
         document.getElementById('nudge-evening-at').value = p.evening_at;
         document.getElementById('nudge-quiet-from').value = p.quiet_from;
         document.getElementById('nudge-quiet-to').value = p.quiet_to;
+        document.getElementById('nudge-share').classList.toggle('hidden', !signedIn() || !pushSupported() || !planAllows('all'));
+        document.getElementById('nudge-share-more').classList.toggle('hidden', !alOn());
+        [['nudge-share-msgs', alOn()], ['nudge-share-changes', !!p.share_changes], ['nudge-share-show', !!p.share_show]].forEach(([id, v]) => { const b = document.getElementById(id); b.querySelector('.switch').classList.toggle('on', v); b.setAttribute('aria-checked', String(v)); });
         renderNudgeSettingsRow();
       }
 
@@ -11696,7 +11729,7 @@
         const sub = document.getElementById('set-nudges-sub');
         if (!sub) return;
         const on = nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn;
-        sub.textContent = on ? `On · morning ${nudgePrefs.morning ? nudgePrefs.morning_at : 'off'}` : 'Reminders for your tasks, and a few kind nudges';
+        sub.textContent = on ? `On · morning ${nudgePrefs.morning ? nudgePrefs.morning_at : 'off'}` : alOn() ? 'Only messages from people you share with' : 'Reminders for your tasks, and a few kind nudges';
       }
 
       async function openNudges() {
@@ -11739,9 +11772,9 @@
             nudgePrefs.checkin = false;
             await saveNudgePrefs();
             if (state.checkinRemind && state.checkinRemind.push) { state.checkinRemind.push = false; saveState(); renderCheckinCard(); }
-            await unsubscribeThisDevice();
-            nudgeDeviceOn = false;
-            showToast('Nudges off');
+            // Message alerts they asked for by themselves stay on
+            if (nudgePrefs.share_msgs !== true) { await unsubscribeThisDevice(); nudgeDeviceOn = false; }
+            showToast(nudgeDeviceOn ? 'Nudges off. Message notifications are still on' : 'Nudges off');
           }
         } catch (e) {
           nudgeNote(e && e.message === 'setting-up' ? 'Nudges are still being set up on the server. Try again in a minute.' : 'Couldn’t turn nudges on. Check your connection and try again.');
@@ -12744,8 +12777,47 @@
       const shSeen = () => { try { return JSON.parse(localStorage.getItem(SH_SEEN) || '{}') || {}; } catch (e) { return {}; } };
       // Shared has its own page, opened from the button on Tasks
       const shOnPage = () => document.getElementById('tab-shared').classList.contains('active');
+      // From a notification: straight to the list the message is on
+      function openSharedList(tok) {
+        if (tok && (slGet(tok) || slByTok(tok))) { slOpenTok = tok; slMode = ''; slFilter = 'all'; switchTab('shared'); setTimeout(() => { const n = document.querySelector('#shared-pane .sl-notes'); if (n) n.scrollIntoView({ block: 'center' }); }, 60); } else openShared();
+      }
+      /* ---------- Message alerts: a notification when someone you share with sends a message ---------- */
+      let alLoaded = false, alSay = '';
+      const alNo = () => { try { return localStorage.getItem('du_alerts_no') === '1'; } catch (e) { return false; } };
+      const alOn = () => !!(nudgeDeviceOn && nudgePrefs && nudgePrefs.share_msgs !== false);
+      function alLoad() {
+        if (alLoaded || !signedIn()) return; alLoaded = true;
+        Promise.all([nudgePrefs ? 0 : loadNudgePrefs(), checkDeviceSubscribed()]).then(() => { if (shOnPage() && !document.querySelector('#shared-pane input:focus')) renderShared(); }).catch(() => {});
+      }
+      // where: 'top' on the Shared page, where it can be put away, or 'list' under Messages, where it stays small
+      function alertsHtml(where, them) {
+        if (!nudgePrefs || !signedIn()) return '';
+        const who = them ? escapeHtml(them) : 'someone';
+        if (alOn()) return where === 'list' ? '<p class="sl-help">Message notifications are on for this device. <button type="button" class="link-btn" data-sl="alerts-set">Change</button></p>' : '';
+        if (where === 'top' && alNo() && !alSay) return '';
+        if (alSay) return `<div class="al-card" role="status"><p>${escapeHtml(alSay)}</p></div>`;
+        return `<div class="al-card"><p><b>Want to know when ${who} sends a message?</b> Get a notification on this device.</p><div class="al-acts"><button type="button" class="btn-primary" data-sl="alerts-on">Turn on</button>${where === 'top' ? '<button type="button" class="sg-skip" data-sl="alerts-no">Not now</button>' : ''}</div></div>`;
+      }
+      async function saveSharePrefs() {
+        const p = nudgePrefs, tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Australia/Melbourne';
+        await nudgeApi('/rest/v1/nudge_prefs?on_conflict=user_id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { user_id: session.user.id, tz, share_msgs: p.share_msgs !== false, share_changes: !!p.share_changes, share_show: !!p.share_show } });
+      }
+      // Gives back '' when it worked, or what to tell them
+      async function turnOnAlerts() {
+        if (!pushSupported() || (isIOS() && !isStandalone())) return isIOS() ? 'On iPhone and iPad, add Diverse Universe to your home screen first (Share, then Add to Home Screen). Open it from there and turn this on.' : 'This browser can’t show notifications. Try Chrome, or install the app.';
+        const blocked = 'Notifications are blocked. Allow them for Diverse Universe in your phone’s settings, then try again.';
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm !== 'granted') return perm === 'denied' ? blocked : 'No problem. You can turn this on whenever you’re ready.';
+          if (!nudgePrefs) await loadNudgePrefs();
+          await subscribeThisDevice(); nudgeDeviceOn = true;
+          nudgePrefs.share_msgs = true; await saveSharePrefs();
+          return '';
+        } catch (e) { return 'Couldn’t turn it on. Check your connection and try again.'; }
+      }
       function openShared() { slOpenTok = ''; slMode = ''; switchTab('shared'); }
       function renderSharedPage() {
+        alSay = ''; alLoad();
         renderShared(); renderTkSwitch();
         if (!slLoaded || Date.now() - (renderSharedPage.at || 0) > 10000) { renderSharedPage.at = Date.now(); slRefresh(true); }
       }
@@ -13042,7 +13114,9 @@ renderTkSwitch(fresh.length);
         if (!l) {
           slOpenTok = '';
           const talk = shTalk(true), prj = pjList().filter((p) => p.share);
+          const names = [...new Set([...slLists.filter((x) => x.guest_email).map(slThem), ...prj.map((p) => p.share.guest), ...slPeople.map((p) => p.guest_name)])];
           pane.innerHTML = (slMode === 'new' ? slFormHtml(null) : `
+            ${names.length ? alertsHtml('top', names.length === 1 ? names[0] : '') : ''}
             ${talk.length ? `<h3 class="sl-h">To discuss</h3><div class="gh-card sh-talk">${talk.map((x) => shRow(x, SL_CHAT, x.item.text, `${x.item.talk === 'me' ? 'You' : x.them} · ${x.name}`)).join('')}</div>` : ''}
             ${prj.length && slLists.length ? '<h3 class="sl-h">Lists</h3>' : ''}
             ${slLists.length ? slLists.map((x) => {
@@ -13090,6 +13164,7 @@ renderTkSwitch(fresh.length);
           <section class="sl-notes"><h3>Messages</h3>
             ${notes.length ? notes.map((n) => { const it = n.item_id && items.find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : escapeHtml(them)}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${escapeHtml(them)} show here.</p>`}
             <form class="cl-new" data-sl-note><input id="sl-note" type="text" maxlength="600" autocomplete="off" placeholder="Message ${escapeHtml(them)}" aria-label="Message ${escapeHtml(them)}"><button type="submit" class="btn-secondary">Send</button></form>
+            ${l.guest_email ? alertsHtml('list', them) : ''}
           </section>`;
         if (keepAdd) document.getElementById('sl-add').value = keepAdd;
         paintTaskMic();
@@ -13192,7 +13267,10 @@ renderTkSwitch(fresh.length);
           }
           if (b.dataset.slDel && l) { slRowOpen = ''; const it = l.items.find((x) => x.id === b.dataset.slDel); if (it) { l.items = l.items.filter((x) => x !== it); renderShared(); slOp(l.token, { type: 'remove', id: it.id }); showToast('Removed'); } return; }
           const act = b.dataset.sl; if (!act) return;
-          if (act === 'plans') openPlus('shared');
+          if (act === 'alerts-on') { b.disabled = true; alSay = await turnOnAlerts(); renderShared(); if (!alSay) showToast('Done. You’ll hear when there’s a message'); }
+          else if (act === 'alerts-no') { try { localStorage.setItem('du_alerts_no', '1'); } catch (err) {} renderShared(); }
+          else if (act === 'alerts-set') openNudges();
+          else if (act === 'plans') openPlus('shared');
           else if (act === 'account') openAccount('signup');
           else if (act === 'signin') openAccount('signin');
           else if (act === 'sort') { slSort = slSort === 'date' ? 'added' : 'date'; try { localStorage.setItem('du_shared_sort', slSort); } catch (err) {} renderShared(); }
@@ -15587,7 +15665,7 @@ How to reply:
         });
         document.getElementById('ci-pop').addEventListener('click', (e) => { if (e.target.id === 'ci-pop') { ciState().snoozeUntil = Date.now() + 60 * 60000; saveState(); closeCheckinPop(); } });
         // Opened from the check-in notification
-        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { openShared(); slRefresh(true); } if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
+        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { openSharedList(e.data.list); slRefresh(true); } if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
         renderCheckinCard();
         setInterval(maybeShowCheckinPopup, 5 * 60000);
         setTimeout(maybeShowCheckinPopup, 1500);
@@ -15606,6 +15684,20 @@ How to reply:
           saveNudgePrefsSoon();
         }));
         document.getElementById('nudge-lead').addEventListener('change', (e) => { nudgePrefs.task_lead = Number(e.target.value); saveNudgePrefsSoon(); });
+        document.getElementById('nudge-share-msgs').addEventListener('click', async (e) => {
+          const b = e.currentTarget; b.disabled = true;
+          if (!alOn()) { const say = await turnOnAlerts(); nudgeNote(say); if (!say) showToast('Message notifications on'); }
+          else {
+            nudgePrefs.share_msgs = false;
+            try { await saveSharePrefs(); if (!nudgePrefs.enabled) { await unsubscribeThisDevice(); nudgeDeviceOn = false; } showToast('Message notifications off'); }
+            catch (err) { nudgePrefs.share_msgs = true; showToast('Couldn’t save that. Check your connection'); }
+          }
+          b.disabled = false; renderNudgeSheet(); if (shOnPage()) renderShared();
+        });
+        [['nudge-share-changes', 'share_changes'], ['nudge-share-show', 'share_show']].forEach(([id, key]) => document.getElementById(id).addEventListener('click', () => {
+          nudgePrefs[key] = !nudgePrefs[key]; renderNudgeSheet();
+          saveSharePrefs().catch(() => { nudgePrefs[key] = !nudgePrefs[key]; renderNudgeSheet(); showToast('Couldn’t save that. Check your connection'); });
+        }));
         const times = { 'nudge-morning-at': 'morning_at', 'nudge-midday-at': 'midday_at', 'nudge-evening-at': 'evening_at', 'nudge-quiet-from': 'quiet_from', 'nudge-quiet-to': 'quiet_to' };
         Object.entries(times).forEach(([id, key]) => document.getElementById(id).addEventListener('change', (e) => {
           if (!e.target.value) return;
@@ -19673,7 +19765,7 @@ Reply with JSON only, no other text:
           const p = pjList().find((x) => x.share && x.share.tok === tok);
           state.plansView = 'projects'; switchTab('goals'); if (p) openProject(p.id); else renderPlans();
         }
-        if (params.get('plans') === 'shared') { history.replaceState(null, '', location.pathname); openShared(); }
+        if (params.get('plans') === 'shared') { history.replaceState(null, '', location.pathname); openSharedList(params.get('list')); }
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
         handleLaunchParams(params);

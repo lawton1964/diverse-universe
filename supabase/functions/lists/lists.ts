@@ -18,6 +18,7 @@ type People = Record<string, { name: string; email: string }>;
 const goodDate = (v: unknown) => { const s = String(v ?? ""); const t = /^20\d{2}-\d{2}-\d{2}$/.test(s) ? new Date(s + "T00:00:00Z") : null; return t && !isNaN(t.getTime()) && t.toISOString().slice(0, 10) === s ? s : ""; };
 const sayDate = (s: string) => new Date(s + "T00:00:00Z").toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
+type Sub = { endpoint: string; p256dh: string; auth: string };
 type Deps = {
   db: any;
   json: (b: unknown, s?: number) => Response;
@@ -25,7 +26,9 @@ type Deps = {
   newToken: () => string;
   isToken: (v: unknown) => boolean;
   ownerFrom: (req: Request) => Promise<string | null>;
-  pushOwner: (owner: string, payload: Record<string, unknown>) => Promise<void>;
+  vapidPublic: () => Promise<string>;
+  push: (subs: Sub[], payload: Record<string, unknown>) => Promise<string[]>; // gives back the ones that no longer exist
+  later: (p: Promise<unknown>) => void | Promise<unknown>; // carry on after answering
 };
 
 const isEmail = (v: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(v);
@@ -62,6 +65,57 @@ async function sendMail(db: any, to: string, subject: string, text: string, html
     const r = await fetch(MAIL_WORKER, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
     return r.ok;
   } catch { return false; }
+}
+/* ---------- Letting people know ----------
+   A message (or a request) alerts straight away. Other changes only if they asked for that.
+   The words stay off the lock screen unless they turned that on. At night it arrives without a sound. */
+const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
+const goodTz = (v: unknown) => { const t = String(v || "").slice(0, 60); try { new Intl.DateTimeFormat("en-AU", { timeZone: t }); return t || "Australia/Melbourne"; } catch { return "Australia/Melbourne"; } };
+export function isQuiet(tz: string, from = "21:30", to = "07:00", now = new Date()) {
+  const t = new Intl.DateTimeFormat("en-GB", { timeZone: goodTz(tz), hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now), a = from.slice(0, 5), b = to.slice(0, 5);
+  return a === b ? false : a < b ? t >= a && t < b : t >= a || t < b;
+}
+const opsOf = (op: any): any[] => (Array.isArray(op?.ops) ? op.ops : [op || {}]);
+const msgIn = (op: any) => opsOf(op).filter((o) => (o?.type === "note" || o?.type === "ask") && o.text).slice(-1)[0] || null;
+// Someone typing five quick messages makes one buzz, not five
+const inARow = (row: any, by: string) => { const n = (row.notes || []).filter((x: any) => x.by === by).slice(-2); return n.length === 2 && Date.parse(n[1].at) - Date.parse(n[0].at) < 120000; };
+function wording(row: any, who: string, op: any, line: string, show: boolean, by: string) {
+  const m = msgIn(op), place = row.kind === "person" ? "Tap to read it" : `In ${row.name}`;
+  if (!m) return { title: row.kind === "person" ? who : row.name, body: show ? line.slice(0, 140) : `${who} changed something`, renotify: false };
+  return { title: m.type === "ask" ? `${who} asked you for something` : `New message from ${who}`, body: show ? String(m.text).trim().slice(0, 140) : place, renotify: !inARow(row, by) };
+}
+async function tellOwner(d: Deps, row: any, op: any, line: string, who: string) {
+  try {
+    const { data: p } = await d.db.from("nudge_prefs").select("share_msgs,share_changes,share_show,tz,quiet_from,quiet_to").eq("user_id", row.owner).maybeSingle();
+    if (msgIn(op) ? p?.share_msgs === false : !p?.share_changes) return;
+    const { data: subs } = await d.db.from("push_subscriptions").select("endpoint,p256dh,auth").eq("user_id", row.owner);
+    if (!subs?.length) return;
+    const gone = await d.push(subs, { ...wording(row, who, op, line, !!p?.share_show, "them"), silent: isQuiet(p?.tz || "", p?.quiet_from || undefined, p?.quiet_to || undefined), url: row.kind === "project" ? "./?project=" + row.token : "./?plans=shared&list=" + row.token, tag: "list-" + row.token });
+    if (gone.length) await d.db.from("push_subscriptions").delete().in("endpoint", gone);
+  } catch (e) { console.error("tell owner failed", (e as Error).message); }
+}
+async function tellGuest(d: Deps, row: any, op: any, line: string) {
+  try {
+    if (!row.guest_email) return;
+    const msg = msgIn(op), from = row.from_name || "Someone";
+    const { data: subs } = await d.db.from("list_guest_push").select("endpoint,p256dh,auth,tz,show,changes").eq("owner", row.owner).eq("guest_email", row.guest_email);
+    let reached = 0;
+    for (const s of subs || []) {
+      if (!msg && !s.changes) { reached++; continue; }
+      const gone = await d.push([s], { ...wording(row, from, op, line, !!s.show, "me"), silent: isQuiet(s.tz), url: "/l#" + row.token, tag: "list-" + row.token });
+      if (gone.length) await d.db.from("list_guest_push").delete().in("endpoint", gone); else reached++;
+    }
+    if (reached || !msg) return;
+    // No notifications: an email instead, at most one an hour, once they've opened the page before, and not while they're on it
+    const { data: devs } = await d.db.from("list_guest_devices").select("last_seen").eq("owner", row.owner).eq("guest_email", row.guest_email);
+    if (!devs?.length || devs.some((x: any) => Date.now() - Date.parse(x.last_seen) < 180000)) return;
+    await d.db.from("list_guest_alerts").upsert({ owner: row.owner, guest_email: row.guest_email }, { onConflict: "owner,guest_email", ignoreDuplicates: true });
+    const { data: mine } = await d.db.from("list_guest_alerts").update({ last_mail: new Date().toISOString() }).eq("owner", row.owner).eq("guest_email", row.guest_email).eq("mail", true).or(`last_mail.is.null,last_mail.lt.${new Date(Date.now() - 3600000).toISOString()}`).select("owner");
+    if (!mine?.length) return;
+    const link = `${PAGE}#${row.token}`, stop = "Don’t want these? Open your page, go to Messages and tap Stop the emails.";
+    await sendMail(d.db, row.guest_email, `New message from ${from}`, `${from} sent you a message in Diverse Universe.\n\nRead it here: ${link}\n\n${stop}`,
+      mailHtml(`New message from ${from}`, ["Open your page to read it and reply.", stop], { href: link, label: "Read it" }));
+  } catch (e) { console.error("tell guest failed", (e as Error).message); }
 }
 async function sendInvite(d: Deps, row: any) {
   const from = row.from_name || "Someone";
@@ -270,7 +324,7 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
   };
 
   /* ---------- The person it's shared with (link + their device key) ---------- */
-  if (action === "list_hello" || action === "list_code" || action === "list_verify" || action === "list_page" || action === "list_home" || action === "list_guest_op") {
+  if (action === "list_hello" || action === "list_code" || action === "list_verify" || action === "list_page" || action === "list_home" || action === "list_guest_op" || action === "list_alerts") {
     const row = await getRow(body.token);
     if (!row || !row.guest_email) return json({ error: "not_found" }, 404);
     if (action === "list_hello") return json({ from: row.from_name, email_hint: mask(row.guest_email) });
@@ -314,7 +368,22 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
     if (action === "list_page") return json({ list: await guestShape(row, rows, ppl) });
     if (action === "list_home") return json({ lists: await Promise.all(rows.filter((r) => r.guest_email === row.guest_email).map((r) => guestShape(r, rows, ppl))) });
 
-    const tell = (r: any, line: string) => d.pushOwner(r.owner, { title: r.kind === "person" ? r.guest_name || "Shared" : r.name, body: clip(line, 140), url: r.kind === "project" ? "./?project=" + r.token : "./?plans=shared", tag: "list-" + r.token });
+    // Notifications on this person's own phone or computer, for everything this owner shares with them
+    if (action === "list_alerts") {
+      const who = { owner: row.owner, guest_email: row.guest_email }, op = String(body.op || "get"), endpoint = clip(body.endpoint || body.sub?.endpoint, 1000);
+      if (op === "on") {
+        const p256dh = clip(body.sub?.keys?.p256dh, 200), auth = clip(body.sub?.keys?.auth, 100);
+        if (!PUSH_HOSTS.test(endpoint) || !p256dh || !auth) return json({ error: "bad_device" }, 400);
+        const { data: had } = await db.from("list_guest_push").select("endpoint").eq("owner", who.owner).eq("guest_email", who.guest_email);
+        if ((had || []).length >= 10 && !had.some((x: any) => x.endpoint === endpoint)) return json({ error: "too_many" }, 429);
+        const { error } = await db.from("list_guest_push").upsert({ ...who, endpoint, p256dh, auth, tz: goodTz(body.tz), show: !!body.show, changes: !!body.changes }, { onConflict: "endpoint,owner,guest_email" });
+        if (error) return json({ error: "failed" }, 500);
+      } else if (op === "off") await db.from("list_guest_push").delete().eq("owner", who.owner).eq("guest_email", who.guest_email).eq("endpoint", endpoint);
+      else if (op === "mail") await db.from("list_guest_alerts").upsert({ ...who, mail: !!body.mail }, { onConflict: "owner,guest_email" });
+      const { data: dv } = endpoint ? await db.from("list_guest_push").select("show,changes").eq("owner", who.owner).eq("guest_email", who.guest_email).eq("endpoint", endpoint).maybeSingle() : { data: null };
+      const { data: al } = await db.from("list_guest_alerts").select("mail").eq("owner", who.owner).eq("guest_email", who.guest_email).maybeSingle();
+      return json({ on: !!dv, show: !!dv?.show, changes: !!dv?.changes, mail: al?.mail !== false, key: await d.vapidPublic() });
+    }
     const answer = (res: any) => ("bad" in res ? json({ error: "bad_op" }, 400) : "failed" in res ? json({ error: "failed" }, 500) : null);
 
     if (row.kind === "person") {
@@ -339,14 +408,14 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
         res = await commit(hit.r, { type: op.type, id: hit.it.id, done: op.done, step: op.step, text: op.text, talk: op.talk, doing: op.doing }, row.pid, ppl);
       }
       const no = answer(res); if (no) return no;
-      if (res.line) await tell(res.row, res.line);
+      if (res.line) await d.later(tellOwner(d, res.row, op, res.line, row.guest_name || "Someone"));
       const now = await rowsOf(row.owner); const me = now.find((r) => r.token === row.token);
       return me ? json({ list: await shapeForPerson(me, now) }) : json({ error: "not_found" }, 404);
     }
 
     const res: any = await commit(row, body.op, "them", ppl);
     const no = answer(res); if (no) return no;
-    if (res.line) await tell(row, res.line);
+    if (res.line) await d.later(tellOwner(d, res.row, body.op, res.line, row.guest_name || "Someone"));
     return json({ list: shapeForGuest(res.row, ppl) });
   }
 
@@ -357,7 +426,9 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
   const forgetDevices = async (email: string) => {
     if (!email) return;
     const { count } = await db.from("shared_lists").select("token", { count: "exact", head: true }).eq("owner", owner).eq("guest_email", email).eq("revoked", false);
-    if (!count) await db.from("list_guest_devices").delete().eq("owner", owner).eq("guest_email", email);
+    if (count) return;
+    await db.from("list_guest_devices").delete().eq("owner", owner).eq("guest_email", email);
+    await db.from("list_guest_push").delete().eq("owner", owner).eq("guest_email", email);
   };
   const mine = async (token: unknown) => { const r = await getRow(token); return r && r.owner === owner ? r : null; };
 
@@ -408,6 +479,7 @@ export async function handleList(action: string, body: any, req: Request, d: Dep
     const res = await commit(row, body.op, "me", await peopleOf(owner));
     if ("bad" in res) return json({ error: "bad_op" }, 400);
     if ("failed" in res) return json({ error: "failed" }, 500);
+    if (res.line) await d.later(tellGuest(d, res.row, body.op, res.line));
     return json({ list: shapeForOwner(res.row) });
   }
   if (action === "list_invite") {
