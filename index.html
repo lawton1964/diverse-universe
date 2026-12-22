@@ -4080,6 +4080,9 @@
     html body #tab-priorities.tab-panel > .idea { order: 4; }
     html body #tab-priorities.tab-panel.is-empty > .idea { order: 7; }
     html body #tab-priorities.tab-panel:is(.is-focusing, .list-open) > .idea { display: none !important; }
+    .home-nudge { border-color: var(--accent-primary, #FFA898); }
+    .home-nudge .hn-top { display: flex; align-items: center; gap: 12px; }
+    .home-nudge .hn-top img { width: 44px; height: 44px; border-radius: 12px; flex: none; }
     .idea.hidden { display: none !important; }
     .idea small { display: block; font-size: 0.88rem; font-weight: 600; color: var(--text-secondary); }
     .idea b.idea-t { display: block; margin-top: 2px; font-size: 1.15rem; font-weight: 700; line-height: 1.25; }
@@ -4303,6 +4306,7 @@
         <div id="sh-strip" class="gh-strip hidden" role="group" aria-label="Shared with someone"></div>
 
         <!-- First few weeks: one small feature idea at a time -->
+        <div id="home-card" class="idea home-nudge hidden" role="note" aria-label="Get the full app"></div>
         <div id="idea-card" class="idea hidden" role="note" aria-label="An idea to try"></div>
 
         <!-- Quick tools: brain dump, rabbit hole, park -->
@@ -9612,6 +9616,7 @@
         if (!el) return;
         const item = currentOneThing() || (tourDemo ? TOUR_DEMO : null);
         renderIdea();
+        try { renderHomeNudge(); } catch (e) {}
         const mins = Math.round(timerTotalSeconds / 60);
         const tab = document.getElementById('tab-priorities');
         const empty = !item;
@@ -12470,7 +12475,7 @@
           else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         });
         window.addEventListener('resize', () => { if (tourOpen()) placeStop(false); });
-        bindIdeas();
+        bindIdeas(); bindHomeNudge();
         // People who are already signed in but never got going
         setTimeout(() => { if ((signedIn() || guesting()) && !/[?&](do|add|text|title|url|plans|plan)=/.test(location.search)) maybeOfferSetup(); }, 2500);
       }
@@ -12529,6 +12534,51 @@
         return next;
       }
       let ideaBusy = false;
+      /* ---------- Get the full app: a gentle home-screen nudge for people using the app in a browser ---------- */
+      const hnGet = () => { try { return JSON.parse(localStorage.getItem('du_home_nudge') || '{}'); } catch (e) { return {}; } };
+      const hnSet = (v) => { try { localStorage.setItem('du_home_nudge', JSON.stringify(v)); } catch (e) {} };
+      function hnDays() {
+        // distinct days this device has opened the app (kept short)
+        let d = []; try { d = JSON.parse(localStorage.getItem('du_days') || '[]'); } catch (e) {}
+        if (!d.includes(todayKey())) { d.push(todayKey()); d = d.slice(-5); try { localStorage.setItem('du_days', JSON.stringify(d)); } catch (e) {} }
+        return d.length;
+      }
+      const hnMobile = () => isIOS() || /Android/i.test(navigator.userAgent);
+      const hnIosSafari = () => isIOS() && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+      function renderHomeNudge() {
+        const box = document.getElementById('home-card'); if (!box) return;
+        const n = hnGet(), today = todayKey();
+        const days = hnDays();
+        const can = !isStandalone() && !inAppName && (hnMobile() || !!deferredInstallPrompt);
+        const earned = days >= 2 || state.priorities.length > 0;
+        const gap = !n.last || n.last === today || (new Date(today) - new Date(n.last)) / 864e5 >= 3;
+        const show = can && earned && !n.off && n.hide !== today && gap && ((n.shown || 0) < 3 || n.last === today);
+        box.classList.toggle('hidden', !show);
+        if (!show) return;
+        if (n.last !== today) { n.shown = (n.shown || 0) + 1; n.last = today; hnSet(n); const t = ideaState(); if (t.ideas && !t.ideas.home) { t.ideas.home = 'seen'; saveState(); } }
+        const oneTap = !!deferredInstallPrompt;
+        const html = `<div class="hn-top"><img src="icons/rabbit-icon-192.png" alt=""><b class="idea-t">Get the full app</b></div>
+          <p>Add Diverse Universe to your home screen: full screen, one tap, and reminders that actually reach you.</p>
+          <div class="idea-acts"><button type="button" class="idea-go" data-hn="go">${oneTap ? 'Add to home screen' : 'Show me how'}</button><button type="button" data-hn="no">Not now</button></div>`;
+        if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
+      }
+      function bindHomeNudge() {
+        document.getElementById('home-card')?.addEventListener('click', async (e) => {
+          const b = e.target.closest('[data-hn]'); if (!b) return;
+          const n = hnGet();
+          if (b.dataset.hn === 'no') { n.hide = todayKey(); hnSet(n); renderHomeNudge(); return; }
+          if (deferredInstallPrompt) {
+            const pr = deferredInstallPrompt; deferredInstallPrompt = null;
+            pr.prompt();
+            try { const c = await pr.userChoice; if (c && c.outcome === 'accepted') { n.off = true; hnSet(n); } } catch (er) {}
+            renderHomeNudge(); return;
+          }
+          if (hnIosSafari()) { location.href = 'apple.html'; return; }
+          openInstall();
+        });
+        window.addEventListener('appinstalled', () => { const n = hnGet(); n.off = true; hnSet(n); renderHomeNudge(); });
+        window.addEventListener('beforeinstallprompt', () => setTimeout(renderHomeNudge, 0));
+      }
       function renderIdea() {
         const box = document.getElementById('idea-card');
         if (!box || ideaBusy) return;
