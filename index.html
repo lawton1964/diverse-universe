@@ -1339,10 +1339,24 @@
     @media (min-width: 700px) { .modal-backdrop.pj-sheet-bd { align-items: center; padding: 16px; } .modal-card.pj-sheet { border-radius: 22px; padding-bottom: 16px; } .pj-sheet-grab { display: none; } }
     /* ======================= SHARED LISTS ======================= */
     .tk-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .tk-side { all: unset; box-sizing: border-box; position: relative; min-height: 92px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 12px 16px; border-radius: 22px; border: 2px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
-    .tk-side[aria-pressed="true"] { background: var(--hero, #FFA898); border-color: transparent; color: var(--hero-ink, #15223C); }
+    .tk-side { all: unset; box-sizing: border-box; position: relative; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; padding: 12px 16px; border-radius: 22px; border: 2.5px solid transparent; overflow: hidden; background: color-mix(in srgb, var(--tk) 50%, var(--bg-card)); color: var(--text-primary); cursor: pointer; }
+    /* Each side has its own colour. The one you're in is full strength with a dark edge */
+    .tk-side { --tk: var(--tka, #FFA898); } .tk-side[data-tk-go="shared"] { --tk: var(--tkb, #FFD3BD); }
+    .tk-side[aria-pressed="true"] { background: var(--tk); border-color: var(--hero-ink, #15223C); color: var(--hero-ink, #15223C); }
+    html[data-theme="dark"] .tk-side[aria-pressed="false"] { background: color-mix(in srgb, var(--tk) 24%, var(--bg-card)); }
+    html[data-theme="dark"] .tk-side[aria-pressed="true"] { border-color: #FFFFFF; }
+    html[data-palette="sherbet"] { --tka: #FFBE8A; --tkb: #D5B4F2; } html[data-palette="peachdawn"] { --tka: #FFC3A6; --tkb: #FFB9C7; } html[data-palette="apricot"] { --tka: #FFBC85; --tkb: #F9CDB6; }
+    html[data-palette="sunrise"] { --tka: #FBB9C1; --tkb: #CDBBE8; } html[data-palette="cocoa"] { --tka: #E8C7B2; --tkb: #DCCBBE; } html[data-palette="shell"] { --tka: #FBC9C4; --tkb: #D9C6F0; }
+    html[data-palette="dusk"] { --tka: #FFB3A0; --tkb: #D3B8E6; } html[data-palette="moonstone"] { --tka: #CDD2E3; --tkb: #DCD3E4; }
+    /* Two rabbits, because it takes two to share */
+    .tk-pals { position: absolute; right: 8px; bottom: 0; width: 70px; height: 42px; pointer-events: none; }
+    .tk-pals .a { fill: #FFFFFF; } .tk-pals .b { fill: #FFB59F; } .tk-pals .a, .tk-pals .b { stroke: #15223C; stroke-width: 2.8; }
+    .tk-pals .in { fill: #FF9D8A; } .tk-pals .b + .in { fill: #FFFFFF; }
+    .tk-side.bare { padding-bottom: 42px; }
+    @media (prefers-reduced-motion: no-preference) { .tk-pals > g { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.3); } .tk-pals > g + g { transition-delay: 60ms; } .tk-side[aria-pressed="false"] .tk-pals > g { transform: translateY(8px); } }
     .tk-side:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
     .tk-side b { font-size: 1.02rem; font-weight: 700; }
+    .tk-side > .late-pill { align-self: flex-start; margin-top: 4px; }
     .tk-side .num { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; font-size: 2rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
     .tk-side .num small { font-size: 0.9rem; font-weight: 600; letter-spacing: 0; }
     .late-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: #15223C; color: #FFFFFF; font-size: 0.82rem; font-weight: 700; letter-spacing: 0; line-height: 1.3; white-space: nowrap; }
@@ -1351,7 +1365,7 @@
     .shc-big small { font-size: 1rem; font-weight: 600; letter-spacing: 0; margin-left: -4px; }
     .shc-next { font-size: 0.98rem; }
     html[data-theme="dark"] .tk-side[aria-pressed="false"] .late-pill, html[data-theme="dark"] .sl-card:not(:first-child) .late-pill { background: #FFC0A8; color: #2B1F27; }
-    @media (max-width: 374px) { .tk-side { padding: 12px; } .tk-side .news { width: 12px; height: 12px; padding: 0; font-size: 0; } }
+    @media (max-width: 374px) { .tk-side { padding: 12px; } .tk-pals { width: 54px; height: 32px; right: 4px; } .tk-side.bare { padding-bottom: 36px; } .tk-side .news { width: 12px; height: 12px; padding: 0; font-size: 0; } }
     .doing-btn { width: 100%; min-height: 48px; margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border-radius: 14px; border: 2px dashed currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
     .doing-btn[aria-pressed="true"] { border: 2px solid #15223C; background: #15223C; color: #FFFFFF; }
     html[data-theme="dark"] .doing-btn[aria-pressed="true"] { border-color: #FFC0A8; background: #FFC0A8; color: #2B1F27; }
@@ -13626,10 +13640,14 @@
         return [...(shHave() ? [...slLists.map((l) => l.items), ...pjList().filter((p) => p.share).map((p) => p.tasks)] : []), ...wmLists().map((l) => l.items)].map(openLate).reduce((a, x) => ({ open: a.open + x.open, late: a.late + x.late }), { open: 0, late: 0 });
       }
       let tkFresh = 0, tkAdded = 0;
+      const TK_PALS = (() => {
+        const pal = (cls, x, ink = '#15223C') => `<g><g class="${cls}"><ellipse cx="${x - 9}" cy="20" rx="6.5" ry="17" transform="rotate(-9 ${x - 9} 34)"></ellipse><ellipse cx="${x + 9}" cy="20" rx="6.5" ry="17" transform="rotate(11 ${x + 9} 34)"></ellipse></g><g class="in"><ellipse cx="${x - 9}" cy="22" rx="2.5" ry="10.5" transform="rotate(-9 ${x - 9} 34)"></ellipse><ellipse cx="${x + 9}" cy="22" rx="2.5" ry="10.5" transform="rotate(11 ${x + 9} 34)"></ellipse></g><ellipse class="${cls}" cx="${x}" cy="53" rx="22" ry="19"></ellipse><circle cx="${x - 7.5}" cy="50" r="2.4" fill="${ink}"></circle><circle cx="${x + 7.5}" cy="50" r="2.4" fill="${ink}"></circle><path d="M${x - 3} 55 q3 3.500 6 0" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"></path></g>`;
+        return `<svg class="tk-pals" viewBox="0 0 100 60" aria-hidden="true">${pal('b', 26)}${pal('a', 73)}</svg>`;
+      })();
       function renderTkSwitch(fresh) {
         if (fresh !== undefined) tkFresh = fresh;
         const mine = openLate(state.priorities), sh = shLoad(), have = shHave(), on = shOnPage();
-        const side = (go, name, n, pressed, extra = '') => `<button type="button" class="tk-side" data-tk-go="${go}" aria-pressed="${pressed}"><b>${name}</b>${n ? `<span class="num"><span>${n.open}</span> <small>to do</small>${n.late ? ` <span class="late-pill">${n.late} late</span>` : ''}</span>` : '<span class="sl-card-sub">Make a list, or open one shared with you</span>'}${extra}</button>`;
+        const side = (go, name, n, pressed, extra = '') => `<button type="button" class="tk-side ${n ? '' : 'bare'}" data-tk-go="${go}" aria-pressed="${pressed}">${go === 'shared' ? TK_PALS : ''}<b>${name}</b>${n ? `<span class="num"><span>${n.open}</span> <small>to do</small></span>${n.late ? `<span class="late-pill">${n.late} late</span>` : ''}` : '<span class="sl-card-sub">Make a list, or open one shared with you</span>'}${extra}</button>`;
         const html = side('tasks', 'My tasks', mine, !on) + side('shared', 'Shared', have || wmGroups.length ? sh : null, on, tkFresh ? `<span class="news">${tkAdded ? `${tkAdded} new` : 'New'}</span>` : '');
         document.querySelectorAll('.tk-switch').forEach((e) => { if (e.innerHTML !== html) { const f = document.activeElement && e.contains(document.activeElement) && document.activeElement.dataset.tkGo; e.innerHTML = html; if (f) e.querySelector(`[data-tk-go="${f}"]`).focus({ preventScroll: true }); } });
         renderTasksBadge();
