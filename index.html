@@ -2315,6 +2315,11 @@
 
     /* ---- People's pages + replies ---- */
     #replies-card { order: 1; }
+    html body #tab-priorities.tab-panel > #ext-card { order: -1; }
+    .ext-card { padding: 20px; border-radius: 22px; background: #15223C; color: #fff; }
+    .ext-card h2 { margin: 0 0 8px; font-size: 1.2rem; font-weight: 700; line-height: 1.3; color: #fff; }
+    .ext-card p { margin: 0 0 10px; font-size: 1rem; line-height: 1.5; color: #fff; }
+    html body .ext-card #ext-ok { margin-top: 4px; background: #FFA898; color: #15223C !important; }
     .send-page-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--accent-primary-soft); cursor: pointer; }
     .send-page-row input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent-primary); flex-shrink: 0; }
     .send-page-row b { display: block; font-size: 0.98rem; }
@@ -4454,6 +4459,14 @@
           <span class="ai-spark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.3 4.6c-.9-1-2.6-1.2-3.8-.4-1.4-.1-2.7 1-2.8 2.4-1.3.5-2.1 1.9-1.8 3.3-.9.8-1.2 2.2-.6 3.3-.5 1.2-.1 2.6 1 3.3.1 1.5 1.3 2.7 2.8 2.8.8 1 2.2 1.4 3.4.9.6.5 1.2.7 1.8.7V5.2c0-.2 0-.4 0-.6z" fill="currentColor" stroke="none"></path><path d="M 12.7 4.6 c 0.9 -1 2.6 -1.2 3.8 -0.4 1.4 -0.1 2.7 1 2.8 2.4 1.3 0.5 2.1 1.9 1.8 3.3 0.9 0.8 1.2 2.2 0.6 3.3 0.5 1.2 0.1 2.6 -1 3.3 -0.1 1.5 -1.3 2.7 -2.8 2.8 -0.8 1 -2.2 1.4 -3.4 0.9 -0.6 0.5 -1.2 0.7 -1.8 0.7 V 5.2 c -0 -0.2 -0 -0.4 -0 -0.6 z" fill="currentColor" stroke="none"></path><path d="M8.3 7.6c1 .3 1.6 1.2 1.6 2.2M6.2 11.4c1.2-.1 2.3.6 2.7 1.7M7.9 15.6c.9-.6 2.2-.5 3 .3 M 15.7 7.6 c -1 0.3 -1.6 1.2 -1.6 2.2 M 17.8 11.4 c -1.2 -0.1 -2.3 0.6 -2.7 1.7 M 16.1 15.6 c -0.9 -0.6 -2.2 -0.5 -3 0.3" fill="none" stroke="var(--brain-fold, var(--bg-card))" stroke-width="1.3" stroke-linecap="round"></path><path class="brain-spark" d="M20.4 1.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z" fill="#F6B35E" stroke="none"></path></svg></span>
           <span><b>Brain dump</b><small>Type, talk or snap your notes</small></span>
         </button>
+
+        <!-- A one-off note when someone's free time has been extended. Gone for good once they tap Got it -->
+        <section id="ext-card" class="ext-card hidden" aria-labelledby="ext-title">
+          <h2 id="ext-title">Holidays free trial extension until the 10th of Jan</h2>
+          <p>Thanks for trying Diverse Universe. You now have everything in the app free until the end of Sunday 10 January.</p>
+          <p>There’s nothing you need to do. No card needed, and nothing is charged when it ends.</p>
+          <button id="ext-ok" type="button" class="btn-primary">Got it</button>
+        </section>
 
         <!-- Suggested from something shared: nothing is added until you approve it -->
         <div id="suggest-card" class="suggest-card hidden" aria-live="polite"></div>
@@ -9289,6 +9302,7 @@
         setSyncStatus('idle');
         renderWelcome();
         closeAccount();
+        renderExtNote();
         showToast(clearDevice ? 'Signed out and cleared from this device' : 'Signed out. Your data stays on this device too.');
       }
 
@@ -9324,6 +9338,7 @@
           saveSyncMeta();
           setSyncStatus('idle');
           closeAccount();
+          renderExtNote();
           showToast('Your account and cloud data have been deleted');
         } catch (e) {
           showToast(e.offline ? 'Connect to the internet to delete your account' : `Couldn't delete: ${e.message}`);
@@ -14699,10 +14714,18 @@
           if (res.ok) plusStatus = await res.json();
         } catch (e) {}
         renderPlusRow();
+        renderExtNote();
         plusAsked = true;
         if (typeof renderIdea === 'function') renderIdea();
         return plusStatus;
       }
+      // Shown until they tap Got it. Not in the Android app, which is free anyway for now
+      const extKey = () => 'du_ext_note_jan10_' + (session && session.user ? session.user.id : '');
+      function renderExtNote() {
+        const el = document.getElementById('ext-card');
+        if (el) el.classList.toggle('hidden', !(signedIn() && !inAndroidApp() && plusStatus && plusStatus.extended && !readJSON(extKey(), false)));
+      }
+      document.getElementById('ext-ok').addEventListener('click', () => { writeJSON(extKey(), true); renderExtNote(); });
       function plusDaysLeft() {
         if (!plusStatus || !plusStatus.trial_ends) return 0;
         return Math.max(0, Math.ceil((new Date(plusStatus.trial_ends).getTime() - Date.now()) / 86400000));
