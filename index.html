@@ -2013,6 +2013,23 @@
     .dump-row:first-child { border-top: none; }
     .dump-row .dump-text { flex: 1; min-width: 0; font-size: 0.92rem; word-break: break-word; }
     .dump-row.off .dump-text { color: var(--text-muted); text-decoration: line-through; }
+    .dm-row { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--border-subtle); }
+    .dm-row:first-child { border-top: none; }
+    .dm-row .dump-pick { margin-top: 9px; }
+    .dm-row.off { opacity: 0.6; } .dm-row:not(.off) .dump-pick { background: var(--grad); border-color: transparent; color: var(--grad-text); }
+    .dm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .dm-main input, .dm-main select { font: inherit; font-size: 1rem; color: var(--text-primary); background: var(--bg-input); border: 1.5px solid var(--border-subtle); border-radius: 12px; min-height: 46px; padding: 0 12px; width: 100%; min-width: 0; box-sizing: border-box; }
+    .dm-main .dm-title { font-weight: 700; }
+    .dm-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .dm-when { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #FFDAD3; color: #15223C; font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .dm-when.need { background: #FFC2A0; }
+    .dm-kind { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 0.9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .dm-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } .dm-edit label:first-child, .dm-edit label:last-child { grid-column: 1 / -1; } .dm-edit label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); } 
+    .dm-warn { margin: 0; font-size: 0.86rem; font-weight: 600; color: var(--text-primary); }
+    .dm-cal { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border-subtle); }
+    .dm-cal:first-child { border-top: none; }
+    .dm-cal > span { flex: 1; min-width: 0; } .dm-cal b { display: block; overflow-wrap: anywhere; } .dm-cal small { font-size: 0.88rem; color: var(--text-secondary); }
+    .dm-cal button { flex: none; min-height: 46px; padding: 0 14px; }
     .dump-pick { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .dump-row:not(.off) .dump-pick { background: var(--grad); border-color: transparent; color: var(--grad-text); }
     .dump-star { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); flex-shrink: 0; }
@@ -5943,7 +5960,7 @@
         <button id="dump-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
       <div id="dump-input-stage" class="stack-md">
-        <p style="font-size: 0.88rem; color: var(--text-secondary);">Talk, type or snap a photo of your handwritten notes. Messy is fine: no order, no full sentences.</p>
+        <p style="font-size: 0.88rem; color: var(--text-secondary);">Talk, type, or paste a message. A photo or screenshot works too. Messy is fine, and dates become appointments.</p>
         <label for="dump-text" class="sr-only">Everything on your mind</label>
         <textarea id="dump-text" class="input-field dump-area" maxlength="3000" placeholder="Tap Talk and just say it, or type here. e.g. reply to emails, book dentist, finish the proposal by Friday, worried about the budget, buy milk"></textarea>
         <p id="dump-mic-status" class="dump-mic-status hidden" aria-live="polite"></p>
@@ -5954,17 +5971,21 @@
         <input id="dump-photo-input" type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true" />
         <div class="dump-actions">
           <button id="dump-mic" type="button" class="dump-mic" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v4"></path></svg><span>Talk</span></button>
-          <button id="dump-photo" type="button" class="dump-mic" aria-label="Photo of my notes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span>Photo</span></button>
+          <button id="dump-photo" type="button" class="dump-mic" aria-label="Photo or screenshot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg><span>Photo</span></button>
           <button id="dump-sort" type="button" class="btn-primary">Sort it</button>
         </div>
         <button id="dump-add-one" type="button" class="dump-mic dump-add-one hidden">Just one thing? Add to today</button>
         <div class="dump-print"><span>Prefer paper?</span><button id="print-open" type="button" class="dump-print-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg><span>Print today's sheet</span></button></div>
       </div>
       <div id="dump-loading" class="ai-loading hidden"><span class="ai-dots"><i></i><i></i><i></i></span><span id="dump-loading-text">Sorting calmly…</span></div>
-      <div id="dump-photo-prev" class="dump-photo-prev hidden"><img id="dump-photo-img" alt="Your notes" /><span>Reading your handwriting. Takes a few seconds.</span></div>
+      <div id="dump-photo-prev" class="dump-photo-prev hidden"><img id="dump-photo-img" alt="Your photo" /><span>Reading it. Takes a few seconds.</span></div>
       <div id="dump-result-stage" class="stack-md hidden">
         <p id="dump-note" class="ai-note"></p>
-        <div>
+        <div id="dump-adm-wrap" class="hidden">
+          <span class="field-label">Appointments and bills <span style="text-transform: none; font-weight: 400;">(these go to Life admin)</span></span>
+          <div id="dump-adm"></div>
+        </div>
+        <div id="dump-tasks-wrap">
           <span class="field-label">Tasks for today <span style="text-transform: none; font-weight: 400;">(tap to skip, ★ for Top Priority, tap the role to change it)</span></span>
           <div id="dump-tasks"></div>
         </div>
@@ -5982,6 +6003,7 @@
           <button id="dump-add" type="button" class="btn-primary">Add</button>
         </div>
       </div>
+      <div id="dump-cal-stage" class="stack-md hidden"></div>
     </div>
   </div>
 
@@ -11508,14 +11530,169 @@
         ].filter(Boolean).join('\n');
       }
 
-      /* Offline: split lines / commas into Do tasks */
-      function offlineDump(text) {
-        const parts = text.split(/\n|;|,|\.(?=\s)|•|- |\b(?:and then|and also|then|also|plus)\b/i).map((t) => t.trim()).filter((t) => t.length > 1).slice(0, 15);
-        const tasks = parts.map((t, i) => ({ text: t.charAt(0).toUpperCase() + t.slice(1), role: 'Do', top: i < 3 }));
-        return { tasks, park: [], one_thing: tasks[0] ? tasks[0].text : '', note: 'Sorted offline. Check the roles and stars, then add.' };
+      /* ---------- Appointments, bills and bookings inside a brain dump ----------
+         Read on the phone from the words themselves, so a pasted message works with no AI, and what the AI says can be
+         checked against it. One date is one appointment. A heading with several dates under it makes one for each. */
+      const DM_MON = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec', DM_DAY = 'sun|mon|tue|wed|thu|fri|sat';
+      const DM_APPT = /\b(dentist|dental|filling|orthodont\w*|brac(?:es|ers)|doctor|dr|gp|appointments?|appts?|apts?|physio\w*|vet|haircut|hairdresser|optometrist|specialist|check-?up|interview|counsell?or|therapist|clinic|scan|x-?ray|ultrasound|blood test|vaccin\w+|meeting|lesson|rehearsal|consult\w*)\b/i;
+      const DM_BOOK = /\b(booking|booked in|flight|hotel|reservation|reserved|tickets?|accommodation|car service|check-?in)\b/i;
+      const DM_BILL = /\$\s?\d|\b(bill|pay|invoice|rego|renewal|insurance|rent|fees?|electricity|gas|council rates)\b/i;
+      const DM_CHAT = /^(ok(ay)?|yes|yep|no|no worries.*|thanks?.*|thank you.*|cheers|great|perfect|cool|keep (yo)?u (updated|posted)|will do|see you|talk soon|hi|hello|hey|lol|👍|love you|x+)[\s.!,x👍🙂😊❤️]*$/iu;
+      function dmDates(line) {
+        const now = new Date(); now.setHours(12, 0, 0, 0);
+        const out = [], ymd = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        const add = (m, day, mi, y) => {
+          if (out.some((x) => m.index < x.at + x.len && m.index + m[0].length > x.at)) return;
+          const d = new Date(y || now.getFullYear(), mi, day, 12); if (d.getDate() !== day) return;
+          if (!y && d < now && ymd(d) !== ymd(now)) d.setFullYear(d.getFullYear() + 1);
+          const said = (line.slice(Math.max(0, m.index - 12), m.index).match(new RegExp(`\\b(${DM_DAY})[a-z]*\\.?,?\\s*$`, 'i')) || [])[1];
+          out.push({ at: m.index, len: m[0].length, iso: ymd(d), off: !!said && DM_DAY.split('|').indexOf(said.toLowerCase()) !== d.getDay() });
+        };
+        const mon = (x) => DM_MON.split('|').indexOf(x.toLowerCase().slice(0, 3)), yr = (x) => (x ? +(x.length === 2 ? '20' + x : x) : 0);
+        for (const m of line.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${DM_MON})[a-z]*\\b\\.?(?:,?\\s+(20\\d{2})\\b(?!\\s*[ap]m))?`, 'gi'))) add(m, +m[1], mon(m[2]), yr(m[3]));
+        for (const m of line.matchAll(new RegExp(`\\b(${DM_MON})[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?![:.]\\d|\\s*[ap]m)(?:,?\\s+(20\\d{2})\\b(?!\\s*[ap]m))?`, 'gi'))) add(m, +m[2], mon(m[1]), yr(m[3]));
+        for (const m of line.matchAll(/\b(\d{1,2})\/(\d{1,2})(?:\/(20\d{2}|\d{2}))?\b/g)) if (+m[2] >= 1 && +m[2] <= 12) add(m, +m[1], +m[2] - 1, yr(m[3]));
+        if (!out.length) {
+          const rel = (m, n) => { const d = new Date(now); d.setDate(d.getDate() + n); out.push({ at: m.index, len: m[0].length, iso: ymd(d), off: false }); };
+          let m = line.match(/\b(today|tonight)\b/i); if (m) rel(m, 0);
+          else if ((m = line.match(/\b(tomorrow|tmrw)\b/i))) rel(m, 1);
+          else if ((m = line.match(/\b(?:on\s+)?the\s+(\d{1,2})(?:st|nd|rd|th)\b/i))) { const d = new Date(now.getFullYear(), now.getMonth(), +m[1], 12); if (d < now) d.setMonth(d.getMonth() + 1); if (d.getDate() === +m[1]) out.push({ at: m.index, len: m[0].length, iso: ymd(d), off: false }); }
+          else if ((m = line.match(new RegExp(`\\b(?:(next|this)\\s+)?(${DM_DAY})(?:day|s|sday|nesday|rs|rsday|urday)?\\b`, 'i')))) { const i = DM_DAY.split('|').indexOf(m[2].toLowerCase()); rel(m, ((i - now.getDay() + 7) % 7) || 7); }
+        }
+        return out.sort((a, b) => a.at - b.at);
+      }
+      function dmTime(t) {
+        let m = t.match(/\b(\d{1,2})[:.]?([0-5]\d)?\s*([ap])\.?\s?m\b\.?/i);
+        if (m && +m[1] >= 1 && +m[1] <= 12) return { v: `${pad2((+m[1] % 12) + (/p/i.test(m[3]) ? 12 : 0))}:${m[2] || '00'}`, hit: m[0] };
+        m = t.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/); if (m) return { v: `${pad2(+m[1])}:${m[2]}`, hit: m[0] };
+        m = t.match(/\b(noon|midday)\b/i); return m ? { v: '12:00', hit: m[0] } : null;
+      }
+      function dmMins(t) {
+        const m = t.match(/\b(\d{1,3})\s*(?:mins?|minutes?)\b/i) || t.match(/\b(\d(?:\.5)?)\s*(?:hrs?|hours?)\b/i); if (!m) return null;
+        const v = /h/i.test(m[0].replace(/[\d.\s]/g, '').charAt(0)) ? Math.round(+m[1] * 60) : +m[1]; return v >= 5 && v <= 600 ? { v, hit: m[0] } : null;
+      }
+      const dmKind = (t) => (DM_APPT.test(t) ? 'appt' : DM_BILL.test(t) ? 'bill' : DM_BOOK.test(t) ? 'booking' : '');
+      const dmTidy = (t) => { const x = t.replace(/\s+/g, ' ').replace(/^(?:[\s,.;:&-]|(?:and|on|at|for|is|due|by|from)\b)+/i, '').replace(/(?:[\s,.;:&(-]|\b(?:and|on|at|for|is|due|by|from|the))+$/i, '').trim(); return x.charAt(0).toUpperCase() + x.slice(1); };
+      // "Harpa has 2 x more dentist filling appointment" reads better as "Harpa dentist filling appointment"
+      const dmName = (t) => dmTidy(t.replace(/^i(?:'ve| have)?\s+(?:re)?booked\s+/i, '').replace(/\b(?:has|have|got)\b\s*(?:(?:\d+|two|three|four|a couple of)\s*x?\s*)?(?:more|other|another|further)?\s*/i, ' ').replace(/\b(?:\d+|two|three)\s*x?\s*more\b/i, ' ').replace(/\b(?:apt|appt)s?\b/i, 'appointment').replace(/\bappointments\b/i, 'appointment').replace(/\bbracers\b/i, 'braces')).replace(/^(.*\S)\s+appointment$/i, (all, x) => (DM_APPT.test(x) && x.includes(' ') ? x : all)).slice(0, 80);
+      // "Her next appointment" means nothing in a month
+      const DM_WHO = /^(?:her|his|their|him|them|next|the|my next|appointment)\b/i;
+      function dmFind(raw) {
+        // A copied chat starts each message with when it was sent and who by. That time is not an appointment
+        const lines = String(raw || '').replace(/^\[\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]m)?,\s*\d{1,2}[/.]\d{1,2}(?:[/.]\d{2,4})?\]\s*(?:[^:\n]{1,40}:\s*)?/gim, '\n').replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/[\u00a0\u202f]/g, ' ').replace(/^\[?\d{1,2}[/.]\d{1,2}(?:[/.]\d{2,4})?,?\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?\s*(?:[ap]\.?m\.?)?\]?\s*(?:-\s*)?(?:[^:\n]{1,40}:\s*)?/gim, '\n')
+          .split(/\n|;|•/).flatMap((l) => (dmDates(l).length > 1 || /,/.test(l) ? l.split(/,(?!\s*(?:20\d{2}\b|\d{1,2}(?:[:.]?\d{2})?\s*[ap]\.?m|(?:at|on|from)\s+\d|(?:\d{1,2}(?:st|nd|rd|th)?\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)))|\s+(?:and|&)\s+(?=(?:(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*,?\s+)?(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d))/i) : [l])).map((l) => l.trim());
+        const items = [], rest = []; let head = null, group = [];
+        lines.forEach((l) => {
+          if (!l) return;
+          const ds = dmDates(l), len = dmMins(l);
+          if (!ds.length) {
+            // "40 mins appointment" says how long the ones just above take
+            if (len && group.length && l.replace(len.hit, '').replace(/\b(appointments?|appts?|apts?|each|long|about|approx\w*|allow|for|it'?s|takes?)\b/gi, '').replace(/[\s.,()-]/g, '') === '') { group.forEach((x) => { x.mins = x.mins || len.v; }); return; }
+            const place = l.match(/^(?:at|@|address:?|location:?|where:?)\s+(.{3,60})$/i); if (place && group.length) { group.forEach((x) => { x.place = place[1]; }); return; }
+            head = { t: l, used: false }; group = []; rest.push(head); return;
+          }
+          const d = ds[0]; let left = l.slice(0, d.at) + ' ' + l.slice(d.at + d.len);
+          const tm = dmTime(left); if (tm) left = left.replace(tm.hit, ' ');
+          if (len) left = left.replace(len.hit, ' ');
+          left = left.replace(new RegExp(`\\b(?:next|this)?\\s*(?:${DM_DAY})(?:day|s|sday|nesday|rs|rsday|urday)?\\b\\.?`, 'gi'), ' ');
+          let own = dmName(left); if (own.replace(/[^a-z]/gi, '').length < 2) own = '';
+          const from = own || (head ? dmName(head.t) : '');
+          const kind = dmKind(own || '') || (own ? '' : head ? dmKind(head.t) : '') || (tm ? 'appt' : '');
+          // Only a day and no sign it's an appointment ("finish the proposal by Friday") stays a task
+          if (!kind || (/\bby\s*$/i.test(l.slice(0, d.at)) && kind === 'appt' && !tm)) { head = null; group = []; rest.push({ t: l, used: false }); return; }
+          if (!own && head) head.used = true; if (own) group = [];
+          const it = { title: from || 'Appointment', kind, date: d.iso, time: tm ? tm.v : '', mins: len ? len.v : 0, place: '', off: d.off };
+          items.push(it); group.push(it); if (own) head = { t: own, used: true };
+        });
+        return { items: items.slice(0, 20), rest: rest.filter((x) => !x.used && !DM_CHAT.test(x.t)).map((x) => x.t) };
+      }
+      // The AI is better at names, the phone is surer about dates. Keep the AI's list, add anything it missed, and flag what doesn't match
+      function dmMerge(ai, text) {
+        const mine = dmFind(text).items, used = new Set();
+        const list = (Array.isArray(ai) ? ai : []).filter((x) => x && typeof x.title === 'string' && x.title.trim()).slice(0, 20).map((x) => {
+          const k = String(x.kind || '').toLowerCase();
+          const it = { title: x.title.trim().slice(0, 80), kind: /^bill/.test(k) ? 'bill' : /^book/.test(k) ? 'booking' : 'appt', date: laValidDate(x.date) ? x.date : '', time: /^([01]\d|2[0-3]):[0-5]\d$/.test(x.time || '') ? x.time : '', mins: +x.mins >= 5 && +x.mins <= 600 ? Math.round(+x.mins) : 0, place: String(x.place || '').trim().slice(0, 60), amount: String(x.amount || '').replace(/[^\d.]/g, '') };
+          const i = mine.findIndex((m, j) => !used.has(j) && m.date === it.date && (!m.time || !it.time || m.time === it.time));
+          if (i >= 0) { used.add(i); it.time = it.time || mine[i].time; it.mins = it.mins || mine[i].mins; it.off = mine[i].off; } else if (it.date && mine.length) it.check = true;
+          return it;
+        });
+        const fromAi = list.length;
+        mine.forEach((m, i) => { if (!used.has(i)) list.push({ ...m, check: fromAi > 0 }); });
+        const same = (p, x) => laKindOf(p) && p.due === x.date && (p.dueTime || '') === x.time && dmText(x).toLowerCase() === p.text.toLowerCase();
+        return list.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.time.localeCompare(b.time)).map((x) => { const had = state.priorities.some((p) => !p.done && same(p, x)); return { ...x, had, keep: !had }; });
+      }
+      function dmText(x) {
+        let t = x.title.trim() || 'Appointment';
+        if (x.kind === 'bill' && !/^pay\b/i.test(t)) t = `Pay ${/[A-Z]/.test(t.slice(1)) ? t : t.charAt(0).toLowerCase() + t.slice(1)}`;
+        if (x.kind === 'bill' && x.amount && Number.isFinite(Number(x.amount)) && !/\$/.test(t)) t += ` $${Number(x.amount).toFixed(2)}`;
+        if (x.place && !t.toLowerCase().includes(x.place.toLowerCase())) t += ` at ${x.place}`;
+        return (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 160);
+      }
+      const dmLen = (n) => (n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ''}`);
+      const dmWhen = (x) => (x.date ? `${laShort(x.date)}${x.date.slice(0, 4) !== todayKey().slice(0, 4) && x.date > laAddDays(todayKey(), 300) ? ' ' + x.date.slice(0, 4) : ''}${x.time ? ` · ${laTime(x.time)}` : ''}${x.mins ? ` · ${dmLen(x.mins)}` : ''}` : 'Pick a day');
+      let dmOpen = -1;
+      function dmHtml(list, TICK) {
+        return list.map((x, i) => `<div class="dm-row ${x.keep ? '' : 'off'}">
+          <button type="button" class="dump-pick" data-dm-keep="${i}" aria-pressed="${x.keep}" aria-label="Keep ${escapeHtml(x.title)}">${x.keep ? TICK : ''}</button>
+          <div class="dm-main"><input type="text" class="dm-title" data-dm-title="${i}" maxlength="80" autocomplete="off" aria-label="What it is" value="${escapeHtml(x.title)}">
+            <div class="dm-line"><button type="button" class="dm-when ${x.date ? '' : 'need'}" data-dm-when="${i}" aria-expanded="${dmOpen === i}" aria-label="${escapeHtml(dmWhen(x))}. Change">${escapeHtml(dmWhen(x))} <span aria-hidden="true">${dmOpen === i ? '▴' : '▾'}</span></button></div>
+            ${dmOpen === i ? `<div class="dm-edit"><label>Day<input type="date" data-dm-date="${i}" value="${escapeHtml(x.date)}"></label><label>Time<input type="time" data-dm-time="${i}" value="${escapeHtml(x.time)}"></label><label>How long<select data-dm-mins="${i}">${[...new Set([0, 15, 30, 40, 45, 60, 90, 120, x.mins || 0])].sort((a, b) => a - b).map((m) => `<option value="${m}" ${m === (x.mins || 0) ? 'selected' : ''}>${m ? dmLen(m) : 'Not sure'}</option>`).join('')}</select></label><label>Type<select data-dm-type="${i}">${LA_KINDS.map((k) => `<option value="${k}" ${k === x.kind ? 'selected' : ''}>${LA_TAGS[k]}</option>`).join('')}</select></label></div>` : ''}
+            ${x.had ? '<p class="dm-warn">You already have this one.</p>' : x.off ? '<p class="dm-warn">The day and date don’t match in the message. Check it.</p>' : DM_WHO.test(x.title.trim()) ? '<p class="dm-warn">Who is it for? Add their name.</p>' : x.check ? '<p class="dm-warn">Check the day and time on this one.</p>' : ''}</div></div>`).join('');
+      }
+      /* ---------- Then send them to a calendar, one tap each ---------- */
+      let dmSend = [];
+      const dmStamp = (x) => { const [y, m, d] = x.date.split('-').map(Number), [h, mi] = (x.time || '00:00').split(':').map(Number), a = new Date(y, m - 1, d, h, mi); return { a, b: new Date(a.getTime() + (x.mins || 30) * 60000) }; };
+      function dmCalUrl(app, x) {
+        const { a, b } = dmStamp(x), text = encodeURIComponent(x.text), det = encodeURIComponent('Added from Diverse Universe'), next = laAddDays(x.date, 1);
+        if (app === 'google') {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${x.time ? `${calLocal(a)}/${calLocal(b)}${tz ? `&ctz=${encodeURIComponent(tz)}` : ''}` : `${x.date.replace(/-/g, '')}/${next.replace(/-/g, '')}`}&details=${det}${x.place ? `&location=${encodeURIComponent(x.place)}` : ''}`;
+        }
+        return `https://${app === 'office' ? 'outlook.office.com' : 'outlook.live.com'}/calendar/0/action/compose?subject=${text}&startdt=${encodeURIComponent(x.time ? calIso(a) : x.date)}&enddt=${encodeURIComponent(x.time ? calIso(b) : next)}${x.time ? '' : '&allday=true'}&body=${det}${x.place ? `&location=${encodeURIComponent(x.place)}` : ''}&path=%2Fcalendar%2Faction%2Fcompose&rru=addevent`;
+      }
+      function dmIcs(list) {
+        const ev = list.map((x, i) => {
+          const { a, b } = dmStamp(x);
+          return ['BEGIN:VEVENT', `UID:${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 8)}@diverse-universe`, `DTSTAMP:${calUtc(new Date())}`,
+            ...(x.time ? [`DTSTART:${calUtc(a)}`, `DTEND:${calUtc(b)}`] : [`DTSTART;VALUE=DATE:${x.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${laAddDays(x.date, 1).replace(/-/g, '')}`]),
+            `SUMMARY:${icsEsc(x.text)}`, ...(x.place ? [`LOCATION:${icsEsc(x.place)}`] : []), 'DESCRIPTION:Added from Diverse Universe',
+            ...(x.time ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(x.text)}`, 'TRIGGER:-PT1H', 'END:VALARM'] : []), 'END:VEVENT'].join('\r\n');
+        });
+        return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Diverse Universe//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...ev, 'END:VCALENDAR'].join('\r\n');
+      }
+      async function dmFile(list) {
+        const blob = new Blob([dmIcs(list)], { type: 'text/calendar;charset=utf-8' }), name = list.length > 1 ? 'Appointments.ics' : 'Appointment.ics';
+        const file = typeof File === 'function' ? new File([blob], name, { type: 'text/calendar' }) : null;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) { try { await navigator.share({ files: [file] }); return true; } catch (e) { return false; } }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        showToast('Calendar file saved. Open it to add them'); return true;
+      }
+      function dmCalDraw() {
+        const el = document.getElementById('dump-cal-stage'), app = CAL_APPS.find((a) => a.id === state.calApp), left = dmSend.filter((x) => !x.sent).length;
+        el.innerHTML = `<p class="ai-note" role="status">${left ? `${left === dmSend.length ? 'Saved in Life admin.' : `${left} to go.`} ${left === dmSend.length ? `Want ${left === 1 ? 'it' : 'them'} in your calendar too?` : ''}` : 'All sent. Nothing left to remember.'}</p>` + (!app
+          ? `<p class="field-label" style="margin-bottom: -6px;">Which calendar do you use?</p><div class="cal-apps">${CAL_APPS.map((a) => `<button type="button" class="cal-app" data-dm-app="${a.id}"><b>${a.name}</b><small>${a.hint}</small></button>`).join('')}</div>`
+          : `<div>${dmSend.map((x, i) => `<div class="dm-cal"><span><b>${escapeHtml(x.text)}</b><small>${escapeHtml(dmWhen(x))}</small></span><button type="button" class="${x.sent ? 'btn-secondary' : 'btn-primary'}" data-dm-send="${i}" aria-label="${x.sent ? 'Opened. Open again' : 'Add to calendar'}: ${escapeHtml(x.text)}">${x.sent ? '✓ Opened' : 'Add to calendar'}</button></div>`).join('')}</div>
+            <p class="dm-warn" style="font-weight: 400;">${app.id === 'apple' ? 'Your phone asks which calendar app to use.' : 'Your calendar opens filled in. Tap Save there, then come back for the next one.'}</p>
+            <div class="dm-line">${dmSend.length > 1 && app.id === 'apple' ? `<button type="button" class="btn-secondary" data-dm-send="all">Add all ${dmSend.length} at once</button>` : ''}<button type="button" class="dm-kind" data-dm-app="">${escapeHtml(app.name)}. Change</button></div>`)
+          + `<button type="button" class="${left ? 'btn-secondary' : 'btn-primary'}" data-dm-done>${left === dmSend.length ? 'Not now' : 'Done'}</button>`;
+      }
+      async function dmCalTap(b) {
+        if (b.dataset.dmDone !== undefined) { closeDump(); return; }
+        if (b.dataset.dmApp !== undefined) { state.calApp = b.dataset.dmApp; saveState(); dmCalDraw(); return; }
+        const all = b.dataset.dmSend === 'all', list = all ? dmSend : [dmSend[+b.dataset.dmSend]];
+        if (state.calApp === 'apple') { if (!(await dmFile(list))) return; } else window.open(dmCalUrl(state.calApp, list[0]), '_blank', 'noopener');
+        list.forEach((x) => { x.sent = true; }); dmCalDraw();
       }
 
-      function cleanDump(r) {
+      /* Offline: split lines / commas into Do tasks */
+      function offlineDump(text) {
+        const got = dmFind(text);
+        const parts = (got.items.length ? got.rest.join('\n') : text).split(/\n|;|,|\.(?=\s)|•|- |\b(?:and then|and also|then|also|plus)\b/i).map((t) => t.trim()).filter((t) => t.length > 1).slice(0, 15);
+        const tasks = parts.map((t, i) => ({ text: t.charAt(0).toUpperCase() + t.slice(1), role: 'Do', top: i < 3 }));
+        return { tasks, park: [], adm: got.items.length ? text : '', one_thing: tasks[0] ? tasks[0].text : '', note: got.items.length ? 'Here’s what I found. Check the days and times, then add.' : 'Sorted offline. Check the roles and stars, then add.' };
+      }
+
+      function cleanDump(r, text = '') {
         const tasks = (Array.isArray(r.tasks) ? r.tasks : [])
           .filter((t) => t && typeof t.text === 'string' && t.text.trim())
           .slice(0, 15)
@@ -11535,13 +11712,16 @@
         const fresh = tasks.filter((t) => !known.has(norm(t.text)));
         const valid = [...document.querySelectorAll('#feelings-form [data-feeling]')].map((b) => b.dataset.feeling);
         const feelings = (Array.isArray(r.feelings) ? r.feelings : []).map((f) => valid.find((v) => v.toLowerCase() === String(f).toLowerCase().trim())).filter(Boolean).filter((f, i, a) => a.indexOf(f) === i).slice(0, 3);
-        return { tasks: fresh, park, done, feelings, feelingsKeep: feelings.length > 0, one_thing: typeof r.one_thing === 'string' ? r.one_thing : '', note: typeof r.note === 'string' ? r.note : '' };
+        const adm = dmMerge(r.admin, text || r.adm || '');
+        const inAdm = (t) => adm.some((x) => norm(x.title) === norm(t) || (norm(t).includes(norm(x.title)) && norm(x.title).length > 5));
+        return { tasks: fresh.filter((t) => !inAdm(t.text)), adm, park, done, feelings, feelingsKeep: feelings.length > 0, one_thing: typeof r.one_thing === 'string' ? r.one_thing : '', note: typeof r.note === 'string' ? r.note : '' };
       }
 
       const showDumpStage = (stage) => {
         document.getElementById('dump-input-stage').classList.toggle('hidden', stage !== 'input');
         document.getElementById('dump-loading').classList.toggle('hidden', stage !== 'loading');
         document.getElementById('dump-result-stage').classList.toggle('hidden', stage !== 'result');
+        document.getElementById('dump-cal-stage').classList.toggle('hidden', stage !== 'cal');
         if (stage !== 'loading') document.getElementById('dump-photo-prev').classList.add('hidden');
         if (stage === 'result') requestAnimationFrame(animateDumpSort);
       };
@@ -11589,6 +11769,10 @@
         document.getElementById('dump-note').textContent = r.note || 'Here is your list. Tweak anything, then add.';
         const STAR = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"></path></svg>';
         const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
+        const adm = r.adm || [];
+        document.getElementById('dump-adm-wrap').classList.toggle('hidden', !adm.length);
+        document.getElementById('dump-adm').innerHTML = dmHtml(adm, TICK);
+        document.getElementById('dump-tasks-wrap').classList.toggle('hidden', !!adm.length && !r.tasks.length);
         document.getElementById('dump-tasks').innerHTML = r.tasks.map((t, i) => `
           <div class="dump-row ${t.keep ? '' : 'off'}">
             <button type="button" class="dump-pick" data-dump-keep="${i}" aria-pressed="${t.keep}" aria-label="Keep ${escapeHtml(t.text)}">${t.keep ? TICK : ''}</button>
@@ -11615,7 +11799,7 @@
             <span class="dump-text">${escapeHtml(k.text)}</span>
           </div>`).join('');
         const nd = dn.filter((d) => d.keep).length + (fl.length && r.feelingsKeep ? 1 : 0);
-        const n = r.tasks.filter((t) => t.keep).length + r.park.filter((k) => k.keep).length + nd;
+        const n = adm.filter((x) => x.keep).length + r.tasks.filter((t) => t.keep).length + r.park.filter((k) => k.keep).length + nd;
         const addBtn = document.getElementById('dump-add');
         addBtn.textContent = !n ? 'Nothing selected' : nd && n === nd ? 'Update my day' : `Add ${n} item${n === 1 ? '' : 's'}`;
         addBtn.disabled = !n;
@@ -11662,8 +11846,8 @@
         document.getElementById('dump-loading-text').textContent = 'Sorting calmly…';
         document.getElementById('dump-read').classList.add('hidden');
         try {
-          dumpResult = cleanDump(await aiJson('dump', text, briefDayContext()));
-          if (!dumpResult.tasks.length && !dumpResult.park.length) dumpResult = cleanDump(offlineDump(text));
+          dumpResult = cleanDump(await aiJson('dump', text, briefDayContext(), { admin: 1, today: todayKey() }), text);
+          if (!dumpResult.tasks.length && !dumpResult.park.length && !dumpResult.adm.length) dumpResult = cleanDump(offlineDump(text));
         } catch (err) {
           dumpResult = cleanDump(offlineDump(text));
           showToast(describeAiError(err));
@@ -11690,6 +11874,11 @@
           state.parkItems.unshift({ id: `k_${base}_${i}`, text: k.text, category: 'Later', done: false, createdAt: base + i });
           parked += 1;
         });
+        const sent = [];
+        (r.adm || []).filter((x) => x.keep).forEach((x, i) => {
+          const p = { id: `p_${base}_a${i}`, text: dmText(x), role: 'Do', isPriority: false, done: false, date: todayKey(), tags: [x.kind], ...(x.date ? { due: x.date } : {}), ...(x.date && x.time ? { dueTime: x.time } : {}) };
+          state.priorities.push(p); sent.push({ ...x, text: p.text });
+        });
         let ticked = 0;
         (r.done || []).filter((d) => d.keep).forEach((d) => {
           const item = state.priorities.find((p) => p.id === d.id && !p.done);
@@ -11711,18 +11900,22 @@
         renderPriorities();
         renderTimerAnchorOptions();
         renderParkList();
+        if (sent.length) renderPlans();
         document.getElementById('dump-text').value = '';
-        dumpResult = null;
-        closeDump();
+        dumpResult = null; dmOpen = -1;
+        dmSend = sent.filter((x) => x.date);
+        const toCal = dmSend.length > 0;
+        if (toCal) { dmCalDraw(); showDumpStage('cal'); } else closeDump();
         sfx('task');
         confetti({ count: 60 });
         const bits = [];
         if (ticked) bits.push(`${ticked} ticked off`);
         if (moodLogged) bits.push('mood logged');
+        if (sent.length) bits.push(`${sent.length} in Life admin`);
         if (added) bits.push(`added ${added} task${added === 1 ? '' : 's'}`);
         if (parked) bits.push(`parked ${parked}`);
         const msg = bits.join(' · ');
-        showToast(ticked || moodLogged ? `${msg.charAt(0).toUpperCase() + msg.slice(1)}. Nice work today.` : `${msg.charAt(0).toUpperCase() + msg.slice(1)}. Your head is lighter.`);
+        if (!toCal) showToast(ticked || moodLogged ? `${msg.charAt(0).toUpperCase() + msg.slice(1)}. Nice work today.` : `${msg.charAt(0).toUpperCase() + msg.slice(1)}. Your head is lighter.`);
       }
 
 
@@ -11910,7 +12103,7 @@
           const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
-            body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode: 'photo', input: typed, context: briefDayContext(), image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
+            body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode: 'photo', admin: 1, today: todayKey(), input: typed, context: briefDayContext(), image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
           }, 60000);
           let data = null;
           try { data = await res.json(); } catch (e) {}
@@ -11921,7 +12114,7 @@
           }
           const raw = data.text;
           const r = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-          dumpResult = cleanDump(r);
+          dumpResult = cleanDump(r, [typed, typeof r.transcript === 'string' ? r.transcript : ''].filter(Boolean).join('\n'));
           paperState().snappedDay = todayKey();
           saveState();
           renderPaperSnap();
@@ -11933,7 +12126,7 @@
           }
           document.getElementById('dump-read-text').textContent = read;
           document.getElementById('dump-read').classList.toggle('hidden', !read);
-          if (!dumpResult.tasks.length && !dumpResult.park.length) {
+          if (!dumpResult.tasks.length && !dumpResult.park.length && !dumpResult.adm.length) {
             dumpResult.note = dumpResult.note || 'I couldn’t read much from that photo. Try again in good light, flat and close up.';
           }
           renderDump();
@@ -11976,10 +12169,18 @@
         document.getElementById('dump-photo-input').addEventListener('change', (e) => readDumpPhoto(e.target.files && e.target.files[0]));
         document.getElementById('dump-back').addEventListener('click', () => { showDumpStage('input'); dumpMicHelp(document.getElementById('dump-read').classList.contains('hidden') ? '' : 'I’ve put what I read in the box. Fix anything, snap another page, or tap Sort.'); });
         document.getElementById('dump-add').addEventListener('click', addDump);
+        document.getElementById('dump-adm').addEventListener('input', (e) => {
+          const d = e.target.dataset, at = d.dmTitle || d.dmDate || d.dmTime || d.dmMins || d.dmType, x = dumpResult && at !== undefined && dumpResult.adm[+at]; if (!x) return;
+          if (d.dmTitle) x.title = e.target.value; else if (d.dmDate) x.date = e.target.value; else if (d.dmTime) x.time = e.target.value; else if (d.dmType) x.kind = e.target.value; else x.mins = +e.target.value;
+          if (!d.dmTitle) { x.off = x.check = x.had = false; const w = document.querySelector(`[data-dm-when="${at}"]`); w.firstChild.textContent = dmWhen(x) + ' '; w.classList.toggle('need', !x.date); }
+        });
+        document.getElementById('dump-cal-stage').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) dmCalTap(b); });
         document.getElementById('dump-result-stage').addEventListener('click', (e) => {
           const b = e.target.closest('button');
           if (!b || !dumpResult) return;
-          if (b.dataset.dumpKeep) { const t = dumpResult.tasks[+b.dataset.dumpKeep]; t.keep = !t.keep; }
+          if (b.dataset.dmKeep) { const x = dumpResult.adm[+b.dataset.dmKeep]; x.keep = !x.keep; }
+          else if (b.dataset.dmWhen) { dmOpen = dmOpen === +b.dataset.dmWhen ? -1 : +b.dataset.dmWhen; }
+          else if (b.dataset.dumpKeep) { const t = dumpResult.tasks[+b.dataset.dumpKeep]; t.keep = !t.keep; }
           else if (b.dataset.dumpPark) { const k = dumpResult.park[+b.dataset.dumpPark]; k.keep = !k.keep; }
           else if (b.dataset.dumpDone) { const d = dumpResult.done[+b.dataset.dumpDone]; d.keep = !d.keep; }
           else if (b.dataset.dumpFeel) { dumpResult.feelingsKeep = !dumpResult.feelingsKeep; }
@@ -18296,14 +18497,14 @@ What's the smallest next step, something you could do in 10 minutes? If it keeps
       const usingCloudAi = () => !getApiKey() && signedIn();
       const aiReady = () => !state.workSafeMode && navigator.onLine && (!!getApiKey() || signedIn());
 
-      async function callCloudAi({ mode, context = '', history, input }) {
+      async function callCloudAi({ mode, context = '', history, input, extra = {} }) {
         try { await ensureFreshSession(); } catch (e) { throw new CoachApiError('Not signed in', 401); }
         let res;
         try {
           res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
-            body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode, context, history, input })
+            body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode, context, history, input, ...extra })
           }, 30000);
         } catch (e) {
           throw new CoachApiError(e && e.name === 'AbortError' ? 'Timed out' : 'Network error', 0);
@@ -18356,10 +18557,10 @@ Reply with JSON only, no other text:
       };
 
       /* Ask the AI for a JSON answer (cloud or own key) */
-      async function aiJson(mode, input, context = '') {
+      async function aiJson(mode, input, context = '', extra = {}) {
         let raw;
         if (usingCloudAi()) {
-          raw = await callCloudAi({ mode, input, context });
+          raw = await callCloudAi({ mode, input, context, extra });
         } else {
           raw = await callAi({
             provider: state.aiProvider, key: getApiKey(), model: getAiModel(), maxTokens: 900,
