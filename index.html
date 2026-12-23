@@ -4044,16 +4044,16 @@
     .break-ask { position: fixed; left: 12px; right: 12px; bottom: calc(100px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); z-index: 66; max-width: 520px; margin: 0 auto; padding: 18px; border-radius: 22px; background: var(--bg-card); color: var(--text-primary); border: 2px solid var(--t-week); box-shadow: 0 10px 30px rgba(58, 38, 30, 0.22); display: flex; flex-direction: column; gap: 12px; }
     .break-ask.hidden { display: none; }
     .ba-head { display: flex; gap: 12px; align-items: center; } .ba-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; } .ba-head p { margin: 2px 0 0; font-size: 0.94rem; color: var(--text-secondary); }
-    .ba-cup { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--t-week) 26%, var(--bg-card)); } .ba-cup svg { width: 26px; height: 26px; }
+    .ba-cup { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--t-coral, #FFA898) 26%, var(--bg-card)); } .ba-cup svg { width: 26px; height: 26px; }
     .ba-more { display: grid; grid-template-columns: 1fr 1fr; } .ba-more button { min-height: 44px; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 700; }
-    .break-idea { margin: 0; padding: 18px; border-radius: 16px; background: color-mix(in srgb, var(--t-week) 22%, var(--bg-card)); font-size: 1.15rem; font-weight: 600; line-height: 1.4; }
+    .break-idea { margin: 0; padding: 18px; border-radius: 16px; background: color-mix(in srgb, var(--t-coral, #FFA898) 22%, var(--bg-card)); font-size: 1.15rem; font-weight: 600; line-height: 1.4; }
     .break-clock { margin: 0; text-align: center; font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .break-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .bw-day { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
     .bw-day i { width: 100%; max-width: 40px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; font-style: normal; font-size: 0.95rem; font-weight: 800; background: var(--bg-card-elevated); color: var(--text-muted); }
-    .bw-day.has i { background: var(--t-week); color: #fff; } .bw-day.today { color: var(--text-primary); font-weight: 800; }
+    .bw-day.has i { background: var(--t-coral, #FFA898); color: #15223C; } .bw-day.today { color: var(--text-primary); font-weight: 800; }
     #break-after .chip-sm { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--border-strong); }
-    #break-after .chip-sm[aria-pressed="true"] { background: color-mix(in srgb, var(--t-week) 34%, var(--bg-card)); border-color: var(--t-week); }
+    #break-after .chip-sm[aria-pressed="true"] { background: color-mix(in srgb, var(--t-coral, #FFA898) 34%, var(--bg-card)); border-color: var(--t-coral, #FFA898); }
     .drift-run { margin: 0; font-size: 0.9rem; color: var(--text-secondary); text-align: center; }
 
     /* ======================= SOFT THEMES (v111) =======================
@@ -6119,7 +6119,7 @@
         </section>
         <section id="plan-all" class="plan-card best" data-plan="all" role="radio" tabindex="0" aria-label="Everything, 5 dollars 99 a month">
           <div class="plan-top"><h3>Everything</h3><p><b>A$5.99</b> a month</p></div>
-          <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>All of Base</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>AI help: Brain dump sorting, I&#39;m stuck, photo notes and the coach</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Projects, Life admin, goals and habits</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Send a task and get the reply back</span></li></ul>
+          <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>All of Base</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>AI help: Brain dump sorting, I&#39;m stuck, photo notes and the coach</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Projects, Life admin, goals and habits</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Shared lists and projects, free for the other person</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Send a task and get the reply back</span></li></ul>
         </section>
       </div>
       <button id="plus-buy" type="button" class="btn-primary" style="width: 100%;" disabled>Coming soon</button>
@@ -9311,6 +9311,9 @@
             try { closed = await billing('close'); } catch (e) { if (e && e.offline) throw e; }
             if (!closed || !closed.ok) throw new Error('your plan couldn’t be stopped. Try again, or cancel it in Plans first');
           }
+          // Photos live outside the database, so they have to go before the account does
+          const wiped = await callShare({ action: 'wipe_photos' });
+          if (!wiped || !wiped.ok) throw new Error('your photos couldn’t be removed. Try again in a minute');
           await restFetch('rpc/delete_my_account', { method: 'POST', body: {} });
           session = null;
           writeJSON(SESSION_KEY, null);
@@ -13533,8 +13536,9 @@
       const slThem = (l) => (l && l.guest_name) || 'Them';
       async function callLists(body) {
         await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/lists`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(body) }, 20000);
+        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/lists`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', ...body }) }, 20000);
         let data = null; try { data = await res.json(); } catch (e) {}
+        if (res.status === 402) setTimeout(() => openPlus(PLAN_WHY.all), 300);
         if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; throw err; }
         return data || {};
       }
@@ -13565,12 +13569,15 @@
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showToast('That email doesn’t look right'); return ''; }
         if (guestEmail && email === guestEmail) return 'them';
         try {
+          if (!planGuard('all')) return '';
           const d = await callLists({ action: 'list_person', name, guest_email: email, from_name: slMine() });
           slPutPerson(d.person);
           showToast(d.had ? `${d.person.guest_name} already has a page` : d.sent ? `Emailed ${d.person.guest_name} a link` : `${name} is added, but the email didn’t send. Open their page in Shared to try again`);
           return d.person.pid;
-        } catch (e) { showToast(e.status === 429 ? 'You’ve reached the limit of people' : 'Couldn’t add them. Check your connection'); return ''; }
+        } catch (e) { showToast(slWhy(e, 'Couldn’t add them. Check your connection')); return ''; }
       }
+      // Why sharing didn't go through, in plain words
+      const slWhy = (e, other) => e.message === 'too_many_invites' ? 'That’s all the invites for today. Try again tomorrow' : e.status === 402 ? 'Sharing is part of Everything' : e.status === 429 ? 'You’ve reached the limit' : other;
       const SL_NP_HELP = 'We’ll email them a link and a code. They only see the tasks you put them on, not the rest.';
       function slPut(l) { const i = slLists.findIndex((x) => x.token === l.token); if (i >= 0) slLists[i] = l; else slLists.push(l); slSave(); }
       async function slRefresh(quiet) {
@@ -14001,7 +14008,7 @@
           try { const d = await callLists({ action: 'list_op', token: p.token, op: { type: 'ask_no', id: b.dataset.askNo } }); slPutPerson(d.list); renderShared(); } catch (e) { say(); }
         } else if (b.dataset.pAct === 'email') {
           b.disabled = true;
-          try { const d = await callLists({ action: 'list_invite', token: p.token, guest_email: p.guest_email, guest_name: p.guest_name }); showToast(d.sent ? 'Emailed' : 'The email didn’t send. Try again'); } catch (e) { showToast('Couldn’t send. Check your connection'); }
+          try { const d = await callLists({ action: 'list_invite', token: p.token, guest_email: p.guest_email, guest_name: p.guest_name }); showToast(d.sent ? 'Emailed' : 'The email didn’t send. Try again'); } catch (e) { showToast(slWhy(e, 'Couldn’t send. Check your connection')); }
           b.disabled = false;
         } else if (b.dataset.pAct === 'remove') {
           if (!confirm(`Remove ${p.guest_name}? They’ll be taken off their single tasks and won’t see them any more. The tasks stay on your lists.`)) return;
@@ -14220,7 +14227,7 @@
             slPut(d.list); slMode = '';
             showToast(d.sent ? 'Invite sent' : 'The invite email didn’t send. Try again');
           }
-        } catch (e) { showToast('Couldn’t do that. Check your connection'); btn.disabled = false; return; }
+        } catch (e) { showToast(slWhy(e, 'Couldn’t do that. Check your connection')); btn.disabled = false; return; }
         renderShared();
       }
       function bindShared() {
@@ -14316,7 +14323,7 @@
           if (act === 'alerts-on') { b.disabled = true; alSay = await turnOnAlerts(); renderShared(); if (!alSay) showToast('Done. You’ll hear when there’s a message'); }
           else if (act === 'alerts-no') { try { localStorage.setItem('du_alerts_no', '1'); } catch (err) {} renderShared(); }
           else if (act === 'alerts-set') openNudges();
-          else if (act === 'plans') openPlus('shared');
+          else if (act === 'plans') openPlus(PLAN_WHY.all);
           else if (act === 'account') openAccount('signup');
           else if (act === 'signin') openAccount('signin');
           else if (act === 'sort') { slSort = slSort === 'date' ? 'added' : 'date'; try { localStorage.setItem('du_shared_sort', slSort); } catch (err) {} renderShared(); }
@@ -14330,7 +14337,7 @@
             if (!confirm(`Remove ${n === 1 ? 'the finished thing' : `all ${n} finished things`}${l.guest_email ? ` for you and ${slThem(l)}` : ''}? This can’t be undone.`)) return;
             slForgetLag(); l.items = l.items.filter((x) => !x.done); renderShared(); slOp(l.token, { type: 'clear_done' });
           }
-          else if (act === 'resend' && l) { try { const d = await callLists({ action: 'list_invite', token: l.token, guest_email: l.guest_email, guest_name: l.guest_name, from_name: l.from_name }); showToast(d.sent ? 'Invite sent again' : 'The email didn’t send. Try again'); } catch (err) { showToast('Couldn’t send. Check your connection'); } }
+          else if (act === 'resend' && l) { try { const d = await callLists({ action: 'list_invite', token: l.token, guest_email: l.guest_email, guest_name: l.guest_name, from_name: l.from_name }); showToast(d.sent ? 'Invite sent again' : 'The email didn’t send. Try again'); } catch (err) { showToast(slWhy(err, 'Couldn’t send. Check your connection')); } }
           else if (act === 'unshare' && l) {
             if (!confirm(`Stop sharing “${l.name}” with ${slThem(l)}? Their link will stop working.`)) return;
             try { const d = await callLists({ action: 'list_unshare', token: l.token }); slPut(d.list); slMode = ''; renderShared(); showToast('Stopped sharing'); } catch (err) { showToast('Couldn’t do that. Try again'); }
@@ -14548,7 +14555,7 @@
           saveState(); if (off) { renderPriorities(); renderNowCard(); }
           renderPlans();
           showToast(d.sent ? `Shared. Invite sent to ${name}` : 'Shared, but the email didn’t send. Tap Shared with, then try again');
-        } catch (e) { showToast(e.status === 429 ? 'You’ve reached the limit of shared projects' : 'Couldn’t share it. Check your connection'); if (btn) btn.disabled = false; }
+        } catch (e) { showToast(slWhy(e, 'Couldn’t share it. Check your connection')); if (btn) btn.disabled = false; }
       }
       function bindPjShare() {
         const box = document.getElementById('pj-sh');
@@ -14574,7 +14581,7 @@
             if (!confirm(`Share “${p.name}” with ${w.name}? We’ll email ${w.email}.`)) return;
             pjShareWith(p, w.name, w.email, '', b);
           } else if (act === 'resend' && p.share) {
-            try { const d = await callLists({ action: 'list_invite', token: p.share.tok, guest_email: p.share.email, guest_name: p.share.guest }); showToast(d.sent ? 'Invite sent again' : 'The email didn’t send. Try again'); } catch (err) { showToast('Couldn’t send. Check your connection'); }
+            try { const d = await callLists({ action: 'list_invite', token: p.share.tok, guest_email: p.share.email, guest_name: p.share.guest }); showToast(d.sent ? 'Invite sent again' : 'The email didn’t send. Try again'); } catch (err) { showToast(slWhy(err, 'Couldn’t send. Check your connection')); }
           } else if (act === 'stop' && p.share) {
             if (!confirm(`Stop sharing “${p.name}” with ${p.share.guest}? You keep the project. They won’t see it any more.`)) return;
             state.shareDrop = [...(state.shareDrop || []), p.share.tok];
@@ -14739,8 +14746,8 @@
         return false;
       }
       // One place decides what each plan can add. Seeing, ticking off and exporting are never on this list.
-      const PLAN_FORMS = [['#quick-add, #priority-form, #tk-form, #park-form', 'base'], ['#pj-create, #pj-add, #la-add, .goal-add-form, #habit-form', 'all']];
-      const PLAN_TAPS = [['#dump-add, [data-mic="quick-add-input"]', 'base'], ['#pj-new, #pj-import, #la-snap, #la-mic, [data-mic="pj-add-input"]', 'all']];
+      const PLAN_FORMS = [['#quick-add, #priority-form, #tk-form, #park-form', 'base'], ['#pj-create, #pj-add, #la-add, .goal-add-form, #habit-form, [data-sl-form], [data-sl-add]', 'all']];
+      const PLAN_TAPS = [['#dump-add, [data-mic="quick-add-input"]', 'base'], ['[data-sl="new"], #pj-new, #pj-import, #la-snap, #la-mic, [data-mic="pj-add-input"]', 'all']];
       const planStop = (list) => (e) => {
         if (!e.target || !e.target.closest) return;
         const hit = list.find(([sel]) => e.target.closest(sel));
@@ -14771,7 +14778,7 @@
         document.getElementById('plan-all').classList.toggle('on', paid && plusStatus.tier !== 'base');
         document.getElementById('plus-note').textContent = (plusStatus && plusStatus.gate) || (!plusStatus && appGate && appGate.gate)
           ? 'New here? You get 7 days with everything on. No card needed.'
-          : 'While we get ready, everything is free.';
+          : !plusStatus && !(appGate && appGate.at) ? 'Connect to the internet to see your options.' : 'While we get ready, everything is free.';
       }
       /* ---------- Paying on the web (Stripe: card, Google Pay, Apple Pay) ---------- */
       let selectedPlan = 'all';
