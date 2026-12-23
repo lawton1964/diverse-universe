@@ -1383,6 +1383,10 @@
     #tk-sub { display: none; }
     /* Errand run */
     .er-door { all: unset; box-sizing: border-box; width: 100%; min-height: 60px; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 8px 16px; border-radius: 18px; border: 1.5px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+    .er-door.tk-tool:not(.on) { width: auto; min-height: 44px; margin: 0; padding: 0 16px 0 12px; gap: 6px; border-radius: 999px; border: 0; } .er-door.tk-tool:not(.on) span { flex: none; font-size: 0.92rem; } .er-door.tk-tool:not(.on) svg { width: 18px; height: 18px; }
+    .tk-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .tk-tools:not(:has(> :not(.hidden))) { display: none; } .tk-tools .er-door.on { order: -1; margin: 0; }
+    #tk-show { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; } #tk-show.hidden { display: none; }
+    html:is([data-palette="coral"], [data-palette="sherbet"], [data-palette="peachdawn"], [data-palette="cocoa"]) body :is(#tk-show, .er-door.tk-tool:not(.on)) { background: var(--bg-input); }
     .er-door.on { background: #15223C; border-color: #15223C; color: #FFFFFF; }
     html[data-theme="dark"] .er-door.on { background: #FFC0A8; border-color: #FFC0A8; color: #2B1F27; }
     .er-door:focus-visible, .er-stop button:focus-visible, .er-go:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
@@ -3945,6 +3949,26 @@
     .tk-text > span:first-child { font-weight: 600; }
     .tk-group .un-up { border: 0; background: color-mix(in srgb, var(--tone) 20%, var(--bg-card)); color: var(--text-primary); }
 
+    /* Calm: a plain heading, one card, a thin line between rows. Colour is kept for your one thing and for what's late */
+    html[data-soft] body #tk-list .tk-group, #tk-list .tk-group { margin-top: 22px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    #tk-list .tk-gh, #tk-list .tk-gh.late { margin: 0 4px 8px; font-size: 1rem; font-weight: 700; }
+    .tk-card { border-radius: 20px; background: var(--bg-card); overflow: hidden; }
+    html[data-palette="coral"] .tk-card, html[data-palette="sherbet"] .tk-card, html[data-palette="peachdawn"] .tk-card, html[data-palette="cocoa"] .tk-card { box-shadow: inset 0 0 0 1.5px var(--border-subtle); }
+    html[data-soft] body #tk-list .g-doing .tk-card { box-shadow: inset 0 0 0 2.5px var(--accent-primary); }
+    html[data-soft] body #tk-list .tk-row, #tk-list .tk-row { margin: 0; padding: 10px 6px 10px 16px; border-radius: 0; background: none; border-top: 1px solid var(--border-subtle); }
+    #tk-list .tk-card > .tk-row:first-child { border-top-color: transparent; }
+    html[data-soft] body #tk-list .tk-row.is-one { background: var(--one); }
+    #tk-list .tk-text { min-height: 44px; justify-content: center; }
+    #tk-list .tk-text small { font-size: 0.9rem; color: var(--text-secondary); }
+    html[data-soft] body #tk-list .is-one .tk-text small { color: var(--one-meta); }
+    #tk-list .tk-text small .tag-pill { margin: 2px 0; }
+    html[data-soft] body #tk-list .un-up { width: 44px; height: 44px; background: none; color: var(--text-muted); }
+    .tk-fold { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding: 0 18px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--bg-card) 60%, transparent); color: var(--text-primary); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+    .tk-fold + .tk-card { margin-top: 8px; }
+    .tk-next { width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 14px 16px; border: 0; border-radius: 20px; background: var(--tkb, #FFD3BD); color: #1E1A24; font: inherit; text-align: left; cursor: pointer; }
+    .tk-next svg { flex: none; } .tk-next > span { flex: 1; min-width: 0; } .tk-next b, .tk-next small { display: block; overflow-wrap: anywhere; } .tk-next small { font-size: 0.9rem; } .tk-next em { flex: none; font-style: normal; font-size: 0.92rem; font-weight: 700; }
+    .tk-fold:focus-visible, .tk-next:focus-visible, #tk-show:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
+
     /* One task, opened up */
     .task-sheet-card { padding: 0 !important; gap: 0 !important; overflow-x: hidden; }
     .task-sheet-card > .row-between { position: sticky; top: 0; z-index: 3; padding: 8px 10px 8px 18px; background: var(--bg-card); }
@@ -4880,16 +4904,16 @@
           <button id="tk-dump" type="button" class="tk-dump" aria-label="Brain dump"><span aria-hidden="true"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span></button>
         </div>
         <div class="tk-switch" role="group" aria-label="Which tasks"></div>
-        <button type="button" id="tk-run" class="er-door"></button>
         <form id="tk-form" class="tk-form" autocomplete="off">
           <label for="tk-search" class="sr-only">Search or add a task</label>
           <input id="tk-search" type="search" maxlength="120" class="input-field" placeholder="Search or add a task…" enterkeyhint="done" />
           <button type="button" class="la-mic" data-mic="tk-search" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
           <button type="submit" class="btn-primary tk-add" aria-label="Add as a new task">Add</button>
         </form>
+        <div class="tk-tools"><button type="button" id="tk-show" class="tk-tool" aria-controls="tk-filters" aria-expanded="false"></button><button type="button" id="tk-run" class="er-door tk-tool"></button></div>
         <div id="tk-filters" class="tk-filters" role="group" aria-label="Show"></div>
         <div id="tk-list" class="tk-list"></div>
-        <p class="tk-hint">Tap ↑ to make it your one thing on Today.</p>
+        <p class="tk-hint" id="tk-hint">Tap ↑ to make it your one thing on Today.</p>
       </section>
 
       <section id="tab-shared" class="tab-panel" aria-labelledby="shared-heading">
@@ -7759,7 +7783,7 @@
 
       function renderClimbAnchorOptions() {
         const select = document.getElementById('climb-anchor');
-        const open = state.priorities.filter((p) => !p.done);
+        const open = state.priorities.filter((p) => !p.done && !notYet(p));
         const urgent = (p) => (p.tags || []).includes('urgent');
         const sorted = [...open.filter(urgent), ...open.filter((p) => !urgent(p) && p.isPriority), ...open.filter((p) => !urgent(p) && !p.isPriority)];
         if (!sorted.length) {
@@ -9586,7 +9610,8 @@
         const open = state.priorities.filter((p) => !p.done && !notYet(p));
         const anchored = open.find((p) => p.id === anchoredPriorityId);
         const kept = open.find((p) => p.id === state.nowId);
-        return anchored || kept || open.find((p) => p.isPriority) || open[0] || null;
+        const tasks = open.filter(isTask);
+        return anchored || kept || tasks.find((p) => p.isPriority) || tasks[0] || null;
       }
 
       /* ---------- In progress: what you're working on now, in your own tasks and in shared lists ---------- */
@@ -9861,6 +9886,8 @@
         el.classList.toggle('hidden', !erLab()); if (!erLab()) return;
         const run = erRun(), on = !!(run && run.on), pl = on && erPlace(run.stops[run.i]);
         el.classList.toggle('on', on);
+        const nS = run ? erShops(run.stops).length : 0;
+        if (!on) { el.innerHTML = `${ER_PIN}<span>Errand run${nS ? ` · ${nS} stop${nS === 1 ? '' : 's'}` : ''}</span>`; return; }
         el.innerHTML = `${ER_PIN}<span>${on ? `${pl.home ? 'Heading home' : `Stop ${run.i + 1} of ${erShops(run.stops).length}: ${escapeHtml(pl.name)}`}` : 'Errand run'}<small>${on ? 'You’re out and about. Tap to carry on' : run && erShops(run.stops).length ? `${(erKept(run.id) || {}).name ? `${escapeHtml(erKept(run.id).name)}: ` : ''}${erShops(run.stops).length} stop${erShops(run.stops).length === 1 ? '' : 's'} picked` : (state.runs || []).length ? 'Pick a run, or plan a new one' : 'Name the shops. I’ll plan the route'}</small></span><span aria-hidden="true" style="flex: none">›</span>`;
       }
       const erRow = (x, out) => `<li class="sl-row ${x.done ? 'done' : ''} ${x.k === 's' ? 'er-sub' : ''}"><button type="button" class="sl-tick" data-er-tick="${escapeHtml(x.id)}" data-k="${x.k}" data-of="${escapeHtml(x.of || '')}" aria-pressed="${x.done}" aria-label="${x.done ? 'Untick' : 'Tick'} ${escapeHtml(x.text)}"><span class="cl-box">${x.done ? LIST_TICK : ''}</span><span class="sl-text">${escapeHtml(x.text)}${x.note ? `<small>${escapeHtml(x.note)}</small>` : ''}</span></button>${x.k === 'i' && !out ? `<button type="button" class="cl-del" data-er-del="${escapeHtml(x.id)}" aria-label="Remove ${escapeHtml(x.text)}">×</button>` : ''}</li>`;
@@ -10127,28 +10154,28 @@
 
 
       /* ---------- Tasks page: every open task, grouped, searchable ---------- */
-      let tkFilter = 'all';
+      let tkFilter = 'all', tkShowOpen = false, tkLater = false;
+      const tkPicked = () => { try { return localStorage.getItem('du_picked') === '1'; } catch (e) { return false; } }; // knows what ↑ does
       const TK_LA = ['bill', 'appt', 'booking'];
       function tkDays(due) { return due ? Math.round((new Date(due + 'T12:00:00') - new Date(todayKey() + 'T12:00:00')) / 86400000) : null; }
       function tkWaiting(p) { return (p.tags || []).includes('waiting') || p.role === 'Delegate' || !!(typeof sharesMap === 'function' && sharesMap()[p.id]); }
       function renderTasksPage() {
         const list = document.getElementById('tk-list'); if (!list) return;
         const q = (document.getElementById('tk-search').value || '').trim().toLowerCase();
-        const open = state.priorities.filter((p) => !p.done);
+        const everything = state.priorities.filter((p) => !p.done), open = everything.filter(isTask);
         const one = currentOneThing();
-        const counts = {
-          all: open.length,
-          top: open.filter((p) => p.isPriority).length,
-          soon: open.filter((p) => { const d = tkDays(p.due); return d !== null && d <= 3; }).length,
-          waiting: open.filter(tkWaiting).length,
-          admin: open.filter((p) => (p.tags || []).some((t) => TK_LA.includes(t))).length
-        };
-        const F = [['all', 'All'], ['top', 'Top priority'], ['soon', 'Due soon'], ['waiting', 'Waiting'], ['admin', 'Life admin']];
-        document.getElementById('tk-filters').innerHTML = F.map(([k, l]) => `<button type="button" class="tk-chip ${tkFilter === k ? 'on' : ''}" data-tk-filter="${k}" aria-pressed="${tkFilter === k}">${l} <b>${counts[k]}</b></button>`).join('');
-        document.getElementById('tk-filters').classList.toggle('hidden', open.length < 6 && tkFilter === 'all');
+        const F = [['all', 'Everything'], ['top', 'Top priority'], ['soon', 'Due soon'], ['waiting', 'Waiting'], ['admin', 'Life admin']];
+        const show = document.getElementById('tk-show'), few = open.length < 6 && tkFilter === 'all';
+        if (few) tkShowOpen = false;
+        show.classList.toggle('hidden', few); show.setAttribute('aria-expanded', String(tkShowOpen));
+        show.textContent = `Show: ${F.find((f) => f[0] === tkFilter)[1].toLowerCase()} ${tkShowOpen ? '▴' : '▾'}`;
+        document.getElementById('tk-filters').innerHTML = F.map(([k, l]) => `<button type="button" class="tk-chip ${tkFilter === k ? 'on' : ''}" data-tk-filter="${k}" aria-pressed="${tkFilter === k}">${l}</button>`).join('');
+        document.getElementById('tk-filters').classList.toggle('hidden', !tkShowOpen);
+        document.getElementById('tk-hint').classList.toggle('hidden', !open.length || tkPicked());
         renderTkSwitch(); renderErDoor();
         document.getElementById('tk-sub').textContent = open.length ? `${open.length} open. Pick one, the rest can wait.` : 'Nothing open. Lovely.';
-        let items = open.filter((p) => {
+        const wide = !!q || tkFilter === 'admin'; // looking for something: appointments can turn up too
+        let items = (wide ? everything : open).filter((p) => {
           if (q && !p.text.toLowerCase().includes(q)) return false;
           if (tkFilter === 'top') return p.isPriority;
           if (tkFilter === 'soon') { const d = tkDays(p.due); return d !== null && d <= 3; }
@@ -10168,24 +10195,39 @@
           else G.later.push(p);
         });
         Object.values(G).forEach((arr) => arr.sort((a, b) => (b.isPriority - a.isPriority) || (a.due || '9999').localeCompare(b.due || '9999')));
-        const row = (p) => {
-          const d = tkDays(p.due);
-          const sub = [tkDoing(p) && p.due ? `${d < 0 ? 'Was due' : 'Due'} ${slDueText(p.due)}` : '', p.dueTime ? laTime(p.dueTime) : '', one && one.id === p.id ? 'Your one thing' : ''].filter(Boolean).join(' · ');
-          return `<div class="tk-row ${one && one.id === p.id ? 'is-one' : ''}">
-            <button type="button" class="un-tick" data-tk-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
-            <button type="button" class="tk-text" data-tk-open="${p.id}"><span>${escapeHtml(p.text)}</span>${sub ? `<small class="${d !== null && d < 0 ? 'late' : ''}">${escapeHtml(sub)}</small>` : ''}${listChip(p) || tagPills(p) || projectTagHtml(p) ? `<span class="tk-tags">${listChip(p)}${tagPills(p) || projectTagHtml(p)}</span>` : ''}</button>
-            ${one && one.id === p.id ? '' : `<button type="button" class="un-up" data-tk-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>`}
-          </div>`;
+        // One quiet line under each task: when, then what it belongs to. Only late things and replies get a coloured label
+        const meta = (p, g) => {
+          const d = tkDays(p.due), late = d !== null && d < 0, tags = p.tags || [];
+          const pj = p.projectId && pjGet(p.projectId), goal = !pj && p.goalId && (state.goals || []).find((x) => x.id === p.goalId);
+          const when = late ? (isEvt(p) ? `Was ${laShort(p.due)}` : '') : d === null ? '' : d === 0 ? (g === 'today' && !p.dueTime ? '' : 'Today') : d === 1 ? 'Tomorrow' : laShort(p.due);
+          const words = [one && one.id === p.id ? 'Your one thing' : '', [when, p.dueTime ? laTime(p.dueTime) : ''].filter(Boolean).join(', '),
+            tags.includes('bill') ? 'Bill' : isEvt(p) && !wide ? '' : tags.includes('appt') ? 'Appointment' : tags.includes('booking') ? 'Booking' : '', tags.includes('urgent') ? 'Urgent' : '', tags.includes('quick') ? 'Quick win' : '',
+            p.askedBy ? `From ${p.askedBy}` : '', p.owner && p.role === 'Delegate' ? `With ${p.owner}` : g !== 'waiting' && tags.includes('waiting') ? 'Waiting on someone' : '', pj ? `${pj.emoji || ''} ${pj.name}`.trim() : goal ? goal.text : ''].filter(Boolean).join(' · ');
+          const r = p.lastReply && p.lastReply.status !== 'update' ? `<span class="tag-pill rp-${p.lastReply.status}">${escapeHtml(p.lastReply.by || '')}: ${STATUS_WORD[p.lastReply.status]}</span>` : '';
+          return (words ? `<small>${escapeHtml(words)}</small>` : '') + (late && !isEvt(p) ? `<small><span class="tag-pill tag-late">Was due ${escapeHtml(slDueText(p.due))}</span></small>` : '') + (r || listChip(p) ? `<span class="tk-tags">${listChip(p)}${r}</span>` : '');
         };
+        const row = (g) => (p) => `<div class="tk-row ${one && one.id === p.id ? 'is-one' : ''}">
+            <button type="button" class="un-tick" data-tk-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
+            <button type="button" class="tk-text" data-tk-open="${p.id}"><span>${escapeHtml(p.text)}</span>${meta(p, g)}</button>
+            ${(one && one.id === p.id) || isEvt(p) ? '' : `<button type="button" class="un-up" data-tk-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>`}
+          </div>`;
         const sharedOn = tkFilter === 'all' ? shDoing().filter((x) => !q || x.i.text.toLowerCase().includes(q)) : [];
-        const shRowOn = ({ l, i }) => `<div class="tk-row"><button type="button" class="un-tick" data-dg-done="${escapeHtml(i.id)}" data-dg-list="${escapeHtml(l.token)}" aria-label="Mark done: ${escapeHtml(i.text)}"></button><button type="button" class="tk-text" data-dg-open="${escapeHtml(l.token)}"><span>${escapeHtml(i.text)}</span><small class="${i.due && i.due < todayKey() ? 'late' : ''}">${escapeHtml([l.name, i.due ? `${i.due < todayKey() ? 'was due' : 'due'} ${slDueText(i.due)}` : ''].filter(Boolean).join(' · '))}</small></button></div>`;
+        const shRowOn = ({ l, i }) => `<div class="tk-row"><button type="button" class="un-tick" data-dg-done="${escapeHtml(i.id)}" data-dg-list="${escapeHtml(l.token)}" aria-label="Mark done: ${escapeHtml(i.text)}"></button><button type="button" class="tk-text" data-dg-open="${escapeHtml(l.token)}"><span>${escapeHtml(i.text)}</span><small>${escapeHtml([l.name, i.due ? `${i.due < todayKey() ? 'was due' : 'due'} ${slDueText(i.due)}` : ''].filter(Boolean).join(' · '))}</small></button></div>`;
+        // Appointments: today's and tomorrow's come first, because the time matters. The rest is one line that opens Life admin
+        const evts = wide || tkFilter !== 'all' ? [] : everything.filter(isEvt).sort((a, b) => a.due.localeCompare(b.due) || (a.dueTime || '').localeCompare(b.dueTime || ''));
+        const near = evts.filter((p) => tkDays(p.due) <= 1), far = evts.filter((p) => tkDays(p.due) > 1);
         const size = (g) => g[2].length + (g[0] === 'doing' ? sharedOn.length : 0);
-        const html = groups.filter(size).map((g) => `<section class="tk-group g-${g[0]}"><h3 class="tk-gh ${g[0] === 'late' ? 'late' : ''}">${g[0] === 'doing' ? '<i class="doing-ico" aria-hidden="true"></i>' : ''}${g[1]} <span>${size(g)}</span></h3>${g[2].map(row).join('')}${g[0] === 'doing' ? sharedOn.map(shRowOn).join('') : ''}</section>`).join('');
+        const sect = (k, name, rows) => `<section class="tk-group g-${k}"><h3 class="tk-gh">${k === 'doing' ? '<i class="doing-ico" aria-hidden="true"></i>' : ''}${name}</h3><div class="tk-card">${rows}</div></section>`;
+        const fold = tkFilter === 'all' && !q, now = groups.filter((g) => size(g) && !(fold && g[0] === 'later')), later = fold ? G.later : [];
+        const html = (near.length ? sect('appt', near.length === 1 ? 'Appointment' : 'Appointments', near.map(row('appt')).join('')) : '') + now.map((g) => sect(g[0], g[1], g[2].map(row(g[0])).join('') + (g[0] === 'doing' ? sharedOn.map(shRowOn).join('') : ''))).join('');
+        const more = (later.length ? `<button type="button" class="tk-fold" data-tk-later aria-expanded="${tkLater}"><span>Later · ${later.length}</span><span aria-hidden="true">${tkLater ? '▴' : '▾'}</span></button>${tkLater ? `<div class="tk-card">${later.map(row('later')).join('')}</div>` : ''}` : '')
+          + (far.length ? `<button type="button" class="tk-next" data-tk-admin><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span><small>${near.length ? 'Then' : 'Next appointment'}</small><b>${escapeHtml(far[0].text)}</b><small>${escapeHtml([laShort(far[0].due), laTime(far[0].dueTime)].filter(Boolean).join(', '))}</small></span><em>${far.length > 1 ? `All ${evts.length}` : ''} ›</em></button>` : '');
         const doneToday = state.priorities.filter((p) => p.done).length;
-        list.innerHTML = (html || `${!q && tkFilter === 'all' ? `<div class="bun-mid">${bunny()}</div>` : ''}<p class="tk-empty">${q ? `Nothing matches “${escapeHtml(q)}”. Tap Add to make it a task.` : tkFilter === 'all' ? 'No open tasks. Enjoy the space.' : 'Nothing here right now.'}</p>`) + (doneToday ? `<p class="tk-done">${doneToday} done today ✔</p>` : '');
+        list.innerHTML = (html || `${!q && tkFilter === 'all' ? `<div class="bun-mid">${bunny()}</div>` : ''}<p class="tk-empty">${q ? `Nothing matches “${escapeHtml(q)}”. Tap Add to make it a task.` : tkFilter === 'all' ? (later.length ? 'Nothing you need to do right now.' : 'No open tasks. Enjoy the space.') : 'Nothing here right now.'}</p>`) + more + (doneToday ? `<p class="tk-done">${doneToday} done today ✔</p>` : '');
       }
       function bindTasksPage() {
-        document.getElementById('tk-filters').addEventListener('click', (e) => { const b = e.target.closest('[data-tk-filter]'); if (!b) return; tkFilter = b.dataset.tkFilter; renderTasksPage(); });
+        document.getElementById('tk-filters').addEventListener('click', (e) => { const b = e.target.closest('[data-tk-filter]'); if (!b) return; tkFilter = b.dataset.tkFilter; tkShowOpen = false; renderTasksPage(); document.getElementById('tk-show').focus({ preventScroll: true }); });
+        document.getElementById('tk-show').addEventListener('click', () => { tkShowOpen = !tkShowOpen; renderTasksPage(); });
         document.getElementById('tk-search').addEventListener('input', renderTasksPage);
         document.getElementById('tk-dump').addEventListener('click', () => openDump());
         document.getElementById('tk-form').addEventListener('submit', (e) => {
@@ -10208,12 +10250,15 @@
             showToast('Ticked off for both of you'); return;
           }
           if (dgo) { shGo(dgo.dataset.dgOpen); return; }
+          if (e.target.closest('[data-tk-later]')) { tkLater = !tkLater; renderTasksPage(); const f = document.querySelector('[data-tk-later]'); if (f) f.focus({ preventScroll: true }); return; }
+          if (e.target.closest('[data-tk-admin]')) { state.plansView = 'admin'; switchTab('goals'); renderPlans(); window.scrollTo({ top: 0 }); return; }
           const done = e.target.closest('[data-tk-done]'), pick = e.target.closest('[data-tk-pick]'), open = e.target.closest('[data-tk-open]');
           if (done) {
             const toggle = document.querySelector(`#priorities-list [data-priority-id="${done.dataset.tkDone}"] .toggle-priority-done`);
             if (toggle) toggle.click();
             renderNowCard(); renderTodayStats(); renderTasksPage();
           } else if (pick) {
+            try { localStorage.setItem('du_picked', '1'); } catch (err) {}
             anchoredPriorityId = pick.dataset.tkPick;
             state.nowId = pick.dataset.tkPick; saveState();
             renderTimerAnchorOptions(); renderNowCard();
@@ -10257,7 +10302,7 @@
         if (empty) el.classList.add('nc-hero');
         if (empty) tab.classList.remove('is-focusing');
         if (empty) {
-          const allDone = state.priorities.length > 0;
+          const allDone = state.priorities.some((p) => p.done);
           el.innerHTML = `
             ${EARS.replace('CLS', '')}<span class="eyebrow">${allDone ? 'All clear' : 'Today'}</span>
             <p class="now-title">${allDone ? 'Everything is done. Lovely work.' : 'What’s on your mind today?'}</p>
@@ -11233,7 +11278,7 @@
             <button type="button" class="un-up" data-un-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>
             ${tagPills(p) || projectTagHtml(p) ? `<span class="un-tags">${tagPills(p) || projectTagHtml(p)}</span>` : ''}
           </div>`).join('') : '<p class="un-none">Nothing else yet. Add one below, or brain dump.</p>';
-        const openCount = state.priorities.filter((p) => !p.done).length;
+        const openCount = state.priorities.filter((p) => !p.done && isTask(p)).length;
         all.textContent = `All ${openCount || (tourDemo ? 1 : 0)} ›`;
         all.removeAttribute('aria-expanded');
         renderTasksBadge();
@@ -11242,7 +11287,7 @@
       function renderTodayStats() {
         const el = document.getElementById('today-stats');
         if (!el) return;
-        const total = state.priorities.length || (tourDemo ? 1 : 0);
+        const total = state.priorities.filter((p) => p.done || isTask(p) || p.due <= todayKey()).length || (tourDemo ? 1 : 0);
         const done = state.priorities.filter((p) => p.done).length;
         const t = statsFor(todayKey());
         const streak = getStreak();
@@ -11311,7 +11356,7 @@
             }
           } else if (action === 'next') {
             // Move on without starting anything. Same order as Up next: Top Priorities first.
-            const open = state.priorities.filter((p) => !p.done);
+            const open = state.priorities.filter((p) => !p.done && !notYet(p));
             const ordered = [...open.filter((p) => p.isPriority), ...open.filter((p) => !p.isPriority)];
             if (ordered.length < 2) { showToast('This is the only task left'); return; }
             const idx = ordered.findIndex((p) => p.id === item.id);
@@ -11519,7 +11564,7 @@
       }
 
       function briefDayContext() {
-        const open = state.priorities.filter((p) => !p.done).slice(0, 10).map((p) => `- [${p.role}${p.isPriority ? ', top' : ''}] ${p.text}`);
+        const open = state.priorities.filter((p) => !p.done && !notYet(p)).slice(0, 10).map((p) => `- [${p.role}${p.isPriority ? ', top' : ''}] ${p.text}`);
         const mood = state.feelingsLogs[0];
         return [
           `Today is ${new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}.`,
@@ -13847,7 +13892,7 @@
       })();
       function renderTkSwitch(fresh) {
         if (fresh !== undefined) tkFresh = fresh;
-        const mine = openLate(state.priorities), sh = shLoad(), have = shHave(), on = shOnPage();
+        const mine = openLate(state.priorities.filter(isTask)), sh = shLoad(), have = shHave(), on = shOnPage();
         const side = (go, name, n, pressed, extra = '') => `<button type="button" class="tk-side ${n ? '' : 'bare'}" data-tk-go="${go}" aria-pressed="${pressed}">${go === 'shared' ? TK_PALS : ''}<b>${name}</b>${n ? `<span class="num"><span>${n.open}</span> <small>to do</small></span>${n.late ? `<span class="late-pill">${n.late} late</span>` : ''}` : '<span class="sl-card-sub">Make a list, or open one shared with you</span>'}${extra}</button>`;
         const html = side('tasks', 'My tasks', mine, !on) + side('shared', 'Shared', have || wmGroups.length ? sh : null, on, tkFresh ? `<span class="news">${tkAdded ? `${tkAdded} new` : 'New'}</span>` : '');
         document.querySelectorAll('.tk-switch').forEach((e) => { if (e.innerHTML !== html) { const f = document.activeElement && e.contains(document.activeElement) && document.activeElement.dataset.tkGo; e.innerHTML = html; if (f) e.querySelector(`[data-tk-go="${f}"]`).focus({ preventScroll: true }); } });
@@ -13855,7 +13900,7 @@
       }
       function renderTasksBadge() {
         const nc = document.getElementById('nav-tasks-count'); if (!nc) return;
-        const n = openLate(state.priorities).open + shLoad().open;
+        const n = openLate(state.priorities.filter(isTask)).open + shLoad().open;
         nc.textContent = n > 99 ? '99+' : String(n); nc.classList.toggle('hidden', !n);
       }
       // One card per shared list or project: how much is left, what's late, and what's next
@@ -14579,7 +14624,7 @@
       function buildPrintSheet() {
         const today = todayKey();
         const dateLabel = new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
-        const open = state.priorities.filter((p) => !p.done);
+        const open = state.priorities.filter((p) => !p.done && !notYet(p));
         const one = open.find((p) => p.id === anchoredPriorityId) || open.find((p) => p.isPriority) || open[0] || null;
         const rest = open.filter((p) => p !== one).slice(0, 7);
         const blanks = Math.max(3, 9 - rest.length);
@@ -17205,7 +17250,10 @@ How to reply:
         for (let i = 0; k <= todayKey() && i < 800; i++) k = keyAdd(k, every);
         return k;
       }
-      const notYet = (p) => !!(p.repeatOf && p.due && p.due > todayKey()); // the next one waits off Today until its day
+      // Somewhere to be, on a day. Not a task: it isn't counted, and it never becomes your one thing by itself
+      function isEvt(p) { return !!(p && laValidDate(p.due) && (p.tags || []).some((t) => t === 'appt' || t === 'booking')); }
+      const isTask = (p) => !isEvt(p);
+      const notYet = (p) => (isEvt(p) && tkDays(p.due) > 1) || !!(p.repeatOf && p.due && p.due > todayKey()); // the next one waits off Today until its day
       function spawnRepeat(item) {
         if (!item.repeat || item.repeatNext) return null;
         const due = nextRepeatDate(item.due, item.repeat);
@@ -17626,7 +17674,7 @@ How to reply:
         const select = document.getElementById('timer-anchor-select');
         const badgeWrap = document.getElementById('timer-anchor-badge');
         // Finished tasks can't be focused on, so only open ones are offered
-        const open = state.priorities.filter((p) => !p.done);
+        const open = state.priorities.filter((p) => !p.done && ((isTask(p) && !notYet(p)) || p.id === anchoredPriorityId));
         if (open.length === 0) {
           select.innerHTML = `<option value="">${state.priorities.length ? 'All done. Add a task on Today' : 'Add a task on Today'}</option>`;
           renderFocusPicker();
@@ -17656,7 +17704,7 @@ How to reply:
       function renderFocusPicker() {
         const cur = document.getElementById('fo-current'); const list = document.getElementById('fo-list');
         if (!cur) return;
-        const open = state.priorities.filter((p) => !p.done);
+        const open = state.priorities.filter((p) => !p.done && ((isTask(p) && !notYet(p)) || p.id === anchoredPriorityId));
         const now = open.find((p) => p.id === anchoredPriorityId);
         const STAR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2z"></path></svg>';
         cur.innerHTML = now
@@ -18299,7 +18347,7 @@ How to reply:
       function generateOfflineCoachReply(userText) {
         const q = userText.toLowerCase();
         const openFlagged = state.priorities.filter((p) => p.isPriority && !p.done);
-        const openPriorities = openFlagged.length > 0 ? openFlagged : state.priorities.filter((p) => !p.done);
+        const openPriorities = openFlagged.length > 0 ? openFlagged : state.priorities.filter((p) => !p.done && !notYet(p));
         const topPriority = openPriorities[0];
         const flaggedItems = state.priorities.filter((p) => p.isPriority);
         const allDo = flaggedItems.length >= 3 && flaggedItems.every((p) => p.role === 'Do');
@@ -19736,7 +19784,7 @@ Reply with JSON only, no other text:
         const today = todayKey();
         const stale = getStaleTasks();
         if (stale.length) {
-          const carried = stale.filter((p) => !p.done).length;
+          const carried = stale.filter((p) => !p.done && isTask(p)).length;
           state.priorities = state.priorities
             .filter((p) => !(p.date && p.date !== today && p.done))
             .map((p) => (p.date && p.date !== today ? { ...p, date: today, carriedFrom: p.carriedFrom || p.date } : p));
