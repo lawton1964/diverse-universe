@@ -9578,7 +9578,12 @@
          Nothing goes to Google until someone taps Plan my route or a Maps link. */
       const ER_PIN = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"></path><circle cx="12" cy="9.500" r="2.500"></circle></svg>';
       const ER_MAX = 4; // a Maps link takes three stops and an end on a phone
-      const erLab = () => { try { return localStorage.getItem('du_lab') === 'errands'; } catch (e) { return false; } };
+      // Being tried out: only shows for an account the server has said yes to, and only while that account is signed in
+      const erLab = () => { try { return !!(signedIn() && session && session.user && localStorage.getItem('du_lab') === `errands:${session.user.id}`); } catch (e) { return false; } };
+      async function erUnlock() {
+        try { const d = await erCall({ hello: true }); if (!d.ok) return; localStorage.setItem('du_lab', `errands:${session.user.id}`); renderTasksPage(); switchTab('tasks'); showToast(d.ready ? 'Errand run is on' : 'Errand run is on. Shop search still needs its key'); }
+        catch (e) { try { localStorage.removeItem('du_lab'); } catch (err) {} }
+      }
       let erOpen = ''; // the place being looked at or changed
       let erAdding = false;
       let erHome = false; // looking at the list of kept runs
@@ -20409,7 +20414,7 @@ Reply with JSON only, no other text:
           state.plansView = 'projects'; switchTab('goals'); if (p) openProject(p.id); else renderPlans();
         }
         if (params.get('plans') === 'shared') { history.replaceState(null, '', location.pathname); openSharedList(params.get('list')); }
-        if (params.has('lab')) { try { if (params.get('lab') === 'errands') localStorage.setItem('du_lab', 'errands'); else localStorage.removeItem('du_lab'); } catch (e) {} history.replaceState(null, '', location.pathname); renderTasksPage(); if (erLab()) switchTab('tasks'); }
+        if (params.has('lab')) { history.replaceState(null, '', location.pathname); if (params.get('lab') === 'errands' && signedIn()) erUnlock(); else { try { localStorage.removeItem('du_lab'); } catch (e) {} } }
         if (![...params.keys()].length && !location.hash && erLab() && erRun() && erRun().on) switchTab('errands'); // back from Maps: carry on where you were
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);

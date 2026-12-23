@@ -4,7 +4,7 @@ Built and tested, but not live. Nothing here goes out until Chris says so.
 
 ## 1. Errand run (being tried out, 23 Dec 2026)
 
-Branch `errand-run`. Hidden unless the app is opened once with `?lab=errands`, and the server only answers accounts listed in `app_config.errand_users`.
+Branch `errand-run`. Hidden unless an account listed in `app_config.errand_users` opens the app once with `?lab=errands`. The server checks the account before anything shows.
 
 - Name the shops, tap Plan my route: finds branches near you and picks the set with the least driving and parking
 - Home as the last stop, saved places by most used, saved runs, swap a branch, always use a branch

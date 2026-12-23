@@ -28,6 +28,7 @@ async function byId(d: Deps, pid: string) {
 export async function handlePlaces(body: any, user: string | null, d: Deps): Promise<{ status: number; body: unknown }> {
   if (!user) return { status: 401, body: { error: "signed_out" } };
   if (!(await d.allowed(user))) return { status: 403, body: { error: "not_yet" } };
+  if (body?.hello) return { status: 200, body: { ok: true, ready: !!d.key } };
   if (!d.key) return { status: 503, body: { error: "not_set_up" } };
   const region = /^[A-Za-z]{2}$/.test(body?.region || "") ? body.region.toUpperCase() : "";
   const find = (Array.isArray(body?.find) ? body.find : []).slice(0, 12).map((x: any) => ({ k: clip(x?.k, 40), q: clip(x?.q, 80), where: clip(x?.where, 160), pid: /^[A-Za-z0-9_-]{10,300}$/.test(x?.pid || "") ? x.pid : "" })).filter((x: any) => x.k && (x.q || x.pid));
