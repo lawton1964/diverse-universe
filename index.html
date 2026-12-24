@@ -3489,12 +3489,36 @@
     }
 
     #coach-title, #coach-mode-sub { white-space: nowrap; }
+    /* Coach: same coral cards and rabbit as the rest of the app */
+    .coach-bun { width: 38px; height: 38px; border-radius: 12px; flex: none; }
+    .coach-hi { position: relative; margin-top: 44px; padding: 20px 18px; border-radius: 22px; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); }
+    .coach-hi .ears { right: 26px; }
+    .coach-hi h3 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .coach-hi p { margin: 6px 0 0; font-size: 1rem; line-height: 1.5; }
+    .coach-ai { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 18px; border: 2px solid var(--hero, #FFA898); background: var(--bg-card); font-size: 0.95rem; line-height: 1.5; }
+    .coach-ai h3 { margin: 0; font-size: 1.1rem; font-weight: 800; }
+    .coach-ai p { margin: 0; }
+    .coach-ai .btn-primary, .coach-ai .btn-secondary { min-height: 48px; padding: 0 20px; }
+    .coach-ai .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .coach-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.86rem; color: var(--text-secondary); }
+    .coach-bar button { min-height: 44px; }
+    #coach-overlay .msg-bubble { font-size: 1rem; }
+    #coach-overlay .msg-row.user .msg-bubble { background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); border: 0; }
+    #coach-overlay .coach-go { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border-radius: 14px; border: 2px solid var(--border-strong); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.95rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+    #coach-overlay .coach-go:first-child { background: var(--btn, var(--accent-primary)); border-color: transparent; color: var(--accent-text, #fff); }
+    #coach-overlay .starter-chip { min-height: 46px; padding: 0 16px; font-size: 0.95rem; font-weight: 700; background: var(--bg-card); border: 2px solid var(--border-strong); color: var(--text-primary); }
+    #coach-overlay .starter-strip.first { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
+    #coach-overlay .starter-strip.first .starter-chip { min-height: 54px; padding: 6px 10px; border-radius: 16px; }
+    #coach-text-form { display: flex; gap: 8px; }
+    #coach-text-form .input-field { flex: 1; min-width: 0; }
+    #voice-reply-toggle { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+    #voice-reply-toggle[aria-pressed="true"] { background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); }
+    #mic-talk-btn { flex: none; width: 52px; min-height: 50px; padding: 0; border-radius: 14px; }
     @media (max-height: 820px) {
       .timer-ring-wrap { width: 172px; height: 172px; margin-bottom: 10px; }
       .timer-digits { font-size: 2.3rem; }
     }
     @media (max-width: 420px) {
-      .coach-header .emblem-box { display: none; }
       .coach-header { padding-left: 10px; padding-right: 10px; }
       .coach-header .chip-sm { padding: 0 8px; white-space: nowrap; }
       .coach-header > div { gap: 4px !important; }
@@ -5399,25 +5423,15 @@
       </button>
 
       <div style="display: flex; align-items: center; gap: 8px;">
-        <!-- Minimalist Cosmic Owl Avatar -->
-        <div class="emblem-box pill-coach" style="width: 34px; height: 34px; border-radius: 10px;" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 10c0-4 3-6 7-6s7 2 7 6v5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5v-5z"></path>
-            <path d="M6 6l2.5 2"></path>
-            <path d="M18 6l-2.5 2"></path>
-            <circle cx="9.5" cy="11.5" r="1.4"></circle>
-            <circle cx="14.5" cy="11.5" r="1.4"></circle>
-            <path d="M11 14.5l1 1.2 1-1.2"></path>
-          </svg>
-        </div>
+        <img class="coach-bun" src="icons/rabbit-icon-192.png" alt="" width="38" height="38" />
         <div>
-          <h2 id="coach-title" style="font-size: 0.95rem; font-weight: 600; line-height: 1.2;">Focus Coach</h2>
-          <p id="coach-mode-sub" style="font-size: 0.76rem; color: var(--text-muted);">Built-in Offline Coach</p>
+          <h2 id="coach-title" style="font-size: 0.95rem; font-weight: 600; line-height: 1.2;">Focus coach</h2>
+          <p id="coach-mode-sub" style="font-size: 0.76rem; color: var(--text-muted);">Simple coach</p>
         </div>
       </div>
 
       <div style="display: flex; align-items: center; gap: 6px;">
-        <button id="voice-reply-toggle" type="button" class="chip-sm pill-coach" aria-pressed="true">Voice On</button>
+        <button id="voice-reply-toggle" type="button" class="chip-sm pill-neutral" aria-pressed="false" aria-label="Read replies aloud" title="Read replies aloud"></button>
         <button id="clear-chat-btn" type="button" class="chip-sm" style="color: var(--text-muted);">Clear</button>
         <button id="open-ai-settings-btn" type="button" class="chip-sm pill-neutral" aria-label="Coach settings" title="Coach settings">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -5432,34 +5446,27 @@
     </div>
 
     <!-- Messages -->
-    <div id="coach-messages" class="coach-inner coach-messages"></div>
+    <div id="coach-messages" class="coach-inner coach-messages" role="log" aria-live="polite"></div>
 
     <!-- Starters + Mic + Text Input -->
     <div class="coach-inner coach-dock">
-      <div class="starter-strip">
-        <button type="button" data-starter="I fell down a rabbit hole, help me reset" class="coach-starter starter-chip pill-neutral">I fell down a rabbit hole, help me reset</button>
-        <button type="button" data-starter="Should I do, delegate, or coach this?" class="coach-starter starter-chip pill-neutral">Should I do, delegate, or coach this?</button>
-        <button type="button" data-starter="Help me pick my #1 priority" class="coach-starter starter-chip pill-neutral">Help me pick my #1 priority</button>
-        <button type="button" data-starter="I'm feeling scattered, ground me" class="coach-starter starter-chip pill-neutral">I'm feeling scattered, ground me</button>
+      <div id="coach-ai-bar" class="coach-bar hidden"><span>Simple coach. Works offline.</span><button type="button" class="link-btn" data-coach-ai="ask">Turn on AI</button></div>
+      <div id="coach-starters" class="starter-strip first">
+        <button type="button" data-starter="I can’t get started" class="coach-starter starter-chip">I can’t get started</button>
+        <button type="button" data-starter="Too much on" class="coach-starter starter-chip">Too much on</button>
+        <button type="button" data-starter="Pick one thing for me" class="coach-starter starter-chip">Pick one thing for me</button>
+        <button type="button" data-starter="I got distracted" class="coach-starter starter-chip">I got distracted</button>
       </div>
 
       <div id="voice-live-box" class="card hidden" style="padding: 10px 14px; border-color: var(--coach-border); font-size: 0.86rem;">
-        <p style="font-size: 0.76rem; font-weight: 600; color: var(--coach-text); margin-bottom: 4px;">Listening... tap mic to stop &amp; send</p>
-        <p id="voice-live-text" style="font-style: italic; color: var(--text-secondary);">Say what's on your mind...</p>
+        <p style="font-size: 0.76rem; font-weight: 600; color: var(--coach-text); margin-bottom: 4px;">Listening. Tap the mic to send</p>
+        <p id="voice-live-text" style="font-style: italic; color: var(--text-secondary);">Say what’s on your mind</p>
       </div>
 
-      <button id="mic-talk-btn" type="button" class="chip-btn pill-primary" style="width: 100%; min-height: 48px; border-radius: 14px; font-size: 0.92rem;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-          <line x1="12" y1="19" x2="12" y2="23"></line>
-        </svg>
-        <span id="mic-talk-label">Tap to Talk</span>
-      </button>
-
-      <form id="coach-text-form" style="display: flex; gap: 8px;">
+      <form id="coach-text-form">
         <label for="coach-text-input" class="sr-only">Type a message to your coach</label>
-        <input id="coach-text-input" type="text" maxlength="400" placeholder="Or type here..." class="input-field" style="flex: 1;" autocomplete="off" />
+        <input id="coach-text-input" type="text" maxlength="600" placeholder="What’s going on?" class="input-field" autocomplete="off" enterkeyhint="send" />
+        <button id="mic-talk-btn" type="button" class="chip-btn pill-neutral"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg><span id="mic-talk-label" class="sr-only">Tap to talk</span></button>
         <button type="submit" class="btn-primary">Send</button>
       </form>
     </div>
@@ -7016,7 +7023,8 @@
         textSize: 'normal',
         workSafeMode: defaultWorkSafe,
         soundEnabled: true,
-        voiceReplyEnabled: true,
+        voiceReplyEnabled: false,
+        voiceV: 2,
         priorities: [],
         parkItems: [],
         feelingsLogs: [],
@@ -7093,6 +7101,7 @@
             paletteV: 2,
             theme: validTheme(parsed.theme),
             textSize: parsed.textSize === 'large' ? 'large' : 'normal',
+            ...(parsed.voiceV >= 2 ? {} : { voiceReplyEnabled: false, voiceV: 2 }), // reading aloud is now something you turn on
             workSafeMode: typeof parsed.workSafeMode === 'boolean' ? parsed.workSafeMode : defaultWorkSafe,
             ...(parsed.styleV >= 3 ? {} : { theme: 'light', styleV: 3 }),
             ...(parsed.layoutV >= 2 ? {} : { layout: 'simple', layoutV: 2 }),
@@ -8688,7 +8697,7 @@
       const DEVICE_PREFS_KEY = 'du_device_prefs_v1';
       const WELCOME_KEY = 'du_welcome_dismissed_v1';
       // Settings that belong to this device, not the person
-      const DEVICE_ONLY = ['localThreads', 'timerState', 'workSafeMode', 'soundEnabled', 'voiceReplyEnabled', 'textSize', 'focusRun', 'breakNow', '__savedAt'];
+      const DEVICE_ONLY = ['localThreads', 'timerState', 'workSafeMode', 'soundEnabled', 'voiceReplyEnabled', 'voiceV', 'textSize', 'focusRun', 'breakNow', '__savedAt'];
 
       const readJSON = (k, fallback) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } };
       const writeJSON = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -16824,7 +16833,7 @@ How to reply:
         const btn = document.getElementById('settings-btn');
         if (!btn) return;
         const coachSub = document.getElementById('coach-mode-sub');
-        if (coachSub && !state.workSafeMode && !getApiKey()) coachSub.textContent = signedIn() ? 'Online · Diverse Universe AI' : 'Sign in to use the AI coach';
+        if (coachSub && !state.workSafeMode && !getApiKey()) coachSub.textContent = signedIn() ? 'AI is on' : 'Sign in to use AI';
         const initial = btn.querySelector('.nh-initial');
         if (signedIn() && session.user.email) {
           initial.textContent = session.user.email[0].toUpperCase();
@@ -17013,14 +17022,14 @@ How to reply:
           wsBtn.className = 'mode-pill-btn pill-coach';
           wsLabel.textContent = 'Offline / Work-Safe';
           wsDot.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`;
-          coachSub.textContent = 'Offline · Work-Safe';
+          coachSub.textContent = 'Simple coach';
         } else {
           wsBtn.className = 'mode-pill-btn pill-primary';
           wsLabel.textContent = 'Online AI';
           wsDot.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"></path></svg>`;
           coachSub.textContent = getApiKey()
-            ? `Online · ${AI_PROVIDERS[state.aiProvider].label}`
-            : signedIn() ? 'Online · Diverse Universe AI' : 'Sign in to use the AI coach';
+            ? `AI is on · ${AI_PROVIDERS[state.aiProvider].label}`
+            : signedIn() ? 'AI is on' : 'Sign in to use AI';
         }
       }
 
@@ -18348,7 +18357,7 @@ How to reply:
       function renderVoiceReplyToggle() {
         const btn = document.getElementById('voice-reply-toggle');
         btn.setAttribute('aria-pressed', String(state.voiceReplyEnabled));
-        btn.textContent = state.voiceReplyEnabled ? 'Voice On' : 'Voice Off';
+        btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"></path>${state.voiceReplyEnabled ? '<path d="M15.5 8.500a5 5 0 0 1 0 7M18.500 6a9 9 0 0 1 0 12"></path>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"></path>'}</svg>`;
         btn.className = `chip-sm ${state.voiceReplyEnabled ? 'pill-coach' : 'pill-neutral'}`;
       }
 
@@ -18373,97 +18382,98 @@ How to reply:
         } catch (err) {}
       }
 
-      /* Smart Built-In Offline Coach (Zero Network Calls) */
+      /* ---------- When someone isn't okay ----------
+         Checked on the phone before anything else, with AI on or off. 'now' = they may not be safe, 'heavy' = it sounds really hard.
+         It would rather show this once too often than miss it. */
+      function coachDistress(text) {
+        const q = String(text || '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ');
+        if (/\bsuicid\w*|\bkill(ing)? my ?self\b|\bend(ing)? (it all|my life)\b|\btak(e|ing) my (own )?life\b|\b(want|wanna|going|ready|wish i could)( to)? (die|be dead|disappear)\b|\bwish(ed)? i (was|were) (dead|never born)|\bbetter off (dead|without me)|\bnot be here any ?more|\b(don'?t|do not|didn'?t) (want to|wanna) (be here( any ?more| today)?\s*([.!?,]|$)|be alive|live( any ?more)?\s*([.!?,]|$)|wake up\s*([.!?,]|$|tomorrow|again|any ?more)|exist)|\b(no|any) reason to live\b|\bcan'?t go on\b(?! (on|the|a|an|my|our|your|his|her|their|holiday\w*|leave|mon\w*|tue\w*|wed\w*|thu\w*|fri\w*|sat\w*|sun\w*|\d+)\b)|\bself[- ]?harm\w*|\b(hurt|harm)(ing)? my ?self\b|\bcut(ting)? my ?self\b(?! (some|a) (slack|break))|\bnot safe (at home|with (him|her|them|my ?self)|right now)|\bi'?m not safe\b|\boverdos\w*/.test(q)) return 'now';
+        if (/\bhopeless\b(?! (at|with))|\bwhat'?s the point\b\s*([?.!]|$|of (it all|anything|living|trying))|\bno point (in )?(anything|any of it|trying|living)|\bhate my ?self\b|\bcan'?t cope\b|\bcan'?t (do|take) (this|it) any ?more\b|\bworthless\b|\bfalling apart\b|\bbreaking down\b|\bpanic attack|\b(nobody|no one) (cares|would (miss|notice|care))|\bgiv(e|ing) up on (life|everything)|\bi (hate|can'?t stand) my life\b/.test(q)) return 'heavy';
+        return '';
+      }
+      const SOS_ACTIONS = [{ label: 'Call Lifeline', tab: 'sos-call' }, { label: 'Text Lifeline', tab: 'sos-text' }, { label: 'Call 000', tab: 'sos-000' }];
+      const SOS_LINKS = { 'sos-call': 'tel:131114', 'sos-text': 'sms:0477131114', 'sos-000': 'tel:000' };
+      const SOS_REPLY = {
+        now: 'I’m really glad you said that. It matters more than anything on your list.\n\nI’m only an app, so please talk to a real person now. Lifeline is there day and night on 13 11 14. If you’re in danger right now, call 000.\n\nIs there someone who can be with you? If you’re outside Australia, call your local emergency number or go to findahelpline.com.',
+        heavy: 'That sounds really heavy. The list can wait.\n\nYou don’t have to carry this on your own. Is there someone you trust you could message now?\n\nIf it feels like too much, or you’re thinking about suicide, Lifeline is there day and night on 13 11 14.',
+        after: 'I’m still here. I’m only a simple helper though, and you deserve a real person.\n\nLifeline is there day and night on 13 11 14. You don’t need to know what to say.\n\nYour list will wait until you’re ready.'
+      };
+      const sosReply = (kind) => ({ text: SOS_REPLY[kind], actions: SOS_ACTIONS, sos: kind === 'after' ? 2 : 1 });
+
+      /* ---------- The simple coach: works offline, nothing leaves the phone ---------- */
       function generateOfflineCoachReply(userText) {
-        const q = userText.toLowerCase();
-        const openFlagged = state.priorities.filter((p) => p.isPriority && !p.done);
-        const openPriorities = openFlagged.length > 0 ? openFlagged : state.priorities.filter((p) => !p.done && !notYet(p));
-        const topPriority = openPriorities[0];
-        const flaggedItems = state.priorities.filter((p) => p.isPriority);
-        const allDo = flaggedItems.length >= 3 && flaggedItems.every((p) => p.role === 'Do');
-        const activeParked = state.parkItems.filter((k) => !k.done).length;
-        const latestFeeling = state.feelingsLogs[0];
+        const q = userText.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+        const has = (re) => re.test(q);
+        const how = coachDistress(userText);
+        if (how) return sosReply(how);
+        // Straight after a hard message, don't jump back to tasks
+        const before = state.chatMessages.filter((m) => m.role !== 'user').slice(-1)[0];
+        if (before && before.sos === 1) return sosReply('after');
 
-        if (q.includes('rabbit') || q.includes('drift') || q.includes('distract') || q.includes('tangent') || q.includes('reset')) {
-          const anchorLine = topPriority
-            ? `Your current North Star is "${topPriority.text}" (${topPriority.role}).`
-            : `You don't have a priority locked in yet. Pick just one before reopening anything else.`;
+        const starred = state.priorities.filter((p) => p.isPriority && !p.done && !notYet(p));
+        const open = starred.length ? starred : state.priorities.filter((p) => !p.done && !notYet(p));
+        const left = state.priorities.filter((p) => !p.done && !notYet(p)).length - 1; // everything else still to do
+        const one = open[0], name = one ? `“${one.text}”` : '';
+        const act = (...tabs) => tabs.map((tab) => ({ label: ACTION_LABELS[tab], tab }));
+
+        if (has(/\b(distract\w*|rabbit|drift\w*|side ?track\w*|tangent|scroll\w*|off track|lost focus)\b/)) return {
+          text: `Good on you for noticing. That’s the hard bit.\n\nPark whatever pulled you in, so you don’t lose it.${one ? ` Then go back to ${name} for just five minutes.` : ' Then pick one thing to go back to.'}`,
+          actions: act('climb', 'park')
+        };
+        if (has(/\b(add|put|remind me)\b.*\b(list|tasks?|to|about)\b/)) return {
+          text: 'I can’t add things from here yet. Tap Brain dump and say it or type it. It’ll go on your list from there.',
+          actions: act('dump')
+        };
+        if (has(/\b(tired|exhausted|knackered|sleepy|no energy|worn out|burnt out|burned out|drained|sick|unwell)\b/)) return {
+          text: `Then today is a small day, and that’s fine.\n\n${one ? `What’s the smallest bit of ${name} you could do? If the answer is none, rest and leave it for tomorrow. It’ll still be here.` : 'Your list is empty, so you can rest.'}`,
+          actions: one ? act('priorities', 'feelings') : act('feelings')
+        };
+        if (has(/\b(too much|overwhelm\w*|scatter\w*|stress\w*|anxious|anxiety|panick\w*|everything at once|calm|juggling|flat out|worried)\b/)) return {
+          text: `That’s a lot to hold in your head. Take one slow breath out.\n\nThen get it all out. Type or say everything in Brain dump, as messy as you like.${one ? ` After that, only look at one thing: ${name}.` : ''}`,
+          actions: act('dump', one ? 'priorities' : 'park')
+        };
+        if (has(/\b(forget\w*|forgot|remember|keep missing|missed|lose track|kids?|school|family|partner|husband|wife|housemate)\b/)) return {
+          text: 'Don’t try to keep it in your head. Put it in Brain dump the moment you think of it, even one word.\n\nIf someone else is part of it, a shared list means you can both see it and tick it off.',
+          actions: act('dump', 'shared')
+        };
+        if (has(/\bhow (am i|are things|did i|was my)\b|\b(my progress|wins|streak)\b/)) {
+          const w = statsFor(todayKey());
+          const bits = [w.tasks ? `${w.tasks} ${w.tasks === 1 ? 'thing' : 'things'} done` : '', w.focusMin ? `${w.focusMin} minutes focused` : ''].filter(Boolean).join(' and ');
           return {
-            text: `Good catch noticing the drift. That's the hardest part. Tuck that tangent into your Rabbit-Hole Burrow so your brain doesn't fear losing it, then take one breath.\n\n${anchorLine} Want to set a short 25-minute Calm Orbit timer?`,
-            actions: [
-              { label: 'Climb Out', tab: 'climb' },
-              { label: 'Open Timer', tab: 'timer' }
-            ]
+            text: bits ? `Today so far: ${bits}. That counts.${one ? `\n\nNext up is ${name}, if you’ve got it in you.` : ''}` : `Nothing ticked off yet today, and that’s okay. The day isn’t a test.${one ? `\n\nWant to try five minutes on ${name}?` : ''}`,
+            actions: act('pulse', ...(one ? ['timer'] : []))
           };
         }
-
-        if (q.includes('delegate') || q.includes('coach') || q.includes('doing') || q.includes('should i do')) {
-          const extra = allDo
-            ? `Notice that all ${flaggedItems.length} of your Top Priorities today are set to "Do". A classic trap when focus is high.`
-            : `Quick filter: If only you can do it, it's Do. If someone else can own the outcome, Delegate. If they need a 5-minute steer, Coach.`;
+        if (has(/\b(goals?|habits?)\b/)) {
+          const g = activeGoals('week').filter((x) => !x.done)[0];
           return {
-            text: `${extra}\n\nAsk yourself: "Am I stepping in because it feels productive, or because it's truly mine to do?"`,
-            actions: [
-              { label: 'Review Priorities', tab: 'priorities' }
-            ]
+            text: g ? `This week you’ve still got “${g.text}” open.\n\nWhat’s a bit of it you could do in ten minutes?` : 'You’ve got no goals set for this week. Pick one small one, something you could finish by Sunday.',
+            actions: act('goals', 'timer')
           };
         }
-
-        if (q.includes('priority') || q.includes('top 3') || q.includes('#1') || q.includes('start') || q.includes('next')) {
-          if (openPriorities.length === 0) {
-            return {
-              text: `Your runway is empty right now. Pick just ONE thing that would make today feel like a win, tag it as Do, Delegate, or Coach, and open only that document.`,
-              actions: [{ label: 'Lock In Priority', tab: 'priorities' }]
-            };
-          }
-          const listStr = openPriorities.map((p, i) => `${i + 1}. [${p.role}] ${p.text}`).join('\n');
-          return {
-            text: `Here is your open runway:\n${listStr}\n\nPick "${topPriority.text}" first and give it one calm 25- or 45-minute block.`,
-            actions: [{ label: 'Start Timer', tab: 'timer' }]
-          };
-        }
-
-        if (q.includes('goal') || q.includes('habit') || q.includes('stuck') || q.includes('behind') || q.includes('procrastinat')) {
-          const since = isoDate(new Date(Date.now() - 30 * 86400000));
-          const counts = {};
-          state.reflections.filter((r) => r.date >= since).forEach((r) => r.blockers.forEach((b) => { counts[b] = (counts[b] || 0) + 1; }));
-          const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-          const open = activeGoals('week').filter((g) => !g.done);
-          const lead = open.length
-            ? `This week you've still got "${open[0].text}" open.`
-            : `No weekly goals open right now.`;
-          const pattern = top ? ` Your reflections show "${top[0]}" gets in the way most.` : '';
-          return {
-            text: `${lead}${pattern}
-
-What's the smallest next step, something you could do in 10 minutes? If it keeps stalling, tap the speech-bubble on the goal to reflect on what's in the way.`,
-            actions: [{ label: 'Goals', tab: 'goals' }, { label: 'Open Timer', tab: 'timer' }]
-          };
-        }
-
-        if (q.includes('scatter') || q.includes('overwhelm') || q.includes('anxious') || q.includes('ground') || q.includes('calm') || q.includes('stress')) {
-          const feelNote = latestFeeling
-            ? `Your last check-in noted ${latestFeeling.feelings.join(', ')}. `
-            : '';
-          return {
-            text: `${feelNote}Let's lower the noise: drop your shoulders, take one slow breath out, and shrink the next step to 5 minutes.\n\nYou have ${activeParked} item(s) tucked in your burrow. Dump any extra mental tabs there so your head can clear.`,
-            actions: [
-              { label: 'Log Feelings', tab: 'feelings' },
-              { label: 'Dump to Burrow', tab: 'park' }
-            ]
-          };
-        }
-
-        const statusSummary = topPriority
-          ? `Your #1 anchor is "${topPriority.text}" (${topPriority.role}).`
-          : `You have no priorities locked in yet.`;
+        if (has(/\b(start\w*|stuck|begin|procrastinat\w*|putting (it )?off|avoid\w*|motivat\w*|can'?t focus|focus|behind)\b/)) return one ? {
+          text: `Let’s make it tiny. Take ${name}.\n\nWhat’s the very first thing your hands would do? Just do that, for two minutes. You’re allowed to stop after.`,
+          actions: act('priorities', 'timer')
+        } : {
+          text: 'Your list is empty, so let’s give you something to start. What’s one thing that would make today feel better if it was done?',
+          actions: act('dump')
+        };
+        if (has(/\b(pick|choose|which|what (should|do) i do( next| now| today| first)?\s*[?.!]*$|priority|priorities|next|first|most important|decide)\b/)) return one ? {
+          text: `Do ${name}. Just that one.\n\n${left > 0 ? `The other ${left === 1 ? 'one' : left} can wait.` : 'It’s the only thing on your list.'} Give it five minutes and see how you go.`,
+          actions: act('timer', 'priorities')
+        } : {
+          text: 'There’s nothing on your list to pick from yet. Tell Brain dump what’s in your head, then come back and I’ll pick one.',
+          actions: act('dump')
+        };
+        if (has(/^\s*(thanks?|thank you|ta|cheers|great|ok(ay)?|cool|perfect|done)\b/)) return {
+          text: one ? `No worries. ${name} is there when you’re ready.` : 'No worries. I’m here if you need me.', actions: []
+        };
+        if (has(/^\s*(hi|hey|hello|g'?day|morning|good (morning|afternoon|evening))\b/)) return {
+          text: `Hi. What’s going on?${one ? ` If you just want a place to start, ${name} is next.` : ''}`, actions: one ? act('priorities') : act('dump')
+        };
         return {
-          text: `I hear you. Keep it small and steady: ${statusSummary}\n\nWould it help to park a tangent, start a 25-minute timer, or check in on how you're feeling?`,
-          actions: [
-            { label: 'Priorities', tab: 'priorities' },
-            { label: 'Park Tangent', tab: 'park' },
-            { label: 'Timer', tab: 'timer' }
-          ]
+          text: `I’m the simple coach, so I didn’t quite get that one.\n\nTry telling me if you’re stuck, distracted, tired or have too much on.${one ? ` Or just start with ${name}.` : ''}${state.workSafeMode ? ' The AI coach can answer in more detail if you turn it on.' : ''}`,
+          actions: one ? act('priorities', 'dump') : act('dump')
         };
       }
 
@@ -18657,19 +18667,19 @@ Reply with JSON only, no other text:
         const status = err && err.status;
         if (err && err.code === 'plus_required') { setTimeout(() => openPlus(PLAN_WHY[planLevel() === 'none' ? 'base' : 'all']), 400); return 'AI help is part of the Everything plan'; }
         if (err && err.code === 'daily_limit') return "You've used today's AI help. It resets tomorrow";
-        if (err && err.code === 'not_configured') return "The app's AI isn't switched on yet. Using the built-in coach";
+        if (err && err.code === 'not_configured') return "The app's AI isn't switched on yet. Using the simple coach";
         if (err && err.code === 'not_signed_in') return 'Sign in again to use the AI coach';
         if (status === 401 || status === 403) return 'API key was rejected. Check Coach Settings';
         if (status === 400 || status === 404) return 'Model or request not accepted. Check the model in Coach Settings';
-        if (status === 429) return 'AI is busy or out of credit. Using offline coach';
+        if (status === 429) return 'AI is busy. Using the simple coach';
         if (status === 0 && err && err.message === 'No API key') return 'Add an API key in Coach Settings to use Online AI';
-        return 'AI unreachable. Using offline coach';
+        return 'Couldn’t reach the AI. Using the simple coach';
       }
 
       /* Rich, current context so the coach talks about YOUR day */
       function buildCoachSystemPrompt() {
         const now = new Date();
-        const fmt = (p) => `- [${p.role}${p.done ? ', done' : ''}] ${p.text}`;
+        const fmt = (p) => `- ${p.text}${p.done ? ' (done)' : ''}`;
         const top = state.priorities.filter((p) => p.isPriority);
         const others = state.priorities.filter((p) => !p.isPriority);
         const anchor = state.priorities.find((p) => p.id === anchoredPriorityId);
@@ -18683,32 +18693,36 @@ Reply with JSON only, no other text:
           : 'Focus timer not running.';
 
         return [
-          'You are the Focus Coach inside Diverse Universe, a calm focus app for a leader with ADHD and dyslexia.',
+          'You are the focus coach inside Diverse Universe, a calm app for anyone juggling a lot: home, kids, school, work and everything between. It is built with ADHD and dyslexia in mind, but never assume or mention that the person has either.',
           '',
           'How to reply:',
           '- Warm, calm and direct. 2 to 4 short sentences. Plain everyday words. One idea per sentence.',
           '- Plain text only: no markdown, no bullet symbols, no emoji. Replies may be read aloud.',
           '- Always give one concrete next step they can start in the next 5 minutes.',
           '- Use their real tasks and feelings below. Name the task, don\'t be generic.',
-          '- Do / Delegate / Coach lens: Do = only they can do it. Delegate = someone else can own the outcome. Coach = someone else does it with a short steer from them. Gently challenge if they are doing work they could delegate or coach.',
-          '- If they drifted down a rabbit hole, normalise it without judgement, suggest parking the tangent, and point back to their anchor.',
+          '- Answer what they actually said first. If it isn\'t about a task, don\'t force it back to one.',
+          '- Make starting small: a first step that takes about two minutes. It\'s fine to say rest, or leave it for tomorrow.',
+          '- If someone else could do it or share it, say so once. The app has shared lists. Never talk about delegating, stakeholders or leadership.',
+          '- You can\'t add, change or tick off tasks yourself. Never say you have. Point them to Brain dump or their list.',
+          '- Sound like a kind, practical friend. No slogans, no hype, no praise for ordinary things.',
+          '- If they drifted down a rabbit hole, say it happens, suggest parking it for later, and point back to the one thing.',
           '- Ask at most one question.',
-          '- You are a focus coach, not a therapist or doctor. If they mention serious distress or not being safe, reply kindly and encourage them to reach someone they trust or Lifeline on 13 11 14 (Australia).',
-          '- If an app screen would help, add a final separate line exactly like "ACTIONS: timer, park" using up to 2 of: priorities, timer, goals, park, feelings, pulse, climb (climb = the animated climb-out-of-the-rabbit-hole reset, best when they say they drifted). Otherwise leave that line out.',
+          '- You are not a therapist or doctor. If they sound hopeless, unsafe or in serious distress, drop the tasks completely. Be kind, ask gently if they are safe, and encourage them to talk to someone they trust or Lifeline on 13 11 14, day or night (Australia), or 000 if they are in danger. Don\'t go back to tasks until they do.',
+          '- If an app screen would help, add a final separate line exactly like "ACTIONS: timer, park" using up to 2 of: priorities (today\'s list), timer, dump (Brain dump, to get things out of their head), shared (shared lists), goals, park (save an idea for later), feelings, pulse (wins), climb (a short reset for when they got distracted). Otherwise leave that line out.',
           '',
           `Right now: ${now.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`,
           timerLine,
-          `Current anchor task: ${anchor ? anchor.text : 'none chosen'}.`,
+          `Focusing on: ${anchor ? anchor.text : 'none chosen'}.`,
           '',
-          `Top Priorities (target 3–5):\n${top.length ? top.map(fmt).join('\n') : '- none flagged yet'}`,
+          `Most important today:\n${top.length ? top.map(fmt).join('\n') : '- none flagged yet'}`,
           `Also today:\n${others.length ? others.map(fmt).join('\n') : '- nothing else'}`,
-          `Parked tangents:\n${parked.length ? parked.join('\n') : '- empty'}`,
+          `Parked for later:\n${parked.length ? parked.join('\n') : '- empty'}`,
           `Recent feelings:\n${feelings.length ? feelings.join('\n') : '- no check-ins yet'}`,
           goalsSummaryForCoach(),
           state.approvedDive ? `They are on an approved (planned, time-boxed) rabbit hole exploring "${state.approvedDive.topic}" until ${new Date(state.approvedDive.endsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. That's allowed; support climbing out on time.` : '',
           `Drift check-ins today: ${todaysCheckins.length ? todaysCheckins.join('; ') : 'none'}.`,
           (() => { const w = statsFor(todayKey()); return `Today's wins so far: ${w.tasks} tasks done, ${w.focusMin} focus minutes in ${w.blocks} full blocks, ${w.escapes} rabbit holes climbed out of, ${getStreak()}-day streak. Celebrate real progress briefly when it helps.`; })(),
-          lastPulse ? `Last end-of-day pulse (${lastPulse.date}): focus ${lastPulse.focus}, leadership ${lastPulse.roleMix}${lastPulse.note ? `, note "${lastPulse.note}"` : ''}.` : ''
+          lastPulse ? `Last end-of-day pulse (${lastPulse.date}): focus ${lastPulse.focus}${lastPulse.note ? `, note "${lastPulse.note}"` : ''}.` : ''
         ].filter((line) => line !== undefined).join('\n');
       }
 
@@ -18727,13 +18741,15 @@ Reply with JSON only, no other text:
       }
 
       const ACTION_LABELS = {
-        priorities: 'Priorities',
-        timer: 'Open Timer',
-        park: 'Park Tangent',
-        feelings: 'Log Feelings',
-        pulse: 'Wins',
-        goals: 'Goals',
-        climb: 'Climb Out'
+        priorities: 'Go to Today',
+        timer: 'Open timer',
+        dump: 'Brain dump',
+        shared: 'Shared lists',
+        park: 'Park it',
+        feelings: 'Check in',
+        pulse: 'See my wins',
+        goals: 'Plans',
+        climb: 'Reset with me'
       };
 
       function parseCoachReply(raw) {
@@ -18760,27 +18776,27 @@ Reply with JSON only, no other text:
           role: 'model',
           text: reply.text,
           actions: reply.actions || [],
+          ...(reply.sos ? { sos: reply.sos } : {}),
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
         if (state.chatMessages.length > 30) state.chatMessages = state.chatMessages.slice(-30);
         saveState();
         renderCoachMessages();
-        speakText(reply.text);
+        if (!reply.sos) speakText(reply.text); // hard moments are never read out loud
       }
 
+      let coachAskAi = false; // the 'Turn on AI?' question is showing
       function renderCoachMessages() {
         const container = document.getElementById('coach-messages');
-        if (state.chatMessages.length === 0) {
-          container.innerHTML = `
-            <div class="card stack-sm">
-              <p style="font-size: 0.88rem; font-weight: 600; color: var(--coach-text);">
-                ${state.workSafeMode ? 'Built-In Offline Coach (Work-Safe)' : 'Calm Focus Coach'}
-              </p>
-              <p style="font-size: 0.86rem; color: var(--text-secondary);">
-                Tap a quick starter below, talk, or type. I can read your Priorities, Rabbit-Hole Burrow, and Feelings check-ins to help you steer calmly.
-              </p>
-            </div>
-          `;
+        const none = state.chatMessages.length === 0, simple = state.workSafeMode;
+        const last = state.chatMessages.filter((m) => m.role !== 'user').slice(-1)[0], hard = !!(last && last.sos); // no task prompts under a hard moment
+        document.getElementById('coach-starters').classList.toggle('first', none);
+        document.getElementById('coach-starters').classList.toggle('hidden', hard);
+        document.getElementById('coach-ai-bar').classList.toggle('hidden', !simple || none || coachAskAi || hard);
+        const askHtml = coachAskAi ? `<div class="coach-ai"><h3>Turn on AI?</h3><p>The AI coach reads what you write and answers that, using your real list.</p><p>What you type, plus a short summary of your tasks, goals and recent feelings, goes to Claude, the AI we use, to make a reply. You can turn it off in Settings.</p><p>It’s part of the Everything plan and your free week.</p><div class="acts"><button type="button" class="btn-primary" data-coach-ai="on">Yes, turn it on</button><button type="button" class="btn-secondary" data-coach-ai="no">No thanks</button></div></div>` : '';
+        if (none) {
+          container.innerHTML = `<div class="coach-hi">${EARS.replace('CLS', '')}<h3>What’s going on?</h3><p>Tell me in your own words, or tap one below. We’ll find one small thing to do next.</p></div>
+            ${askHtml || (simple ? '<div class="coach-ai"><p><b>This is the simple coach.</b> It works offline and never uses AI. The AI coach understands more of what you write.</p><div class="acts"><button type="button" class="btn-secondary" data-coach-ai="ask">Turn on AI</button></div></div>' : '')}`;
           return;
         }
 
@@ -18789,13 +18805,13 @@ Reply with JSON only, no other text:
           const formatted = escapeHtml(msg.text).replace(/\n/g, '<br>');
           const actionButtons = (!isUser && Array.isArray(msg.actions) && msg.actions.length > 0)
             ? `<div class="row-wrap" style="margin-top: 10px;">
-                ${msg.actions.map((a) => `<button type="button" data-jump-tab="${a.tab}" class="coach-jump-btn chip-sm pill-primary">${escapeHtml(a.label)}</button>`).join('')}
+                ${msg.actions.map((a) => SOS_LINKS[a.tab] ? `<a class="coach-go" href="${SOS_LINKS[a.tab]}">${escapeHtml(a.label)}</a>` : `<button type="button" data-jump-tab="${escapeHtml(a.tab)}" class="coach-jump-btn coach-go">${escapeHtml(a.label)}</button>`).join('')}
               </div>`
             : '';
           return `
             <div class="msg-row ${isUser ? 'user' : ''}">
-              ${!isUser ? `<div class="emblem-box pill-coach" style="width: 30px; height: 30px; border-radius: 10px; margin-bottom: 2px;" aria-hidden="true">${MINI_ICONS.owl}</div>` : ''}
-              <div class="msg-bubble ${isUser ? 'pill-primary' : 'card'}" style="${isUser ? 'color: var(--text-primary);' : ''}">
+              ${!isUser ? `<img class="coach-bun" src="icons/rabbit-icon-192.png" alt="" style="width: 30px; height: 30px; border-radius: 10px; margin-bottom: 2px;" />` : ''}
+              <div class="msg-bubble ${isUser ? '' : 'card'}">
                 <div>${formatted}</div>
                 ${actionButtons}
                 <div class="msg-time">${escapeHtml(msg.time || '')}</div>
@@ -18804,10 +18820,10 @@ Reply with JSON only, no other text:
           `;
         }).join('') + (isCoachThinking ? `
           <div class="msg-row">
-            <div class="emblem-box pill-coach" style="width: 30px; height: 30px; border-radius: 10px;" aria-hidden="true">${MINI_ICONS.owl}</div>
-            <div class="msg-bubble card" style="color: var(--text-muted);">Thinking calmly...</div>
+            <img class="coach-bun" src="icons/rabbit-icon-192.png" alt="" style="width: 30px; height: 30px; border-radius: 10px;" />
+            <div class="msg-bubble card" style="color: var(--text-muted);">Thinking…</div>
           </div>
-        ` : '');
+        ` : '') + askHtml;
 
         container.scrollTop = container.scrollHeight;
       }
@@ -18821,6 +18837,10 @@ Reply with JSON only, no other text:
         state.chatMessages.push({ role: 'user', text: cleanText, time: nowTime });
         if (state.chatMessages.length > 30) state.chatMessages = state.chatMessages.slice(-30);
         saveState();
+
+        // Someone may not be safe: answer straight away, on the phone, whatever mode it's in
+        const distress = coachDistress(cleanText);
+        if (distress === 'now') { pushCoachReply(sosReply('now')); return; }
 
         // WORK-SAFE / OFFLINE MODE: zero outbound network calls
         if (state.workSafeMode || !navigator.onLine) {
@@ -18849,7 +18869,9 @@ Reply with JSON only, no other text:
               })
             : await callCloudAi({ mode: 'chat', context: buildCoachSystemPrompt(), history: buildChatHistory() });
           isCoachThinking = false;
-          pushCoachReply(parseCoachReply(raw));
+          const reply = parseCoachReply(raw);
+          if (distress) { reply.actions = SOS_ACTIONS; reply.sos = 1; } // the AI answers, and help is always one tap away
+          pushCoachReply(reply);
         } catch (err) {
           isCoachThinking = false;
           pushCoachReply(generateOfflineCoachReply(cleanText));
@@ -18905,9 +18927,9 @@ Reply with JSON only, no other text:
             isListening = true;
             liveTranscript = '';
             document.getElementById('mic-talk-btn').classList.add('mic-listening');
-            document.getElementById('mic-talk-label').textContent = 'Listening... Tap to Send';
+            document.getElementById('mic-talk-label').textContent = 'Listening. Tap to send';
             document.getElementById('voice-live-box').classList.remove('hidden');
-            document.getElementById('voice-live-text').textContent = 'Say what is on your mind...';
+            document.getElementById('voice-live-text').textContent = 'Say what’s on your mind';
           };
 
           rec.onresult = (event) => {
@@ -18941,7 +18963,7 @@ Reply with JSON only, no other text:
       function stopListeningUI() {
         isListening = false;
         document.getElementById('mic-talk-btn').classList.remove('mic-listening');
-        document.getElementById('mic-talk-label').textContent = 'Tap to Talk';
+        document.getElementById('mic-talk-label').textContent = 'Tap to talk';
         document.getElementById('voice-live-box').classList.add('hidden');
       }
 
@@ -19265,6 +19287,7 @@ Reply with JSON only, no other text:
         document.getElementById('voice-reply-toggle').addEventListener('click', () => {
           state.voiceReplyEnabled = !state.voiceReplyEnabled;
           if (!state.voiceReplyEnabled) stopSpeaking();
+          showToast(state.voiceReplyEnabled ? 'Replies will be read out loud' : 'Replies won’t be read out loud');
           saveState();
           renderVoiceReplyToggle();
         });
@@ -19275,6 +19298,21 @@ Reply with JSON only, no other text:
           saveState();
           renderCoachMessages();
           showToast('Chat cleared');
+        });
+
+        document.getElementById('coach-overlay').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-coach-ai]');
+          if (!b) return;
+          if (b.dataset.coachAi === 'on') {
+            if (!signedIn() && !getApiKey()) { closeCoachOverlay(); showToast('AI needs a free account'); openAccount('signup'); return; }
+            if (!planGuard('all')) return;
+            state.workSafeMode = false; tourState().aiAsked = true; coachAskAi = false;
+            saveState(); applyThemeAndPrefs(); renderCoachMessages();
+            showToast('AI is on. Turn it off any time in Settings');
+            return;
+          }
+          coachAskAi = b.dataset.coachAi === 'ask';
+          renderCoachMessages();
         });
 
         document.querySelectorAll('.coach-starter').forEach((btn) => {
@@ -19295,6 +19333,7 @@ Reply with JSON only, no other text:
           if (!jump) return;
           closeCoachOverlay();
           if (jump.dataset.jumpTab === 'climb') openClimbOut();
+          else if (jump.dataset.jumpTab === 'dump') openDump();
           else switchTab(jump.dataset.jumpTab);
         });
 
