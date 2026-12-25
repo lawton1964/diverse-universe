@@ -1336,7 +1336,36 @@
     .pj-sheet-list .ss-ico { width: 28px; text-align: center; font-size: 1.1rem; }
     .pj-sheet-list .ss-danger { color: var(--danger, #B4463C); }
     .pj-sheet-cancel { width: 100%; margin-top: 10px; }
-    @media (min-width: 700px) { .modal-backdrop.pj-sheet-bd { align-items: center; padding: 16px; } .modal-card.pj-sheet { border-radius: 22px; padding-bottom: 16px; } .pj-sheet-grab { display: none; } }
+    /* One project step, opened up: name and main action on the warm card, details below with what's already set */
+    .ss-wrap { position: relative; width: 100%; max-width: 520px; }
+    .ss-wrap > .ears { right: 30px; }
+    .modal-card.ss-sheet { width: 100%; max-width: none; max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); overflow-y: auto; padding: 0 0 calc(10px + env(safe-area-inset-bottom)); border: 0; border-radius: 26px 26px 0 0; }
+    #th-sheet-body:focus, .ss-sheet:focus { outline: none; }
+    .ss-head { padding: 22px 20px 20px; background: var(--one, var(--bg-card-elevated)); color: var(--one-ink, var(--text-primary)); }
+    .ss-top { display: flex; align-items: flex-start; gap: 8px; }
+    .pj-sheet .ss-top h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; color: inherit; overflow-wrap: anywhere; word-break: normal; }
+    .ss-x { flex: none; width: 44px; height: 44px; margin: -8px -10px 0 0; display: grid; place-items: center; background: none; border: 0; color: inherit; cursor: pointer; }
+    .ss-sub { margin: 6px 0 0; font-size: 0.95rem; font-weight: 500; color: inherit; overflow-wrap: anywhere; }
+    .ss-main { width: 100%; min-height: 54px; margin-top: 18px; border: 0; border-radius: 16px; background: var(--one-ink, var(--accent-primary)); color: #FFFFFF; font: inherit; font-size: 1.05rem; cursor: pointer; }
+    html:not([data-soft]) .ss-main { background: var(--accent-primary); color: var(--accent-text); }
+    .ss-main.on { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+    .ss-rows { padding: 6px 20px 0; }
+    .ss-row { width: 100%; min-height: 60px; padding: 8px 0; display: flex; align-items: center; gap: 14px; background: none; border: 0; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); font: inherit; font-size: 1rem; text-align: left; cursor: pointer; }
+    .ss-row svg { flex: none; }
+    .ss-row b { flex: none; font-weight: 600; }
+    .ss-val { flex: 1; min-width: 0; text-align: right; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ss-val.none { font-weight: 500; color: var(--text-muted); }
+    .ss-val.late { color: #A5371F; } [data-theme="dark"] .ss-val.late { color: #F0A08D; }
+    .ss-two { display: flex; gap: 10px; padding: 18px 20px 0; }
+    .ss-two .btn-secondary { flex: 1; min-width: 0; min-height: 48px; padding: 0 8px; }
+    .ss-del { display: block; min-height: 44px; margin: 8px auto 0; padding: 0 16px; background: none; border: 0; color: #A5371F; font: inherit; font-size: 0.92rem; cursor: pointer; }
+    [data-theme="dark"] .ss-del { color: #F0A08D; }
+    .ss-wrap.no-ears > .ears { display: none; }
+    .ss-wrap > .pj-sheet { width: 100%; max-width: none; }
+    .ss-form { padding: 18px 20px 0; } .ss-foot { margin: 12px 20px 8px; }
+    .ss-sheet .hidden { display: none; }
+    .ss-sheet button:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+    @media (min-width: 700px) { .modal-backdrop.pj-sheet-bd { align-items: center; padding: 16px; } .modal-card.pj-sheet { border-radius: 22px; padding-bottom: 16px; } .modal-card.ss-sheet { border-radius: 26px; } .pj-sheet-grab { display: none; } }
     /* ======================= SHARED LISTS ======================= */
     .tk-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .tk-side { all: unset; box-sizing: border-box; position: relative; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; padding: 12px 16px; border-radius: 22px; border: 2.5px solid transparent; overflow: hidden; background: color-mix(in srgb, var(--tk) 50%, var(--bg-card)); color: var(--text-primary); cursor: pointer; }
@@ -6231,23 +6260,34 @@
        SET-UP WALK-THROUGH (after first sign-in, or from Settings)
        ======================================================================== -->
   <div id="th-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="th-sheet-title">
-    <div class="card modal-card pj-sheet" id="th-sheet-body"></div>
+    <div class="ss-wrap">
+      <svg class="ears pop" width="74" height="50" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-g"><g class="ears-out"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"></ellipse></g><g class="ears-in"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"></ellipse></g></g></svg>
+      <div class="card modal-card pj-sheet" id="th-sheet-body" tabindex="-1"></div>
+    </div>
   </div>
   <div id="pj-step-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="pj-ss-title">
-    <div class="card modal-card pj-sheet">
-      <div class="pj-sheet-grab" aria-hidden="true"></div>
-      <p class="pj-sheet-eyebrow">Step</p>
-      <h2 id="pj-ss-title"></h2>
-      <div class="pj-sheet-list">
-        <button type="button" data-ss="today"><span class="ss-ico" aria-hidden="true">☀️</span><b>Add to Today</b></button>
-        <button type="button" data-ss="date"><span class="ss-ico" aria-hidden="true">📅</span><b>Change date</b></button>
-        <button type="button" data-ss="owner"><span class="ss-ico" aria-hidden="true">👤</span><b>Who's doing it</b></button>
-        <button type="button" data-ss="rename"><span class="ss-ico" aria-hidden="true">✏️</span><b>Rename</b></button>
-        <button type="button" data-ss="note"><span class="ss-ico" aria-hidden="true">📝</span><b>Add a note</b></button>
-        <button type="button" data-ss="cal"><span class="ss-ico" aria-hidden="true">🗓️</span><b>Add to calendar</b></button>
-        <button type="button" data-ss="remove" class="ss-danger"><span class="ss-ico" aria-hidden="true">🗑️</span><b>Remove step</b></button>
+    <div class="ss-wrap">
+      <svg class="ears pop" width="74" height="50" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-g"><g class="ears-out"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"></ellipse></g><g class="ears-in"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"></ellipse></g></g></svg>
+      <div class="card modal-card pj-sheet ss-sheet" tabindex="-1">
+        <div class="ss-head">
+          <div class="ss-top">
+            <h2 id="pj-ss-title"></h2>
+            <button type="button" class="ss-x" data-ss="close" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+          </div>
+          <p id="pj-ss-sub" class="ss-sub"></p>
+          <button type="button" class="ss-main" data-ss="today"><b>Add to Today</b></button>
+        </div>
+        <div class="ss-rows">
+          <button type="button" class="ss-row" data-ss="date"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"></rect><path d="M4 10.5h16M8.5 3v4M15.5 3v4"></path></svg><b>Due</b><span class="ss-val"></span></button>
+          <button type="button" class="ss-row" data-ss="owner"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20.5c.7-4 3.7-6 7.5-6s6.8 2 7.5 6"></path></svg><b>Who's doing it</b><span class="ss-val"></span></button>
+          <button type="button" class="ss-row" data-ss="note"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h8l4 4v13h-12z"></path><path d="M9.5 11.5h6M9.5 15.5h4"></path></svg><b>Note</b><span class="ss-val"></span></button>
+        </div>
+        <div class="ss-two">
+          <button type="button" class="btn-secondary" data-ss="rename"><b>Rename</b></button>
+          <button type="button" class="btn-secondary" data-ss="cal"><b>Add to calendar</b></button>
+        </div>
+        <button type="button" class="ss-del" data-ss="remove"><b>Remove step</b></button>
       </div>
-      <button type="button" class="btn-secondary pj-sheet-cancel" data-ss="close">Cancel</button>
     </div>
   </div>
   <div id="pj-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pj-modal-title">
@@ -15311,12 +15351,23 @@
         { key: 'other', emoji: '🧵', label: 'Something else', roles: [], refs: ['Reference number'] }
       ];
       const TH_TYPES = { call: ['📞', 'Call'], email: ['✉️', 'Email'], letter: ['📄', 'Letter'], meeting: ['🤝', 'Meeting'], note: ['📝', 'Note'] };
+      const SS_I = {
+        rename: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5l4 4L8 20H4v-4z"></path><path d="M12.5 7.5l4 4"></path></svg>',
+        refs: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16"></path></svg>',
+        lock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>',
+        cloud: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.2 4.2 0 0 1-.5-8.4 5.8 5.8 0 0 1 11.2 1.3A3.6 3.6 0 0 1 17 18.5z"></path></svg>',
+        call: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h3l1.5 4.5-2 1.5a11 11 0 0 0 5 5l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4 5.7a2 2 0 0 1 2-2.2z"></path></svg>',
+        list: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6.5h10M10 12h10M10 17.5h10"></path><path d="M4 6.5l1 1 2-2M4 12l1 1 2-2M4 17.5l1 1 2-2"></path></svg>',
+        cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"></rect><path d="M4 10.5h16M8.5 3v4M15.5 3v4"></path></svg>',
+        letter: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h8l4 4v13h-12z"></path><path d="M9.5 11.5h6M9.5 15.5h4"></path></svg>',
+        mail: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"></rect><path d="M4.5 7.5l7.5 5.5 7.5-5.5"></path></svg>'
+      };
       const TH_ASKS = {
-        prep: { ico: '📞', label: 'Prep me for a call', ask: 'I have a call coming up about this. Help me prepare: the 3 to 5 questions I should ask, what to have in front of me, and what to write down during the call. Keep it short.' },
-        outstanding: { ico: '📌', label: "What's still outstanding?", ask: 'Look through everything and list what is still outstanding: open follow-ups, promises people made that have not happened yet, and anything that looks stuck. Then suggest the one next step to do first.' },
-        summary: { ico: '🗓️', label: 'Summarise the last month', ask: 'Summarise what has happened over the last month in plain English, as a short dated list, then say in one or two sentences where things are up to now.' },
-        explain: { ico: '📄', label: 'Explain a letter or email', paste: true, ask: 'Explain the pasted letter or email in plain English: what it says, what they want from me, any dates or deadlines, and what I might do next.' },
-        reply: { ico: '✉️', label: 'Help me write a reply', paste: true, ask: 'Draft a short, clear, polite reply to the pasted message. Keep it factual, and use any reference numbers from the thread notes.' }
+        prep: { ico: SS_I.call, label: 'Prep me for a call', ask: 'I have a call coming up about this. Help me prepare: the 3 to 5 questions I should ask, what to have in front of me, and what to write down during the call. Keep it short.' },
+        outstanding: { ico: SS_I.list, label: "What's still outstanding?", ask: 'Look through everything and list what is still outstanding: open follow-ups, promises people made that have not happened yet, and anything that looks stuck. Then suggest the one next step to do first.' },
+        summary: { ico: SS_I.cal, label: 'Summarise the last month', ask: 'Summarise what has happened over the last month in plain English, as a short dated list, then say in one or two sentences where things are up to now.' },
+        explain: { ico: SS_I.letter, label: 'Explain a letter or email', paste: true, ask: 'Explain the pasted letter or email in plain English: what it says, what they want from me, any dates or deadlines, and what I might do next.' },
+        reply: { ico: SS_I.mail, label: 'Help me write a reply', paste: true, ask: 'Draft a short, clear, polite reply to the pasted message. Keep it factual, and use any reference numbers from the thread notes.' }
       };
       const TH_COACH = `You are the coach inside Diverse Universe, a calm focus app built with ADHD and dyslexia in mind. The user is keeping track of a long-running situation they are managing (a "thread"), such as a health issue, caring for someone, a dispute or dealing with a government agency or insurer.
 How to reply:
@@ -15494,9 +15545,14 @@ How to reply:
       function thOpenSheet(s) {
         thSheetState = s;
         const sh = document.getElementById('th-sheet');
-        document.getElementById('th-sheet-body').innerHTML = thSheetHtml(s);
+        const body = document.getElementById('th-sheet-body');
+        const warm = ['menu', 'refs', 'coach'].includes(s.kind); // the ones you pick from get the warm card and ears. Forms stay plain
+        body.classList.toggle('ss-sheet', warm);
+        body.parentNode.classList.toggle('no-ears', !warm);
+        body.innerHTML = thSheetHtml(s);
+        body.scrollTop = 0;
         sh.classList.remove('hidden');
-        setTimeout(() => { const f = sh.querySelector('[autofocus]') || sh.querySelector('input:not([type=radio]):not([type=checkbox]), textarea, button'); if (f) try { f.focus({ preventScroll: true }); } catch (_) {} }, 40);
+        setTimeout(() => { const f = warm ? body : sh.querySelector('[autofocus]') || sh.querySelector('input:not([type=radio]):not([type=checkbox]), textarea, button'); if (f) try { f.focus({ preventScroll: true }); } catch (_) {} }, 40);
       }
       function thCloseSheet() { document.getElementById('th-sheet').classList.add('hidden'); thSheetState = null; }
       function thSheetHtml(s) {
@@ -15556,19 +15612,21 @@ How to reply:
             <div><label class="field-label" for="th-rn">Name</label><input id="th-rn" name="name" class="input-field" maxlength="80" value="${escapeHtml(t.name)}" required autofocus></div>
             ${actions('Save')}</form>`;
         }
+        const warmHead = (title, sub, extra = '') => `<div class="ss-head"><div class="ss-top"><h2 id="th-sheet-title">${escapeHtml(title)}</h2><button type="button" class="ss-x" data-th-sheet="close" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><p class="ss-sub">${escapeHtml(sub)}</p>${extra}</div>`;
+        const ssRow = (attr, ico, label, v = '') => `<button type="button" class="ss-row" ${attr}>${ico}<b>${escapeHtml(label)}</b><span class="ss-val">${escapeHtml(v)}</span></button>`;
         if (s.kind === 'menu') {
-          const item = (k, ico, label, cls = '') => `<button type="button" data-th-menu="${k}" class="${cls}"><span class="ss-ico" aria-hidden="true">${ico}</span><b>${label}</b></button>`;
-          return `${head('Thread', t.name)}<div class="pj-sheet-list">
-            ${item('rename', '✏️', 'Rename')}
-            ${item('refs', '🔢', 'Edit reference numbers')}
-            ${item('print', '🖨️', 'Print or save a summary')}
-            ${item('local', t.local ? '☁️' : '🔒', t.local ? 'Sync to my other devices' : 'Keep on this phone only')}
-            ${item('finish', t.finished ? '↩️' : '✅', t.finished ? 'Reopen thread' : 'Mark as finished')}
-            ${item('delete', '🗑️', 'Delete thread', 'ss-danger')}
-          </div><button type="button" class="btn-secondary pj-sheet-cancel" data-th-sheet="close">Close</button>`;
+          const n = (t.refs || []).length;
+          return `${warmHead(t.name, t.finished ? 'Finished' : `Started ${thDayLabel(thYmd(new Date(t.createdAt || Date.now())))}`, '<button type="button" class="ss-main" data-th-menu="print"><b>Print or save a summary</b></button>')}
+            <div class="ss-rows">
+              ${ssRow('data-th-menu="rename"', SS_I.rename, 'Rename')}
+              ${n ? ssRow('data-th-menu="refs"', SS_I.refs, 'Edit reference numbers', String(n)) : ''}
+              ${ssRow('data-th-menu="local"', t.local ? SS_I.cloud : SS_I.lock, t.local ? 'Sync to my other devices' : 'Keep on this phone only')}
+            </div>
+            <div class="ss-two"><button type="button" class="btn-secondary" data-th-menu="finish"><b>${t.finished ? 'Reopen thread' : 'Mark as finished'}</b></button></div>
+            <button type="button" class="ss-del" data-th-menu="delete"><b>Delete thread</b></button>`;
         }
         if (s.kind === 'refs') {
-          return `${head(t.name, 'Reference numbers')}<div class="pj-sheet-list">${(t.refs || []).map((r, i) => `<button type="button" data-th-refedit="${i}"><span class="ss-ico" aria-hidden="true">🔢</span><b>${escapeHtml(r.label)}: ${escapeHtml(r.value)}</b></button>`).join('') || '<p class="th-none" style="padding: 14px;">None yet.</p>'}</div><button type="button" class="btn-secondary pj-sheet-cancel" data-th-sheet="close">Close</button>`;
+          return `${warmHead('Reference numbers', t.name)}<div class="ss-rows">${(t.refs || []).map((r, i) => ssRow(`data-th-refedit="${i}"`, '', r.label, r.value)).join('')}</div><p class="help-text ss-foot">Tap one to change or remove it.</p>`;
         }
         if (s.kind === 'print') {
           return `${head(t.name, 'Print or save a summary')}<form class="stack-md" data-th-sheetform="print">
@@ -15578,11 +15636,10 @@ How to reply:
             ${actions('Print')}</form>`;
         }
         if (s.kind === 'coach') {
-          return `${head(t.name, 'Ask the coach')}<div class="stack-md th-coach">
-            <div class="pj-sheet-list">${Object.entries(TH_ASKS).map(([k, a]) => `<button type="button" data-th-ask="${k}"><span class="ss-ico" aria-hidden="true">${a.ico}</span><b>${escapeHtml(a.label)}</b></button>`).join('')}</div>
-            <form class="stack-sm" data-th-sheetform="ask"><label class="field-label" for="th-q">Or ask your own question</label><textarea id="th-q" name="q" class="input-field" rows="2" maxlength="1000" placeholder="e.g. What should I ask the specialist on Tuesday?"></textarea><button type="submit" class="btn-primary">Ask</button></form>
-            <p class="help-text">The coach reads this thread's notes to answer. It's not legal, medical or financial advice.</p>
-            <button type="button" class="btn-secondary pj-sheet-cancel" data-th-sheet="close">Close</button></div>`;
+          return `${warmHead('Ask the coach', t.name)}
+            <div class="ss-rows">${Object.entries(TH_ASKS).map(([k, a]) => ssRow(`data-th-ask="${k}"`, a.ico, a.label)).join('')}</div>
+            <form class="stack-sm ss-form" data-th-sheetform="ask"><label class="field-label" for="th-q">Or ask your own question</label><textarea id="th-q" name="q" class="input-field" rows="2" maxlength="1000" placeholder="e.g. What should I ask the specialist on Tuesday?"></textarea><button type="submit" class="btn-primary">Ask</button></form>
+            <p class="help-text ss-foot">The coach reads this thread's notes to answer. It's not legal, medical or financial advice.</p>`;
         }
         if (s.kind === 'paste') {
           const a = TH_ASKS[s.ask];
@@ -16513,15 +16570,23 @@ How to reply:
         const sh = document.getElementById('pj-step-sheet');
         const on = state.priorities.some((x) => x.projTaskId === t.id && !x.done);
         document.getElementById('pj-ss-title').textContent = t.text;
-        const set = (k, label, hide) => { const b = sh.querySelector(`[data-ss="${k}"]`); b.classList.toggle('hidden', !!hide); if (label) b.querySelector('b').textContent = label; };
-        set('today', on ? 'Take off Today' : 'Add to Today', t.done || pjTheirs(p, t));
-        set('date', t.due ? 'Change date' : 'Add a date', t.done);
-        set('owner', "Who's doing it", t.done);
-        set('rename', 'Rename');
-        set('note', t.note ? 'Edit note' : 'Add a note');
-        set('cal', 'Add to calendar', t.done);
+        const get = (k) => sh.querySelector(`.ss-sheet [data-ss="${k}"]`);
+        const show = (k, yes) => get(k).classList.toggle('hidden', !yes);
+        const val = (k, v, none, late) => { const el = get(k).querySelector('.ss-val'); el.textContent = v || none; el.className = `ss-val${v ? '' : ' none'}${late ? ' late' : ''}`; };
+        const late = !t.done && t.due && t.due < todayKey();
+        const who = (t.owner || '').trim();
+        document.getElementById('pj-ss-sub').textContent = `${t.done ? 'Done, in' : 'Part of'} ${p.name}`;
+        const main = get('today');
+        main.querySelector('b').textContent = on ? 'Take off Today' : 'Add to Today';
+        main.classList.toggle('on', on);
+        show('today', !t.done && !pjTheirs(p, t));
+        show('date', !t.done); show('owner', !t.done); show('cal', !t.done);
+        val('date', late ? `Overdue, ${pjShortDate(t.due)}` : t.due ? new Date(t.due + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) : '', 'Add a date', late);
+        val('owner', /^(me|i|myself)$/i.test(who) ? 'Me' : who, 'Choose');
+        val('note', (t.note || '').replace(/\s+/g, ' ').trim(), 'Add a note');
         sh.classList.remove('hidden');
-        setTimeout(() => { const f = sh.querySelector('.pj-sheet-list button:not(.hidden)'); if (f) f.focus(); }, 30);
+        sh.querySelector('.ss-sheet').scrollTop = 0;
+        setTimeout(() => sh.querySelector('.ss-sheet').focus({ preventScroll: true }), 30);
       }
       function closeStepSheet() { document.getElementById('pj-step-sheet').classList.add('hidden'); const id = pjSheetId; pjSheetId = ''; return id; }
       function renderProjectDetail(p) {
