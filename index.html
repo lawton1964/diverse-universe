@@ -1525,6 +1525,106 @@
     .pj-sh .sl-live { margin: 0; }
     #pj-notes:empty, #pj-sh:empty { display: none; }
     .sl-flag { vertical-align: -2px; margin-right: 6px; }
+    /* ---------- Plans: one page for what's coming up and what you're working on ---------- */
+    #tab-goals .plans-seg { display: none !important; }
+    #tab-goals.show-home #projects-pane, #tab-goals.show-event #projects-pane { display: none; }
+    #tab-goals:not(.show-home) #pl-home, #tab-goals:not(.show-event) #ev-pane { display: none; }
+    #tab-goals.show-home #plans-sub, #tab-goals.show-event #plans-sub { display: none; }
+    .pl-back { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 10px -4px; padding: 6px 10px 6px 4px; border-radius: 999px; background: transparent; color: var(--accent-primary); font-weight: 700; font-size: 0.92rem; }
+    .pl-add { display: flex; gap: 8px; align-items: center; padding: 6px 6px 6px 14px; border-radius: 18px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); box-shadow: var(--shadow-soft); margin: 2px 0 14px; }
+    .pl-add:focus-within { border-color: var(--accent-primary); }
+    .pl-add input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 1rem; padding: 8px 0; outline: none; }
+    .pl-add input::placeholder { color: var(--text-muted); }
+    .pl-add button { flex: none; width: 40px; height: 40px; border-radius: 14px; background: var(--accent-primary); color: var(--accent-text); display: grid; place-items: center; }
+    .pl-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-card-elevated); margin-bottom: 16px; }
+    .pl-seg button { padding: 9px 6px; border-radius: 11px; background: transparent; color: var(--text-secondary); font-weight: 700; font-size: 0.92rem; }
+    .pl-seg button.on { background: var(--bg-card); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .pl-next { position: relative; margin-top: 44px; padding: 16px 16px 14px; border-radius: 22px; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); display: flex; flex-direction: column; gap: 6px; }
+    .pl-next .ears { right: 28px; }
+    .pl-next .eyebrow { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+    .pl-next h3 { margin: 0; font-size: 1.28rem; line-height: 1.25; }
+    .pl-next p { margin: 0; font-size: 0.92rem; font-weight: 600; opacity: 0.85; }
+    .pl-next-btns { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+    .pl-next-btns button { padding: 9px 14px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; background: var(--hero-ink, #15223C); color: #FFFFFF; }
+    .pl-next-btns button.ghost { background: rgba(255,255,255,0.55); color: var(--hero-ink, #15223C); }
+    .pl-h { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 2px 8px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); }
+    .pl-h button { background: none; color: var(--accent-primary); font-size: 0.84rem; font-weight: 700; letter-spacing: 0; text-transform: none; padding: 2px 4px; }
+    .pl-rows { display: flex; flex-direction: column; gap: 8px; }
+    .pl-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary); }
+    .pl-day { flex: none; width: 44px; height: 46px; border-radius: 12px; background: var(--bg-card-elevated); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+    .pl-day small { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.06em; color: var(--text-muted); }
+    .pl-day b { font-size: 1.1rem; }
+    .pl-day.ev { background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); }
+    .pl-day.ev small { color: inherit; opacity: 0.75; }
+    .pl-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .pl-rt b { font-size: 0.98rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pl-rt small { font-size: 0.8rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pl-tag { flex: none; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--accent-primary-soft); color: var(--accent-primary); white-space: nowrap; }
+    .pl-empty { padding: 18px 16px; border-radius: 18px; border: 1.5px dashed var(--border-strong); color: var(--text-muted); font-size: 0.92rem; text-align: center; }
+    .pl-habits { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pl-habit { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px 9px 9px; border-radius: 999px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); color: var(--text-primary); font-weight: 600; font-size: 0.9rem; }
+    .pl-habit i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; color: #FFFFFF; }
+    .pl-habit.on { border-color: var(--accent-primary-border); background: var(--accent-primary-soft); }
+    .pl-habit.on i { background: var(--accent-primary); border-color: var(--accent-primary); }
+    .pl-goal .goal-ico { flex: none; }
+    .pl-plus { flex: none; min-width: 44px; height: 36px; padding: 0 12px; border-radius: 12px; background: var(--accent-primary-soft); color: var(--accent-primary); font-weight: 800; font-size: 0.9rem; }
+    .pl-plus.on { background: var(--accent-primary); color: var(--accent-text); }
+    .pl-pj { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--bg-card-elevated); display: grid; place-items: center; font-size: 1.2rem; }
+    .pl-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pl-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary); text-align: left; }
+    .pl-tile b { font-size: 0.95rem; }
+    .pl-tile small { font-size: 0.8rem; color: var(--text-muted); }
+    .pl-quick { position: fixed; inset: 0; z-index: 60; background: var(--modal-backdrop); display: flex; align-items: flex-end; justify-content: center; }
+    .pl-quick.hidden { display: none; }
+    .pl-qbox { width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; background: var(--bg-card); border-radius: 24px 24px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 700px) { .pl-quick { align-items: center; } .pl-qbox { border-radius: 24px; } }
+    .pl-qbox h3 { margin: 0; font-size: 1.15rem; }
+    .pl-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pl-kinds button { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: transparent; color: var(--text-primary); font-weight: 700; font-size: 0.9rem; }
+    .pl-kinds button.on { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
+    .pl-read { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin: 2px 0 -4px; }
+    .pl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pl-grid .full { grid-column: 1 / -1; }
+    .pl-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+    .pl-grid input { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.98rem; color: var(--text-primary); background: var(--bg-input); border: 1.5px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+    .pl-qbtns { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .pl-qbtns button { padding: 13px; border-radius: 14px; font-weight: 800; font-size: 0.98rem; background: var(--accent-primary); color: var(--accent-text); }
+    .pl-qbtns button.ghost { background: transparent; color: var(--accent-primary); border: 1.5px solid var(--accent-primary-border); }
+    .pl-qbtns button.plain { background: none; color: var(--text-muted); font-weight: 700; padding: 6px; }
+    /* Event host page */
+    .ev-hero { position: relative; margin-top: 44px; padding: 18px 16px 14px; border-radius: 22px; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); display: flex; flex-direction: column; gap: 4px; }
+    .ev-hero .ears { right: 28px; }
+    .ev-hero h3 { margin: 0; font-size: 1.35rem; line-height: 1.2; padding-right: 36px; }
+    .ev-hero p { margin: 0; font-weight: 600; font-size: 0.92rem; opacity: 0.85; }
+    .ev-edit-btn { position: absolute; top: 12px; right: 10px; width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,0.5); color: inherit; display: grid; place-items: center; }
+    .ev-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .ev-stats div { background: rgba(255,255,255,0.6); border-radius: 12px; padding: 8px 4px; text-align: center; }
+    .ev-stats b { display: block; font-size: 1.25rem; line-height: 1.1; }
+    .ev-stats small { font-size: 0.7rem; font-weight: 700; }
+    .ev-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .ev-acts button { padding: 12px 8px; border-radius: 14px; font-weight: 800; font-size: 0.94rem; background: var(--accent-primary); color: var(--accent-text); display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .ev-acts button.ghost { background: var(--bg-card); color: var(--accent-primary); border: 1.5px solid var(--accent-primary-border); }
+    .ev-bring { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); }
+    .ev-bring .pl-rt b { white-space: normal; }
+    .ev-bring .need { color: var(--delegate-text); font-weight: 700; }
+    .ev-mine { flex: none; padding: 7px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: var(--accent-primary-soft); color: var(--accent-primary); }
+    .ev-mine.on { background: var(--accent-primary); color: var(--accent-text); }
+    .ev-x { flex: none; width: 30px; height: 30px; border-radius: 50%; background: transparent; color: var(--text-muted); font-size: 1.2rem; line-height: 1; }
+    .ev-addrow { display: flex; gap: 8px; align-items: center; padding: 4px 4px 4px 12px; border-radius: 14px; border: 1.5px dashed var(--border-strong); }
+    .ev-addrow input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--text-primary); padding: 8px 0; outline: none !important; box-shadow: none !important; }
+    .ev-addrow:focus-within { border-color: var(--accent-primary); border-style: solid; }
+    .ev-addrow button { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--accent-primary-soft); color: var(--accent-primary); font-weight: 800; font-size: 0.86rem; }
+    .ev-people { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ev-people span { padding: 6px 11px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; background: var(--bg-card); border: 1px solid var(--border-subtle); }
+    .ev-people span.maybe { border-style: dashed; color: var(--text-secondary); }
+    .ev-people span.no { opacity: 0.6; text-decoration: line-through; }
+    .ev-chat { display: flex; flex-direction: column; gap: 6px; }
+    .ev-msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 0.92rem; }
+    .ev-msg small { display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+    .ev-msg.me { align-self: flex-end; background: var(--accent-primary-soft); border-color: var(--accent-primary-border); }
+    .ev-foot { display: flex; justify-content: center; gap: 16px; margin: 22px 0 8px; }
+    .ev-foot button { background: none; color: var(--text-muted); font-weight: 700; font-size: 0.86rem; text-decoration: underline; }
+    .ev-off { padding: 10px 12px; border-radius: 12px; background: var(--delegate-bg); color: var(--delegate-text); font-weight: 700; font-size: 0.88rem; margin-top: 10px; }
     .sl-hero { position: relative; margin-top: 4px; padding: 18px; border-radius: 22px; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); display: flex; flex-direction: column; gap: 10px; }
     .sl-hero .ears { right: 26px; }
     .sl-wheels { display: grid; grid-template-columns: auto auto; justify-content: space-around; gap: 8px; padding: 12px 10px 4px; border-radius: 18px; background: #fff; color: #15223C; }
@@ -1560,6 +1660,12 @@
     .sl-edit label { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; font-weight: 700; }
     .sl-edit input { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border-subtle); background: var(--bg-primary, #fff); color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 400; }
     .sl-edit .sl-filters button { min-height: 44px; }
+    .sl-nbtn { flex-basis: 100%; display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-height: 36px; margin: -4px 0 10px 40px; padding: 4px 12px; border: 0; border-radius: 99px; background: #F3F0F6; color: #15223C; font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: left; }
+    .sl-nbtn span { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+    .sl-inotes { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 6px; }
+    .sl-inotes .sl-note { max-width: 100%; }
+    .sl-inote-f { display: flex; gap: 8px; }
+    .sl-inote-f input { flex: 1; min-width: 0; }
     .sl-talk { display: inline-flex !important; align-items: center; gap: 5px; width: fit-content; margin-top: 3px; padding: 2px 9px; border-radius: 99px; background: #FFDAD3; color: #15223C; font-weight: 700; opacity: 1 !important; }
     .sl-marks { display: flex; flex-wrap: wrap; gap: 8px; }
     .sl-marks svg { margin-right: 6px; }
@@ -2354,6 +2460,15 @@
     .cl-new { display: flex; gap: 8px; margin-top: 10px; }
     .cl-new input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 1rem; }
     .cl-new .btn-primary { min-height: 48px; padding: 0 18px; }
+    /* Adding a step: one quiet row that lines up with the steps above it */
+    .cl-new.cl-slim { align-items: center; gap: 4px; margin-top: 2px; padding-left: 10px; }
+    .cl-slim .cl-ghost { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 2px dashed currentColor; opacity: 0.35; }
+    .cl-new.cl-slim input { min-height: 44px; padding: 0 8px; border: 0; border-bottom: 1.5px solid transparent; border-radius: 0; background: transparent; }
+    .cl-new.cl-slim input:focus { outline: none; border-bottom-color: var(--accent-primary, #F2907E); }
+    .cl-new.cl-slim input::placeholder { color: var(--text-secondary, #5B6478); opacity: 0.85; }
+    .cl-new.cl-slim .cl-addbtn { flex: none; min-height: 36px; min-width: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: #F3F0F6; color: #15223C; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .cl-sec h3 .cl-clear { margin-left: auto; font-size: 0.85rem; font-weight: 600; }
+    .cl-sec h3:has(.cl-clear) { display: flex; align-items: baseline; gap: 6px; }
     .cl-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-secondary); font-size: 0.8rem; font-weight: 700; }
     .cl-chip.all { color: var(--accent-primary); }
     .cl-now { margin-top: 12px; padding: 10px 10px 6px; border-radius: 16px; background: rgba(255, 255, 255, 0.45); text-align: left; }
@@ -2442,6 +2557,7 @@
     .look-pic.full i:nth-child(3) { width: 70%; }
 
     .nav-me { display: none !important; }
+    .nav-btn[data-tab="feelings"], .nav-btn[data-tab="sleep"] { display: none !important; }
     html[data-layout="simple"] .nav-me { display: flex !important; }
     html[data-layout="simple"] .nav-btn[data-tab="feelings"], html[data-layout="simple"] .nav-btn[data-tab="sleep"], html[data-layout="simple"] .nav-btn[data-tab="pulse"] { display: none !important; }
     html[data-layout="simple"] .bottom-nav-inner { grid-template-columns: repeat(5, 1fr); }
@@ -3142,7 +3258,7 @@
       max-width: 560px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding: 4px 4px;
     }
 
@@ -4235,6 +4351,28 @@
     html body #tab-priorities.tab-panel > .idea { order: 4; }
     html body #tab-priorities.tab-panel.is-empty > .idea { order: 7; }
     html body #tab-priorities.tab-panel:is(.is-focusing, .list-open) > .idea { display: none !important; }
+    .ci-today { position: relative; margin-top: 30px; }
+    .ci-today .ci-ears { position: absolute; right: 28px; top: -40px; width: 60px; height: 52px; }
+    .ci-today .ci-box { position: relative; z-index: 1; background: var(--bg-card, #fff); border: 1px solid var(--border-subtle); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .ci-today h3 { margin: 0; font-size: 1.05rem; font-weight: 800; display: flex; justify-content: space-between; align-items: baseline; }
+    .ci-today h3 small { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .ci-today .ci-q { margin: 0 0 8px; font-size: 0.9rem; font-weight: 700; }
+    .ci-today .ci-opts { display: grid; gap: 6px; }
+    .ci-today .ci-opts button { min-height: 48px; border: 0; border-radius: 14px; background: var(--bg-input, #F3F0F6); color: var(--text-primary); font: inherit; font-size: 0.8rem; font-weight: 700; padding: 0 4px; cursor: pointer; }
+    .ci-today .ci-opts button[aria-pressed="true"] { background: var(--accent-primary, #FFA898); color: var(--accent-text, #15223C); font-weight: 800; }
+    .ci-today .ci-acts { display: flex; gap: 8px; align-items: center; }
+    .ci-today .ci-acts .btn-primary { flex: 1; min-height: 48px; }
+    .ci-done { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border: 1px solid var(--border-subtle); border-radius: 18px; background: var(--bg-card, #fff); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+    .ci-done b { display: block; font-size: 0.95rem; } .ci-done small { display: block; font-size: 0.8rem; color: var(--text-muted); }
+    html body #tab-priorities.tab-panel > .ci-wrap { order: 3; }
+    html body #tab-priorities.tab-panel:is(.is-focusing, .list-open) > .ci-wrap { display: none !important; }
+    .wx-rows { display: grid; gap: 10px; margin-bottom: 14px; }
+    .wx-row { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 16px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--bg-card, #fff); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; width: 100%; }
+    .wx-row b { display: block; font-size: 1rem; } .wx-row small { display: block; font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+    .wx-dots { display: flex; gap: 4px; margin-left: auto; }
+    .wx-dots i { width: 10px; height: 26px; border-radius: 99px; background: var(--border-subtle); display: block; }
+    .wx-dots i.on { background: var(--accent-primary, #FFA898); }
+    .back-wins { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px; padding: 8px 0; border: 0; background: none; color: var(--text-primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
     .home-nudge { border-color: var(--accent-primary, #FFA898); }
     .home-nudge .hn-top { display: flex; align-items: center; gap: 12px; }
     .home-nudge .hn-top img { width: 44px; height: 44px; border-radius: 12px; flex: none; }
@@ -4461,6 +4599,7 @@
         <div id="sh-strip" class="gh-strip hidden" role="group" aria-label="Shared with someone"></div>
 
         <!-- First few weeks: one small feature idea at a time -->
+        <div id="ci-today" class="ci-wrap hidden"></div>
         <div id="home-card" class="idea home-nudge hidden" role="note" aria-label="Get the full app"></div>
         <div id="idea-card" class="idea hidden" role="note" aria-label="An idea to try"></div>
 
@@ -4765,6 +4904,9 @@
         </div>
 
         <div id="sh-moved" class="first-tip hidden" role="note"><p>Shared has moved to Tasks.</p><button type="button" data-moved="show">Show me</button><button type="button" data-moved="ok">OK</button></div>
+        <button id="pl-back" type="button" class="pl-back hidden" data-pl-home><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Plans</button>
+        <div id="pl-home"></div>
+        <div id="ev-pane"></div>
         <div class="seg plans-seg" role="tablist" aria-label="Plans">
           <button type="button" role="tab" data-plans="projects">Projects</button>
           <button type="button" role="tab" data-plans="goals"><span class="seg-long">Goals &amp; habits</span><span class="seg-short">Goals</span></button>
@@ -5062,6 +5204,7 @@
 
       <!-- TAB 4: FEELINGS -->
       <section id="tab-feelings" class="tab-panel" aria-labelledby="feelings-heading">
+        <button type="button" class="back-wins" data-back-wins>‹ Wins</button>
         <div class="section-head">
           <div>
             <h2 id="feelings-heading" class="section-title">How are you?</h2>
@@ -5258,6 +5401,7 @@
       </section>
 
       <section id="tab-sleep" class="tab-panel" aria-labelledby="sleep-heading">
+        <button type="button" class="back-wins" data-back-wins>‹ Wins</button>
         <div class="section-head">
           <div>
             <h2 id="sleep-heading" class="section-title">Sleep</h2>
@@ -5323,13 +5467,15 @@
       <section id="tab-pulse" class="tab-panel" aria-labelledby="wins-heading">
         <div class="section-head">
           <div>
-            <h2 id="wins-heading" class="section-title">Today's Wins</h2>
+            <h2 id="wins-heading" class="section-title">Wins</h2>
             <p class="section-sub">Every tick and every focus block counts.</p>
           </div>
           <div class="emblem-box" style="color: var(--delegate-text);" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M17 6h2a2 2 0 0 1 0 4h-2"></path><path d="M7 6H5a2 2 0 0 0 0 4h2"></path></svg>
           </div>
         </div>
+
+        <div id="wx-rows" class="wx-rows"></div>
 
         <div class="card card-lg stack-md" style="margin-bottom: 14px;">
           <div class="grid-3">
@@ -10314,6 +10460,7 @@
         const item = currentOneThing() || (tourDemo ? TOUR_DEMO : null);
         renderIdea();
         try { renderHomeNudge(); } catch (e) {}
+        try { renderCheckinToday(); } catch (e) {}
         const mins = Math.round(timerTotalSeconds / 60);
         const tab = document.getElementById('tab-priorities');
         const empty = !item;
@@ -13421,6 +13568,66 @@
       }
       const hnMobile = () => isIOS() || /Android/i.test(navigator.userAgent);
       const hnIosSafari = () => isIOS() && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+      /* ---------- Quick check-in on Today: mood and sleep in one card, once a day ---------- */
+      const CI_MOODS = ['Overwhelmed', 'Flat', 'Calm', 'Focused', 'Energised'];
+      const CI_SLEEP = [['rough', 'Rough'], ['okay', 'Okay'], ['good', 'Rested']];
+      let ciPick = { mood: '', sleep: '' };
+      const CI_SLF = { rough: 'Rough', okay: 'Okay', good: 'Rested' };
+      const CI_EARS = '<svg class="ci-ears" aria-hidden="true" viewBox="0 0 74 62"><path d="M14 62 C6 40 4 14 12 6 C20 -2 28 30 30 62 Z" fill="#FFFFFF" stroke="#15223C" stroke-width="3"/><path d="M16 60 C12 42 12 22 15 16 C19 12 24 36 25 60 Z" fill="#FFA898"/><path d="M44 62 C46 30 54 -2 62 6 C70 14 68 40 60 62 Z" fill="#FFFFFF" stroke="#15223C" stroke-width="3"/><path d="M49 60 C50 36 55 12 59 16 C62 22 62 42 58 60 Z" fill="#FFA898"/></svg>';
+      function renderCheckinToday() {
+        const box = document.getElementById('ci-today'); if (!box) return;
+        const t = todayKey(), skip = (state.ciSkip || '') === t;
+        const mood = (state.feelingsLogs || []).find((l) => l.date === t);
+        const sl = (Array.isArray(state.sleepLogs) ? state.sleepLogs : []).find((l) => l.date === t);
+        const done = !!(mood && sl);
+        if (skip && !done) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        let html;
+        if (done || state.ciDone === t) {
+          const bits = [mood ? `Feeling ${String((mood.feelings || [])[0] || 'checked in').toLowerCase()}` : '', sl ? (sl.feel ? `Slept ${CI_SLF[sl.feel].toLowerCase()}` : 'Sleep logged') : ''].filter(Boolean).join(' · ');
+          html = `<button type="button" class="ci-done" data-ci="wins"><span style="flex:1"><b>${escapeHtml(bits || 'Checked in')}</b><small>Your week of mood and sleep is in Wins</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+        } else {
+          const m = ciPick.mood || (mood && (mood.feelings || [])[0]) || '', z = ciPick.sleep || (sl && sl.feel) || '';
+          html = `<div class="ci-today" style="margin-top: 0"><section class="ci-box" aria-label="Quick check-in"><h3>Quick check-in <small>10 seconds</small></h3>
+            <div><p class="ci-q">How are you feeling?</p><div class="ci-opts" style="grid-template-columns: repeat(auto-fit, minmax(92px, 1fr))">${CI_MOODS.map((x) => `<button type="button" data-ci-mood="${x}" aria-pressed="${m === x}">${x === 'Overwhelmed' ? 'Swamped' : x}</button>`).join('')}</div></div>
+            <div><p class="ci-q">How did you sleep?</p><div class="ci-opts" style="grid-template-columns: repeat(3, minmax(0, 1fr))">${CI_SLEEP.map(([k, l]) => `<button type="button" data-ci-sleep="${k}" aria-pressed="${z === k}">${l}</button>`).join('')}</div></div>
+            <div class="ci-acts"><button type="button" class="btn-primary" data-ci="save">Done</button><button type="button" class="link-btn" data-ci="skip">Skip today</button></div></section></div>`;
+        }
+        if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
+      }
+      function saveCheckin() {
+        const t = todayKey();
+        if (!ciPick.mood && !ciPick.sleep) { showToast('Pick how you feel or how you slept'); return; }
+        if (ciPick.mood) state.feelingsLogs.unshift({ id: 'f_' + Date.now(), date: t, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), feelings: [ciPick.mood], energy: '', headspace: '', need: '', note: '' });
+        if (ciPick.sleep) {
+          const old = (Array.isArray(state.sleepLogs) ? state.sleepLogs : []).find((l) => l.date === t);
+          state.sleepLogs = (state.sleepLogs || []).filter((l) => l.date !== t);
+          state.sleepLogs.unshift(Object.assign({ id: 's_' + Date.now(), date: t, score: null, hours: null, note: '' }, old || {}, { feel: ciPick.sleep }));
+          state.sleepLogs.sort((x, y) => (x.date < y.date ? 1 : -1));
+        }
+        state.ciDone = t; ciPick = { mood: '', sleep: '' };
+        saveState(); sfx('task'); renderCheckinToday();
+        if (typeof renderFeelingsList === 'function') try { renderFeelingsList(); } catch (e) {}
+        showToast('Checked in. Thanks.');
+      }
+      function renderWinsRows() {
+        const box = document.getElementById('wx-rows'); if (!box) return;
+        const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+        const moodDays = days.map((d) => (state.feelingsLogs || []).some((l) => l.date === d));
+        const sleeps = Array.isArray(state.sleepLogs) ? state.sleepLogs : [];
+        const slDays = days.map((d) => sleeps.some((l) => l.date === d));
+        const lastMood = (state.feelingsLogs || [])[0], lastSl = sleeps[0];
+        box.innerHTML = `<button type="button" class="wx-row" data-wx="feelings"><span><b>Mood</b><small>${lastMood ? escapeHtml(`Last: ${(lastMood.feelings || []).join(', ') || 'checked in'}`) : 'Check in from Today'} · ${moodDays.filter(Boolean).length} of 7 days</small></span><span class="wx-dots" aria-hidden="true">${moodDays.map((x) => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span></button>
+          <button type="button" class="wx-row" data-wx="sleep"><span><b>Sleep</b><small>${lastSl ? escapeHtml(`Last: ${[lastSl.feel ? CI_SLF[lastSl.feel] : '', lastSl.score != null ? lastSl.score : '', lastSl.hours ? lastSl.hours + 'h' : ''].filter(Boolean).join(' · ') || 'logged'}`) : 'Log it from Today'} · ${slDays.filter(Boolean).length} of 7 nights</small></span><span class="wx-dots" aria-hidden="true">${slDays.map((x) => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span></button>`;
+      }
+      document.addEventListener('click', (e) => {
+        const m = e.target.closest('[data-ci-mood]'); if (m) { ciPick.mood = ciPick.mood === m.dataset.ciMood ? '' : m.dataset.ciMood; document.querySelectorAll('[data-ci-mood]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ciMood === ciPick.mood))); return; }
+        const z = e.target.closest('[data-ci-sleep]'); if (z) { ciPick.sleep = ciPick.sleep === z.dataset.ciSleep ? '' : z.dataset.ciSleep; document.querySelectorAll('[data-ci-sleep]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ciSleep === ciPick.sleep))); return; }
+        const c = e.target.closest('[data-ci]');
+        if (c) { const a = c.dataset.ci; if (a === 'save') saveCheckin(); else if (a === 'skip') { state.ciSkip = todayKey(); saveState(); renderCheckinToday(); } else if (a === 'wins') switchTab('pulse'); return; }
+        const w = e.target.closest('[data-wx]'); if (w) { switchTab(w.dataset.wx); return; }
+        if (e.target.closest('[data-back-wins]')) switchTab('pulse');
+      });
       function renderHomeNudge() {
         const box = document.getElementById('home-card'); if (!box) return;
         const n = hnGet(), today = todayKey();
@@ -13756,11 +13963,23 @@
       // Which heading a task sits under
       const slDayOf = (i) => i.done ? 'Done' : i.doing ? 'In progress' : !i.due ? 'No date' : i.due < slDay(0) ? 'Overdue' : i.due === slDay(0) ? 'Today' : i.due === slDay(1) ? 'Tomorrow' : new Date(i.due + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short', ...(i.due.slice(0, 4) !== slDay(0).slice(0, 4) && i.due > slDay(180) ? { year: 'numeric' } : {}) }).replace(',', '');
       const slOrder = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.done ? 0 : (b.doing ? 1 : 0) - (a.doing ? 1 : 0)) || (slSort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0) || slMarks(a, b);
+      const slItemNotes = (l, id) => (l.notes || []).filter((n) => n.item_id === id);
+      function slNoteChip(l, i) {
+        const ns = slItemNotes(l, i.id); if (!ns.length) return '';
+        const last = ns[ns.length - 1];
+        return `<button type="button" class="sl-nbtn" data-sl-more="${escapeHtml(i.id)}" aria-label="${ns.length} ${ns.length === 1 ? 'note' : 'notes'} on ${escapeHtml(i.text)}. Open">${SL_CHAT}<b style="white-space: nowrap">${ns.length} ${ns.length === 1 ? 'note' : 'notes'}</b><span>· ${escapeHtml(last.text)}</span></button>`;
+      }
+      function slNotesHtml(l, i) {
+        const them = slThem(l), ns = slItemNotes(l, i.id);
+        return `<p class="sl-lab">Notes</p><div class="sl-inotes">${ns.length ? ns.map((n) => `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : escapeHtml(slWho(n.by, them))} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`).join('') : `<p class="sl-help">No notes yet. Add a detail, a question or an update${l.guest_email ? ` for ${escapeHtml(them)}` : ''}.</p>`}</div>
+          <div class="sl-inote-f"><input type="text" id="sl-e-note" maxlength="600" autocomplete="off" placeholder="Add a note" aria-label="Add a note to ${escapeHtml(i.text)}"><button type="button" class="btn-secondary" data-sl-nadd="${escapeHtml(i.id)}">Add</button></div>`;
+      }
       function slEditHtml(i, l) {
         const d = slDraft && slDraft.id === i.id ? slDraft : (slDraft = { id: i.id, text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk, who: i.who || '', np: { name: '', email: '' }, was: { who: i.who || '', text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk } });
         const chip = (v, t) => `<button type="button" data-sl-due="${v}" aria-pressed="${d.due === v}">${t}</button>`;
         return `<div class="sl-edit">
           ${i.done ? '' : `${i.doing && i.doing !== 'me' ? `<p class="sl-help">${escapeHtml(slWho(i.doing, slThem(l)))} is working on this.</p>` : ''}<button type="button" class="doing-btn" data-sl-doing="${escapeHtml(i.id)}" aria-pressed="${i.doing === 'me'}"><i class="doing-ico" aria-hidden="true"></i>${i.doing === 'me' ? 'In progress. Tap to pause' : i.doing ? 'I’m on it now' : 'Mark in progress'}</button>`}
+          ${slNotesHtml(l, i)}
           <label>Task<input type="text" id="sl-e-text" maxlength="160" autocomplete="off" value="${escapeHtml(d.text)}"></label>
           <label>Due date<input type="date" id="sl-e-due" value="${escapeHtml(d.due)}"></label>
           <div class="sl-filters" role="group" aria-label="Quick dates">${chip(slDay(0), 'Today')}${chip(slDay(1), 'Tomorrow')}${chip('', 'No date')}</div>
@@ -13780,7 +13999,7 @@
         const id = escapeHtml(i.id);
         return `<div class="sl-steps"><button type="button" class="sl-steps-t" data-sl-steps="${id}" aria-expanded="${open}">${st.length ? `Steps ${st.filter((s) => s.done).length} of ${st.length}` : 'Steps'} <span aria-hidden="true">${open ? '▴' : '▾'}</span></button>
           ${open ? `<ul class="cl-list">${st.map((s) => `<li class="cl-row ${s.done ? 'done' : ''}"><button type="button" class="cl-tick" data-sl-step-tick="${escapeHtml(s.id)}" data-of="${id}" aria-pressed="${!!s.done}"><span class="cl-box">${s.done ? LIST_TICK : ''}</span><span class="cl-text">${escapeHtml(s.text)}</span></button><button type="button" class="cl-del" data-sl-step-del="${escapeHtml(s.id)}" data-of="${id}" aria-label="Remove ${escapeHtml(s.text)}">×</button></li>`).join('')}</ul>
-          <form class="cl-new" data-sl-step-add="${id}"><input id="sl-step-in" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add a step" aria-label="Add a step to ${escapeHtml(i.text)}" value="${escapeHtml(slStepText)}"><button type="submit" class="btn-primary">Add</button></form>` : ''}</div>`;
+          <form class="cl-new cl-slim" data-sl-step-add="${id}"><span class="cl-ghost" aria-hidden="true"></span><input id="sl-step-in" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add a step" aria-label="Add a step to ${escapeHtml(i.text)}" value="${escapeHtml(slStepText)}"><button type="submit" class="cl-addbtn">Add</button></form>` : ''}</div>`;
       }
       const slFocusStep = () => { const n = document.getElementById('sl-step-in'); if (n) n.focus({ preventScroll: true }); };
       function slSaveEdit(l, id) {
@@ -14209,7 +14428,7 @@
               <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${ticked(i)}" aria-label="${ticked(i) ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${ticked(i) ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due && !i.done && (!byDay || slSort !== 'date' || slFresh(l, i) || i.done || i.doing || i.due < slDay(0)) ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(!i.done && i.due < slDay(0) ? slDueText(i.due).replace(/^\w{3} /, '') : slDueText(i.due))}</small>` : ''}${i.doing && !i.done ? slOnIt(i.doing, them) : ''}${i.talk && !i.done ? slTalk(i.talk, them) : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'me' ? 'you' : escapeHtml(slWho(i.doneBy, them))}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>${i.done ? '' : `
               <button type="button" class="sl-who ${isPid(i.who) ? 'pid' : i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who ? escapeHtml(slWho(i.who, them)) : 'Anyone'}. Tap to change">${whoChip(i)}</button>`}
               <button type="button" class="cl-del sl-more" data-sl-more="${escapeHtml(i.id)}" aria-expanded="${slRowOpen === i.id}" aria-label="Edit ${escapeHtml(i.text)}">⋯</button>
-              ${slStepsHtml(i)}${slRowOpen === i.id ? slEditHtml(i, l) : ''}
+              ${slRowOpen === i.id ? '' : slNoteChip(l, i)}${slStepsHtml(i)}${slRowOpen === i.id ? slEditHtml(i, l) : ''}
             </li>`;
         const notes = (l.notes || []).slice(-6);
         pane.innerHTML = `
@@ -14282,7 +14501,7 @@
           else if (e.target.id === 'sl-e-text') slDraft.text = e.target.value;
           else if (e.target.id === 'sl-e-due') { slDraft.due = e.target.value; pane.querySelectorAll('[data-sl-due]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.slDue === slDraft.due))); }
         });
-        pane.addEventListener('keydown', (e) => { if (e.key === 'Enter' && ['sl-e-text', 'sl-np-name', 'sl-np-email'].includes(e.target.id)) { e.preventDefault(); const l = slGet(slOpenTok); if (l) slSaveEdit(l, slRowOpen); } });
+        pane.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'sl-e-note') { e.preventDefault(); const b = pane.querySelector('[data-sl-nadd]'); if (b) b.click(); return; } if (e.key === 'Enter' && ['sl-e-text', 'sl-np-name', 'sl-np-email'].includes(e.target.id)) { e.preventDefault(); const l = slGet(slOpenTok); if (l) slSaveEdit(l, slRowOpen); } });
         pane.addEventListener('click', async (e) => {
           const b = e.target.closest('button'); if (!b) return;
           if (b.dataset.wmOpen) { wmOpen(b.dataset.wmOpen); return; }
@@ -14327,6 +14546,14 @@
           if (b.dataset.slDw !== undefined && slDraft) { slDraft.who = b.dataset.slDw; renderShared(); if (slDraft.who === 'new') document.getElementById('sl-np-name').focus(); return; }
           if (b.dataset.slTalk !== undefined && slDraft) { slDraft.talk = !slDraft.talk; renderShared(); return; }
           if (b.dataset.slPrio !== undefined && slDraft) { slDraft.flag = !slDraft.flag; renderShared(); return; }
+          if (b.dataset.slNadd && l) {
+            const box = document.getElementById('sl-e-note'), t = (box && box.value || '').trim();
+            if (!t) { if (box) box.focus(); return; }
+            const tmp = { id: 'tmp' + Date.now(), item_id: b.dataset.slNadd, text: t, by: 'me', at: new Date().toISOString() };
+            l.notes = [...(l.notes || []), tmp]; renderShared();
+            slOp(l.token, { type: 'note', item_id: b.dataset.slNadd, text: t }).then((ok) => { if (!ok) { const n = document.getElementById('sl-e-note'); if (n && !n.value) n.value = t; } else { const n = document.getElementById('sl-e-note'); if (n) n.focus({ preventScroll: true }); } });
+            return;
+          }
           if (b.dataset.slMore) { slDraft = null; slRowOpen = slRowOpen === b.dataset.slMore ? '' : b.dataset.slMore; renderShared(); return; }
           if (b.dataset.slMine && l) {
             const it = l.items.find((x) => x.id === b.dataset.slMine); if (!it) return;
@@ -15717,13 +15944,369 @@ How to reply:
         });
       }
 
+      /* ---------- Plans home: add anything at the top, then Coming up or Working on ---------- */
+      const PL_DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      const PL_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const PL_TICK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
+      const plYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const plDiff = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? Math.round((new Date(iso + 'T12:00:00') - new Date(todayKey() + 'T12:00:00')) / 86400000) : 9999);
+      function plWhen(iso) {
+        const n = plDiff(iso);
+        if (n === 9999) return '';
+        const d = new Date(iso + 'T12:00:00');
+        const day = `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]} ${d.getDate()} ${PL_MON[d.getMonth()]}`;
+        return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday' : day;
+      }
+      function plDayBox(iso, ev) {
+        if (plDiff(iso) === 9999) return `<span class="pl-day ${ev ? 'ev' : ''}"><small>DATE</small><b>?</b></span>`;
+        const d = new Date(iso + 'T12:00:00');
+        return `<span class="pl-day ${ev ? 'ev' : ''}"><small>${PL_DOW[d.getDay()]}</small><b>${d.getDate()}</b></span>`;
+      }
+
+      /* Read "BBQ at Sally's Sat 1pm" as a name, a day, a time and a place */
+      function plParse(raw) {
+        let t = ' ' + String(raw || '').replace(/\s+/g, ' ').trim() + ' ';
+        let date = '', time = '', place = '';
+        const today = new Date(todayKey() + 'T12:00:00');
+        const cut = (re) => { const m = t.match(re); if (m) t = t.replace(m[0], ' '); return m; };
+        let m = cut(/\s(\d{1,2})(?::|\.)?(\d{2})?\s?(am|pm)\s/i) || cut(/\s(\d{1,2})[:.](\d{2})\s/);
+        if (m) {
+          let h = Number(m[1]); const mi = Number(m[2] || 0); const ap = (m[3] || '').toLowerCase();
+          if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0;
+          if (h <= 23 && mi <= 59) time = `${((h + 11) % 12) + 1}${mi ? ':' + String(mi).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`;
+        }
+        if (cut(/\s(today|tonight)\s/i)) date = plYmd(today);
+        else if (cut(/\stomorrow\s/i)) { const d = new Date(today); d.setDate(d.getDate() + 1); date = plYmd(d); }
+        if (!date) {
+          const days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+          m = cut(/\s(?:on\s|this\s|next\s)?(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)(?:day|nesday|urday|sday|rsday)?\s/i);
+          if (m) { const want = days.indexOf(m[1].slice(0, 3).toLowerCase()); const d = new Date(today); let add = (want - d.getDay() + 7) % 7; if (add === 0) add = 7; if (/next\s/i.test(m[0])) add += add < 7 ? 7 : 0; d.setDate(d.getDate() + add); date = plYmd(d); }
+        }
+        if (!date) {
+          m = cut(/\s(?:on\s)?(\d{1,2})(?:st|nd|rd|th)?\s(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s/i) || cut(/\s(\d{1,2})\/(\d{1,2})\s/);
+          if (m) {
+            const mon = isNaN(Number(m[2])) ? PL_MON.findIndex((x) => x.toLowerCase() === m[2].slice(0, 3).toLowerCase()) : Number(m[2]) - 1;
+            const d = new Date(today.getFullYear(), mon, Number(m[1]), 12);
+            if (d.getMonth() === mon) { if (d < today) d.setFullYear(d.getFullYear() + 1); date = plYmd(d); }
+          }
+        }
+        m = t.match(/\s(?:at|@)\s(.+?)\s*$/i);
+        if (m && m[1].trim()) { place = m[1].trim(); t = t.slice(0, m.index); }
+        const name = t.replace(/\s+/g, ' ').replace(/\s(on|at)\s*$/i, '').trim();
+        return { name: name ? name.charAt(0).toUpperCase() + name.slice(1) : '', date, time, place };
+      }
+
+      /* ---------- Events (the host's side; guests use diverseuniverse.org/e) ---------- */
+      const EV_PAGE = 'https://diverseuniverse.org/e';
+      let evList = (() => { try { const x = JSON.parse(localStorage.getItem('du_events_cache') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } })();
+      let evOpenTok = '';
+      let evEditing = false;
+      let evLoadedAt = 0;
+      let evTimer = 0;
+      const evSave = () => { try { localStorage.setItem('du_events_cache', JSON.stringify(evList.slice(0, 60))); } catch (e) {} };
+      const evGet = (t) => evList.find((x) => x.t === t);
+      const evLink = (e) => `${EV_PAGE}#${e.t}`;
+      async function callEvents(body) {
+        await ensureFreshSession();
+        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/events`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', ...body }) }, 20000);
+        let data = null; try { data = await res.json(); } catch (e) {}
+        if (res.status === 402) setTimeout(() => openPlus(PLAN_WHY.all), 300);
+        if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; err.data = data; throw err; }
+        return data || {};
+      }
+      function evPut(e) { const i = evList.findIndex((x) => x.t === e.t); if (i >= 0) evList[i] = e; else evList.unshift(e); evSave(); }
+      async function evLoad(force) {
+        if (!signedIn() || (!force && Date.now() - evLoadedAt < 15000)) return;
+        evLoadedAt = Date.now();
+        try { const d = await callEvents({ action: 'ev_mine' }); evList = d.events || []; evSave(); renderPlans(); } catch (e) { /* keep the copy we have */ }
+      }
+      async function evOp(op) {
+        const e = evGet(evOpenTok); if (!e) return;
+        try { const d = await callEvents({ action: 'ev_op', token: e.t, op }); evPut(d.event); }
+        catch (err) { if (err.data && err.data.event) evPut(err.data.event); showToast(err.status === 409 ? 'Someone else got there first' : 'Couldn’t save that. Check your connection'); }
+        renderPlans();
+      }
+      const evWhenLine = (e) => [plWhen(e.on_date), e.at_time, e.place ? `at ${e.place}` : ''].filter(Boolean).join(' · ') || 'No date yet';
+      async function evShare(e, nudge) {
+        const when = [plWhen(e.on_date), e.at_time].filter(Boolean).join(' at ');
+        const text = nudge
+          ? `Quick nudge about ${e.name}${when ? ' on ' + when : ''}. Can you let me know if you’re coming, and grab something to bring?`
+          : `You’re invited: ${e.name}${when ? ', ' + when : ''}${e.place ? ', at ' + e.place : ''}. Tap to say if you’re coming and pick something to bring.`;
+        const url = evLink(e);
+        if (navigator.share) { try { await navigator.share({ text: `${text}\n${url}` }); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
+        try { await navigator.clipboard.writeText(`${text}\n${url}`); showToast('Invite copied. Paste it into a message'); } catch (err) { prompt('Copy this invite', `${text} ${url}`); }
+      }
+      async function evCreate(f, invite) {
+        if (!signedIn()) { closePlQuick(); showToast('Sign in so people can reply to your event'); openAccount('signin'); return; }
+        const btns = document.querySelectorAll('#pl-quick .pl-qbtns button'); btns.forEach((b) => { b.disabled = true; });
+        try {
+          const d = await callEvents({ action: 'ev_create', name: f.name, on_date: f.date, at_time: f.time, place: f.place, host_name: slMine(), bring: [] });
+          evPut(d.event); closePlQuick();
+          state.plansView = 'event'; evOpenTok = d.event.t; saveState(); renderPlans(); window.scrollTo({ top: 0 });
+          sfx('task');
+          if (invite) evShare(d.event, false);
+        } catch (err) { if (err.status !== 402) showToast(err.status === 429 ? 'That’s a lot of events. Delete an old one first' : 'Couldn’t make the event. Check your connection'); }
+        finally { btns.forEach((b) => { b.disabled = false; }); }
+      }
+
+      function renderEventPane() {
+        const el = document.getElementById('ev-pane');
+        const e = evGet(evOpenTok);
+        if (!e) { el.innerHTML = '<p class="pl-empty">That event isn’t here any more.</p>'; return; }
+        const keep = {}; el.querySelectorAll('input[id]').forEach((i) => { keep[i.id] = i.value; }); const focusId = el.contains(document.activeElement) ? document.activeElement.id : '';
+        const c = e.counts || {}, off = e.cancelled;
+        const host = slMine() || 'You';
+        const edit = evEditing ? `<div class="card stack-sm" style="margin-top:12px"><div class="pl-grid">
+            <label class="full">Name<input id="ev-e-name" value="${escapeHtml(e.name)}" maxlength="80"></label>
+            <label>Day<input id="ev-e-date" type="date" value="${escapeHtml(e.on_date || '')}"></label>
+            <label>Time<input id="ev-e-time" value="${escapeHtml(e.at_time || '')}" placeholder="1pm" maxlength="20"></label>
+            <label class="full">Where<input id="ev-e-place" value="${escapeHtml(e.place || '')}" placeholder="Sally’s place" maxlength="120"></label></div>
+            <div class="pl-qbtns"><button type="button" data-ev="save">Save</button><button type="button" class="plain" data-ev="edit">Cancel</button></div></div>` : '';
+        const bring = (e.bring || []).map((b) => `<div class="ev-bring"><div class="pl-rt"><b>${escapeHtml(b.text)}</b><small class="${b.by ? '' : 'need'}">${b.by ? (b.by === 'host' ? 'You’re bringing it' : escapeHtml(b.who) + ' is bringing it') : 'Still needed'}</small></div>
+            ${b.by === 'guest' ? '' : `<button type="button" class="ev-mine ${b.by === 'host' ? 'on' : ''}" data-ev-claim="${escapeHtml(b.id)}">${b.by === 'host' ? 'Mine' : 'I’ll do it'}</button>`}
+            <button type="button" class="ev-x" data-ev-del="${escapeHtml(b.id)}" aria-label="Remove ${escapeHtml(b.text)}">×</button></div>`).join('');
+        const order = { going: 0, maybe: 1, no: 2 };
+        const people = (e.guests || []).slice().sort((a, b) => order[a.status] - order[b.status]);
+        const chat = (e.chat || []).map((m) => `<div class="ev-msg ${m.by === 'host' ? 'me' : ''}"><small>${m.by === 'host' ? 'You' : escapeHtml(m.who)}</small>${escapeHtml(m.text)}</div>`).join('');
+        el.innerHTML = `<div class="ev-hero">${EARS.replace('CLS', '')}
+            <h3>${escapeHtml(e.name)}</h3><p>${escapeHtml(evWhenLine(e))}</p>
+            <button type="button" class="ev-edit-btn" data-ev="edit" aria-label="Change the name, day or place"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button>
+            <div class="ev-stats"><div><b>${c.going || 0}</b><small>going</small></div><div><b>${c.maybe || 0}</b><small>maybe</small></div><div><b>${c.no || 0}</b><small>can’t</small></div><div><b>${c.open || 0}</b><small>to bring</small></div></div>
+          </div>
+          ${off ? '<p class="ev-off">This event is cancelled. Guests see that when they open the link.</p>' : `<div class="ev-acts"><button type="button" data-ev="invite"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>Invite people</button><button type="button" class="ghost" data-ev="nudge">Nudge</button></div>`}
+          ${edit}
+          <div class="pl-h"><span>What to bring</span></div>
+          <div class="pl-rows">${bring || '<p class="pl-empty" style="padding:12px">Add what you need, like salads, drinks or chairs. Guests pick one.</p>'}
+            <div class="ev-addrow"><input id="ev-bring-in" maxlength="80" placeholder="Add something to bring" enterkeyhint="done"><button type="button" data-ev="bring">Add</button></div></div>
+          <div class="pl-h"><span>Who’s coming</span></div>
+          ${people.length ? `<div class="ev-people">${people.map((g) => `<span class="${g.status}">${escapeHtml(g.name)}${g.status === 'maybe' ? ' (maybe)' : ''}</span>`).join('')}</div>` : '<p class="pl-empty" style="padding:12px">No replies yet. Send the invite to your group chat.</p>'}
+          <div class="pl-h"><span>Chat</span></div>
+          <div class="ev-chat">${chat}</div>
+          <div class="ev-addrow" style="margin-top:8px"><input id="ev-chat-in" maxlength="400" placeholder="Message everyone, ${escapeHtml(host)}" enterkeyhint="send"><button type="button" data-ev="chat">Send</button></div>
+          <div class="ev-foot"><button type="button" data-ev="cancel">${off ? 'Turn it back on' : 'Cancel event'}</button><button type="button" data-ev="delete">Delete</button></div>`;
+        Object.keys(keep).forEach((id) => { const i = document.getElementById(id); if (i) i.value = keep[id]; });
+        if (focusId) { const f = document.getElementById(focusId); if (f) f.focus({ preventScroll: true }); }
+      }
+
+      function plComingItems() {
+        const items = [];
+        evList.filter((e) => !e.cancelled && (plDiff(e.on_date) >= 0)).forEach((e) => items.push({ k: 'event', id: e.t, date: e.on_date || '', title: e.name, sub: [e.at_time, e.place, `${(e.counts || {}).going || 0} going`].filter(Boolean).join(' · '), ev: e }));
+        laTasks().filter((p) => !p.done && laValidDate(p.due)).forEach((p) => items.push({ k: 'admin', id: p.id, date: p.due, title: p.text, sub: [LA_TAGS[laKindOf(p)], laTime(p.dueTime)].filter(Boolean).join(' · ') }));
+        pjActive().filter((p) => laValidDate(p.due)).forEach((p) => items.push({ k: 'project', id: p.id, date: p.due, title: p.name, sub: 'Project due' }));
+        return items.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+      }
+      function plRow(x) {
+        const tag = x.k === 'event' ? 'Event' : x.k === 'project' ? 'Project' : '';
+        return `<button type="button" class="pl-row" data-pl-item="${x.k}:${escapeHtml(x.id)}">${plDayBox(x.date, x.k === 'event')}<span class="pl-rt"><b>${escapeHtml(x.title)}</b><small>${escapeHtml([plDiff(x.date) <= 1 ? plWhen(x.date) : '', x.sub].filter(Boolean).join(' · '))}</small></span>${plDiff(x.date) < 0 ? '<span class="pl-tag">Overdue</span>' : tag ? `<span class="pl-tag">${tag}</span>` : ''}</button>`;
+      }
+      function renderPlansHome() {
+        const el = document.getElementById('pl-home');
+        const mode = state.plansHome === 'working' ? 'working' : 'coming';
+        const head = `<form class="pl-add" id="pl-add-form" autocomplete="off"><input id="pl-add-in" maxlength="120" placeholder="Add a plan, e.g. BBQ at Sally’s Sat 1pm" enterkeyhint="go" aria-label="Add a plan"><button type="submit" aria-label="Add"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></form>
+          <div class="pl-seg" role="tablist" aria-label="Plans"><button type="button" role="tab" data-pl-mode="coming" class="${mode === 'coming' ? 'on' : ''}" aria-selected="${mode === 'coming'}">Coming up</button><button type="button" role="tab" data-pl-mode="working" class="${mode === 'working' ? 'on' : ''}" aria-selected="${mode === 'working'}">Working on</button></div>`;
+        const keep = document.activeElement && document.activeElement.id === 'pl-add-in' ? document.getElementById('pl-add-in').value : null;
+        el.innerHTML = head + (mode === 'coming' ? plComingHtml() : plWorkingHtml());
+        if (keep !== null) { const i = document.getElementById('pl-add-in'); i.value = keep; i.focus(); }
+      }
+      function plComingHtml() {
+        const items = plComingItems();
+        if (!items.length) return `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Coming up</span><h3>Nothing booked in yet</h3><p>Add an event, a bill or an appointment above. Try “Dinner at Mum’s Sunday 6pm”.</p></div>`;
+        const n = items[0];
+        let btns = `<button type="button" data-pl-item="${n.k}:${escapeHtml(n.id)}">Open</button>`;
+        let sub = [plWhen(n.date) || 'No date yet', n.sub].filter(Boolean).join(' · ');
+        if (n.k === 'event') {
+          const c = n.ev.counts || {};
+          sub = [evWhenLine(n.ev), `${c.going || 0} going`, c.open ? `${c.open} still to bring` : ''].filter(Boolean).join(' · ');
+          btns += `<button type="button" class="ghost" data-pl-nudge="${escapeHtml(n.id)}">Nudge</button>`;
+        } else if (n.k === 'admin') btns += `<button type="button" class="ghost" data-pl-done="${escapeHtml(n.id)}">Done</button>`;
+        const rest = items.slice(1);
+        const wk = rest.filter((x) => plDiff(x.date) <= 6), later = rest.filter((x) => plDiff(x.date) > 6);
+        return `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Next up</span><h3>${escapeHtml(n.title)}</h3><p>${escapeHtml(sub)}</p><div class="pl-next-btns">${btns}</div></div>
+          ${wk.length ? `<div class="pl-h"><span>This week</span></div><div class="pl-rows">${wk.map(plRow).join('')}</div>` : ''}
+          ${later.length ? `<div class="pl-h"><span>Later</span></div><div class="pl-rows">${later.slice(0, 12).map(plRow).join('')}</div>` : ''}
+          <div class="pl-h"><span>Also in Plans</span></div>${plTiles()}`;
+      }
+      function plTiles() {
+        const la = laTasks().filter((p) => !p.done), th = (state.threads || []).length + (state.localThreads || []).length;
+        const goals = (state.goals || []).filter((g) => g.status === 'active' && !g.done).length, habits = (state.habits || []).filter((h) => !h.paused).length;
+        const pj = pjActive().length;
+        return `<div class="pl-tiles">
+          <button type="button" class="pl-tile" data-pl-view="projects"><b>Projects</b><small>${pj ? `${pj} on the go` : 'Big things, small steps'}</small></button>
+          <button type="button" class="pl-tile" data-pl-view="goals"><b>Goals and habits</b><small>${goals || habits ? `${goals} goals · ${habits} habits` : 'Set one small goal'}</small></button>
+          <button type="button" class="pl-tile" data-pl-view="admin"><b>Life admin</b><small>${la.length ? `${la.length} bills and bookings` : 'Bills, appointments'}</small></button>
+          <button type="button" class="pl-tile" data-pl-view="threads"><b>Threads</b><small>${th ? `${th} you’re managing` : 'Calls, claims, follow-ups'}</small></button>
+        </div>`;
+      }
+      function plWorkingHtml() {
+        const today = todayKey();
+        const habits = (state.habits || []).filter((h) => !h.paused);
+        const goals = [...activeGoals('week'), ...activeGoals('month')];
+        const pjs = pjActive();
+        const onToday = new Set(state.priorities.filter((x) => !x.done && x.projTaskId).map((x) => x.projTaskId));
+        let h = '';
+        if (habits.length) h += `<div class="pl-h"><span>Today’s habits · ${habits.filter((x) => x.log && x.log[today]).length} of ${habits.length}</span><button type="button" data-pl-view="goals">All</button></div><div class="pl-habits">${habits.map((x) => { const on = !!(x.log && x.log[today]); return `<button type="button" class="pl-habit ${on ? 'on' : ''}" data-pl-habit="${escapeHtml(x.id)}" aria-pressed="${on}"><i>${on ? PL_TICK : ''}</i>${escapeHtml(x.text)}</button>`; }).join('')}</div>`;
+        if (goals.length) h += `<div class="pl-h"><span>Goals</span><button type="button" data-pl-view="goals">All</button></div><div class="pl-rows">${goals.map((g) => {
+          const p = g.done ? 1 : g.target ? g.progress / g.target : 0;
+          const sub = [g.period === 'week' ? 'This week' : 'This month', g.target ? `${g.progress} of ${g.target}` : g.done ? 'Done' : ''].filter(Boolean).join(' · ');
+          const btn = g.done ? `<span class="pl-tag">Done</span>` : g.target ? `<button type="button" class="pl-plus" data-pl-goal="${escapeHtml(g.id)}" aria-label="Add one to ${escapeHtml(g.text)}">+1</button>` : `<button type="button" class="pl-plus" data-pl-goal="${escapeHtml(g.id)}" aria-label="Mark ${escapeHtml(g.text)} done">${PL_TICK}</button>`;
+          return `<div class="pl-row pl-goal">${goalIcon(p)}<span class="pl-rt"><b>${escapeHtml(g.text)}</b><small>${escapeHtml(sub)}</small></span>${btn}</div>`;
+        }).join('')}</div>`;
+        if (pjs.length) h += `<div class="pl-h"><span>Projects</span><button type="button" data-pl-view="projects">All</button></div><div class="pl-rows">${pjs.slice(0, 6).map((p) => {
+          const n = pjNext(p), g = pjProgress(p);
+          const mine = n && !pjTheirs(p, n);
+          const btn = mine ? `<button type="button" class="pl-plus ${onToday.has(n.id) ? 'on' : ''}" data-pl-today="${escapeHtml(p.id)}">${onToday.has(n.id) ? 'On Today' : 'To Today'}</button>` : '';
+          return `<div class="pl-row"><button type="button" class="pl-pj" data-pl-item="project:${escapeHtml(p.id)}" aria-label="Open ${escapeHtml(p.name)}">${escapeHtml(p.emoji || '✨')}</button><button type="button" class="pl-rt" style="background:none;text-align:left;color:inherit;padding:0" data-pl-item="project:${escapeHtml(p.id)}"><b>${escapeHtml(p.name)}</b><small>${escapeHtml(n ? `Next: ${n.text}` : g.n ? 'All steps done' : 'No steps yet')} · ${g.d}/${g.n}</small></button>${btn}</div>`;
+        }).join('')}</div>`;
+        if (!h) h = `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Working on</span><h3>Nothing on the go yet</h3><p>Type a project, goal or habit above. Try “Walk 3 times this week”.</p></div>`;
+        return h + `<div class="pl-h"><span>Also in Plans</span></div>${plTiles()}`;
+      }
+
+      /* The quick add sheet */
+      let plQ = null;
+      function openPlQuick(text) {
+        const f = plParse(text);
+        const kind = f.date || f.time || f.place ? 'event' : /\b(\d+|once|twice)\s*(x|times?)\b|\b(every|each)\s?(day|morning|night|week)\b|\bdaily\b/i.test(text) ? 'habit' : 'project';
+        plQ = { text, kind, ...f, name: f.name || text.trim() };
+        let el = document.getElementById('pl-quick');
+        if (!el) { el = document.createElement('div'); el.id = 'pl-quick'; el.className = 'pl-quick'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Add a plan'); document.body.append(el); bindPlQuick(el); }
+        el.classList.remove('hidden');
+        renderPlQuick();
+      }
+      const closePlQuick = () => { const el = document.getElementById('pl-quick'); if (el) el.classList.add('hidden'); };
+      function renderPlQuick() {
+        const el = document.getElementById('pl-quick'); const q = plQ; if (!el || !q) return;
+        const kinds = [['event', 'Event'], ['project', 'Project'], ['goal', 'Goal'], ['habit', 'Habit']];
+        let body = '';
+        if (q.kind === 'event') body = `<p class="pl-read">We read it as</p><div class="pl-grid">
+            <label class="full">Name<input id="plq-name" value="${escapeHtml(q.name)}" maxlength="80"></label>
+            <label>Day<input id="plq-date" type="date" value="${escapeHtml(q.date)}"></label>
+            <label>Time<input id="plq-time" value="${escapeHtml(q.time)}" placeholder="1pm" maxlength="20"></label>
+            <label class="full">Where<input id="plq-place" value="${escapeHtml(q.place)}" placeholder="Optional" maxlength="120"></label></div>
+            <div class="pl-qbtns"><button type="button" data-plq="invite">Create and invite people</button><button type="button" class="ghost" data-plq="make">Just create it</button><button type="button" class="plain" data-plq="close">Not now</button></div>`;
+        else body = `<div class="pl-grid"><label class="full">${q.kind === 'project' ? 'Project name' : q.kind === 'goal' ? 'Goal' : 'Habit'}<input id="plq-name" value="${escapeHtml(q.name)}" maxlength="120"></label></div>
+            ${q.kind === 'goal' ? '<div class="pl-kinds" role="radiogroup" aria-label="When by"><button type="button" class="on" data-plq-period="week">This week</button><button type="button" data-plq-period="month">This month</button></div>' : ''}
+            <div class="pl-qbtns"><button type="button" data-plq="make">${q.kind === 'project' ? 'Create project' : q.kind === 'goal' ? 'Add goal' : 'Add habit'}</button><button type="button" class="plain" data-plq="close">Not now</button></div>`;
+        el.innerHTML = `<div class="pl-qbox"><h3>What is it?</h3><div class="pl-kinds" role="radiogroup" aria-label="Kind of plan">${kinds.map(([k, l]) => `<button type="button" role="radio" aria-checked="${q.kind === k}" class="${q.kind === k ? 'on' : ''}" data-plq-kind="${k}">${l}</button>`).join('')}</div>${body}</div>`;
+      }
+      function plqRead() { const g = (id) => { const i = document.getElementById(id); return i ? i.value.trim() : undefined; }; ['name', 'date', 'time', 'place'].forEach((k) => { const v = g('plq-' + k); if (v !== undefined) plQ[k] = v; }); }
+      function bindPlQuick(el) {
+        el.addEventListener('click', (e) => {
+          if (e.target === el) { closePlQuick(); return; }
+          const k = e.target.closest('[data-plq-kind]');
+          if (k) { plqRead(); plQ.kind = k.dataset.plqKind; renderPlQuick(); return; }
+          const per = e.target.closest('[data-plq-period]');
+          if (per) { el.querySelectorAll('[data-plq-period]').forEach((b) => b.classList.toggle('on', b === per)); return; }
+          const a = e.target.closest('[data-plq]'); if (!a) return;
+          if (a.dataset.plq === 'close') { closePlQuick(); return; }
+          plqRead();
+          const name = (plQ.name || '').trim();
+          if (!name) { showToast('Give it a name first'); return; }
+          if (plQ.kind === 'event') { evCreate({ ...plQ, name }, a.dataset.plq === 'invite'); return; }
+          closePlQuick();
+          if (plQ.kind === 'project') {
+            state.plansView = 'projects'; saveState(); renderPlans();
+            openNewProject(); pjTpl = 'blank'; renderTemplates(); document.getElementById('pj-name').value = name;
+          } else if (plQ.kind === 'goal') {
+            const period = (el.querySelector('[data-plq-period].on') || {}).dataset?.plqPeriod || 'week';
+            if (addGoal(period, name, 0)) { showToast('Goal added'); state.plansHome = 'working'; saveState(); renderPlans(); }
+          } else {
+            state.habits = state.habits || [];
+            state.habits.push({ id: 'h_' + Date.now(), text: name.slice(0, 80), target: 5, log: {}, createdAt: Date.now(), paused: false });
+            saveState(); renderGoals(); showToast('Habit added. Aim for 5 days a week'); state.plansHome = 'working'; renderPlans();
+          }
+          const i = document.getElementById('pl-add-in'); if (i) i.value = '';
+        });
+        el.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlQuick(); });
+      }
+
+      function bindPlansHome() {
+        const tab = document.getElementById('tab-goals');
+        tab.addEventListener('submit', (e) => {
+          if (e.target.id !== 'pl-add-form') return;
+          e.preventDefault();
+          const v = document.getElementById('pl-add-in').value.trim();
+          if (v) openPlQuick(v); else document.getElementById('pl-add-in').focus();
+        });
+        tab.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          if (e.target.id === 'ev-bring-in') { e.preventDefault(); tab.querySelector('[data-ev="bring"]').click(); }
+          if (e.target.id === 'ev-chat-in') { e.preventDefault(); tab.querySelector('[data-ev="chat"]').click(); }
+        });
+        tab.addEventListener('click', (e) => {
+          const t = e.target;
+          if (t.closest('[data-pl-home]')) { state.plansView = 'home'; evEditing = false; pjOpenId = ''; saveState(); renderPlans(); window.scrollTo({ top: 0 }); return; }
+          const md = t.closest('[data-pl-mode]'); if (md) { state.plansHome = md.dataset.plMode; saveState(); renderPlans(); return; }
+          const vw = t.closest('[data-pl-view]'); if (vw) { state.plansView = vw.dataset.plView; pjOpenId = ''; saveState(); renderPlans(); window.scrollTo({ top: 0 }); return; }
+          const it = t.closest('[data-pl-item]');
+          if (it) {
+            const [k, id] = it.dataset.plItem.split(/:(.*)/s);
+            if (k === 'event') { state.plansView = 'event'; evOpenTok = id; evEditing = false; saveState(); renderPlans(); evLoad(true); }
+            else if (k === 'project') { state.plansView = 'projects'; saveState(); openProject(id); }
+            else { state.plansView = 'admin'; saveState(); renderPlans(); }
+            window.scrollTo({ top: 0 }); return;
+          }
+          const nd = t.closest('[data-pl-nudge]'); if (nd) { const ev = evGet(nd.dataset.plNudge); if (ev) evShare(ev, true); return; }
+          const dn = t.closest('[data-pl-done]');
+          if (dn) { const p = state.priorities.find((x) => x.id === dn.dataset.plDone); if (p) { setTaskDone(p, true, dn); renderPlans(); } return; }
+          const hb = t.closest('[data-pl-habit]'); if (hb) { const h = (state.habits || []).find((x) => x.id === hb.dataset.plHabit); if (h) { toggleHabitDay(h, todayKey(), hb); renderPlans(); } return; }
+          const gl = t.closest('[data-pl-goal]');
+          if (gl) {
+            const g = state.goals.find((x) => x.id === gl.dataset.plGoal); if (!g) return;
+            if (g.target) { g.progress = Math.min(g.target, g.progress + 1); if (g.progress >= g.target && !g.done) setGoalDone(g, true, gl); else { sfx('task'); saveState(); renderGoals(); } }
+            else setGoalDone(g, true, gl);
+            renderPlans(); return;
+          }
+          const td = t.closest('[data-pl-today]'); if (td) { const p = pjGet(td.dataset.plToday); const n = p && pjNext(p); if (n) { pjSendToday(p, n); renderPlans(); } return; }
+          // Event host page
+          const cl = t.closest('[data-ev-claim]'); if (cl) { const b = (evGet(evOpenTok).bring || []).find((x) => x.id === cl.dataset.evClaim); evOp({ type: 'bring_claim', id: cl.dataset.evClaim, on: !(b && b.by === 'host') }); return; }
+          const dl = t.closest('[data-ev-del]'); if (dl) { evOp({ type: 'bring_del', id: dl.dataset.evDel }); return; }
+          const a = t.closest('[data-ev]'); if (!a) return;
+          const ev = evGet(evOpenTok); if (!ev) return;
+          const act = a.dataset.ev;
+          if (act === 'invite') evShare(ev, false);
+          else if (act === 'nudge') evShare(ev, true);
+          else if (act === 'edit') { evEditing = !evEditing; renderPlans(); }
+          else if (act === 'save') {
+            const name = document.getElementById('ev-e-name').value.trim(); if (!name) { showToast('Give it a name'); return; }
+            evEditing = false;
+            evOp({ type: 'edit', name, on_date: document.getElementById('ev-e-date').value, at_time: document.getElementById('ev-e-time').value.trim(), place: document.getElementById('ev-e-place').value.trim() });
+          } else if (act === 'bring') {
+            const i = document.getElementById('ev-bring-in'); const v = i.value.trim(); if (!v) { i.focus(); return; }
+            i.value = '';
+            ev.bring = [...(ev.bring || []), { id: 'tmp' + Date.now(), text: v, by: '' }]; ev.counts = { ...(ev.counts || {}), open: ((ev.counts || {}).open || 0) + 1 }; renderPlans();
+            evOp({ type: 'bring_add', text: v }).then(() => { const n = document.getElementById('ev-bring-in'); if (n) n.focus(); });
+          } else if (act === 'chat') {
+            const i = document.getElementById('ev-chat-in'); const v = i.value.trim(); if (!v) { i.focus(); return; }
+            i.value = '';
+            ev.chat = [...(ev.chat || []), { id: 'tmp', by: 'host', who: 'You', text: v }]; renderPlans();
+            evOp({ type: 'chat', text: v });
+          } else if (act === 'cancel') {
+            if (!ev.cancelled && !confirm('Cancel this event? Guests will see it’s off when they open the link.')) return;
+            evOp({ type: 'cancel', on: !ev.cancelled });
+          } else if (act === 'delete') {
+            if (!confirm('Delete this event for good? The link will stop working and replies are lost.')) return;
+            callEvents({ action: 'ev_delete', token: ev.t }).then(() => { evList = evList.filter((x) => x.t !== ev.t); evSave(); state.plansView = 'home'; saveState(); renderPlans(); showToast('Event deleted'); }).catch(() => showToast('Couldn’t delete it. Check your connection'));
+          }
+        });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tab.classList.contains('active')) evLoad(); });
+      }
       function renderPlans() {
         const tab = document.getElementById('tab-goals');
         if (!tab) return;
-        const hasGoals = (state.goals || []).some((g) => !g.done) || (state.habits || []).length > 0;
-        let view = ['goals', 'projects', 'threads'].includes(state.plansView) ? state.plansView : (hasGoals && !pjList().length ? 'goals' : 'projects');
+        let view = ['goals', 'projects', 'threads', 'admin', 'event'].includes(state.plansView) ? state.plansView : 'home';
+        if (view === 'event' && !evGet(evOpenTok)) view = 'home';
         const laOn = true;
-        if (state.plansView === 'admin' && laOn) view = 'admin';
+        tab.classList.toggle('show-home', view === 'home');
+        tab.classList.toggle('show-event', view === 'event');
+        document.getElementById('pl-back').classList.toggle('hidden', view === 'home' || (view === 'projects' && !!(pjOpenId && pjGet(pjOpenId))));
+        clearInterval(evTimer); evTimer = 0;
+        if (view === 'home' || view === 'event') {
+          tab.classList.remove('show-threads', 'show-admin', 'show-goals');
+          renderShStrip();
+          if (view === 'home') renderPlansHome(); else { renderEventPane(); evTimer = setInterval(() => { if (document.visibilityState === 'visible' && tab.classList.contains('active')) { evLoadedAt = 0; evLoad(); } }, 30000); }
+          evLoad();
+          return;
+        }
         const aBtn = document.querySelector('[data-plans="admin"]');
         if (aBtn) aBtn.classList.toggle('hidden', !laOn);
         const seg = document.querySelector('.plans-seg');
@@ -16100,6 +16683,7 @@ How to reply:
       }
       function bindProjects() {
         bindThreads();
+        bindPlansHome();
         document.getElementById('plans-more').addEventListener('click', () => { state.plansAll = true; saveState(); renderPlans(); const f = document.querySelector('.plans-seg [data-plans="goals"]'); if (f) f.focus({ preventScroll: true }); });
         document.querySelectorAll('[data-plans]').forEach((b) => b.addEventListener('click', () => { state.plansView = b.dataset.plans; saveState(); renderPlans(); }));
         document.getElementById('pj-new').addEventListener('click', openNewProject);
@@ -17066,12 +17650,13 @@ How to reply:
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
         const meTabs = ['me', 'feelings', 'sleep', 'pulse'];
         const simple = document.documentElement.getAttribute('data-layout') === 'simple';
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName || (b.dataset.tab === 'tasks' && (tabName === 'shared' || tabName === 'errands')) || (simple && b.dataset.tab === 'me' && meTabs.includes(tabName))));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName || (b.dataset.tab === 'tasks' && (tabName === 'shared' || tabName === 'errands')) || (simple && b.dataset.tab === 'me' && meTabs.includes(tabName)) || (!simple && b.dataset.tab === 'pulse' && (tabName === 'feelings' || tabName === 'sleep'))));
         if (tabName === 'timer') {
           renderTimerAnchorOptions();
           renderCheckinCount();
         }
         if (tabName === 'pulse' || tabName === 'priorities' || tabName === 'timer') renderWins();
+        if (tabName === 'pulse') renderWinsRows();
         if (tabName === 'goals') { renderGoals(); renderPlans(); }
         if (tabName === 'sleep') renderSleep();
         if (tabName === 'tasks') { renderShStrip(); renderTasksPage(); }
@@ -17442,14 +18027,14 @@ How to reply:
       function checklistHtml(item) {
         const st = item.steps || [];
         const n = st.filter((x) => x.done).length;
-        const title = item.listMode || !st.length ? 'List' : 'Steps';
-        return `<section class="tsx-sec cl-sec"><h3>${title}${st.length ? ` <span class="cl-count">${n} of ${st.length}</span>` : ''}</h3>
-          ${st.length ? `<ul class="cl-list">${listRows(item)}</ul>` : '<p class="cl-empty">Add the bits that go with this, like what to buy or pack.</p>'}
-          <div class="cl-new">
-            <input id="cl-input" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="${st.length ? 'Add another' : 'e.g. gin, tonic, lemons'}" aria-label="Add to the list" />
-            <button type="button" class="btn-primary" data-cl-add="${escapeHtml(item.id)}">Add</button>
+        const title = item.listMode && st.length ? 'List' : 'Steps';
+        return `<section class="tsx-sec cl-sec"><h3>${title}${st.length ? ` <span class="cl-count">${n} of ${st.length}</span>` : ''}${n && st.length > 1 ? '<button type="button" class="link-btn cl-clear" data-cl-clear>Clear ticked</button>' : ''}</h3>
+          ${st.length ? `<ul class="cl-list">${listRows(item)}</ul>` : ''}
+          <div class="cl-new cl-slim">
+            <span class="cl-ghost" aria-hidden="true"></span>
+            <input id="cl-input" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="${st.length ? 'Add a step' : 'Add a step or list item'}" aria-label="Add a step. Use commas to add a few" />
+            <button type="button" class="cl-addbtn" data-cl-add="${escapeHtml(item.id)}">Add</button>
           </div>
-          ${st.length > 1 ? `<p class="cl-hint">Tip: add a few at once with commas.${n ? ' <button type="button" class="link-btn" data-cl-clear>Clear ticked</button>' : ''}</p>` : '<p class="cl-hint">Tip: add a few at once with commas.</p>'}
         </section>`;
       }
       function nowListHtml(item) {
@@ -19047,9 +19632,19 @@ Reply with JSON only, no other text:
           (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
         if (canUseServiceWorker) {
           const hadController = !!navigator.serviceWorker.controller;
-          navigator.serviceWorker.register('sw.js').catch(() => {});
+          let swReg = null, swAway = 0;
+          navigator.serviceWorker.register('sw.js').then((r) => { swReg = r; }).catch(() => {});
+          // A new version took over: reload by itself when nothing is being typed, otherwise ask
+          const swQuiet = () => document.visibilityState === 'hidden' || (!(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) && !(typeof anyModalOpen === 'function' && anyModalOpen()));
           navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (hadController) showToast('Update installed. Close and reopen to use it');
+            if (!hadController) return;
+            if (swQuiet()) location.reload();
+            else showToast('Update installed. Close and reopen to use it');
+          });
+          // Apps left open in the background never reload, so look for a new version each time it comes back
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') { swAway = Date.now(); return; }
+            if (swReg && Date.now() - swAway > 60000) swReg.update().catch(() => {});
           });
         }
 
