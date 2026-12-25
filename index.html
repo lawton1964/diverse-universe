@@ -19870,7 +19870,11 @@ Reply with JSON only, no other text:
 
         // Bottom Nav
         document.querySelectorAll('.nav-btn').forEach((btn) => {
-          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+          btn.addEventListener('click', () => {
+            // The Plans button always opens the front page of Plans, not the page left open last time
+            if (btn.dataset.tab === 'goals') { state.plansView = 'home'; pjOpenId = ''; evEditing = false; saveState(); }
+            switchTab(btn.dataset.tab);
+          });
         });
 
         // Coach Overlay
@@ -21486,6 +21490,7 @@ Reply with JSON only, no other text:
         // App shortcuts from the installed icon (long-press / right-click)
         const params = new URLSearchParams(window.location.search);
         const startTab = params.get('tab');
+        if (startTab === 'goals') state.plansView = 'home';
         if (['priorities', 'timer', 'goals', 'park', 'feelings', 'sleep', 'pulse'].includes(startTab)) switchTab(startTab);
         if (params.has('billingtest')) { try { sessionStorage.setItem('du_billingtest', '1'); } catch (e) {} }
         if (params.get('paid') === '1' || params.get('paid') === '0') { const ok = params.get('paid') === '1'; history.replaceState(null, '', location.pathname); setTimeout(() => afterPayment(ok), 600); }
