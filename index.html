@@ -1556,9 +1556,9 @@
     .sl-flag { vertical-align: -2px; margin-right: 6px; }
     /* ---------- Plans: one page for what's coming up and what you're working on ---------- */
     #tab-goals .plans-seg { display: none !important; }
-    #tab-goals.show-home #projects-pane, #tab-goals.show-event #projects-pane { display: none; }
-    #tab-goals:not(.show-home) #pl-home, #tab-goals:not(.show-event) #ev-pane { display: none; }
-    #tab-goals.show-home #plans-sub, #tab-goals.show-event #plans-sub { display: none; }
+    #tab-goals.show-home #projects-pane, #tab-goals.show-event #projects-pane, #tab-goals.show-bd #projects-pane { display: none; }
+    #tab-goals:not(.show-home) #pl-home, #tab-goals:not(.show-event) #ev-pane, #tab-goals:not(.show-bd) #bd-pane { display: none; }
+    #tab-goals.show-home #plans-sub, #tab-goals.show-event #plans-sub, #tab-goals.show-bd #plans-sub { display: none; }
     .pl-back { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 10px -4px; padding: 6px 10px 6px 4px; border-radius: 999px; background: transparent; color: var(--accent-primary); font-weight: 700; font-size: 0.92rem; }
     .pl-add { display: flex; gap: 8px; align-items: center; padding: 6px 6px 6px 14px; border-radius: 18px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); box-shadow: var(--shadow-soft); margin: 2px 0 14px; }
     .pl-add:focus-within { border-color: var(--accent-primary); }
@@ -1608,7 +1608,7 @@
     .pl-qbox { width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; background: var(--bg-card); border-radius: 24px 24px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
     @media (min-width: 700px) { .pl-quick { align-items: center; } .pl-qbox { border-radius: 24px; } }
     .pl-qbox h3 { margin: 0; font-size: 1.15rem; }
-    .pl-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pl-kinds { display: flex; flex-wrap: wrap; gap: 8px; } .pl-kinds.hidden { display: none; }
     .pl-kinds button { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: transparent; color: var(--text-primary); font-weight: 700; font-size: 0.9rem; }
     .pl-kinds button.on { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
     .pl-read { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin: 2px 0 -4px; }
@@ -1620,6 +1620,18 @@
     .pl-qbtns button { padding: 13px; border-radius: 14px; font-weight: 800; font-size: 0.98rem; background: var(--accent-primary); color: var(--accent-text); }
     .pl-qbtns button.ghost { background: transparent; color: var(--accent-primary); border: 1.5px solid var(--accent-primary-border); }
     .pl-qbtns button.plain { background: none; color: var(--text-muted); font-weight: 700; padding: 6px; }
+    .pl-grid select, .pl-grid textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.98rem; color: var(--text-primary); background: var(--bg-input); border: 1.5px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+    .pl-grid textarea { resize: vertical; min-height: 72px; }
+    .pl-grid .three { grid-column: 1 / -1; display: grid; grid-template-columns: 0.8fr 1.3fr 1fr; gap: 8px; }
+    .pl-tile.wide { grid-column: 1 / -1; }
+    /* Birthdays */
+    .bd-new { width: 100%; min-height: 52px; margin-top: 14px; border-radius: 16px; background: var(--accent-primary); color: var(--accent-text); font-weight: 800; font-size: 0.98rem; }
+    html body #tab-priorities.tab-panel > #bd-strip { order: 3; margin-bottom: 8px; }
+    .bd-today { display: flex; align-items: center; gap: 10px; }
+    .bd-today + .bd-today { border-top: 1px solid var(--border-subtle); }
+    .bd-today .th-today-row { flex: 1; min-width: 0; border-top: 0; align-items: center; }
+    .bd-today .th-today-ico { display: grid; place-items: center; }
+    .bd-ok { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--accent-primary-soft); color: var(--accent-primary); font-weight: 700; font-size: 0.86rem; }
     /* Event host page */
     .ev-hero { position: relative; margin-top: 44px; padding: 18px 16px 14px; border-radius: 22px; background: var(--hero, #FFA898); color: var(--hero-ink, #15223C); display: flex; flex-direction: column; gap: 4px; }
     .ev-hero .ears { right: 28px; }
@@ -4624,6 +4636,7 @@
 
         <!-- Today's habits and this week's goal, one tap away -->
         <div id="gh-strip" class="gh-strip hidden" role="group" aria-label="Habits and goals"></div>
+        <div id="bd-strip" class="gh-strip hidden" role="group" aria-label="Birthdays coming up"></div>
         <div id="th-strip" class="gh-strip hidden" role="group" aria-label="From your threads"></div>
         <div id="sh-strip" class="gh-strip hidden" role="group" aria-label="Shared with someone"></div>
 
@@ -4936,6 +4949,7 @@
         <button id="pl-back" type="button" class="pl-back hidden" data-pl-home><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Plans</button>
         <div id="pl-home"></div>
         <div id="ev-pane"></div>
+        <div id="bd-pane"></div>
         <div class="seg plans-seg" role="tablist" aria-label="Plans">
           <button type="button" role="tab" data-plans="projects">Projects</button>
           <button type="button" role="tab" data-plans="goals"><span class="seg-long">Goals &amp; habits</span><span class="seg-short">Goals</span></button>
@@ -6265,6 +6279,12 @@
       <div class="card modal-card pj-sheet" id="th-sheet-body" tabindex="-1"></div>
     </div>
   </div>
+  <div id="bd-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="bd-title">
+    <div class="ss-wrap">
+      <svg class="ears pop" width="74" height="50" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-g"><g class="ears-out"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"></ellipse></g><g class="ears-in"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"></ellipse></g></g></svg>
+      <div class="card modal-card pj-sheet ss-sheet" id="bd-body" tabindex="-1"></div>
+    </div>
+  </div>
   <div id="pj-step-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="pj-ss-title">
     <div class="ss-wrap">
       <svg class="ears pop" width="74" height="50" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-g"><g class="ears-out"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"></ellipse></g><g class="ears-in"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"></ellipse></g></g></svg>
@@ -7218,6 +7238,7 @@
         projects: [],
         threads: [],
         localThreads: [],
+        birthdays: [],
         plansView: '',
         pulseLogs: [],
         checkins: [],
@@ -7322,7 +7343,7 @@
 
       /* Deletions are remembered (id -> when), so a sync can never bring back something you cleared.
          A positive time means deleted; a negative one means it was put back (undo, restored backup). Newest wins. */
-      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'breaks', 'lensLog', 'places', 'runs'];
+      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'birthdays', 'breaks', 'lensLog', 'places', 'runs'];
       let idsSeen = null;
       let idsSeenFor = null;
       function listIds(st) {
@@ -8321,6 +8342,7 @@
       /* Today strip: up to three of today's habits to tick, and this week's goal at a glance */
       function renderTodayGH() {
         renderTodayTH();
+        renderTodayBD();
         const el = document.getElementById('gh-strip');
         if (!el) return;
         const today = todayKey();
@@ -8987,7 +9009,7 @@
         return copy;
       }
 
-      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'sleepLogs', 'projects', 'threads', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections']
+      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'sleepLogs', 'projects', 'threads', 'birthdays', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections']
         .some((k) => Array.isArray(st[k]) && st[k].length);
 
       const idTime = (id) => { const n = parseInt(String(id || '').split('_')[1], 10); return Number.isFinite(n) ? n : 0; };
@@ -9007,7 +9029,7 @@
         const older = aNewer ? b : a;
         const out = { ...older, ...newer };
         const byId = (x) => x && x.id;
-        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections', 'projects', 'threads', 'breaks', 'lensLog', 'places', 'runs'].forEach((k) => {
+        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections', 'projects', 'threads', 'birthdays', 'breaks', 'lensLog', 'places', 'runs'].forEach((k) => {
           out[k] = unionBy(newer[k] || [], older[k] || [], byId);
         });
         out.checkins = unionBy(newer.checkins || [], older.checkins || [], (c) => `${c.date}|${c.time}|${c.result}`);
@@ -10613,9 +10635,11 @@
         { id: 'office', name: 'Outlook for work or school', hint: 'Microsoft 365' }
       ];
       let calNote = '';
+      let calYearly = false;
       const pad2 = (n) => String(n).padStart(2, '0');
-      function openCal(text, note = '', day = '', time = '') {
+      function openCal(text, note = '', day = '', time = '', yearly = false) {
         calNote = note;
+        calYearly = yearly;
         const now = new Date();
         const start = new Date(now.getTime() + 15 * 60000);
         start.setMinutes(Math.ceil(start.getMinutes() / 30) * 30, 0, 0);
@@ -10657,7 +10681,7 @@
         let url = '';
         if (app === 'google') {
           const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
-          url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(text)}&dates=${calLocal(when.start)}/${calLocal(when.end)}${tz ? `&ctz=${encodeURIComponent(tz)}` : ''}&details=${encodeURIComponent(details)}`;
+          url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(text)}&dates=${calLocal(when.start)}/${calLocal(when.end)}${tz ? `&ctz=${encodeURIComponent(tz)}` : ''}&details=${encodeURIComponent(details)}${calYearly ? '&recur=RRULE:FREQ%3DYEARLY' : ''}`;
         } else if (app === 'outlook' || app === 'office') {
           const host = app === 'office' ? 'outlook.office.com' : 'outlook.live.com';
           url = `https://${host}/calendar/0/action/compose?subject=${encodeURIComponent(text)}&startdt=${encodeURIComponent(calIso(when.start))}&enddt=${encodeURIComponent(calIso(when.end))}&body=${encodeURIComponent(details)}&path=%2Fcalendar%2Faction%2Fcompose&rru=addevent`;
@@ -10669,7 +10693,7 @@
         } else {
           const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Diverse Universe//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
             `UID:${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@diverse-universe`,
-            `DTSTAMP:${calUtc(new Date())}`, `DTSTART:${calUtc(when.start)}`, `DTEND:${calUtc(when.end)}`,
+            `DTSTAMP:${calUtc(new Date())}`, `DTSTART:${calUtc(when.start)}`, `DTEND:${calUtc(when.end)}`, ...(calYearly ? ['RRULE:FREQ=YEARLY'] : []),
             `SUMMARY:${icsEsc(text)}`, `DESCRIPTION:${icsEsc(details)}`,
             'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(text)}`, 'TRIGGER:-PT10M', 'END:VALARM',
             'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
@@ -10688,7 +10712,7 @@
           }
         }
         closeCal();
-        if (url) showToast('Opening your calendar. Tap Save there');
+        if (url) showToast(calYearly && app !== 'google' ? 'Set it to repeat every year in Outlook, then save' : 'Opening your calendar. Tap Save there');
       }
 
       /* ---------- Send a task or project to someone (with their reply page) ---------- */
@@ -16145,15 +16169,137 @@ How to reply:
         if (focusId) { const f = document.getElementById(focusId); if (f) f.focus({ preventScroll: true }); }
       }
 
+      /* ---------- Birthdays: added once, back every year ---------- */
+      const BD_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const BD_CAKE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.5h16M5 20.5v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"></path><path d="M5 16c1.2 0 1.2 1 2.3 1s1.2-1 2.3-1 1.2 1 2.4 1 1.2-1 2.3-1 1.2 1 2.3 1 1.2-1 2.4-1M12 11.5V8M12 5V3.5"></path></svg>';
+      const bdMax = (mon, y) => new Date(y || 2024, mon, 0).getDate(); // 2024 has a 29 Feb
+      function bdOn(b, y) { return `${y}-${pad2(b.mon)}-${pad2(Math.min(b.day, bdMax(b.mon, y)))}`; } // 29 Feb is kept on the 28th in other years
+      function bdNext(b) { const y = Number(todayKey().slice(0, 4)); const d = bdOn(b, y); return d >= todayKey() ? d : bdOn(b, y + 1); }
+      const bdSorted = () => (state.birthdays || []).filter((b) => b && b.name && b.day && b.mon).map((b) => ({ ...b, next: bdNext(b) })).sort((a, b) => a.next.localeCompare(b.next) || a.name.localeCompare(b.name));
+      const bdTitle = (b) => `${b.name}’s birthday`;
+      const bdAge = (b) => { const n = b.year ? Number(b.next.slice(0, 4)) - b.year : 0; return n > 0 ? n : 0; };
+      const bdTurns = (b) => (bdAge(b) ? `Turns ${bdAge(b)}` : '');
+      const bdIn = (iso) => { const n = plDiff(iso); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`; };
+      // "Mum's birthday 14 March 1956", "birthday for Sam 3/5". A birthday dinner with a time or a place is still an event
+      function bdParse(raw) {
+        let t = ` ${String(raw || '').replace(/\s+/g, ' ').trim()} `;
+        let day = 0, mon = 0, year = 0;
+        const m = t.match(/\s(?:on\s|is\s)*(\d{1,2})(?:st|nd|rd|th)?\s(?:of\s)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*,?(?:\s(\d{4}))?\s/i) || t.match(/\s(?:on\s|is\s)*(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}))?\s/);
+        const w = m ? null : t.match(/\s(?:on\s|is\s)*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s(\d{1,2})(?:st|nd|rd|th)?,?(?:\s(\d{4}))?\s/i);
+        const hit = m || w;
+        if (hit) {
+          const d = Number(m ? hit[1] : hit[2]), mo = m ? hit[2] : hit[1];
+          const n = isNaN(Number(mo)) ? PL_MON.findIndex((x) => x.toLowerCase() === mo.slice(0, 3).toLowerCase()) + 1 : Number(mo);
+          if (n >= 1 && n <= 12 && d >= 1 && d <= bdMax(n)) { day = d; mon = n; year = Number(hit[3]) || 0; t = t.replace(hit[0], ' '); }
+        } else {
+          const f = plParse(raw);
+          if (f.date) { mon = Number(f.date.slice(5, 7)); day = Number(f.date.slice(8)); }
+          t = t.replace(/\s(?:on\s|is\s|this\s|next\s)*(?:today|tomorrow|(?:sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)(?:day|nesday|urday|sday|rsday)?)\s/i, ' ');
+        }
+        t = t.trim();
+        const a = t.match(/^(.*?)(?:['’]s?)?\s*\b(?:birthday|b-?day|bday)$/i), z = t.match(/^(?:birthday|b-?day|bday)(?:\s(?:for|of))?\s(.+)$/i);
+        const is = !!(a || (z && !/^(party|dinner|lunch|drinks|brunch|breakfast|bbq|cake|present|gift|card|at)\b/i.test(z[1])));
+        const name = String(a ? a[1] : is ? z[1] : '').replace(/^(?:add|it['’]?s|my)\s+(?=\S)/i, '').trim().slice(0, 60);
+        if (year && (year < 1900 || year > Number(todayKey().slice(0, 4)))) year = 0;
+        return { is, name: name ? name.charAt(0).toUpperCase() + name.slice(1) : '', day, mon, year };
+      }
+      function bdSave(q) {
+        const name = String(q.name || '').replace(/['’]s$/i, '').trim();
+        const yr = String(q.year || '').trim(), now = todayKey();
+        if (!name) { showToast('Whose birthday is it?'); return false; }
+        if (!q.day || !q.mon) { showToast('Pick the day and month'); return false; }
+        if (q.day > bdMax(q.mon)) { showToast(`${BD_MONTHS[q.mon - 1]} doesn’t have a day ${q.day}`); return false; }
+        if (yr && !(/^\d{4}$/.test(yr) && Number(yr) >= 1900 && `${yr}-${pad2(q.mon)}-${pad2(q.day)}` <= now)) { showToast('Check the year, or leave it empty'); return false; }
+        const list = state.birthdays = state.birthdays || [];
+        const old = q.id && list.find((b) => b.id === q.id);
+        if (!old && !planGuard('base')) return false;
+        const vals = { name, day: q.day, mon: q.mon, year: Number(yr) || 0, note: (q.note || '').trim() };
+        if (old) Object.assign(old, vals);
+        else { list.push({ id: 'bd_' + Date.now(), ...vals, createdAt: Date.now() }); state.plansView = 'birthdays'; sfx('task'); }
+        saveState(); renderPlans(); renderTodayBD();
+        showToast(old ? 'Saved' : `${name}’s birthday added. It comes back every year`);
+        if (!old) window.scrollTo({ top: 0 });
+        return true;
+      }
+      function renderBdPane() {
+        const all = bdSorted();
+        const add = '<button type="button" class="bd-new" data-bd-new>Add a birthday</button>';
+        let h = '';
+        if (!all.length) h = `<div class="pl-next">${EARS.replace('CLS', '')}<h3>No birthdays yet</h3><p>Add someone once and they come back every year. You’ll see it on Today a week before.</p></div>${add}`;
+        else {
+          const n = all[0], rest = all.slice(1);
+          h = `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Next up</span><h3>${escapeHtml(bdTitle(n))}</h3><p>${escapeHtml([plWhen(n.next), plDiff(n.next) > 1 ? bdIn(n.next).toLowerCase() : '', bdTurns(n).toLowerCase()].filter(Boolean).join(', '))}</p><div class="pl-next-btns"><button type="button" data-pl-item="birthday:${escapeHtml(n.id)}">Open</button></div></div>${add}`;
+          [...new Set(rest.map((b) => b.next.slice(0, 7)))].forEach((k) => {
+            const y = k.slice(0, 4) === todayKey().slice(0, 4) ? '' : ` ${k.slice(0, 4)}`;
+            h += `<div class="pl-h"><span>${BD_MONTHS[Number(k.slice(5)) - 1]}${y}</span></div><div class="pl-rows">${rest.filter((b) => b.next.startsWith(k)).map((b) => `<button type="button" class="pl-row" data-pl-item="birthday:${escapeHtml(b.id)}">${plDayBox(b.next, true)}<span class="pl-rt"><b>${escapeHtml(b.name)}</b><small>${escapeHtml([bdIn(b.next), bdTurns(b).toLowerCase()].filter(Boolean).join(', '))}</small></span></button>`).join('')}</div>`;
+          });
+        }
+        document.getElementById('bd-pane').innerHTML = h;
+      }
+      let bdOpenId = '';
+      function openBdSheet(id) {
+        const b = bdSorted().find((x) => x.id === id); if (!b) return;
+        bdOpenId = id;
+        const ic = (p) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+        const val = (v, none) => `<span class="ss-val${v ? '' : ' none'}">${escapeHtml(v || none)}</span>`;
+        document.getElementById('bd-body').innerHTML = `<div class="ss-head"><div class="ss-top"><h2 id="bd-title">${escapeHtml(bdTitle(b))}</h2><button type="button" class="ss-x" data-bd="close" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+            <p class="ss-sub">${escapeHtml([plWhen(b.next), plDiff(b.next) > 1 ? bdIn(b.next).toLowerCase() : ''].filter(Boolean).join(', '))}</p>
+            <button type="button" class="ss-main" data-bd="plan"><b>Plan something</b></button></div>
+          <div class="ss-rows">
+            <button type="button" class="ss-row" data-bd="edit">${BD_CAKE}<b>Birthday</b>${val(`${b.day} ${BD_MONTHS[b.mon - 1]}`)}</button>
+            <button type="button" class="ss-row" data-bd="year">${ic('<rect x="4" y="5.5" width="16" height="15" rx="3"></rect><path d="M4 10.5h16M8.5 3v4M15.5 3v4"></path>')}<b>Turning</b>${val(bdAge(b) ? String(bdAge(b)) : '', 'Add a year')}</button>
+            <button type="button" class="ss-row" data-bd="note">${ic('<path d="M6.5 3.5h8l4 4v13h-12z"></path><path d="M9.5 11.5h6M9.5 15.5h4"></path>')}<b>Gift ideas</b>${val((b.note || '').replace(/\s+/g, ' '), 'Add a note')}</button>
+          </div>
+          <div class="ss-two"><button type="button" class="btn-secondary" data-bd="cal"><b>Add to calendar</b></button></div>
+          <button type="button" class="ss-del" data-bd="remove"><b>Remove birthday</b></button>`;
+        document.getElementById('bd-sheet').classList.remove('hidden');
+        setTimeout(() => document.getElementById('bd-body').focus({ preventScroll: true }), 30);
+      }
+      const closeBdSheet = () => { document.getElementById('bd-sheet').classList.add('hidden'); bdOpenId = ''; };
+      // Today: from a week out until you tap Got it, then again on the day
+      function renderTodayBD() {
+        const el = document.getElementById('bd-strip'); if (!el) return;
+        const due = bdSorted().filter((b) => { const n = plDiff(b.next); return n <= 7 && b.ok !== (n === 0 ? `${b.next} day` : b.next) && b.ok !== `${b.next} day`; });
+        el.classList.toggle('hidden', !due.length);
+        el.innerHTML = due.length ? `<div class="gh-card th-today">${due.slice(0, 3).map((b) => `<div class="bd-today"><button type="button" class="th-today-row" data-bd-open="${escapeHtml(b.id)}"><span class="th-today-ico" aria-hidden="true">${BD_CAKE}</span><span class="th-row-main"><span class="th-row-t">${escapeHtml(bdTitle(b))}</span><span class="pj-row-meta"><span>${escapeHtml([plDiff(b.next) > 1 ? `${plWhen(b.next)}, ${bdIn(b.next).toLowerCase()}` : bdIn(b.next), bdTurns(b).toLowerCase()].filter(Boolean).join(', '))}</span></span></span></button><button type="button" class="bd-ok" data-bd-ok="${escapeHtml(b.id)}" aria-label="Got it: ${escapeHtml(bdTitle(b))}">Got it</button></div>`).join('')}</div>` : '';
+      }
+      function bindBirthdays() {
+        document.getElementById('bd-strip').addEventListener('click', (e) => {
+          const ok = e.target.closest('[data-bd-ok]');
+          if (ok) { const b = (state.birthdays || []).find((x) => x.id === ok.dataset.bdOk); if (b) { const n = bdNext(b); b.ok = plDiff(n) === 0 ? `${n} day` : n; saveState(); renderTodayBD(); if (plDiff(n) > 0) showToast('Okay. It’ll be back here on the day'); } return; }
+          const o = e.target.closest('[data-bd-open]'); if (o) openBdSheet(o.dataset.bdOpen);
+        });
+        const sheet = document.getElementById('bd-sheet');
+        sheet.addEventListener('click', (e) => {
+          if (e.target === sheet) { closeBdSheet(); return; }
+          const btn = e.target.closest('[data-bd]'); if (!btn) return;
+          const act = btn.dataset.bd, b = (state.birthdays || []).find((x) => x.id === bdOpenId);
+          closeBdSheet();
+          if (!b || act === 'close') return;
+          if (act === 'plan') { openPlQuick('', 'event'); Object.assign(plQ, { name: bdTitle(b), date: bdNext(b) }); renderPlQuick(); }
+          else if (act === 'cal') openCal(bdTitle(b), b.note || '', bdNext(b), '09:00', true);
+          else if (act === 'remove') {
+            const i = state.birthdays.indexOf(b); state.birthdays.splice(i, 1);
+            const redo = () => { saveState(); renderPlans(); renderTodayBD(); };
+            redo(); showUndo('Birthday removed', () => { state.birthdays.splice(i, 0, b); redo(); });
+          } else {
+            openPlQuick('', 'birthday'); plQ.bd = { ...b }; renderPlQuick();
+            const f = document.getElementById(act === 'note' ? 'bdq-note' : act === 'year' ? 'bdq-year' : 'bdq-day'); if (f) f.focus();
+          }
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bdOpenId) { e.stopPropagation(); closeBdSheet(); } }, true);
+      }
+
       function plComingItems() {
         const items = [];
         evList.filter((e) => !e.cancelled && (plDiff(e.on_date) >= 0)).forEach((e) => items.push({ k: 'event', id: e.t, date: e.on_date || '', title: e.name, sub: [e.at_time, e.place, `${(e.counts || {}).going || 0} going`].filter(Boolean).join(' · '), ev: e }));
         laTasks().filter((p) => !p.done && laValidDate(p.due)).forEach((p) => items.push({ k: 'admin', id: p.id, date: p.due, title: p.text, sub: [LA_TAGS[laKindOf(p)], laTime(p.dueTime)].filter(Boolean).join(' · ') }));
         pjActive().filter((p) => laValidDate(p.due)).forEach((p) => items.push({ k: 'project', id: p.id, date: p.due, title: p.name, sub: 'Project due' }));
+        bdSorted().filter((b) => plDiff(b.next) <= 30).forEach((b) => items.push({ k: 'birthday', id: b.id, date: b.next, title: bdTitle(b), sub: bdTurns(b) }));
         return items.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
       }
       function plRow(x) {
-        const tag = x.k === 'event' ? 'Event' : x.k === 'project' ? 'Project' : '';
+        const tag = x.k === 'event' ? 'Event' : x.k === 'project' ? 'Project' : x.k === 'birthday' ? 'Birthday' : '';
         return `<button type="button" class="pl-row" data-pl-item="${x.k}:${escapeHtml(x.id)}">${plDayBox(x.date, x.k === 'event')}<span class="pl-rt"><b>${escapeHtml(x.title)}</b><small>${escapeHtml([plDiff(x.date) <= 1 ? plWhen(x.date) : '', x.sub].filter(Boolean).join(' · '))}</small></span>${plDiff(x.date) < 0 ? '<span class="pl-tag">Overdue</span>' : tag ? `<span class="pl-tag">${tag}</span>` : ''}</button>`;
       }
       function renderPlansHome() {
@@ -16167,7 +16313,7 @@ How to reply:
       }
       function plComingHtml() {
         const items = plComingItems();
-        if (!items.length) return `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Coming up</span><h3>Nothing booked in yet</h3><p>Add an event, a bill or an appointment above. Try “Dinner at Mum’s Sunday 6pm”.</p></div>`;
+        if (!items.length) return `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Coming up</span><h3>Nothing booked in yet</h3><p>Add an event, a bill or an appointment above. Try “Dinner at Mum’s Sunday 6pm” or “Mum’s birthday 14 March”.</p></div><div class="pl-h"><span>Also in Plans</span></div>${plTiles()}`;
         const n = items[0];
         let btns = `<button type="button" data-pl-item="${n.k}:${escapeHtml(n.id)}">Open</button>`;
         let sub = [plWhen(n.date) || 'No date yet', n.sub].filter(Boolean).join(' · ');
@@ -16192,6 +16338,7 @@ How to reply:
           <button type="button" class="pl-tile" data-pl-view="goals"><b>Goals and habits</b><small>${goals || habits ? `${goals} goals · ${habits} habits` : 'Set one small goal'}</small></button>
           <button type="button" class="pl-tile" data-pl-view="admin"><b>Life admin</b><small>${la.length ? `${la.length} bills and bookings` : 'Bills, appointments'}</small></button>
           <button type="button" class="pl-tile" data-pl-view="threads"><b>Threads</b><small>${th ? `${th} you’re managing` : 'Calls, claims, follow-ups'}</small></button>
+          <button type="button" class="pl-tile wide" data-pl-view="birthdays"><b>Birthdays</b><small>${bdSorted().length ? `Next: ${escapeHtml(bdSorted()[0].name)}, ${plWhen(bdSorted()[0].next)}` : 'Add them once, see them every year'}</small></button>
         </div>`;
       }
       function plWorkingHtml() {
@@ -16220,10 +16367,14 @@ How to reply:
 
       /* The quick add sheet */
       let plQ = null;
-      function openPlQuick(text) {
+      function openPlQuick(text, as = '') {
         const f = plParse(text);
-        const kind = f.date || f.time || f.place ? 'event' : /\b(\d+|once|twice)\s*(x|times?)\b|\b(every|each)\s?(day|morning|night|week)\b|\bdaily\b/i.test(text) ? 'habit' : 'project';
-        plQ = { text, kind, ...f, name: f.name || text.trim() };
+        const bd = bdParse(text);
+        const kind = as || (bd.is ? 'birthday' : '') || (f.date || f.time || f.place ? 'event' : /\b(\d+|once|twice)\s*(x|times?)\b|\b(every|each)\s?(day|morning|night|week)\b|\bdaily\b/i.test(text) ? 'habit' : 'project');
+        plQ = { text, kind, ...f, name: f.name || text.trim(), bd };
+        showPlQuick();
+      }
+      function showPlQuick() {
         let el = document.getElementById('pl-quick');
         if (!el) { el = document.createElement('div'); el.id = 'pl-quick'; el.className = 'pl-quick'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Add a plan'); document.body.append(el); bindPlQuick(el); }
         el.classList.remove('hidden');
@@ -16232,7 +16383,7 @@ How to reply:
       const closePlQuick = () => { const el = document.getElementById('pl-quick'); if (el) el.classList.add('hidden'); };
       function renderPlQuick() {
         const el = document.getElementById('pl-quick'); const q = plQ; if (!el || !q) return;
-        const kinds = [['event', 'Event'], ['project', 'Project'], ['goal', 'Goal'], ['habit', 'Habit']];
+        const kinds = [['event', 'Event'], ['project', 'Project'], ['goal', 'Goal'], ['habit', 'Habit'], ['birthday', 'Birthday']];
         let body = '';
         if (q.kind === 'event') body = `<p class="pl-read">We read it as</p><div class="pl-grid">
             <label class="full">Name<input id="plq-name" value="${escapeHtml(q.name)}" maxlength="80"></label>
@@ -16240,12 +16391,20 @@ How to reply:
             <label>Time<input id="plq-time" value="${escapeHtml(q.time)}" placeholder="1pm" maxlength="20"></label>
             <label class="full">Where<input id="plq-place" value="${escapeHtml(q.place)}" placeholder="Optional" maxlength="120"></label></div>
             <div class="pl-qbtns"><button type="button" data-plq="invite">Create and invite people</button><button type="button" class="ghost" data-plq="make">Just create it</button><button type="button" class="plain" data-plq="close">Not now</button></div>`;
+        else if (q.kind === 'birthday') body = `<div class="pl-grid"><label class="full">Whose birthday?<input id="bdq-name" value="${escapeHtml(q.bd.name)}" maxlength="60" placeholder="e.g. Mum" autocomplete="off"></label>
+            <div class="three"><label>Day<select id="bdq-day"><option value="">Day</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${q.bd.day === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+            <label>Month<select id="bdq-mon"><option value="">Month</option>${BD_MONTHS.map((m, i) => `<option value="${i + 1}" ${q.bd.mon === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+            <label>Year<input id="bdq-year" inputmode="numeric" maxlength="4" placeholder="Optional" value="${q.bd.year || ''}"></label></div>
+            <label class="full">Gift ideas or notes<textarea id="bdq-note" rows="2" maxlength="500" placeholder="Optional">${escapeHtml(q.bd.note || '')}</textarea></label></div>
+            <p class="help-text">${q.bd.id ? 'Add the year if you want to see the age they’re turning.' : 'It comes back every year. You’ll see it on Today a week before, and on the day.'}</p>
+            <div class="pl-qbtns"><button type="button" data-plq="make">${q.bd.id ? 'Save' : 'Add birthday'}</button><button type="button" class="plain" data-plq="close">Not now</button></div>`;
         else body = `<div class="pl-grid"><label class="full">${q.kind === 'project' ? 'Project name' : q.kind === 'goal' ? 'Goal' : 'Habit'}<input id="plq-name" value="${escapeHtml(q.name)}" maxlength="120"></label></div>
             ${q.kind === 'goal' ? '<div class="pl-kinds" role="radiogroup" aria-label="When by"><button type="button" class="on" data-plq-period="week">This week</button><button type="button" data-plq-period="month">This month</button></div>' : ''}
             <div class="pl-qbtns"><button type="button" data-plq="make">${q.kind === 'project' ? 'Create project' : q.kind === 'goal' ? 'Add goal' : 'Add habit'}</button><button type="button" class="plain" data-plq="close">Not now</button></div>`;
-        el.innerHTML = `<div class="pl-qbox"><h3>What is it?</h3><div class="pl-kinds" role="radiogroup" aria-label="Kind of plan">${kinds.map(([k, l]) => `<button type="button" role="radio" aria-checked="${q.kind === k}" class="${q.kind === k ? 'on' : ''}" data-plq-kind="${k}">${l}</button>`).join('')}</div>${body}</div>`;
+        el.innerHTML = `<div class="pl-qbox"><h3>${q.bd && q.bd.id ? 'Change birthday' : 'What is it?'}</h3><div class="pl-kinds ${q.bd && q.bd.id ? 'hidden' : ''}" role="radiogroup" aria-label="Kind of plan">${kinds.map(([k, l]) => `<button type="button" role="radio" aria-checked="${q.kind === k}" class="${q.kind === k ? 'on' : ''}" data-plq-kind="${k}">${l}</button>`).join('')}</div>${body}</div>`;
       }
-      function plqRead() { const g = (id) => { const i = document.getElementById(id); return i ? i.value.trim() : undefined; }; ['name', 'date', 'time', 'place'].forEach((k) => { const v = g('plq-' + k); if (v !== undefined) plQ[k] = v; }); }
+      function plqRead() { const g = (id) => { const i = document.getElementById(id); return i ? i.value.trim() : undefined; }; ['name', 'date', 'time', 'place'].forEach((k) => { const v = g('plq-' + k); if (v !== undefined) plQ[k] = v; });
+        if (document.getElementById('bdq-name')) plQ.bd = { ...plQ.bd, name: g('bdq-name'), day: Number(g('bdq-day')), mon: Number(g('bdq-mon')), year: g('bdq-year'), note: g('bdq-note') }; }
       function bindPlQuick(el) {
         el.addEventListener('click', (e) => {
           if (e.target === el) { closePlQuick(); return; }
@@ -16256,6 +16415,7 @@ How to reply:
           const a = e.target.closest('[data-plq]'); if (!a) return;
           if (a.dataset.plq === 'close') { closePlQuick(); return; }
           plqRead();
+          if (plQ.kind === 'birthday') { if (bdSave(plQ.bd)) { closePlQuick(); const i = document.getElementById('pl-add-in'); if (i) i.value = ''; } return; }
           const name = (plQ.name || '').trim();
           if (!name) { showToast('Give it a name first'); return; }
           if (plQ.kind === 'event') { evCreate({ ...plQ, name }, a.dataset.plq === 'invite'); return; }
@@ -16277,6 +16437,7 @@ How to reply:
       }
 
       function bindPlansHome() {
+        bindBirthdays();
         const tab = document.getElementById('tab-goals');
         tab.addEventListener('submit', (e) => {
           if (e.target.id !== 'pl-add-form') return;
@@ -16291,6 +16452,7 @@ How to reply:
         });
         tab.addEventListener('click', (e) => {
           const t = e.target;
+          if (t.closest('[data-bd-new]')) { openPlQuick('', 'birthday'); return; }
           if (t.closest('[data-pl-home]')) { state.plansView = 'home'; evEditing = false; pjOpenId = ''; saveState(); renderPlans(); window.scrollTo({ top: 0 }); return; }
           const md = t.closest('[data-pl-mode]'); if (md) { state.plansHome = md.dataset.plMode; saveState(); renderPlans(); return; }
           const vw = t.closest('[data-pl-view]'); if (vw) { state.plansView = vw.dataset.plView; pjOpenId = ''; saveState(); renderPlans(); window.scrollTo({ top: 0 }); return; }
@@ -16299,6 +16461,7 @@ How to reply:
             const [k, id] = it.dataset.plItem.split(/:(.*)/s);
             if (k === 'event') { state.plansView = 'event'; evOpenTok = id; evEditing = false; saveState(); renderPlans(); evLoad(true); }
             else if (k === 'project') { state.plansView = 'projects'; saveState(); openProject(id); }
+            else if (k === 'birthday') { openBdSheet(id); return; }
             else { state.plansView = 'admin'; saveState(); renderPlans(); }
             window.scrollTo({ top: 0 }); return;
           }
@@ -16350,16 +16513,18 @@ How to reply:
       function renderPlans() {
         const tab = document.getElementById('tab-goals');
         if (!tab) return;
-        let view = ['goals', 'projects', 'threads', 'admin', 'event'].includes(state.plansView) ? state.plansView : 'home';
+        let view = ['goals', 'projects', 'threads', 'admin', 'event', 'birthdays'].includes(state.plansView) ? state.plansView : 'home';
         if (view === 'event' && !evGet(evOpenTok)) view = 'home';
         const laOn = true;
         tab.classList.toggle('show-home', view === 'home');
         tab.classList.toggle('show-event', view === 'event');
+        tab.classList.toggle('show-bd', view === 'birthdays');
         document.getElementById('pl-back').classList.toggle('hidden', view === 'home' || (view === 'projects' && !!(pjOpenId && pjGet(pjOpenId))));
         clearInterval(evTimer); evTimer = 0;
-        if (view === 'home' || view === 'event') {
+        if (view === 'home' || view === 'event' || view === 'birthdays') {
           tab.classList.remove('show-threads', 'show-admin', 'show-goals');
           renderShStrip();
+          if (view === 'birthdays') { renderBdPane(); return; }
           if (view === 'home') renderPlansHome(); else { renderEventPane(); evTimer = setInterval(() => { if (document.visibilityState === 'visible' && tab.classList.contains('active')) { evLoadedAt = 0; evLoad(); } }, 30000); }
           evLoad();
           return;
