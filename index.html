@@ -16085,7 +16085,8 @@ How to reply:
             <label class="full">Name<input id="ev-e-name" value="${escapeHtml(e.name)}" maxlength="80"></label>
             <label>Day<input id="ev-e-date" type="date" value="${escapeHtml(e.on_date || '')}"></label>
             <label>Time<input id="ev-e-time" value="${escapeHtml(e.at_time || '')}" placeholder="1pm" maxlength="20"></label>
-            <label class="full">Where<input id="ev-e-place" value="${escapeHtml(e.place || '')}" placeholder="Sally’s place" maxlength="120"></label></div>
+            <label class="full">Where<input id="ev-e-place" value="${escapeHtml(e.place || '')}" placeholder="Sally’s place" maxlength="120"></label>
+            <label class="full">Your name, as guests see it<input id="ev-e-host" value="${escapeHtml(e.host_name || slMine())}" placeholder="e.g. Chris" maxlength="40"></label></div>
             <div class="pl-qbtns"><button type="button" data-ev="save">Save</button><button type="button" class="plain" data-ev="edit">Cancel</button></div></div>` : '';
         const bring = (e.bring || []).map((b) => `<div class="ev-bring"><div class="pl-rt"><b>${escapeHtml(b.text)}</b><small class="${b.by ? '' : 'need'}">${b.by ? (b.by === 'host' ? 'You’re bringing it' : escapeHtml(b.who) + ' is bringing it') : 'Still needed'}</small></div>
             ${b.by === 'guest' ? '' : `<button type="button" class="ev-mine ${b.by === 'host' ? 'on' : ''}" data-ev-claim="${escapeHtml(b.id)}">${b.by === 'host' ? 'Mine' : 'I’ll do it'}</button>`}
@@ -16556,7 +16557,7 @@ How to reply:
           else if (act === 'save') {
             const name = document.getElementById('ev-e-name').value.trim(); if (!name) { showToast('Give it a name'); return; }
             evEditing = false;
-            evOp({ type: 'edit', name, on_date: document.getElementById('ev-e-date').value, at_time: document.getElementById('ev-e-time').value.trim(), place: document.getElementById('ev-e-place').value.trim() });
+            evOp({ type: 'edit', name, on_date: document.getElementById('ev-e-date').value, at_time: document.getElementById('ev-e-time').value.trim(), place: document.getElementById('ev-e-place').value.trim(), host_name: document.getElementById('ev-e-host').value.trim() });
           } else if (act === 'bring') {
             const i = document.getElementById('ev-bring-in'); const v = i.value.trim(); if (!v) { i.focus(); return; }
             i.value = '';
