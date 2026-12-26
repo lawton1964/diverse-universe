@@ -1,14 +1,15 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v174';
+const CACHE = 'diverse-universe-v180';
 // Kept small so the first visit is quick. The reading fonts are saved the first time someone picks one
 const APP_FILES = [
   './',
   './manifest.webmanifest',
-  './icons/rabbit-icon-192.png',
-  './icons/rabbit-apple-touch-icon.png',
-  './icons/rabbit-favicon-32.png',
+  './icons/maxi-192.png',
+  './icons/maxi.svg',
+  './icons/maxi-apple-touch-icon.png',
+  './icons/maxi-favicon-32.png',
   './fonts/DMSans.woff2'
 ];
 
@@ -86,8 +87,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || 'A gentle nudge from Diverse Universe.',
-      icon: './icons/rabbit-icon-192.png',
-      badge: './icons/rabbit-icon-192.png',
+      icon: './icons/maxi-192.png',
+      badge: './icons/maxi-badge-96.png',
       tag: data.tag || 'nudge',
       renotify: !!data.renotify,
       silent: !!data.silent,
