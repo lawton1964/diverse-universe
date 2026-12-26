@@ -1556,9 +1556,73 @@
     .sl-flag { vertical-align: -2px; margin-right: 6px; }
     /* ---------- Plans: one page for what's coming up and what you're working on ---------- */
     #tab-goals .plans-seg { display: none !important; }
-    #tab-goals.show-home #projects-pane, #tab-goals.show-event #projects-pane, #tab-goals.show-bd #projects-pane { display: none; }
-    #tab-goals:not(.show-home) #pl-home, #tab-goals:not(.show-event) #ev-pane, #tab-goals:not(.show-bd) #bd-pane { display: none; }
-    #tab-goals.show-home #plans-sub, #tab-goals.show-event #plans-sub, #tab-goals.show-bd #plans-sub { display: none; }
+    #tab-goals.show-home #projects-pane, #tab-goals.show-event #projects-pane, #tab-goals.show-bd #projects-pane, #tab-goals.show-cal #projects-pane { display: none; }
+    #tab-goals:not(.show-home) #pl-home, #tab-goals:not(.show-event) #ev-pane, #tab-goals:not(.show-bd) #bd-pane, #tab-goals:not(.show-cal) #cal-pane { display: none; }
+    #tab-goals.show-home #plans-sub, #tab-goals.show-event #plans-sub, #tab-goals.show-bd #plans-sub, #tab-goals.show-cal #plans-sub { display: none; }
+    .cal-top { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
+    .cal-top h3 { margin: 0; font-size: 1.15rem; }
+    .cal-nav { width: 40px; height: 40px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 1.4rem; line-height: 1; color: var(--text-primary); }
+    .cal-today { display: block; margin: -4px auto 8px; background: none; color: var(--text-secondary); font-weight: 700; font-size: 0.84rem; text-decoration: underline; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 10px 8px; }
+    .cal-h { text-align: center; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); padding-bottom: 4px; }
+    .cal-c { aspect-ratio: 1 / 1.05; border-radius: 10px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 6px; gap: 3px; color: var(--text-primary); }
+    .cal-c b { font-size: 0.9rem; font-weight: 700; }
+    .cal-c.out { visibility: hidden; }
+    .cal-c.hol { background: #E4F3E6; }
+    .cal-c.sch { background: #E8EFF8; }
+    .cal-c.now b { background: #FFA898; color: #33211E; border-radius: 999px; padding: 1px 7px; }
+    .cal-c.sel { outline: 2px solid #33211E; outline-offset: -2px; }
+    .cal-dots { display: flex; gap: 2px; height: 6px; }
+    .cal-dots i, .cal-key i, .cal-row i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; background: #33211E; }
+    .k-task i, i.k-task { background: #33211E; }
+    .k-appt i, i.k-appt { background: #4FA9A0; }
+    .k-booking i, i.k-booking { background: #8A7BD1; }
+    .k-bill i, i.k-bill { background: #E3A33B; }
+    .k-event i, i.k-event { background: #FF8C78; }
+    .k-birthday i, i.k-birthday { background: #E58FB5; }
+    .k-project i, i.k-project { background: #8B6B5E; }
+    .k-school i, i.k-school { background: #6F9BD6; }
+    .k-holiday i, i.k-holiday { background: #6FBF7E; }
+    .k-due i, i.k-due { background: #D9695F; }
+    .k-other i, i.k-other, .k-feed i, i.k-feed { background: #A89A95; }
+    .cal-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 2px 4px; font-size: 0.74rem; color: var(--text-muted); }
+    .cal-key span { display: inline-flex; align-items: center; gap: 5px; }
+    .cal-btns { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 4px; }
+    .cal-btns button { min-height: 48px; border-radius: 14px; background: #33211E; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .cal-btns button.ghost { background: var(--bg-card); color: var(--text-primary); border: 1.5px solid #33211E; }
+    .cal-list { display: flex; flex-direction: column; gap: 6px; }
+    .cal-row { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; }
+    .cal-rb { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: none; text-align: left; color: inherit; }
+    .cal-rb i { width: 10px; height: 10px; flex: none; }
+    .cal-rb b { display: block; font-size: 0.92rem; }
+    .cal-rb small { display: block; font-size: 0.76rem; color: var(--text-muted); }
+    .cal-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px 32px; }
+    .cal-acts button { min-height: 34px; padding: 0 12px; border-radius: 999px; background: #33211E; color: #fff; font-weight: 700; font-size: 0.8rem; }
+    .cal-acts button.plain { background: none; color: var(--text-muted); text-decoration: underline; }
+    .cal-set { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; }
+    .cal-set b { display: block; font-size: 0.92rem; } .cal-set small { color: var(--text-muted); font-size: 0.76rem; }
+    .cal-set .plain { background: none; color: var(--text-muted); text-decoration: underline; font-weight: 700; font-size: 0.82rem; }
+    .cal-strip { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border-radius: 18px; background: var(--bg-card); border: 1px solid var(--border-subtle); text-align: left; color: var(--text-primary); }
+    .cal-strip .cs-ico { width: 38px; height: 38px; border-radius: 12px; background: var(--bg-card-elevated); display: grid; place-items: center; flex: none; }
+    .cal-strip b { display: block; font-size: 0.95rem; } .cal-strip small { display: block; font-size: 0.78rem; color: var(--text-muted); }
+    .cal-strip > span:nth-child(2) { flex: 1; min-width: 0; }
+    .cal-strip .cs-go { font-size: 1.4rem; color: var(--text-muted); }
+    .cal-big { width: 100%; min-height: 56px; border-radius: 14px; border: 1.5px dashed var(--border-strong); background: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; color: var(--text-primary); margin-bottom: 10px; }
+    #ca-text { width: 100%; border-radius: 14px; border: 1px solid var(--border-subtle); padding: 10px 12px; font: inherit; background: var(--bg-card); color: var(--text-primary); }
+    .ca-group { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; }
+    .ca-group input { min-height: 42px; border-radius: 12px; border: 1px solid var(--border-subtle); padding: 0 12px; font: inherit; background: var(--bg-card); color: var(--text-primary); }
+    .ca-all { text-align: right; } .ca-all .plain { background: none; color: var(--text-secondary); font-weight: 700; text-decoration: underline; font-size: 0.82rem; }
+    .ca-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; margin: 4px 0 10px; }
+    .ca-it { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); text-align: left; color: inherit; opacity: 0.6; }
+    .ca-it.on { opacity: 1; }
+    .ca-it b { display: block; font-size: 0.88rem; } .ca-it small { display: block; font-size: 0.74rem; color: var(--text-muted); }
+    .ca-tick { width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--border-strong); display: grid; place-items: center; flex: none; font-weight: 900; }
+    .ca-it.on .ca-tick { background: #33211E; color: #fff; border-color: #33211E; }
+    .dump-cal-offer { background: #E8EFF8; border-radius: 16px; padding: 12px 14px; margin: 8px 0; display: flex; flex-direction: column; gap: 8px; }
+    .dump-cal-offer p { margin: 0; font-size: 0.9rem; }
+    .dump-cal-offer button { align-self: flex-start; min-height: 40px; padding: 0 16px; border-radius: 12px; background: #33211E; color: #fff; font-weight: 800; }
+    .ca-spin { width: 34px; height: 34px; margin: 18px auto; border-radius: 50%; border: 3px solid var(--border-subtle); border-top-color: #33211E; animation: caspin 0.9s linear infinite; }
+    @keyframes caspin { to { transform: rotate(360deg); } }
     .pl-back { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 10px -4px; padding: 6px 10px 6px 4px; border-radius: 999px; background: transparent; color: var(--accent-primary); font-weight: 700; font-size: 0.92rem; }
     .pl-add { display: flex; gap: 8px; align-items: center; padding: 6px 6px 6px 14px; border-radius: 18px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); box-shadow: var(--shadow-soft); margin: 2px 0 14px; }
     .pl-add:focus-within { border-color: var(--accent-primary); }
@@ -4673,6 +4737,8 @@
           <button type="button" class="tp-pill" data-pill="rabbit"><img class="tp-rabbit" src="icons/maxi-192.png" alt="" width="30" height="30" style="overflow: clip; border-radius: 50%;" /><b>Rabbit hole?</b><small>Drifted? Climb out, no guilt</small></button>
         </div>
 
+        <button id="cal-strip" type="button" class="cal-strip" aria-label="Open your calendar"></button>
+
         <!-- The rest of today, tucked away until you want it -->
         <button id="today-more" type="button" class="today-more" aria-expanded="false" aria-controls="priorities-list">
           <span class="tm-label">More today</span><span class="dots" aria-hidden="true"></span>
@@ -4962,6 +5028,7 @@
         <div id="pl-home"></div>
         <div id="ev-pane"></div>
         <div id="bd-pane"></div>
+        <div id="cal-pane"></div>
         <div class="seg plans-seg" role="tablist" aria-label="Plans">
           <button type="button" role="tab" data-plans="projects">Projects</button>
           <button type="button" role="tab" data-plans="goals"><span class="seg-long">Goals &amp; habits</span><span class="seg-short">Goals</span></button>
@@ -8283,6 +8350,7 @@
       function renderTodayGH() {
         renderTodayTH();
         renderTodayBD();
+        renderCalStrip();
         const el = document.getElementById('gh-strip');
         if (!el) return;
         const today = todayKey();
@@ -11989,8 +12057,15 @@
       }
       const closeDump = () => { if (dumpListening) stopDumpMic(); document.getElementById('dump-modal').classList.add('hidden'); };
 
+      let lastDumpPhoto = '';
       function renderDump() {
         const r = dumpResult;
+        // Lots of dates (term dates, a draw, a timetable): the calendar's Add dates reads every one
+        let off = document.getElementById('dump-cal-offer');
+        if (!off) { off = document.createElement('div'); off.id = 'dump-cal-offer'; off.className = 'dump-cal-offer'; document.getElementById('dump-adm-wrap').before(off); off.addEventListener('click', (e) => { if (!e.target.closest('button')) return; const txt = document.getElementById('dump-text').value.trim(); if (typeof closeDump === 'function') closeDump(); openCalAdd(lastDumpPhoto ? { dataUrl: lastDumpPhoto, text: '' } : { text: txt }); }); }
+        const many = (r.adm || []).length >= 4 || ((document.getElementById('dump-text').value.match(/\b\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b/gi) || []).length >= 4);
+        off.innerHTML = many ? '<p><b>Lots of dates here.</b> Add them all to your calendar instead? You pick which ones.</p><button type="button">Add to my calendar</button>' : '';
+        off.classList.toggle('hidden', !many);
         document.getElementById('dump-note').textContent = r.note || 'Here is your list. Tweak anything, then add.';
         const STAR = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"></path></svg>';
         const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
@@ -12319,6 +12394,7 @@
         let dataUrl;
         try { dataUrl = await shrinkPhoto(file); } catch (e) { showToast('Couldn’t open that photo. Try another.'); return; }
         document.getElementById('dump-photo-img').src = dataUrl;
+        lastDumpPhoto = dataUrl;
         document.getElementById('dump-loading-text').textContent = 'Reading your notes…';
         showDumpStage('loading');
         document.getElementById('dump-photo-prev').classList.remove('hidden');
@@ -16308,9 +16384,207 @@ How to reply:
           <button type="button" class="pl-tile" data-pl-view="goals"><b>Goals and habits</b><small>${goals || habits ? `${goals} goals · ${habits} habits` : 'Set one small goal'}</small></button>
           <button type="button" class="pl-tile" data-pl-view="admin"><b>Life admin</b><small>${la.length ? `${la.length} bills and bookings` : 'Bills, appointments'}</small></button>
           <button type="button" class="pl-tile" data-pl-view="threads"><b>Threads</b><small>${th ? `${th} you’re managing` : 'Calls, claims, follow-ups'}</small></button>
+          <button type="button" class="pl-tile wide" data-pl-view="calendar"><b>Calendar</b><small>Your month at a glance. Add term dates from a photo</small></button>
           <button type="button" class="pl-tile wide" data-pl-view="birthdays"><b>Birthdays</b><small>${bdSorted().length ? `Next: ${escapeHtml(bdSorted()[0].name)}, ${plWhen(bdSorted()[0].next)}` : 'Add them once, see them every year'}</small></button>
         </div>`;
       }
+      /* ---------- Calendar: everything with a date, in one place ----------
+         Tasks with a due date, bills and appointments, events, birthdays and project due dates come from where they live.
+         Dates added from a photo, PDF or pasted text (term dates, a sports draw, a letter) live in state.calDates. */
+      const CAL_KINDS = { task: 'Task', bill: 'Bill', appt: 'Appointment', booking: 'Booking', event: 'Event', birthday: 'Birthday', project: 'Project due', school: 'School', holiday: 'Holiday', due: 'Due', other: 'Date' };
+      const calYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const calAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return calYmd(d); };
+      const calOk = (s) => /^20\d{2}-\d{2}-\d{2}$/.test(String(s || '')) && !isNaN(new Date(s + 'T12:00:00'));
+      let calMonth = '', calSel = '', calOpen = '';
+      function calEntries(yearFrom, yearTo) {
+        const out = [];
+        (state.priorities || []).forEach((p) => { if (!p.done && calOk(p.due)) out.push({ date: p.due, time: p.dueTime || '', title: p.text, kind: laKindOf(p) || 'task', src: 'task:' + p.id }); });
+        (evList || []).forEach((e) => { if (!e.cancelled && calOk(e.on_date)) out.push({ date: e.on_date, time: e.at_time || '', title: e.name, kind: 'event', src: 'event:' + e.t, sub: e.place || '' }); });
+        (state.birthdays || []).forEach((b) => { if (!b || !b.name || !b.day || !b.mon) return; for (let y = yearFrom; y <= yearTo; y++) { if (b.day > bdMax(b.mon, y)) continue; out.push({ date: `${y}-${pad2(b.mon)}-${pad2(b.day)}`, title: `${b.name}’s birthday`, kind: 'birthday', src: 'birthday:' + b.id }); } });
+        pjActive().forEach((p) => { if (calOk(p.due)) out.push({ date: p.due, title: p.name, kind: 'project', src: 'project:' + p.id }); });
+        (state.calDates || []).forEach((c) => { if (calOk(c.date)) out.push({ date: c.date, end: calOk(c.end) && c.end > c.date ? c.end : '', time: c.time || '', title: c.title, kind: CAL_KINDS[c.kind] ? c.kind : 'other', src: 'cal:' + c.id, sub: [c.group, c.tbc ? 'to be confirmed' : ''].filter(Boolean).join(' · ') }); });
+        (state.calFeeds || []).forEach((f) => (f.items || []).forEach((c, i) => { if (calOk(c.date)) out.push({ date: c.date, end: calOk(c.end) && c.end > c.date ? c.end : '', time: c.time || '', title: c.title, kind: 'feed', src: 'feed:' + f.id + ':' + i, sub: f.name }); }));
+        return out;
+      }
+      const calOn = (e, day) => (e.end ? e.date <= day && day <= e.end : e.date === day);
+      const calSort = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.time || '99') < (b.time || '99') ? -1 : 1);
+      function calWhen(e) {
+        const f = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
+        const t = e.time && /^\d{2}:\d{2}$/.test(e.time) ? new Date(`2000-01-01T${e.time}:00`).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(' ', '') : e.time;
+        return [e.end ? `${f(e.date)} to ${f(e.end)}` : f(e.date), t].filter(Boolean).join(' · ');
+      }
+      function calRow(e, showDate) {
+        const open = calOpen === e.src;
+        const acts = open && e.src.startsWith('cal:') ? `<div class="cal-acts"><button type="button" data-cal-act="invite">Make an invite</button><button type="button" data-cal-act="task">Add as a task</button><button type="button" class="plain" data-cal-act="del">Remove</button></div>` : '';
+        return `<div class="cal-row k-${e.kind}${open ? ' open' : ''}"><button type="button" class="cal-rb" data-cal-open="${escapeHtml(e.src)}"><i aria-hidden="true"></i><span><b>${escapeHtml(e.title)}</b><small>${escapeHtml([showDate ? calWhen(e) : (e.end ? calWhen(e) : e.time ? calWhen(e).split(' · ').pop() : ''), CAL_KINDS[e.kind] || (e.kind === 'feed' ? '' : ''), e.sub || ''].filter(Boolean).join(' · '))}</small></span></button>${acts}</div>`;
+      }
+      function renderCalPane() {
+        const el = document.getElementById('cal-pane'); if (!el) return;
+        const today = todayKey();
+        if (!calMonth) calMonth = today.slice(0, 7);
+        if (!calSel) calSel = today;
+        const [y, m] = calMonth.split('-').map(Number);
+        const all = calEntries(y - 1, y + 1).sort(calSort);
+        const first = new Date(y, m - 1, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m, 0).getDate();
+        const cells = [];
+        for (let i = 0; i < lead; i++) cells.push('<span class="cal-c out"></span>');
+        for (let d = 1; d <= days; d++) {
+          const day = `${calMonth}-${pad2(d)}`, here = all.filter((e) => calOn(e, day));
+          const shade = here.find((e) => e.kind === 'holiday') ? ' hol' : here.find((e) => e.end && e.kind === 'school') ? ' sch' : '';
+          const dots = [...new Set(here.map((e) => e.kind))].slice(0, 3).map((k) => `<i class="k-${k}"></i>`).join('');
+          cells.push(`<button type="button" class="cal-c${day === today ? ' now' : ''}${day === calSel ? ' sel' : ''}${shade}" data-cal-day="${day}" aria-label="${new Date(day + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}${here.length ? `, ${here.length} on` : ''}"><b>${d}</b><span class="cal-dots">${dots}</span></button>`);
+        }
+        const dayList = all.filter((e) => calOn(e, calSel));
+        const soon = all.filter((e) => (e.end || e.date) >= today && e.date <= calAdd(today, 60)).slice(0, 12);
+        const sets = {}; (state.calDates || []).forEach((c) => { const g = c.group || 'Added dates'; sets[g] = (sets[g] || 0) + 1; });
+        const feeds = state.calFeeds || [];
+        el.innerHTML = `<div class="cal-top"><button type="button" class="cal-nav" data-cal-nav="-1" aria-label="Last month">‹</button><h3>${first.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })}</h3><button type="button" class="cal-nav" data-cal-nav="1" aria-label="Next month">›</button></div>
+          ${calMonth !== today.slice(0, 7) || calSel !== today ? '<button type="button" class="cal-today" data-cal-nav="0">Back to today</button>' : ''}
+          <div class="cal-grid" role="grid">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<span class="cal-h">${x}</span>`).join('')}${cells.join('')}</div>
+          <div class="cal-key">${['task', 'appt', 'bill', 'event', 'birthday', 'school', 'holiday'].map((k) => `<span><i class="k-${k}"></i>${CAL_KINDS[k]}</span>`).join('')}${feeds.length ? '<span><i class="k-feed"></i>Linked</span>' : ''}</div>
+          <div class="cal-btns"><button type="button" data-cal="add">${CAM_ICO}<span>Add dates from a photo or text</span></button><button type="button" class="ghost" data-cal="link"><span>Link Google or iCloud</span></button></div>
+          <div class="pl-h"><span>${calSel === today ? 'Today' : new Date(calSel + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
+          <div class="cal-list">${dayList.map((e) => calRow(e, false)).join('') || '<p class="pl-sub">Nothing on.</p>'}</div>
+          <div class="pl-h"><span>Coming up</span></div>
+          <div class="cal-list">${soon.map((e) => calRow(e, true)).join('') || '<p class="pl-sub">Nothing in the next two months.</p>'}</div>
+          ${Object.keys(sets).length ? `<div class="pl-h"><span>Dates you added</span></div><div class="cal-list">${Object.entries(sets).map(([g, n]) => `<div class="cal-set"><span><b>${escapeHtml(g)}</b><small>${n} date${n === 1 ? '' : 's'}</small></span><button type="button" class="plain" data-cal-unset="${escapeHtml(g)}">Remove</button></div>`).join('')}</div>` : ''}`;
+      }
+      function calOpenSrc(src) {
+        const [type, id] = src.split(':');
+        if (type === 'task') { openTaskSheet(id); return; }
+        if (type === 'event') { state.plansView = 'event'; evOpenTok = id; saveState(); renderPlans(); window.scrollTo({ top: 0 }); return; }
+        if (type === 'birthday') { state.plansView = 'birthdays'; saveState(); renderPlans(); window.scrollTo({ top: 0 }); return; }
+        if (type === 'project') { state.plansView = 'projects'; saveState(); openProject(id); return; }
+        calOpen = calOpen === src ? '' : src; renderCalPane();
+      }
+      function openCalendar(day) {
+        state.plansView = 'calendar'; if (day) { calSel = day; calMonth = day.slice(0, 7); }
+        saveState(); switchTab('goals'); renderPlans(); window.scrollTo({ top: 0 });
+      }
+      function bindCalendar() {
+        const tab = document.getElementById('tab-goals');
+        tab.addEventListener('click', (e) => {
+          const t = e.target; if (!t.closest('#cal-pane')) return;
+          const nav = t.closest('[data-cal-nav]');
+          if (nav) { const n = Number(nav.dataset.calNav); if (!n) { calMonth = todayKey().slice(0, 7); calSel = todayKey(); } else { const [y, m] = calMonth.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); calMonth = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; } calOpen = ''; renderCalPane(); return; }
+          const day = t.closest('[data-cal-day]'); if (day) { calSel = day.dataset.calDay; calOpen = ''; renderCalPane(); return; }
+          const op = t.closest('[data-cal-open]'); if (op) { calOpenSrc(op.dataset.calOpen); return; }
+          const act = t.closest('[data-cal-act]');
+          if (act && calOpen.startsWith('cal:')) {
+            const id = calOpen.slice(4), c = (state.calDates || []).find((x) => x.id === id); if (!c) return;
+            if (act.dataset.calAct === 'del') { state.calDates = state.calDates.filter((x) => x.id !== id); calOpen = ''; saveState(); renderCalPane(); showToast('Removed'); return; }
+            if (act.dataset.calAct === 'task') { state.priorities.push({ id: 'p_' + Date.now(), text: c.title.slice(0, 160), role: 'Do', isPriority: false, done: false, date: todayKey(), due: c.date, dueTime: /^\d{2}:\d{2}$/.test(c.time || '') ? c.time : '' }); saveState(); renderPriorities(); showToast('Added to your tasks for ' + calWhen(c).split(' · ')[0]); return; }
+            if (act.dataset.calAct === 'invite') { const [yy, mm, dd] = c.date.split('-').map(Number); plQ = { text: c.title, kind: 'event', name: c.title, date: c.date, time: c.time || '', place: '', bd: { is: false, name: '', day: dd, mon: mm, year: '', note: '' } }; showPlQuick(); return; }
+          }
+          const un = t.closest('[data-cal-unset]'); if (un) { const g = un.dataset.calUnset; const n = (state.calDates || []).filter((x) => (x.group || 'Added dates') === g).length; if (!confirm(`Remove all ${n} dates from ${g}?`)) return; state.calDates = state.calDates.filter((x) => (x.group || 'Added dates') !== g); saveState(); renderCalPane(); return; }
+          const b = t.closest('[data-cal]'); if (!b) return;
+          if (b.dataset.cal === 'add') openCalAdd();
+          if (b.dataset.cal === 'link') openCalLink();
+        });
+      }
+      /* Today: a small way into the calendar, with what's next */
+      function renderCalStrip() {
+        const el = document.getElementById('cal-strip'); if (!el) return;
+        const today = todayKey();
+        const next = calEntries(Number(today.slice(0, 4)), Number(today.slice(0, 4)) + 1).filter((e) => (e.end || e.date) >= today).sort(calSort)[0];
+        el.innerHTML = `<span class="cs-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span><span><b>Calendar</b><small>${next ? escapeHtml(`Next: ${next.title}, ${next.date === today ? 'today' : calWhen(next).split(' · ')[0]}`) : 'See your month, add term dates'}</small></span><span class="cs-go" aria-hidden="true">›</span>`;
+      }
+
+      /* Add dates: read a photo, PDF or pasted text, then tick which dates to keep */
+      let calAddQ = null;
+      function openCalAdd(pre) {
+        let el = document.getElementById('cal-add');
+        if (!el) {
+          el = document.createElement('div'); el.id = 'cal-add'; el.className = 'pl-quick'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Add dates'); document.body.append(el);
+          el.addEventListener('click', calAddClick);
+          const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf'; inp.id = 'cal-add-file'; inp.hidden = true; document.body.append(inp);
+          inp.addEventListener('change', async () => { const f = inp.files && inp.files[0]; inp.value = ''; if (f) calRead({ file: f }); });
+        }
+        calAddQ = { step: 'input', text: '', items: [], group: '', note: '' };
+        el.classList.remove('hidden'); renderCalAdd();
+        if (pre) calRead(pre);
+      }
+      const closeCalAdd = () => { const el = document.getElementById('cal-add'); if (el) el.classList.add('hidden'); };
+      function renderCalAdd() {
+        const el = document.getElementById('cal-add'), q = calAddQ; if (!el || !q) return;
+        let body = '';
+        if (q.step === 'input') body = `<h3>Add dates</h3><p class="pl-read">A photo or PDF of term dates, a sports draw, a timetable or a letter. Or paste the text.</p>
+            <button type="button" class="cal-big" data-ca="file">${CAM_ICO}<span>Choose a photo, screenshot or PDF</span></button>
+            <textarea id="ca-text" rows="5" maxlength="6000" placeholder="Or paste the dates here">${escapeHtml(q.text)}</textarea>
+            ${q.note ? `<p class="pl-sub" role="status">${escapeHtml(q.note)}</p>` : ''}
+            <div class="pl-qbtns"><button type="button" data-ca="read">Find the dates</button><button type="button" class="plain" data-ca="close">Not now</button></div>`;
+        else if (q.step === 'loading') body = `<h3>Reading it…</h3><p class="pl-read">Finding every date. This takes a few seconds.</p><div class="ca-spin" aria-hidden="true"></div>`;
+        else {
+          const on = q.items.filter((x) => x.keep).length;
+          body = `<h3>${q.items.length} dates found</h3>
+            <label class="ca-group">Call this set<input id="ca-group" value="${escapeHtml(q.group)}" maxlength="60" placeholder="e.g. School 2027"></label>
+            ${q.note ? `<p class="pl-sub">${escapeHtml(q.note)}</p>` : ''}
+            <div class="ca-all"><button type="button" class="plain" data-ca="all">${on === q.items.length ? 'Untick all' : 'Tick all'}</button></div>
+            <div class="ca-list">${q.items.map((x, i) => `<button type="button" class="ca-it k-${x.kind}${x.keep ? ' on' : ''}" data-ca-it="${i}" aria-pressed="${x.keep}"><span class="ca-tick" aria-hidden="true">${x.keep ? '✓' : ''}</span><span><b>${escapeHtml(x.title)}</b><small>${escapeHtml([calWhen(x), CAL_KINDS[x.kind], x.staff ? 'staff only' : '', x.tbc ? 'to be confirmed' : ''].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div>
+            <div class="pl-qbtns"><button type="button" data-ca="save" ${on ? '' : 'disabled'}>Add ${on} to my calendar</button><button type="button" class="plain" data-ca="back">Start again</button></div>`;
+        }
+        el.innerHTML = `<div class="pl-qbox">${body}</div>`;
+      }
+      async function calRead(src) {
+        const q = calAddQ;
+        const why = photoBlockedReason().replace('read photos of your notes', 'find dates').replace('Reading handwriting', 'Finding dates').replace('to read your notes', 'to find dates').replace('read a photo of your notes', 'find dates');
+        if (why) { q.note = why; q.step = 'input'; renderCalAdd(); return; }
+        let doc = null;
+        try {
+          if (src.file) {
+            if (src.file.type === 'application/pdf') {
+              if (src.file.size > 4_500_000) { q.note = 'That PDF is too big. Try a screenshot of the page instead.'; renderCalAdd(); return; }
+              const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(src.file); });
+              doc = { media_type: 'application/pdf', data: b64 };
+            } else { const u = await shrinkPhoto(src.file, 2000, 0.85); doc = { media_type: 'image/jpeg', data: u.split(',')[1] }; }
+          } else if (src.dataUrl) doc = { media_type: 'image/jpeg', data: src.dataUrl.split(',')[1] };
+        } catch (e) { q.note = 'Couldn’t open that file. Try another.'; renderCalAdd(); return; }
+        const text = String(src.text || '').trim();
+        if (!doc && !text) { q.note = 'Choose a photo or PDF, or paste some dates first.'; renderCalAdd(); return; }
+        q.text = text; q.step = 'loading'; q.note = ''; renderCalAdd();
+        try {
+          await ensureFreshSession();
+          const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode: 'dates', today: todayKey(), input: text, image: doc || undefined })
+          }, 90000);
+          let data = null; try { data = await res.json(); } catch (e) {}
+          if (!res.ok || !data || !data.text) { const err = new CoachApiError((data && data.error) || `HTTP ${res.status}`, res.status); err.code = data && data.error; throw err; }
+          const raw = data.text, r = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+          const items = (Array.isArray(r.items) ? r.items : []).map((x) => ({ title: String(x.title || '').trim().slice(0, 80), date: calOk(x.date) ? x.date : '', end: calOk(x.end) && x.end > x.date ? x.end : '', time: /^\d{2}:\d{2}$/.test(x.time || '') ? x.time : '', kind: ['school', 'holiday', 'event', 'due', 'other'].includes(x.kind) ? x.kind : 'other', staff: !!x.staff, tbc: !!x.tbc })).filter((x) => x.title && x.date).slice(0, 120);
+          if (!items.length) { q.step = 'input'; q.note = (r.note && String(r.note).slice(0, 200)) || 'I couldn’t find any dates in that. Try a clearer photo, or paste the text.'; renderCalAdd(); return; }
+          // Leave out ones already in the calendar, and untick staff-only ones
+          const have = new Set((state.calDates || []).map((c) => c.date + '|' + c.title.toLowerCase()));
+          items.forEach((x) => { x.keep = !x.staff && !have.has(x.date + '|' + x.title.toLowerCase()); });
+          q.items = items.sort(calSort); q.group = String(r.group || '').trim().slice(0, 60); q.note = r.note ? String(r.note).slice(0, 200) : ''; q.step = 'review'; renderCalAdd();
+        } catch (err) {
+          q.step = 'input'; q.note = err && err.code === 'image_too_big' ? 'That file is too big. Try a screenshot instead.' : `Couldn’t read it: ${describeAiError(err).replace(/\. Using.*$/, '')}.`; renderCalAdd();
+        }
+      }
+      function calAddClick(e) {
+        const q = calAddQ, t = e.target; if (!q) return;
+        if (t.id === 'cal-add') { closeCalAdd(); return; }
+        const it = t.closest('[data-ca-it]'); if (it) { const x = q.items[+it.dataset.caIt]; x.keep = !x.keep; const g = document.getElementById('ca-group'); if (g) q.group = g.value; renderCalAdd(); return; }
+        const b = t.closest('[data-ca]'); if (!b) return;
+        const a = b.dataset.ca, txt = document.getElementById('ca-text'); if (txt) q.text = txt.value;
+        if (a === 'close') { closeCalAdd(); return; }
+        if (a === 'file') { document.getElementById('cal-add-file').click(); return; }
+        if (a === 'read') { calRead({ text: q.text }); return; }
+        if (a === 'back') { q.step = 'input'; q.items = []; q.note = ''; renderCalAdd(); return; }
+        if (a === 'all') { const all = q.items.every((x) => x.keep); q.items.forEach((x) => { x.keep = !all; }); const g = document.getElementById('ca-group'); if (g) q.group = g.value; renderCalAdd(); return; }
+        if (a === 'save') {
+          const g = document.getElementById('ca-group'); const group = (g ? g.value : q.group).trim().slice(0, 60) || 'Added dates';
+          const keep = q.items.filter((x) => x.keep);
+          state.calDates = state.calDates || [];
+          keep.forEach((x, i) => state.calDates.push({ id: 'cd_' + Date.now().toString(36) + i, title: x.title, date: x.date, end: x.end, time: x.time, kind: x.kind, tbc: x.tbc, group }));
+          saveState(); closeCalAdd();
+          showToast(`Added ${keep.length} date${keep.length === 1 ? '' : 's'} to your calendar`);
+          openCalendar(keep.map((x) => x.date).sort().find((d) => d >= todayKey()) || keep[0].date);
+        }
+      }
+      function openCalLink() { showToast('Linking Google and iCloud is coming next'); }
+
       function plWorkingHtml() {
         const today = todayKey();
         const habits = (state.habits || []).filter((h) => !h.paused);
@@ -16584,18 +16858,20 @@ How to reply:
       function renderPlans() {
         const tab = document.getElementById('tab-goals');
         if (!tab) return;
-        let view = ['goals', 'projects', 'threads', 'admin', 'event', 'birthdays'].includes(state.plansView) ? state.plansView : 'home';
+        let view = ['goals', 'projects', 'threads', 'admin', 'event', 'birthdays', 'calendar'].includes(state.plansView) ? state.plansView : 'home';
         if (view === 'event' && !evGet(evOpenTok)) view = 'home';
         const laOn = true;
         tab.classList.toggle('show-home', view === 'home');
         tab.classList.toggle('show-event', view === 'event');
         tab.classList.toggle('show-bd', view === 'birthdays');
+        tab.classList.toggle('show-cal', view === 'calendar');
         document.getElementById('pl-back').classList.toggle('hidden', view === 'home' || (view === 'projects' && !!(pjOpenId && pjGet(pjOpenId))));
         clearInterval(evTimer); evTimer = 0;
-        if (view === 'home' || view === 'event' || view === 'birthdays') {
+        if (view === 'home' || view === 'event' || view === 'birthdays' || view === 'calendar') {
           tab.classList.remove('show-threads', 'show-admin', 'show-goals');
           renderShStrip();
           if (view === 'birthdays') { renderBdPane(); return; }
+          if (view === 'calendar') { renderCalPane(); evLoad(); return; }
           if (view === 'home') renderPlansHome(); else { renderEventPane(); evTimer = setInterval(() => { if (document.visibilityState === 'visible' && tab.classList.contains('active')) { evLoadedAt = 0; evLoad(); } }, 30000); }
           evLoad();
           return;
@@ -16989,6 +17265,8 @@ How to reply:
       function bindProjects() {
         bindThreads();
         bindPlansHome();
+        bindCalendar();
+        document.getElementById('cal-strip').addEventListener('click', () => openCalendar());
         document.getElementById('plans-more').addEventListener('click', () => { state.plansAll = true; saveState(); renderPlans(); const f = document.querySelector('.plans-seg [data-plans="goals"]'); if (f) f.focus({ preventScroll: true }); });
         document.querySelectorAll('[data-plans]').forEach((b) => b.addEventListener('click', () => { state.plansView = b.dataset.plans; saveState(); renderPlans(); }));
         document.getElementById('pj-new').addEventListener('click', openNewProject);
