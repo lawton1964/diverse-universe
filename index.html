@@ -1664,6 +1664,8 @@
     .ev-msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 0.92rem; }
     .ev-msg small { display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
     .ev-msg.me { align-self: flex-end; background: var(--accent-primary-soft); border-color: var(--accent-primary-border); }
+    .ev-appr { width: 100%; margin-top: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px 14px; text-align: left; }
+    .ev-wait .ev-mine { margin-left: 6px; }
     .ev-foot { display: flex; justify-content: center; gap: 16px; margin: 22px 0 8px; }
     .ev-foot button { background: none; color: var(--text-muted); font-weight: 700; font-size: 0.86rem; text-decoration: underline; }
     .ev-off { padding: 10px 12px; border-radius: 12px; background: var(--delegate-bg); color: var(--delegate-text); font-weight: 700; font-size: 0.88rem; margin-top: 10px; }
@@ -16062,7 +16064,14 @@ How to reply:
             ${b.by === 'guest' ? '' : `<button type="button" class="ev-mine ${b.by === 'host' ? 'on' : ''}" data-ev-claim="${escapeHtml(b.id)}">${b.by === 'host' ? 'Mine' : 'I’ll do it'}</button>`}
             <button type="button" class="ev-x" data-ev-del="${escapeHtml(b.id)}" aria-label="Remove ${escapeHtml(b.text)}">×</button></div>`).join('');
         const order = { going: 0, maybe: 1, no: 2 };
-        const people = (e.guests || []).slice().sort((a, b) => order[a.status] - order[b.status]);
+        const people = (e.guests || []).filter((g) => !g.wait).sort((a, b) => order[a.status] - order[b.status]);
+        const waiting = (e.guests || []).filter((g) => g.wait === 'wait');
+        const wait = waiting.length ? `<div class="pl-h"><span>Waiting for you</span></div>
+          <div class="pl-rows">${waiting.map((g) => `<div class="ev-bring ev-wait"><div class="pl-rt"><b>${escapeHtml(g.name)}</b><small>${g.status === 'going' ? 'Wants to come' : g.status === 'maybe' ? 'Might come' : 'Can’t make it'}</small></div>
+            <button type="button" class="ev-mine on" data-ev-ok="${escapeHtml(g.k)}">Approve</button><button type="button" class="ev-mine" data-ev-no="${escapeHtml(g.k)}">Decline</button></div>`).join('')}</div>` : '';
+        const appr = off ? '' : `<button type="button" class="set-row ev-appr" data-ev="approve" role="switch" aria-checked="${e.approve ? 'true' : 'false'}">
+            <span class="set-text"><b>Approve new guests</b><span>${e.approve ? 'New people wait until you say yes' : 'Anyone with the link can reply'}</span></span>
+            <span class="switch ${e.approve ? 'on' : ''}" aria-hidden="true"></span></button>`;
         const chat = (e.chat || []).map((m) => `<div class="ev-msg ${m.by === 'host' ? 'me' : ''}"><small>${m.by === 'host' ? 'You' : escapeHtml(m.who)}</small>${escapeHtml(m.text)}</div>`).join('');
         el.innerHTML = `<div class="ev-hero">${EARS.replace('CLS', '')}
             <h3>${escapeHtml(e.name)}</h3><p>${escapeHtml(evWhenLine(e))}</p>
@@ -16070,7 +16079,9 @@ How to reply:
             <div class="ev-stats"><div><b>${c.going || 0}</b><small>going</small></div><div><b>${c.maybe || 0}</b><small>maybe</small></div><div><b>${c.no || 0}</b><small>can’t</small></div><div><b>${c.open || 0}</b><small>to bring</small></div></div>
           </div>
           ${off ? '<p class="ev-off">This event is cancelled. Guests see that when they open the link.</p>' : `<div class="ev-acts"><button type="button" data-ev="invite"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>Invite people</button><button type="button" class="ghost" data-ev="nudge">Nudge</button></div>`}
+          ${appr}
           ${edit}
+          ${wait}
           <div class="pl-h"><span>What to bring</span></div>
           <div class="pl-rows">${bring || '<p class="pl-empty" style="padding:12px">Add what you need, like salads, drinks or chairs. Guests pick one.</p>'}
             <div class="ev-addrow"><input id="ev-bring-in" maxlength="80" placeholder="Add something to bring" enterkeyhint="done"><button type="button" data-ev="bring">Add</button></div></div>
@@ -16234,7 +16245,7 @@ How to reply:
         let sub = [plWhen(n.date) || 'No date yet', n.sub].filter(Boolean).join(' · ');
         if (n.k === 'event') {
           const c = n.ev.counts || {};
-          sub = [evWhenLine(n.ev), `${c.going || 0} going`, c.open ? `${c.open} still to bring` : ''].filter(Boolean).join(' · ');
+          sub = [evWhenLine(n.ev), `${c.going || 0} going`, c.waiting ? `${c.waiting} waiting for you` : '', c.open ? `${c.open} still to bring` : ''].filter(Boolean).join(' · ');
           btns += `<button type="button" class="ghost" data-pl-nudge="${escapeHtml(n.id)}">Nudge</button>`;
         } else if (n.k === 'admin') btns += `<button type="button" class="ghost" data-pl-done="${escapeHtml(n.id)}">Done</button>`;
         const rest = items.slice(1);
@@ -16395,12 +16406,20 @@ How to reply:
           // Event host page
           const cl = t.closest('[data-ev-claim]'); if (cl) { const b = (evGet(evOpenTok).bring || []).find((x) => x.id === cl.dataset.evClaim); evOp({ type: 'bring_claim', id: cl.dataset.evClaim, on: !(b && b.by === 'host') }); return; }
           const dl = t.closest('[data-ev-del]'); if (dl) { evOp({ type: 'bring_del', id: dl.dataset.evDel }); return; }
+          const ok = t.closest('[data-ev-ok]'); if (ok) { evOp({ type: 'guest_ok', k: ok.dataset.evOk, ok: true }); return; }
+          const no = t.closest('[data-ev-no]'); if (no) { const g = (evGet(evOpenTok).guests || []).find((x) => x.k === no.dataset.evNo); if (!confirm(`Decline ${g ? g.name : 'this guest'}? They won’t be able to reply or join in.`)) return; evOp({ type: 'guest_ok', k: no.dataset.evNo, ok: false }); return; }
           const a = t.closest('[data-ev]'); if (!a) return;
           const ev = evGet(evOpenTok); if (!ev) return;
           const act = a.dataset.ev;
           if (act === 'invite') evShare(ev, false);
           else if (act === 'nudge') evShare(ev, true);
           else if (act === 'edit') { evEditing = !evEditing; renderPlans(); }
+          else if (act === 'approve') {
+            const on = !ev.approve; const n = (ev.counts || {}).waiting || 0;
+            if (!on && n && !confirm(`Turn off approval? The ${n === 1 ? 'person' : n + ' people'} waiting will be let in.`)) return;
+            ev.approve = on; renderPlans(); evOp({ type: 'approve_mode', on });
+            if (on) showToast('New guests now wait for your OK');
+          }
           else if (act === 'save') {
             const name = document.getElementById('ev-e-name').value.trim(); if (!name) { showToast('Give it a name'); return; }
             evEditing = false;
