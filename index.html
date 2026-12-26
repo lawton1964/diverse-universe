@@ -8988,6 +8988,8 @@
           user: { id: data.user.id, email: data.user.email }
         };
         writeJSON(SESSION_KEY, session);
+        // Signed in to connect an AI assistant: go back to the approval page
+        try { const r = JSON.parse(localStorage.getItem('du_oauth_return') || 'null'); if (r && Date.now() - r.at < 900000 && /^\/oauth\/consent\?authorization_id=[\w-]+$/.test(r.path)) { localStorage.removeItem('du_oauth_return'); setTimeout(() => location.assign(r.path), 400); } } catch (e) {}
       }
 
       async function ensureFreshSession() {
@@ -9160,6 +9162,7 @@
           saveSyncMeta();
           setSyncStatus('synced');
           if (reason === 'manual') showToast('All synced');
+          pullAiInbox();
         } catch (e) {
           setSyncStatus(e.offline ? 'offline' : 'error');
           if (reason === 'manual') showToast(e.offline ? "You're offline. It will sync when you're back" : `Sync problem: ${e.message}`);
@@ -9167,6 +9170,32 @@
           syncing = false;
           if (syncMeta.dirty && syncStatus === 'synced') schedulePush();
         }
+      }
+
+      /* Things an AI assistant added through the Diverse Universe connector (Claude, ChatGPT). They wait in ai_inbox
+         until the app is open, then join the lists here, so nothing on this device gets overwritten */
+      let aiInboxBusy = false;
+      async function pullAiInbox() {
+        if (aiInboxBusy || !signedIn()) return;
+        aiInboxBusy = true;
+        try {
+          const rows = await restFetch('ai_inbox?select=id,kind,payload&order=created_at.asc&limit=50');
+          if (!Array.isArray(rows) || !rows.length) return;
+          let tasks = 0, dates = 0, parked = 0; const base = Date.now();
+          rows.forEach((r, ri) => {
+            const p = r.payload || {};
+            if (r.kind === 'task') (p.tasks || []).forEach((t, i) => { const text = String(t.text || '').trim().slice(0, 160); if (!text) return; state.priorities.push({ id: `p_ai${base.toString(36)}${ri}_${i}`, text: text.charAt(0).toUpperCase() + text.slice(1), role: 'Do', isPriority: !!t.top, done: false, date: todayKey(), due: /^\d{4}-\d{2}-\d{2}$/.test(t.due || '') ? t.due : '', dueTime: /^\d{2}:\d{2}$/.test(t.time || '') ? t.time : '', fromAi: true }); tasks++; });
+            if (r.kind === 'dates') { state.calDates = state.calDates || []; (p.dates || []).forEach((d, i) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date || '') || !d.title) return; state.calDates.push({ id: `cd_ai${base.toString(36)}${ri}_${i}`, title: String(d.title).slice(0, 80), date: d.date, end: /^\d{4}-\d{2}-\d{2}$/.test(d.end || '') ? d.end : '', time: /^\d{2}:\d{2}$/.test(d.time || '') ? d.time : '', kind: d.kind || 'other', group: String(p.group || 'Added by your assistant').slice(0, 60) }); dates++; }); }
+            if (r.kind === 'park' && p.text) { state.parkItems = state.parkItems || []; state.parkItems.unshift({ id: `k_ai${base.toString(36)}${ri}`, text: String(p.text).slice(0, 200), category: 'Later', done: false, createdAt: base + ri }); parked++; }
+          });
+          saveState();
+          await restFetch(`ai_inbox?id=in.(${rows.map((r) => r.id).join(',')})`, { method: 'DELETE' }).catch(() => {});
+          if (typeof renderPriorities === 'function') renderPriorities();
+          if (typeof renderNowCard === 'function') renderNowCard();
+          if (typeof renderPlans === 'function') renderPlans();
+          const bits = [tasks && `${tasks} task${tasks === 1 ? '' : 's'}`, dates && `${dates} date${dates === 1 ? '' : 's'}`, parked && `${parked} idea${parked === 1 ? '' : 's'}`].filter(Boolean);
+          if (bits.length) showToast(`Your assistant added ${bits.join(', ')}`);
+        } catch (e) { /* try again next sync */ } finally { aiInboxBusy = false; }
       }
 
       function schedulePush(delay = 2500) {
@@ -22171,6 +22200,7 @@ Reply with JSON only, no other text:
         if (params.get('plans') === '1') { history.replaceState(null, '', location.pathname); setTimeout(() => openPlus(), 400); }
         loadAppGate();
         if (params.get('plans') === 'admin') { state.plansView = 'admin'; switchTab('goals'); renderPlans(); }
+        if (params.get('signin') && !signedIn()) setTimeout(() => openAccount('signin'), 300);
         if (params.get('plans') === 'event' && /^[A-Za-z0-9_-]{20,64}$/.test(params.get('ev') || '')) { state.plansView = 'event'; evOpenTok = params.get('ev'); switchTab('goals'); renderPlans(); evLoad(true); }
         if (params.get('plans') === 'threads') setTimeout(() => openThread(''), 350);
         if (params.get('project')) {
