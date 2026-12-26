@@ -21809,6 +21809,7 @@ Reply with JSON only, no other text:
         if (params.get('plans') === '1') { history.replaceState(null, '', location.pathname); setTimeout(() => openPlus(), 400); }
         loadAppGate();
         if (params.get('plans') === 'admin') { state.plansView = 'admin'; switchTab('goals'); renderPlans(); }
+        if (params.get('plans') === 'event' && /^[A-Za-z0-9_-]{20,64}$/.test(params.get('ev') || '')) { state.plansView = 'event'; evOpenTok = params.get('ev'); switchTab('goals'); renderPlans(); evLoad(true); }
         if (params.get('plans') === 'threads') setTimeout(() => openThread(''), 350);
         if (params.get('project')) {
           const tok = params.get('project'); history.replaceState(null, '', location.pathname);
