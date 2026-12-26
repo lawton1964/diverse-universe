@@ -1618,6 +1618,18 @@
     .ca-it b { display: block; font-size: 0.88rem; } .ca-it small { display: block; font-size: 0.74rem; color: var(--text-muted); }
     .ca-tick { width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--border-strong); display: grid; place-items: center; flex: none; font-weight: 900; }
     .ca-it.on .ca-tick { background: #33211E; color: #fff; border-color: #33211E; }
+    .cl-sec { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .cl-sec > b { font-size: 0.98rem; }
+    .cl-sec .pl-read { margin: 0; }
+    .cl-btns { display: flex; flex-direction: column; gap: 8px; }
+    .cl-btn { min-height: 46px; border-radius: 12px; background: #33211E; color: #fff; font-weight: 800; display: grid; place-items: center; text-decoration: none; font-size: 0.92rem; }
+    .cl-btn.ghost { background: var(--bg-card); color: var(--text-primary); border: 1.5px solid #33211E; }
+    .cl-lnk { background: none; padding: 0; color: var(--text-secondary); font-weight: 700; text-decoration: underline; font-size: inherit; }
+    .cl-row { display: flex; gap: 8px; }
+    .cl-row input { flex: 1; min-width: 0; min-height: 46px; border-radius: 12px; border: 1px solid var(--border-subtle); padding: 0 12px; font: inherit; background: var(--bg-card); color: var(--text-primary); }
+    .cl-row button { min-height: 46px; padding: 0 16px; border-radius: 12px; background: #33211E; color: #fff; font-weight: 800; }
+    .cl-steps { margin: 0; padding-left: 20px; font-size: 0.86rem; display: flex; flex-direction: column; gap: 4px; }
+    #cal-link .pl-qbox, #cal-add .pl-qbox { max-height: 88vh; overflow-y: auto; }
     .dump-cal-offer { background: #E8EFF8; border-radius: 16px; padding: 12px 14px; margin: 8px 0; display: flex; flex-direction: column; gap: 8px; }
     .dump-cal-offer p { margin: 0; font-size: 0.9rem; }
     .dump-cal-offer button { align-self: flex-start; min-height: 40px; padding: 0 16px; border-radius: 12px; background: #33211E; color: #fff; font-weight: 800; }
@@ -16583,7 +16595,79 @@ How to reply:
           openCalendar(keep.map((x) => x.date).sort().find((d) => d >= todayKey()) || keep[0].date);
         }
       }
-      function openCalLink() { showToast('Linking Google and iCloud is coming next'); }
+      /* Link calendars: your dates in Google or Apple Calendar, and their calendars shown here */
+      async function callCal(body) {
+        await ensureFreshSession();
+        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/calendar`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(body) }, 30000);
+        let data = null; try { data = await res.json(); } catch (e) {}
+        if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; err.code = data && data.error; throw err; }
+        return data || {};
+      }
+      let calLinkQ = null;
+      function openCalLink() {
+        if (!signedIn()) { showToast('Sign in to link a calendar'); openAccount('signin'); return; }
+        let el = document.getElementById('cal-link');
+        if (!el) { el = document.createElement('div'); el.id = 'cal-link'; el.className = 'pl-quick'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Link calendars'); document.body.append(el); el.addEventListener('click', calLinkClick); }
+        calLinkQ = { url: '', busy: false, note: '', help: '' };
+        el.classList.remove('hidden'); renderCalLink();
+        callCal({ action: 'feed_link' }).then((d) => { calLinkQ.url = d.url; renderCalLink(); }).catch(() => { calLinkQ.note = 'Couldn’t get your link. Check your connection.'; renderCalLink(); });
+      }
+      const closeCalLink = () => { const el = document.getElementById('cal-link'); if (el) el.classList.add('hidden'); };
+      function renderCalLink() {
+        const el = document.getElementById('cal-link'), q = calLinkQ; if (!el || !q) return;
+        const web = q.url ? q.url.replace(/^https:/, 'webcal:') : '';
+        const feeds = state.calFeeds || [];
+        const help = q.help === 'google' ? '<ol class="cl-steps"><li>On a computer, open <b>calendar.google.com</b>.</li><li>Next to the calendar you want, tap <b>⋮</b>, then <b>Settings and sharing</b>.</li><li>Scroll to <b>Integrate calendar</b> and copy the <b>Secret address in iCal format</b>.</li><li>Paste it here.</li></ol>'
+          : q.help === 'icloud' ? '<ol class="cl-steps"><li>On your iPhone, open <b>Calendar</b> and tap <b>Calendars</b> at the bottom.</li><li>Tap <b>ⓘ</b> next to the calendar you want.</li><li>Turn on <b>Public Calendar</b>, tap <b>Share Link</b>, then <b>Copy</b>.</li><li>Paste it here. Anyone with that link can see that calendar, so keep it to yourself.</li></ol>' : '';
+        el.innerHTML = `<div class="pl-qbox"><h3>Link calendars</h3>
+          <div class="cl-sec"><b>Your Diverse Universe dates in your phone’s calendar</b>
+            <p class="pl-read">Tasks with a due date, bills, appointments, events, birthdays and added dates. It keeps itself up to date.</p>
+            ${q.url ? `<div class="cl-btns"><a class="cl-btn" href="${escapeHtml(web)}">Add to Apple Calendar</a><a class="cl-btn" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(web)}" target="_blank" rel="noopener">Add to Google Calendar</a><button type="button" class="cl-btn ghost" data-cl="copy">Copy the link</button></div>
+            <p class="pl-sub">Google checks for changes every few hours, Apple every hour or so. The link is private. <button type="button" class="cl-lnk" data-cl="reset">Make a new link</button> if you shared it by mistake.</p>` : `<p class="pl-sub">${escapeHtml(q.note || 'Getting your link…')}</p>`}
+          </div>
+          <div class="cl-sec"><b>Show your Google or iCloud calendar here</b>
+            <p class="pl-read">Paste its private link. It shows in your calendar here, so you see everything in one place. It doesn’t change anything in Google or iCloud.</p>
+            <div class="cl-row"><input id="cl-url" type="url" inputmode="url" placeholder="Paste the calendar link" autocomplete="off"><button type="button" data-cl="add" ${q.busy ? 'disabled' : ''}>${q.busy ? 'Adding…' : 'Add'}</button></div>
+            <p class="pl-sub">Where do I find it? <button type="button" class="cl-lnk" data-cl="h-google">Google</button> · <button type="button" class="cl-lnk" data-cl="h-icloud">iCloud</button></p>
+            ${help}
+            ${q.addNote ? `<p class="pl-sub" role="status"><b>${escapeHtml(q.addNote)}</b></p>` : ''}
+            ${feeds.length ? `<div class="cal-list">${feeds.map((f) => `<div class="cal-set"><span><b>${escapeHtml(f.name)}</b><small>${(f.items || []).length} dates · updated ${escapeHtml(whenAgo(f.at))}</small></span><span><button type="button" class="plain" data-cl-sync="${escapeHtml(f.id)}">Refresh</button> <button type="button" class="plain" data-cl-del="${escapeHtml(f.id)}">Remove</button></span></div>`).join('')}</div>` : ''}
+          </div>
+          <div class="pl-qbtns"><button type="button" class="plain" data-cl="close">Done</button></div></div>`;
+      }
+      const CAL_FEED_ERR = { bad_url: 'That doesn’t look like a calendar link. Check you copied all of it.', not_shared: 'That calendar isn’t shared. For Google, use the secret address. For iCloud, turn on Public Calendar first.', not_calendar: 'That link isn’t a calendar. Use the iCal or Share Link address.', unreachable: 'Couldn’t reach that calendar. Try again in a minute.' };
+      async function calFeedFetch(f) {
+        const d = await callCal({ action: 'fetch_ics', url: f.url, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+        f.items = (d.items || []).filter((x) => calOk(x.date)); f.at = new Date().toISOString(); if (!f.named && d.name) f.name = String(d.name).slice(0, 40);
+        return f;
+      }
+      // Linked calendars refresh quietly when the calendar opens, at most every few hours
+      function calFeedsFresh() {
+        if (!signedIn()) return;
+        (state.calFeeds || []).forEach((f) => { if (!f.at || Date.now() - new Date(f.at).getTime() > 3 * 3600000) calFeedFetch(f).then(() => { saveState(); if (state.plansView === 'calendar') renderCalPane(); }).catch(() => {}); });
+      }
+      async function calLinkClick(e) {
+        const q = calLinkQ, t = e.target; if (!q) return;
+        if (t.id === 'cal-link') { closeCalLink(); return; }
+        const del = t.closest('[data-cl-del]'); if (del) { const f = (state.calFeeds || []).find((x) => x.id === del.dataset.clDel); if (f && confirm(`Stop showing ${f.name} here?`)) { state.calFeeds = state.calFeeds.filter((x) => x !== f); saveState(); renderCalLink(); renderCalPane(); } return; }
+        const sy = t.closest('[data-cl-sync]'); if (sy) { const f = (state.calFeeds || []).find((x) => x.id === sy.dataset.clSync); if (f) { try { await calFeedFetch(f); saveState(); showToast('Updated'); } catch (err) { showToast(CAL_FEED_ERR[err.code] || 'Couldn’t update it'); } renderCalLink(); renderCalPane(); } return; }
+        const b = t.closest('[data-cl]'); if (!b) return;
+        const a = b.dataset.cl;
+        if (a === 'close') { closeCalLink(); return; }
+        if (a === 'h-google' || a === 'h-icloud') { q.help = q.help === a.slice(2) ? '' : a.slice(2); renderCalLink(); return; }
+        if (a === 'copy') { try { await navigator.clipboard.writeText(q.url); showToast('Link copied'); } catch (err) { prompt('Copy your calendar link', q.url); } return; }
+        if (a === 'reset') { if (!confirm('Make a new link? Calendars using the old one will stop updating, and you’ll need to add the new one.')) return; try { const d = await callCal({ action: 'feed_reset' }); q.url = d.url; showToast('New link made'); } catch (err) { showToast('Couldn’t make a new link'); } renderCalLink(); return; }
+        if (a === 'add') {
+          const url = (document.getElementById('cl-url').value || '').trim(); if (!url) { document.getElementById('cl-url').focus(); return; }
+          if ((state.calFeeds || []).length >= 5) { q.addNote = 'You can link up to 5 calendars.'; renderCalLink(); return; }
+          q.busy = true; q.addNote = ''; renderCalLink();
+          const host = (() => { try { return new URL(url.replace(/^webcals?:/i, 'https:')).hostname; } catch (err) { return ''; } })();
+          const f = { id: 'cf_' + Date.now().toString(36), url, name: /google/.test(host) ? 'Google calendar' : /icloud/.test(host) ? 'iCloud calendar' : 'Linked calendar', items: [], at: '' };
+          try { await calFeedFetch(f); state.calFeeds = [...(state.calFeeds || []), f]; saveState(); q.addNote = `Added ${f.name}: ${f.items.length} dates.`; renderCalPane(); }
+          catch (err) { q.addNote = CAL_FEED_ERR[err.code] || 'Couldn’t add that calendar. Try again in a minute.'; }
+          q.busy = false; renderCalLink();
+        }
+      }
 
       function plWorkingHtml() {
         const today = todayKey();
@@ -16871,7 +16955,7 @@ How to reply:
           tab.classList.remove('show-threads', 'show-admin', 'show-goals');
           renderShStrip();
           if (view === 'birthdays') { renderBdPane(); return; }
-          if (view === 'calendar') { renderCalPane(); evLoad(); return; }
+          if (view === 'calendar') { renderCalPane(); evLoad(); calFeedsFresh(); return; }
           if (view === 'home') renderPlansHome(); else { renderEventPane(); evTimer = setInterval(() => { if (document.visibilityState === 'visible' && tab.classList.contains('active')) { evLoadedAt = 0; evLoad(); } }, 30000); }
           evLoad();
           return;
