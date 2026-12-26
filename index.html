@@ -1664,6 +1664,19 @@
     .ev-msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 0.92rem; }
     .ev-msg small { display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
     .ev-msg.me { align-self: flex-end; background: var(--accent-primary-soft); border-color: var(--accent-primary-border); }
+    .plph { display: flex; flex-wrap: wrap; gap: 8px; }
+    .plph-i { position: relative; width: 92px; height: 92px; border-radius: 14px; overflow: hidden; background: var(--bg-card-elevated); }
+    .plph-i img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .plph-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: rgba(51, 33, 30, 0.72); color: #fff; font-size: 1rem; line-height: 1; display: grid; place-items: center; }
+    .plph-add { width: 92px; height: 92px; border-radius: 14px; border: 1.5px dashed var(--border-strong); color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 0.8rem; font-weight: 700; background: none; }
+    .pl-sub { font-size: 0.8rem; color: var(--text-muted); margin: 6px 2px 0; }
+    .ev-link { margin-top: 10px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .ev-link b { font-size: 0.95rem; }
+    .ev-link small { font-size: 0.78rem; color: var(--text-muted); }
+    .ev-seg { grid-template-columns: repeat(4, 1fr); }
+    .ev-seg button { font-size: 0.8rem; min-height: 36px; }
+    #pj-photos:empty { display: none; }
+    #pj-photos { margin: 10px 0 4px; }
     .ev-appr { width: 100%; margin-top: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px 14px; text-align: left; }
     .ev-wait .ev-mine { margin-left: 6px; }
     .ev-foot { display: flex; justify-content: center; gap: 16px; margin: 22px 0 8px; }
@@ -4982,6 +4995,7 @@
               <div class="pj-bar"><i id="pj-d-bar"></i></div>
               <p id="pj-share-line" class="pj-share-line hidden"></p>
               <div id="pj-sh" class="pj-sh"></div>
+              <div id="pj-photos"></div>
               <div class="seg pj-view-seg" role="tablist" aria-label="Project view">
                 <button type="button" role="tab" data-pj-view="steps">Steps</button>
                 <button type="button" role="tab" data-pj-view="timeline">Timeline</button>
@@ -5000,6 +5014,7 @@
                 <input id="pj-d-linkin" type="url" inputmode="url" maxlength="500" class="input-field" placeholder="https://" />
                 <button id="pj-send" type="button" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4z"></path></svg><span>Send to someone</span></button>
                 <button id="pj-export-one" type="button" class="btn-secondary" style="display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 12l4 5M13 12l-4 5"></path></svg><span>Export this project to Excel</span></button>
+                <button id="pj-retype" type="button" class="btn-secondary">Change type</button>
                 <div class="grid-2">
                   <button id="pj-rename" type="button" class="btn-secondary">Rename</button>
                   <button id="pj-delete" type="button" class="btn-secondary" style="color: var(--danger, #B4463C);">Delete</button>
@@ -9465,6 +9480,8 @@
           // Photos live outside the database, so they have to go before the account does
           const wiped = await callShare({ action: 'wipe_photos' });
           if (!wiped || !wiped.ok) throw new Error('your photos couldn’t be removed. Try again in a minute');
+          const evWiped = await callEvents({ action: 'ev_wipe_photos' }).catch(() => null);
+          if (!evWiped || !evWiped.ok) throw new Error('your event photos couldn’t be removed. Try again in a minute');
           await restFetch('rpc/delete_my_account', { method: 'POST', body: {} });
           session = null;
           writeJSON(SESSION_KEY, null);
@@ -16026,6 +16043,7 @@ How to reply:
       }
       const evWhenLine = (e) => [plWhen(e.on_date), e.at_time, e.place ? `at ${e.place}` : ''].filter(Boolean).join(' · ') || 'No date yet';
       async function evShare(e, nudge) {
+        if (e.link_hours) { try { const d = await callEvents({ action: 'ev_op', token: e.t, op: { type: 'link_open' } }); evPut(d.event); renderPlans(); e = d.event; } catch (err) { /* share anyway */ } }
         const when = [plWhen(e.on_date), e.at_time].filter(Boolean).join(' at ');
         const text = nudge
           ? `Quick nudge about ${e.name}${when ? ' on ' + when : ''}. Can you let me know if you’re coming, and grab something to bring?`
@@ -16047,6 +16065,7 @@ How to reply:
         finally { btns.forEach((b) => { b.disabled = false; }); }
       }
 
+      const CAM_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
       function renderEventPane() {
         const el = document.getElementById('ev-pane');
         const e = evGet(evOpenTok);
@@ -16069,6 +16088,14 @@ How to reply:
         const wait = waiting.length ? `<div class="pl-h"><span>Waiting for you</span></div>
           <div class="pl-rows">${waiting.map((g) => `<div class="ev-bring ev-wait"><div class="pl-rt"><b>${escapeHtml(g.name)}</b><small>${g.status === 'going' ? 'Wants to come' : g.status === 'maybe' ? 'Might come' : 'Can’t make it'}</small></div>
             <button type="button" class="ev-mine on" data-ev-ok="${escapeHtml(g.k)}">Approve</button><button type="button" class="ev-mine" data-ev-no="${escapeHtml(g.k)}">Decline</button></div>`).join('')}</div>` : '';
+        const ph = e.photos || [];
+        const photos = `<div class="pl-h"><span>Photos</span></div><div class="plph">${ph.map((x) => `<span class="plph-i"><a href="${escapeHtml(x.url)}" target="_blank" rel="noopener" aria-label="Open photo"><img src="${escapeHtml(x.url)}" alt="Event photo" loading="lazy" /></a><button type="button" class="plph-x" data-evph-del="${escapeHtml(x.p)}" aria-label="Remove photo">×</button></span>`).join('')}${ph.length < 6 ? `<button type="button" class="plph-add" data-ph-pick="event">${CAM_ICO}<span>${ph.length ? 'Add' : 'Add a photo'}</span></button>` : ''}</div>${ph.length ? '' : '<p class="pl-sub">Guests see these on the invite. A flyer, the venue or last year’s fun.</p>'}`;
+        const lh = e.link_hours || 0;
+        const until = e.link_until ? new Date(e.link_until) : null;
+        const untilWord = until ? (until.toDateString() === new Date().toDateString() ? until.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) : until.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + until.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })) : '';
+        const linkRow = off ? '' : `<div class="ev-link"><b>Invite link works for</b>
+            <div class="seg ev-seg" role="radiogroup" aria-label="Invite link works for">${[[0, 'No limit'], [1, '1 hour'], [24, '1 day'], [168, '1 week']].map(([h, l]) => `<button type="button" role="radio" aria-checked="${lh === h}" class="${lh === h ? 'on' : ''}" data-ev-link="${h}">${l}</button>`).join('')}</div>
+            <small>${!lh ? 'Anyone with the link can open it, any time.' : e.link_shut ? 'The link is closed, so new people can’t join. Tap Invite or Nudge to open it again.' : `Open until ${escapeHtml(untilWord)}. People who’ve replied can always get back in.`}</small></div>`;
         const appr = off ? '' : `<button type="button" class="set-row ev-appr" data-ev="approve" role="switch" aria-checked="${e.approve ? 'true' : 'false'}">
             <span class="set-text"><b>Approve new guests</b><span>${e.approve ? 'New people wait until you say yes' : 'Anyone with the link can reply'}</span></span>
             <span class="switch ${e.approve ? 'on' : ''}" aria-hidden="true"></span></button>`;
@@ -16080,8 +16107,10 @@ How to reply:
           </div>
           ${off ? '<p class="ev-off">This event is cancelled. Guests see that when they open the link.</p>' : `<div class="ev-acts"><button type="button" data-ev="invite"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>Invite people</button><button type="button" class="ghost" data-ev="nudge">Nudge</button></div>`}
           ${appr}
+          ${linkRow}
           ${edit}
           ${wait}
+          ${photos}
           <div class="pl-h"><span>What to bring</span></div>
           <div class="pl-rows">${bring || '<p class="pl-empty" style="padding:12px">Add what you need, like salads, drinks or chairs. Guests pick one.</p>'}
             <div class="ev-addrow"><input id="ev-bring-in" maxlength="80" placeholder="Add something to bring" enterkeyhint="done"><button type="button" data-ev="bring">Add</button></div></div>
@@ -16090,7 +16119,7 @@ How to reply:
           <div class="pl-h"><span>Chat</span></div>
           <div class="ev-chat">${chat}</div>
           <div class="ev-addrow" style="margin-top:8px"><input id="ev-chat-in" maxlength="400" placeholder="Message everyone, ${escapeHtml(host)}" enterkeyhint="send"><button type="button" data-ev="chat">Send</button></div>
-          <div class="ev-foot"><button type="button" data-ev="cancel">${off ? 'Turn it back on' : 'Cancel event'}</button><button type="button" data-ev="delete">Delete</button></div>`;
+          <div class="ev-foot"><button type="button" data-ev="retype">Change type</button><button type="button" data-ev="cancel">${off ? 'Turn it back on' : 'Cancel event'}</button><button type="button" data-ev="delete">Delete</button></div>`;
         Object.keys(keep).forEach((id) => { const i = document.getElementById(id); if (i) i.value = keep[id]; });
         if (focusId) { const f = document.getElementById(focusId); if (f) f.focus({ preventScroll: true }); }
       }
@@ -16291,6 +16320,84 @@ How to reply:
         return h + `<div class="pl-h"><span>Also in Plans</span></div>${plTiles()}`;
       }
 
+      /* Photos on events and projects. Event photos go to the event so guests see them; project photos are yours */
+      let phPick = null;
+      function pickPlanPhoto(kind) {
+        if (!signedIn()) { showToast('Sign in to add photos'); openAccount('signin'); return; }
+        phPick = kind === 'event' ? { kind, id: evOpenTok } : { kind, id: pjOpenId };
+        let inp = document.getElementById('plph-input');
+        if (!inp) {
+          inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.id = 'plph-input'; inp.hidden = true; document.body.append(inp);
+          inp.addEventListener('change', async () => {
+            const files = [...(inp.files || [])]; inp.value = ''; const t = phPick; if (!t || !files.length) return;
+            const have = t.kind === 'event' ? ((evGet(t.id) || {}).photos || []).length : ((pjGet(t.id) || {}).photos || []).length;
+            let room = 6 - have, added = 0;
+            if (room <= 0) { showToast('Up to 6 photos'); return; }
+            showToast(files.length > 1 ? 'Adding photos…' : 'Adding photo…');
+            for (const f of files.slice(0, room)) {
+              try {
+                const blob = await compressImage(f);
+                if (t.kind === 'event') {
+                  const slot = await callEvents({ action: 'ev_photo_slot', token: t.id });
+                  const path = await putPhoto(slot, blob);
+                  const d = await callEvents({ action: 'ev_op', token: t.id, op: { type: 'photo_add', path } }); evPut(d.event);
+                } else {
+                  const slot = await callShare({ action: 'photo_upload' });
+                  const path = await putPhoto(slot, blob);
+                  const p = pjGet(t.id); if (p) { p.photos = [...(p.photos || []), path].slice(0, 6); saveState(); }
+                }
+                added++;
+              } catch (err) { showToast('Couldn’t add that photo. Check your connection'); break; }
+            }
+            if (files.length > room) showToast('Up to 6 photos');
+            else if (added) showToast(added > 1 ? 'Photos added' : 'Photo added');
+            renderPlans();
+          });
+        }
+        inp.click();
+      }
+      document.addEventListener('click', (e) => { const b = e.target.closest('[data-ph-pick]'); if (b) pickPlanPhoto(b.dataset.phPick); });
+
+      /* Change type: turn an event, project, goal, habit or birthday into another kind, keeping the name and day */
+      const KIND_WORD = { event: 'an event', project: 'a project', goal: 'a goal', habit: 'a habit', birthday: 'a birthday' };
+      function openRetype(kind, id) {
+        let name = '', date = '', time = '', place = '';
+        if (kind === 'event') { const e = evGet(id); if (!e) return; name = e.name; date = e.on_date || ''; time = e.at_time || ''; place = e.place || ''; }
+        if (kind === 'project') { const p = pjGet(id); if (!p) return; name = p.name; date = p.due || ''; }
+        const [y, m, d] = date ? date.split('-').map(Number) : [];
+        plQ = { text: name, kind, name, date, time, place, from: { kind, id }, bd: { is: false, name, day: d || '', mon: m || '', year: '', note: '' } };
+        showPlQuick();
+      }
+      async function plRetypeDo(el) {
+        const f = plQ.from, to = plQ.kind;
+        if (to === f.kind) { showToast('Pick a different type'); return; }
+        const name = String(to === 'birthday' ? plQ.bd.name : plQ.name || '').trim();
+        if (!name) { showToast('Give it a name first'); return; }
+        let lose = '';
+        if (f.kind === 'event') { const e = evGet(f.id) || {}; const n = (e.guests || []).length; lose = 'The invite link will stop working' + (n ? ` and ${n} ${n === 1 ? 'reply' : 'replies'} will be lost.` : '.'); }
+        if (f.kind === 'project') { const p = pjGet(f.id) || {}; const n = (p.tasks || []).length; if (n) lose = `Its ${n} step${n === 1 ? '' : 's'} will be removed.`; }
+        if (lose && !confirm(`Change it to ${KIND_WORD[to]}? ${lose}`)) return;
+        let go = null;
+        if (to === 'event') {
+          if (!signedIn()) { closePlQuick(); showToast('Sign in so people can reply to your event'); openAccount('signin'); return; }
+          try { const d = await callEvents({ action: 'ev_create', name, on_date: plQ.date, at_time: plQ.time, place: plQ.place, host_name: slMine(), bring: [] }); evPut(d.event); go = () => { state.plansView = 'event'; evOpenTok = d.event.t; }; }
+          catch (err) { if (err.status !== 402) showToast(err.status === 429 ? 'That’s a lot of events. Delete an old one first' : 'Couldn’t change it. Check your connection'); return; }
+        } else if (to === 'birthday') { if (!bdSave(plQ.bd)) return; go = () => { state.plansView = 'birthdays'; }; }
+        else if (to === 'project') { const p = { id: 'pj_' + Date.now(), name: name.slice(0, 60), emoji: '✨', due: plQ.date || '', createdAt: Date.now(), done: false, tasks: [] }; pjList().unshift(p); go = () => { state.plansView = 'projects'; pjOpenId = p.id; }; }
+        else if (to === 'goal') { const period = (el.querySelector('[data-plq-period].on') || {}).dataset?.plqPeriod || 'week'; if (!addGoal(period, name, 0)) return; go = () => { state.plansView = 'home'; state.plansHome = 'working'; }; }
+        else { state.habits = state.habits || []; state.habits.push({ id: 'h_' + Date.now(), text: name.slice(0, 80), target: 5, log: {}, createdAt: Date.now(), paused: false }); go = () => { state.plansView = 'home'; state.plansHome = 'working'; }; }
+        // Take away the old one
+        if (f.kind === 'event') { callEvents({ action: 'ev_delete', token: f.id }).catch(() => {}); evList = evList.filter((x) => x.t !== f.id); evSave(); }
+        if (f.kind === 'project') {
+          const p = pjGet(f.id);
+          if (p) { const ids = new Set((p.tasks || []).map((t) => t.id)); state.priorities = state.priorities.filter((x) => !(x.projTaskId && ids.has(x.projTaskId) && !x.done)); state.projects = pjList().filter((x) => x.id !== p.id); if (p.share) state.shareDrop = [...(state.shareDrop || []), p.share.tok]; }
+          if (pjOpenId === f.id) pjOpenId = null;
+        }
+        closePlQuick(); evEditing = false; go(); saveState(); renderPriorities(); renderGoals(); renderPlans(); window.scrollTo({ top: 0 });
+        if (to === 'project' && pjOpenId) openProject(pjOpenId);
+        showToast(`Changed to ${KIND_WORD[to].replace(/^an? /, '')}`);
+      }
+
       /* The quick add sheet */
       let plQ = null;
       function openPlQuick(text, as = '') {
@@ -16327,7 +16434,8 @@ How to reply:
         else body = `<div class="pl-grid"><label class="full">${q.kind === 'project' ? 'Project name' : q.kind === 'goal' ? 'Goal' : 'Habit'}<input id="plq-name" value="${escapeHtml(q.name)}" maxlength="120"></label></div>
             ${q.kind === 'goal' ? '<div class="pl-kinds" role="radiogroup" aria-label="When by"><button type="button" class="on" data-plq-period="week">This week</button><button type="button" data-plq-period="month">This month</button></div>' : ''}
             <div class="pl-qbtns"><button type="button" data-plq="make">${q.kind === 'project' ? 'Create project' : q.kind === 'goal' ? 'Add goal' : 'Add habit'}</button><button type="button" class="plain" data-plq="close">Not now</button></div>`;
-        el.innerHTML = `<div class="pl-qbox"><h3>${q.bd && q.bd.id ? 'Change birthday' : 'What is it?'}</h3><div class="pl-kinds ${q.bd && q.bd.id ? 'hidden' : ''}" role="radiogroup" aria-label="Kind of plan">${kinds.map(([k, l]) => `<button type="button" role="radio" aria-checked="${q.kind === k}" class="${q.kind === k ? 'on' : ''}" data-plq-kind="${k}">${l}</button>`).join('')}</div>${body}</div>`;
+        if (q.from) body = body.replace(/<div class="pl-qbtns">[\s\S]*?<\/div>\s*$/, `<div class="pl-qbtns"><button type="button" data-plq="make" ${q.kind === q.from.kind ? 'disabled' : ''}>${q.kind === q.from.kind ? 'Pick a new type above' : 'Change to ' + KIND_WORD[q.kind].replace(/^an? /, '')}</button><button type="button" class="plain" data-plq="close">Not now</button></div>`);
+        el.innerHTML = `<div class="pl-qbox"><h3>${q.from ? 'Change it to…' : q.bd && q.bd.id ? 'Change birthday' : 'What is it?'}</h3><div class="pl-kinds ${q.bd && q.bd.id ? 'hidden' : ''}" role="radiogroup" aria-label="Kind of plan">${kinds.map(([k, l]) => `<button type="button" role="radio" aria-checked="${q.kind === k}" class="${q.kind === k ? 'on' : ''}" data-plq-kind="${k}">${l}</button>`).join('')}</div>${body}</div>`;
       }
       function plqRead() { const g = (id) => { const i = document.getElementById(id); return i ? i.value.trim() : undefined; }; ['name', 'date', 'time', 'place'].forEach((k) => { const v = g('plq-' + k); if (v !== undefined) plQ[k] = v; });
         if (document.getElementById('bdq-name')) plQ.bd = { ...plQ.bd, name: g('bdq-name'), day: Number(g('bdq-day')), mon: Number(g('bdq-mon')), year: g('bdq-year'), note: g('bdq-note') }; }
@@ -16341,6 +16449,7 @@ How to reply:
           const a = e.target.closest('[data-plq]'); if (!a) return;
           if (a.dataset.plq === 'close') { closePlQuick(); return; }
           plqRead();
+          if (plQ.from) { plRetypeDo(el); return; }
           if (plQ.kind === 'birthday') { if (bdSave(plQ.bd)) { closePlQuick(); const i = document.getElementById('pl-add-in'); if (i) i.value = ''; } return; }
           const name = (plQ.name || '').trim();
           if (!name) { showToast('Give it a name first'); return; }
@@ -16406,6 +16515,8 @@ How to reply:
           // Event host page
           const cl = t.closest('[data-ev-claim]'); if (cl) { const b = (evGet(evOpenTok).bring || []).find((x) => x.id === cl.dataset.evClaim); evOp({ type: 'bring_claim', id: cl.dataset.evClaim, on: !(b && b.by === 'host') }); return; }
           const dl = t.closest('[data-ev-del]'); if (dl) { evOp({ type: 'bring_del', id: dl.dataset.evDel }); return; }
+          const lk = t.closest('[data-ev-link]'); if (lk) { const h = Number(lk.dataset.evLink); const ev0 = evGet(evOpenTok); if (ev0 && (ev0.link_hours || 0) !== h) { ev0.link_hours = h; renderPlans(); evOp({ type: 'link_mode', hours: h }).then(() => { if (h) showToast('The link is open now. Each time you share it, it opens again'); }); } return; }
+          const pd = t.closest('[data-evph-del]'); if (pd) { if (!confirm('Remove this photo? Guests won’t see it any more.')) return; evOp({ type: 'photo_del', path: pd.dataset.evphDel }); return; }
           const ok = t.closest('[data-ev-ok]'); if (ok) { evOp({ type: 'guest_ok', k: ok.dataset.evOk, ok: true }); return; }
           const no = t.closest('[data-ev-no]'); if (no) { const g = (evGet(evOpenTok).guests || []).find((x) => x.k === no.dataset.evNo); if (!confirm(`Decline ${g ? g.name : 'this guest'}? They won’t be able to reply or join in.`)) return; evOp({ type: 'guest_ok', k: no.dataset.evNo, ok: false }); return; }
           const a = t.closest('[data-ev]'); if (!a) return;
@@ -16414,6 +16525,7 @@ How to reply:
           if (act === 'invite') evShare(ev, false);
           else if (act === 'nudge') evShare(ev, true);
           else if (act === 'edit') { evEditing = !evEditing; renderPlans(); }
+          else if (act === 'retype') openRetype('event', ev.t);
           else if (act === 'approve') {
             const on = !ev.approve; const n = (ev.counts || {}).waiting || 0;
             if (!on && n && !confirm(`Turn off approval? The ${n === 1 ? 'person' : n + ' people'} waiting will be let in.`)) return;
@@ -16697,6 +16809,10 @@ How to reply:
         document.getElementById('pj-d-due').value = p.due || '';
         document.getElementById('pj-d-linkin').value = p.link || '';
         document.getElementById('pj-d-link').innerHTML = linkChip(p.link);
+        const pph = p.photos || [];
+        const pjPh = document.getElementById('pj-photos');
+        pjPh.innerHTML = `<div class="plph">${pph.map((x, i) => `<span class="plph-i"><a href="#" target="_blank" rel="noopener" aria-label="Open photo"><img data-photo="${escapeHtml(x)}" alt="Project photo" loading="lazy" /></a><button type="button" class="plph-x" data-pjph-del="${i}" aria-label="Remove photo">×</button></span>`).join('')}${pph.length < 6 ? `<button type="button" class="plph-add" data-ph-pick="project">${CAM_ICO}<span>${pph.length ? 'Add' : 'Add a photo'}</span></button>` : ''}</div>`;
+        hydratePhotos(pjPh);
         const next = pjNext(p);
         const onToday = new Set(state.priorities.filter((x) => !x.done && x.projTaskId).map((x) => x.projTaskId));
         const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
@@ -16895,6 +17011,13 @@ How to reply:
           if (e.target.value.trim() && !u) { showToast('That doesn’t look like a web link. Try one starting with https://'); return; }
           p.link = u; saveState(); renderPlans();
           showToast(u ? 'Link added' : 'Link removed');
+        });
+        document.getElementById('pj-retype').addEventListener('click', () => { if (pjOpenId) openRetype('project', pjOpenId); });
+        document.getElementById('pj-photos').addEventListener('click', (e) => {
+          const d = e.target.closest('[data-pjph-del]'); if (!d) return;
+          e.preventDefault();
+          const p = pjGet(pjOpenId); if (!p || !confirm('Remove this photo?')) return;
+          p.photos = (p.photos || []).filter((_, i) => i !== Number(d.dataset.pjphDel)); saveState(); renderPlans();
         });
         document.getElementById('pj-rename').addEventListener('click', () => {
           const p = pjGet(pjOpenId); if (!p) return;
