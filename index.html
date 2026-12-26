@@ -1659,6 +1659,8 @@
     .ev-people { display: flex; flex-wrap: wrap; gap: 6px; }
     .ev-people span { padding: 6px 11px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; background: var(--bg-card); border: 1px solid var(--border-subtle); }
     .ev-people span.maybe { border-style: dashed; color: var(--text-secondary); }
+    .ev-people span.rm { display: inline-flex; align-items: center; gap: 2px; padding-right: 4px; }
+    .ev-people span .ev-unx { padding: 2px 6px; color: var(--text-muted); font-size: 1rem; background: none; }
     .ev-people span.invited { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px 0 0; border-style: dashed; }
     .ev-people span.invited button { padding: 6px 4px 6px 11px; font: inherit; font-weight: 600; background: none; color: inherit; }
     .ev-people span.invited .ev-unx { padding: 4px 6px; color: var(--text-muted); font-size: 1rem; }
@@ -16127,7 +16129,7 @@ How to reply:
           <div class="pl-rows">${bring || '<p class="pl-empty" style="padding:12px">Add what you need, like salads, drinks or chairs. Guests pick one.</p>'}
             <div class="ev-addrow"><input id="ev-bring-in" maxlength="80" placeholder="Add something to bring" enterkeyhint="done"><button type="button" data-ev="bring">Add</button></div></div>
           <div class="pl-h"><span>Who’s coming</span></div>
-          ${people.length ? `<div class="ev-people">${people.map((g) => `<span class="${g.status}">${escapeHtml(g.name)}${g.status === 'maybe' ? ' (maybe)' : ''}</span>`).join('')}</div>` : named.length ? '' : '<p class="pl-empty" style="padding:12px">No replies yet. Send the invite to your group chat.</p>'}
+          ${people.length ? `<div class="ev-people">${people.map((g) => `<span class="${g.status} rm">${escapeHtml(g.name)}${g.status === 'maybe' ? ' (maybe)' : ''}<button type="button" class="ev-unx" data-ev-rm="${escapeHtml(g.k)}" aria-label="Remove ${escapeHtml(g.name)}">×</button></span>`).join('')}</div>` : named.length ? '' : '<p class="pl-empty" style="padding:12px">No replies yet. Send the invite to your group chat.</p>'}
           ${named.length ? `<p class="pl-sub" style="margin-top:10px">Invited, not replied yet. Tap a name to send their link again.</p><div class="ev-people">${named.map((g) => `<span class="invited"><button type="button" data-ev-resend="${escapeHtml(g.k)}">${escapeHtml(g.name)}</button><button type="button" class="ev-unx" data-ev-uninv="${escapeHtml(g.k)}" aria-label="Take ${escapeHtml(g.name)} off">×</button></span>`).join('')}</div>` : ''}
           <div class="pl-h"><span>Chat</span></div>
           <div class="ev-chat">${chat}</div>
@@ -16530,6 +16532,7 @@ How to reply:
           const cl = t.closest('[data-ev-claim]'); if (cl) { const b = (evGet(evOpenTok).bring || []).find((x) => x.id === cl.dataset.evClaim); evOp({ type: 'bring_claim', id: cl.dataset.evClaim, on: !(b && b.by === 'host') }); return; }
           const dl = t.closest('[data-ev-del]'); if (dl) { evOp({ type: 'bring_del', id: dl.dataset.evDel }); return; }
           const rs = t.closest('[data-ev-resend]'); if (rs) { const ev0 = evGet(evOpenTok); const g = ev0 && (ev0.guests || []).find((x) => x.k === rs.dataset.evResend); if (g) evShare(ev0, false, g); return; }
+          const rm = t.closest('[data-ev-rm]'); if (rm) { const ev0 = evGet(evOpenTok); const g = ev0 && (ev0.guests || []).find((x) => x.k === rm.dataset.evRm); if (!confirm(`Remove ${g ? g.name : 'them'}? They’ll drop off the list, anything they picked goes back to “still needed”, and their link stops letting them reply.`)) return; evOp({ type: 'guest_ok', k: rm.dataset.evRm, ok: false }).then(() => showToast(`${g ? g.name : 'They'} removed`)); return; }
           const un = t.closest('[data-ev-uninv]'); if (un) { const ev0 = evGet(evOpenTok); const g = ev0 && (ev0.guests || []).find((x) => x.k === un.dataset.evUninv); if (!confirm(`Take ${g ? g.name : 'them'} off? Their link will stop working.`)) return; evOp({ type: 'guest_del', k: un.dataset.evUninv }); return; }
           const lk = t.closest('[data-ev-link]'); if (lk) { const h = Number(lk.dataset.evLink); const ev0 = evGet(evOpenTok); if (ev0 && (ev0.link_hours || 0) !== h) { ev0.link_hours = h; renderPlans(); evOp({ type: 'link_mode', hours: h }).then(() => { if (h) showToast('The link is open now. Each time you share it, it opens again'); }); } return; }
           const pd = t.closest('[data-evph-del]'); if (pd) { if (!confirm('Remove this photo? Guests won’t see it any more.')) return; evOp({ type: 'photo_del', path: pd.dataset.evphDel }); return; }
