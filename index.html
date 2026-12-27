@@ -6030,6 +6030,7 @@
         </div>
         <p id="reset-error" class="error-line hidden" role="alert"></p>
         <button id="reset-submit" type="submit" class="btn-primary" style="width: 100%;">Email me a code</button>
+        <button id="reset-linked" type="button" class="btn-secondary hidden" style="width: 100%; margin-top: 8px;">I tapped the link in the email</button>
         <button id="reset-back" type="button" class="link-btn">Back to sign in</button>
       </form>
 
@@ -9532,7 +9533,7 @@
             const data = await cloudFetch('/auth/v1/signup', { method: 'POST', body: { email, password } });
             if (data && data.access_token) { setSession(data); await afterSignIn(true); }
             else if (data && Array.isArray(data.identities) && !data.identities.length) throw new CloudError('already registered', 400);
-            else askForConfirmCode(email); // email checks are on: they type the code we sent
+            else { pendingSignup = { email, password, at: Date.now() }; askForConfirmCode(email); } // email checks are on: they type the code we sent, or tap the link
           } else {
             const data = await cloudFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
             setSession(data);
@@ -9557,7 +9558,8 @@
         resetStage = 'confirm';
         document.getElementById('reset-error').classList.add('hidden');
         document.getElementById('reset-code').value = '';
-        document.getElementById('reset-intro').textContent = `Nearly there. We sent a 6-digit code to ${email}. Can't see it? Check your spam folder.`;
+        document.getElementById('reset-intro').textContent = `Nearly there. We emailed ${email}. Type the code from the email, or tap the link in it. Can't see it? Check your spam folder.`;
+        document.getElementById('reset-linked').classList.toggle('hidden', !(pendingSignup && pendingSignup.email === email));
         document.getElementById('reset-step-code').classList.remove('hidden');
         document.getElementById('reset-new-pw').closest('div').classList.add('hidden');
         document.getElementById('reset-submit').textContent = 'Confirm my email';
@@ -9566,6 +9568,24 @@
       }
 
       let resetStage = 'email';
+      /* Sign-up emails may hold a link as well as (or instead of) a code. If they tap the link, their email is
+         confirmed; we then sign them in with the password they just chose, here or when they come back to this tab */
+      let pendingSignup = null;
+      async function tryLinkedSignIn(quiet) {
+        const p = pendingSignup; if (!p || signedIn() || Date.now() - p.at > 3600000) return false;
+        try {
+          const data = await cloudFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: p.email, password: p.password } });
+          setSession(data); pendingSignup = null; resetStage = 'email'; authMode = 'signin';
+          document.getElementById('auth-password').value = '';
+          await afterSignIn(true);
+          return true;
+        } catch (e) {
+          if (!quiet) showToast(/not confirmed/i.test(e.message || '') ? 'Not confirmed yet. Tap the link in the email, or type the code' : 'Couldn’t sign in. Check your connection');
+          return false;
+        }
+      }
+      document.getElementById('reset-linked').addEventListener('click', () => tryLinkedSignIn(false));
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && resetStage === 'confirm') tryLinkedSignIn(true); });
       async function submitReset() {
         const email = document.getElementById('auth-email').value.trim().toLowerCase();
         const btn = document.getElementById('reset-submit');
@@ -9844,9 +9864,11 @@
         history.replaceState(null, '', location.pathname);
         writeJSON(OAUTH_PENDING_KEY, null);
         if (err) {
-          showToast("Google sign-in didn't finish. You can try again.");
+          const code = (hash && hash.get('error_code')) || query.get('error_code') || '';
+          const fromEmail = /otp|email|link/i.test(code + ' ' + err);
+          showToast(fromEmail ? (/expired/i.test(code + ' ' + err) ? 'That email link has expired. Sign in and we’ll send a new code' : 'That email link didn’t work. Sign in to try again') : "Google sign-in didn't finish. You can try again.");
           openAccount('signin');
-          showAuthError('auth-error', friendlyAuthError(String(err).replace(/\+/g, ' ')));
+          if (!fromEmail) showAuthError('auth-error', friendlyAuthError(String(err).replace(/\+/g, ' ')));
           return true;
         }
         const expiresIn = Number(hash.get('expires_in')) || 3600;
@@ -14027,6 +14049,8 @@
       let wmGroups = (() => { try { const x = JSON.parse(localStorage.getItem(WM_KEY) || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } })();
       let wmFind = null; // {step, email, note, busy} while finding them
       let wmAt = 0;
+      let wmWith = Object.assign({ lists: [], invites: [], at: 0 }, readJSON('du_with_me', {}));
+      if (!signedIn() || wmWith.uid !== (session.user || {}).id) wmWith = { lists: [], invites: [], at: 0 };
       const wmLists = () => wmGroups.flatMap((g) => g.lists.map((l) => ({ ...l, key: g.key })));
       const wmSave = () => { try { if (wmGroups.length) localStorage.setItem(WM_KEY, JSON.stringify(wmGroups)); else localStorage.removeItem(WM_KEY); } catch (e) {} };
       // Only what the cards show, and seen from your side: on their server copy "me" is the person who made the list
@@ -14312,7 +14336,11 @@
       // How much is waiting, for you and in everything you share. Shown big at the top of Tasks
       const openLate = (items) => { const o = (items || []).filter((i) => !i.done); return { open: o.length, late: o.filter((i) => i.due && i.due < todayKey()).length }; };
       function shLoad() {
-        return [...(shHave() ? [...slLists.map((l) => l.items), ...pjList().filter((p) => p.share).map((p) => p.tasks)] : []), ...wmLists().map((l) => l.items)].map(openLate).reduce((a, x) => ({ open: a.open + x.open, late: a.late + x.late }), { open: 0, late: 0 });
+        const base = [...(shHave() ? [...slLists.map((l) => l.items), ...pjList().filter((p) => p.share).map((p) => p.tasks)] : []), ...wmLists().map((l) => l.items)].map(openLate).reduce((a, x) => ({ open: a.open + x.open, late: a.late + x.late }), { open: 0, late: 0 });
+        // Plus what's shared with this account (lists by their open count, invites still waiting for a reply), minus any already counted on this phone
+        const seen = new Set(wmLists().map((l) => l.t || l.token));
+        const fromAcct = (wmWith.lists || []).filter((l) => !seen.has(l.t)).reduce((n, l) => n + (Number(l.open) || 0), 0) + (wmWith.invites || []).filter((x) => x.status === 'invited').length;
+        return { open: base.open + fromAcct, late: base.late };
       }
       let tkFresh = 0, tkAdded = 0;
       const TK_PALS = `<svg class="tk-pals" viewBox="0 0 100 60" aria-hidden="true"><g><use href="#maxi-sym" x="2" y="22" width="46" height="40"/></g><g><g transform="translate(100 0) scale(-1 1)"><use href="#maxi-sym" x="2" y="22" width="46" height="40"/></g></g></svg>`;
@@ -14320,7 +14348,7 @@
         if (fresh !== undefined) tkFresh = fresh;
         const mine = openLate(state.priorities.filter(isTask)), sh = shLoad(), have = shHave(), on = shOnPage();
         const side = (go, name, n, pressed, extra = '') => `<button type="button" class="tk-side ${n ? '' : 'bare'}" data-tk-go="${go}" aria-pressed="${pressed}">${go === 'shared' ? TK_PALS : ''}<b>${name}</b>${n ? `<span class="num"><span>${n.open}</span> <small>to do</small></span>${n.late ? `<span class="late-pill">${n.late} late</span>` : ''}` : '<span class="sl-card-sub">Make a list, or open one shared with you</span>'}${extra}</button>`;
-        const html = side('tasks', 'My tasks', mine, !on) + side('shared', 'Shared', have || wmGroups.length ? sh : null, on, tkFresh ? `<span class="news">${tkAdded ? `${tkAdded} new` : 'New'}</span>` : '');
+        const html = side('tasks', 'My tasks', mine, !on) + side('shared', 'Shared', have || wmGroups.length || (wmWith.lists || []).length || (wmWith.invites || []).length ? sh : null, on, tkFresh ? `<span class="news">${tkAdded ? `${tkAdded} new` : 'New'}</span>` : '');
         document.querySelectorAll('.tk-switch').forEach((e) => { if (e.innerHTML !== html) { const f = document.activeElement && e.contains(document.activeElement) && document.activeElement.dataset.tkGo; e.innerHTML = html; if (f) e.querySelector(`[data-tk-go="${f}"]`).focus({ preventScroll: true }); } });
         renderTasksBadge();
       }
@@ -14554,8 +14582,6 @@
         } finally { slSyncing = false; }
       }
       /* ---------- What other people share with me ---------- */
-      let wmWith = Object.assign({ lists: [], invites: [], at: 0 }, readJSON('du_with_me', {}));
-      if (!signedIn() || wmWith.uid !== (session.user || {}).id) wmWith = { lists: [], invites: [], at: 0 };
       async function wmWithLoad() {
         if (!signedIn() || Date.now() - (wmWith.at || 0) < 10000) return;
         const uid = session.user.id;
@@ -14566,6 +14592,7 @@
         if (got[0].status === 'fulfilled') wmWith.lists = got[0].value.lists || [];
         if (got[1].status === 'fulfilled') { wmWith.invites = got[1].value.invites || []; evList = got[1].value.events || []; evSave(); }
         writeJSON('du_with_me', wmWith);
+        renderTkSwitch();
         if (shOnPage() && !document.querySelector('#shared-pane input:focus')) renderShared();
       }
       const INV_SAY = { invited: 'Tap to reply', going: 'You’re going', maybe: 'You said maybe', no: 'You can’t make it' };
@@ -16336,6 +16363,7 @@ How to reply:
       let evWho = '';
       async function evPick(email, name, k) {
         const e = evGet(evOpenTok); if (!e) return;
+        if (!k) { const same = (e.guests || []).find((g) => !g.known && g.wait !== 'no' && g.k && String(g.name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase()); if (same) k = same.k; }
         evWho = '';
         try {
           const d = await callEvents({ action: 'ev_op', token: e.t, op: k ? { type: 'guest_is', k, email } : { type: 'invite_named', name, email } });
