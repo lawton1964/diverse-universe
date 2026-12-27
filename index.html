@@ -16448,7 +16448,10 @@ How to reply:
             <small>${!lh ? 'Anyone with the link can open it, any time.' : e.link_shut ? 'The link is closed, so new people can’t join. Tap Invite or Nudge to open it again.' : `Open until ${escapeHtml(untilWord)}. People who’ve replied can always get back in.`}</small></div>`;
         const appr = off ? '' : `<button type="button" class="set-row ev-appr" data-ev="approve" role="switch" aria-checked="${e.approve ? 'true' : 'false'}">
             <span class="set-text"><b>Approve new guests</b><span>${e.approve ? 'New people wait until you say yes' : 'Anyone with the link can reply'}</span></span>
-            <span class="switch ${e.approve ? 'on' : ''}" aria-hidden="true"></span></button>`;
+            <span class="switch ${e.approve ? 'on' : ''}" aria-hidden="true"></span></button>
+          <button type="button" class="set-row ev-appr" data-ev="needemail" role="switch" aria-checked="${e.need_email ? 'true' : 'false'}">
+            <span class="set-text"><b>Ask guests for their email</b><span>${e.need_email ? 'Guests add their email to reply, so you know who’s who' : 'Guests can add their email if they like'}</span></span>
+            <span class="switch ${e.need_email ? 'on' : ''}" aria-hidden="true"></span></button>`;
         const chat = (e.chat || []).map((m) => `<div class="ev-msg ${m.by === 'host' ? 'me' : ''}"><small>${m.by === 'host' ? 'You' : `${escapeHtml(m.who)}<button type="button" class="rep-mini" data-report="event" data-rep-ref="${escapeHtml(e.token || '')}" data-rep-about="${escapeHtml(m.who)}" data-rep-text="${escapeHtml(String(m.text).slice(0, 300))}" aria-label="Report this message from ${escapeHtml(m.who)}">Report</button>`}</small>${escapeHtml(m.text)}</div>`).join('');
         el.innerHTML = `<div class="ev-hero">${EARS.replace('CLS', '')}
             <h3>${escapeHtml(e.name)}</h3><p>${escapeHtml(evWhenLine(e))}</p>
@@ -17209,6 +17212,10 @@ How to reply:
             i.value = '';
             const before = new Set((ev.guests || []).map((x) => x.k));
             evOp({ type: 'invite_named', name: v }).then(() => { const e2 = evGet(evOpenTok); const g = e2 && (e2.guests || []).find((x) => x.status === 'invited' && x.link && !before.has(x.k)); if (g) evShare(e2, false, g); });
+          }
+          else if (act === 'needemail') {
+            const on = !ev.need_email; ev.need_email = on; renderPlans(); evOp({ type: 'email_mode', on });
+            showToast(on ? 'New guests now add their email to reply' : 'Email is optional for guests again');
           }
           else if (act === 'approve') {
             const on = !ev.approve; const n = (ev.counts || {}).waiting || 0;
