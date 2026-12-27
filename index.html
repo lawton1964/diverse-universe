@@ -2602,6 +2602,13 @@
     .cl-empty, .cl-hint { margin: 4px 0 0; font-size: 0.92rem; color: var(--text-secondary); }
     .cl-hint .link-btn { font-size: inherit; margin-left: 6px; }
     .cl-new { display: flex; gap: 8px; margin-top: 10px; }
+    .cl-bulk-open { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 10px; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px dashed var(--border-subtle); background: transparent; color: var(--text-primary); font-weight: 700; font-size: 0.92rem; }
+    .cl-bulk-open .cl-spark { color: var(--accent, #FF8552); }
+    .cl-bulk { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .cl-bulk-lab { font-weight: 800; font-size: 0.95rem; }
+    .cl-bulk textarea { width: 100%; min-height: 140px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; line-height: 1.45; resize: vertical; }
+    .cl-bulk-row { display: flex; gap: 8px; }
+    .cl-bulk-row button { min-height: 46px; padding: 0 18px; }
     .cl-new input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 1rem; }
     .cl-new .btn-primary { min-height: 48px; padding: 0 18px; }
     /* Adding a step: one quiet row that lines up with the steps above it */
@@ -15135,7 +15142,7 @@
       };
       function planGuard(need) {
         if (planAllows(need)) return true;
-        if (planLevel() === 'signin') { showToast('Your free trial on this phone has finished. Create an account to keep adding. You get 7 more days free.'); openAccount('signup'); return false; }
+        if (planLevel() === 'signin') { showToast('Your free trial on this phone has finished. Create an account to keep adding. You get 14 more days free.'); openAccount('signup'); return false; }
         openPlus(planLevel() === 'none' ? PLAN_WHY.base : PLAN_WHY.all);
         return false;
       }
@@ -18800,6 +18807,11 @@ How to reply:
             <input id="cl-input" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="${st.length ? 'Add a step' : 'Add a step or list item'}" aria-label="Add a step. Use commas to add a few" />
             <button type="button" class="cl-addbtn" data-cl-add="${escapeHtml(item.id)}">Add</button>
           </div>
+          ${clBulk.id === item.id ? `<div class="cl-bulk">
+            <label for="cl-bulk-in" class="cl-bulk-lab">Paste notes, an email or a list</label>
+            <textarea id="cl-bulk-in" rows="6" maxlength="8000" placeholder="Drop in as much as you like. AI turns it into steps for this task.">${escapeHtml(clBulk.text)}</textarea>
+            <div class="cl-bulk-row"><button type="button" class="btn-primary" data-cl-bulk-go="${escapeHtml(item.id)}" ${clBulk.busy ? 'disabled' : ''}>${clBulk.busy ? 'Making steps…' : 'Make steps'}</button><button type="button" class="btn-secondary" data-cl-bulk-close>Cancel</button></div>
+          </div>` : `<button type="button" class="cl-bulk-open" data-cl-bulk-open="${escapeHtml(item.id)}"><span class="cl-spark" aria-hidden="true">✦</span>Paste a lot? Turn it into steps</button>`}
         </section>`;
       }
       function nowListHtml(item) {
@@ -18820,6 +18832,59 @@ How to reply:
         return true;
       }
       const listRefresh = () => { saveState(); renderTaskSheet(); renderPriorities(); renderNowCard(); };
+      /* Paste a lot into a task: AI turns it into steps (Everything plan), or plain lines without AI */
+      let clBulk = { id: '', text: '', busy: false };
+      function clBulkOpen(id, text) {
+        clBulk = { id, text: text || '', busy: false };
+        renderTaskSheet();
+        setTimeout(() => { const t = document.getElementById('cl-bulk-in'); if (t) { t.focus({ preventScroll: true }); t.setSelectionRange(t.value.length, t.value.length); t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }, 50);
+      }
+      function clSplitPlain(text) {
+        return String(text).split(/\n|;|•|·/).map((t) => t.replace(/^\s*(?:[-*–—]|\d+[.)]|\[ ?\]|☐|□)\s*/, '').trim()).filter((t) => t && t.length > 1).slice(0, 30);
+      }
+      async function clBulkGo(id) {
+        const it = state.priorities.find((p) => p.id === id);
+        const box = document.getElementById('cl-bulk-in');
+        const text = (box ? box.value : clBulk.text).trim();
+        if (!it || !text) { if (box) box.focus(); return; }
+        clBulk.text = text;
+        let steps = [], note = '', usedAi = false;
+        if (aiReady() && planAllows('all') && navigator.onLine) {
+          clBulk.busy = true; renderTaskSheet();
+          try {
+            const r = await aiJson('steps', `Task: ${it.text}\n\nWhat they pasted:\n${text.slice(0, 8000)}`);
+            steps = (Array.isArray(r.steps) ? r.steps : []).filter((x) => typeof x === 'string' && x.trim()).slice(0, 30);
+            note = typeof r.note === 'string' ? r.note : '';
+            usedAi = true;
+          } catch (err) {
+            showToast(describeAiError(err));
+          }
+          clBulk.busy = false;
+        }
+        if (!usedAi) steps = clSplitPlain(text);
+        if (!steps.length) { renderTaskSheet(); showToast(note || 'Couldn’t find any steps in that'); return; }
+        const before = (it.steps || []).slice(), wasList = it.listMode;
+        it.steps = [...before, ...steps.map((t) => ({ id: 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 120), done: false }))].slice(0, 60);
+        it.listMode = true;
+        clBulk = { id: '', text: '', busy: false };
+        listRefresh();
+        const n = it.steps.length - before.length;
+        showUndo(`Added ${n} step${n === 1 ? '' : 's'}${usedAi ? '' : planAllows('all') ? ', one per line' : '. AI sorting is on Everything'}`, () => { it.steps = before; it.listMode = wasList; listRefresh(); });
+      }
+      document.addEventListener('click', (e) => {
+        const o = e.target.closest('[data-cl-bulk-open]');
+        if (o) { e.stopPropagation(); const f = document.getElementById('cl-input'); clBulkOpen(o.dataset.clBulkOpen, f ? f.value : ''); return; }
+        const g = e.target.closest('[data-cl-bulk-go]');
+        if (g) { e.stopPropagation(); if (!planGuard('base')) return; clBulkGo(g.dataset.clBulkGo); return; }
+        if (e.target.closest('[data-cl-bulk-close]')) { e.stopPropagation(); clBulk = { id: '', text: '', busy: false }; renderTaskSheet(); }
+      });
+      document.addEventListener('input', (e) => { if (e.target.id === 'cl-bulk-in') clBulk.text = e.target.value; });
+      // Pasting a big block into "Add a step" opens the paste box with it, instead of one giant step
+      document.addEventListener('paste', (e) => {
+        if (e.target.id !== 'cl-input' || !sheetTaskId) return;
+        const t = (e.clipboardData && e.clipboardData.getData('text')) || '';
+        if (t.includes('\n') || t.length > 140) { e.preventDefault(); clBulkOpen(sheetTaskId, (e.target.value ? e.target.value + '\n' : '') + t); }
+      });
       document.addEventListener('click', (e) => {
         const tick = e.target.closest('[data-cl-tick]');
         if (tick) {
@@ -19991,7 +20056,16 @@ Rules:
 - Step 1 must be so small it takes under 2 minutes (e.g. open the file, write one rough line).
 - encouragement: one short, kind sentence, no exclamation marks.
 Reply with JSON only, no other text:
-{"steps":[""],"encouragement":""}`
+{"steps":[""],"encouragement":""}`,
+        steps: `You are the AI inside Diverse Universe, a calm focus app for adults with ADHD and dyslexia. The user pasted notes, a list, an email or instructions into one of their tasks. Turn it into a checklist of steps for that task. The task name comes first.
+Rules:
+- Keep every real thing to do, buy, pack or check. Don't add things that aren't there, and don't repeat the task name as a step.
+- Split lines that hold several things into separate steps. Merge exact repeats. Keep the order they were written in.
+- Each step: max 12 words, plain words. Start with a verb when it's an action. Shopping or packing items can be just the item.
+- Keep names, numbers, amounts, times and places exactly as written. Leave out greetings, sign-offs and chatter. At most 30 steps.
+- note: one short, kind sentence.
+Reply with JSON only, no other text:
+{"steps":[""],"note":""}`
       };
 
       /* Ask the AI for a JSON answer (cloud or own key) */
