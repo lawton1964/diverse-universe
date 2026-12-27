@@ -6382,7 +6382,7 @@
       <p id="plus-why" class="plus-why hidden" role="status"></p>
       <div class="plus-hero">
         <h2 id="plus-title">Pick what you need</h2>
-        <span id="plus-status" class="plus-status">7 days free, everything on</span>
+        <span id="plus-status" class="plus-status">14 days free, everything on</span>
       </div>
       <div class="plan-cards">
         <section id="plan-base" class="plan-card" data-plan="base" role="radio" tabindex="0" aria-label="Base, 2 dollars 49 a month">
@@ -6748,7 +6748,7 @@
       </button>
             <button id="set-plus" type="button" class="set-row set-plan-card">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path></svg></span>
-          <span class="set-text"><b>Your plan</b><span id="set-plus-sub">7 days free with an account</span></span>
+          <span class="set-text"><b>Your plan</b><span id="set-plus-sub">14 days free with an account</span></span>
           <span class="chev-r">›</span>
         </button>
           </div>
@@ -7110,7 +7110,7 @@
             <path class="flow back" d="M172 64 C 196 60, 210 80, 212 104" fill="none" stroke="var(--accent-primary)" stroke-width="3" stroke-linecap="round"/>
           </svg></div>
           <h2>On your phone and computer</h2>
-          <div class="rv-chips"><span id="reel-free" class="badge pill-coach">7 days free</span><span class="badge pill-primary">Private to you</span><span class="badge pill-delegate">Works offline</span><span class="badge pill-do">Built-in coach</span></div>
+          <div class="rv-chips"><span id="reel-free" class="badge pill-coach">14 days free</span><span class="badge pill-primary">Private to you</span><span class="badge pill-delegate">Works offline</span><span class="badge pill-do">Built-in coach</span></div>
         </section>
 
       </div>
@@ -9288,7 +9288,7 @@
       function startGuest() {
         if (!canTry()) return;
         writeJSON(GUEST_KEY, true);
-        // The free week starts the first time they really use the app, not when they first saw the welcome screen
+        // The free trial starts the first time they really use the app, not when they first saw the welcome screen
         try {
           if (!localStorage.getItem('du_guest_since')) {
             localStorage.setItem('du_guest_since', String(Date.now()));
@@ -9356,7 +9356,7 @@
         tryBtn.className = tryBtn.className.replace(/btn-(primary|secondary)/, inAppName ? 'btn-secondary' : 'btn-primary');
         tryBtn.textContent = inAppName ? 'Or start here' : 'Start now';
         document.getElementById('reel-price').classList.toggle('hidden', !can);
-        document.getElementById('reel-price').textContent = inAndroidApp() ? 'No account needed to start.' : 'No account or card needed. 7 days free, then from A$2.49 a month.';
+        document.getElementById('reel-price').textContent = inAndroidApp() ? 'No account needed to start.' : 'No account or card needed. 14 days free, then from A$2.49 a month.';
         document.getElementById('reel-signup').classList.toggle('hidden', can);
         document.getElementById('reel-offline').classList.toggle('hidden', can || navigator.onLine);
         document.getElementById('reel-google').classList.toggle('hidden', can || !providers.google || !!inAppName);
@@ -9414,7 +9414,7 @@
           const creating = authMode === 'signup';
           document.getElementById('account-title').textContent = creating ? 'Create your account' : 'Your account';
           document.getElementById('auth-intro').textContent = creating
-            ?  inAndroidApp() ? 'Private to you. Your list is saved so you can use it on your phone and computer.' : '7 days free with everything on. No card needed. After that it’s from A$2.49 a month, only if you pick a plan.'
+            ?  inAndroidApp() ? 'Private to you. Your list is saved so you can use it on your phone and computer.' : '14 days free with everything on. No card needed. After that it’s from A$2.49 a month, only if you pick a plan.'
             : 'Sign in to keep your data safe and use the app on your phone and PC.';
           document.getElementById('auth-submit').textContent = creating ? 'Create account' : 'Sign in';
           document.getElementById('auth-switch').textContent = creating ? 'Have an account? Sign in' : 'New here? Create an account';
@@ -9633,7 +9633,7 @@
 
       async function shareApp() {
         const url = location.origin + location.pathname;
-        const data = { title: 'Diverse Universe', text: 'A calm focus app with a coach, wins tracker and a rabbit that climbs out of rabbit holes. Try it free for 7 days:', url };
+        const data = { title: 'Diverse Universe', text: 'A calm focus app with a coach, wins tracker and a rabbit that climbs out of rabbit holes. Try it free for 14 days:', url };
         try {
           if (navigator.share) { await navigator.share(data); return; }
         } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -13424,7 +13424,7 @@
           const head = `${won ? TOUR_BUN : ''}<h2 id="tour-title" tabindex="-1">${won ? 'That’s your first win.' : 'No rush. It’s on your list.'}</h2>`;
           const canAsk = signedIn() && !(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn);
           if (guesting()) {
-            box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : 'It’ll be waiting on Today when you’re ready.'}</p><p>Right now your list is only on this device. Make an account to keep it safe and use it anywhere.</p>${inAndroidApp() ? '' : '<p class="tour-note">7 days free, then from A$2.49 a month if you want to keep going. No card needed.</p>'}
+            box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : 'It’ll be waiting on Today when you’re ready.'}</p><p>Right now your list is only on this device. Make an account to keep it safe and use it anywhere.</p>${inAndroidApp() ? '' : '<p class="tour-note">14 days free, then from A$2.49 a month if you want to keep going. No card needed.</p>'}
               <div class="tour-acts"><button type="button" class="tour-btn" data-tour="save">Save my list</button><button type="button" class="tour-btn alt" data-tour="look">Not now</button></div>`;
           } else if (canAsk && pushSupported() && Notification.permission !== 'denied') {
             box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : ''} Want a gentle reminder tomorrow morning? One message, once a day.</p>
@@ -13644,7 +13644,7 @@
       /* ----------------------------------------------------------------------
          IDEAS: for the first few weeks, one feature at a time on Today.
          Skips anything already used, anything not on your plan, and never shows two in a day.
-         Things on the Everything plan come first, while the free week is on.
+         Things on the Everything plan come first, while the free trial is on.
          ---------------------------------------------------------------------- */
       const IDEA_WEEKS = 5;
       const goPlans = (view) => { state.plansView = view; saveState(); switchTab('goals'); renderPlans(); };
@@ -15071,7 +15071,7 @@
         pickDumpPhoto();
       }
       /* ----------------------------------------------------------------------
-         PLANS: 7-day free trial, then Base or Everything (server switch 'plus_gate')
+         PLANS: 14-day free trial, then Base or Everything (server switch 'plus_gate')
          ---------------------------------------------------------------------- */
       let plusStatus = null;
       let plusAsked = false; // true once we've tried to find out which plan this person has
@@ -15103,8 +15103,8 @@
       }
       // 'all' = trial or Everything, 'base' = Base plan, 'none' = trial over, no plan.
       // Unknown (offline, or the payment switch is off) always counts as 'all', so nobody is locked out by a glitch.
-      // Signed out: plans switched on means a free week on this device, then a free account (which starts its own trial)
-      let appGate = readJSON('du_app_gate_v1', { gate: false, trial_days: 7, at: 0 });
+      // Signed out: plans switched on means a free trial on this device, then a free account (which starts its own trial)
+      let appGate = readJSON('du_app_gate_v1', { gate: false, trial_days: 14, at: 0 });
       async function loadAppGate() {
         if (!cloudReady() || !navigator.onLine || Date.now() - (appGate.at || 0) < 3600000) return;
         try {
@@ -15115,7 +15115,7 @@
       function deviceTrialOver() {
         let first = Number(localStorage.getItem('du_first_open') || 0);
         if (!first) { first = Date.now(); try { localStorage.setItem('du_first_open', String(first)); } catch (e) {} }
-        return Date.now() - first > (appGate.trial_days || 7) * 86400000;
+        return Date.now() - first > (appGate.trial_days || 14) * 86400000;
       }
       // In the Android app (Play Store). Remembered, because only the first open carries the app referrer
       function inAndroidApp() {
@@ -15130,12 +15130,12 @@
       };
       function planAllows(need) { const l = planLevel(); return l === 'all' || (need === 'base' && l === 'base'); }
       const PLAN_WHY = {
-        base: 'Your free week has finished. Everything you made is still here to see, tick off and export. Pick a plan to add more.',
+        base: 'Your free trial has finished. Everything you made is still here to see, tick off and export. Pick a plan to add more.',
         all: 'This one is part of Everything. What you already made is still here to see and tick off.'
       };
       function planGuard(need) {
         if (planAllows(need)) return true;
-        if (planLevel() === 'signin') { showToast('Your free week on this phone has finished. Create an account to keep adding. You get 7 more days free.'); openAccount('signup'); return false; }
+        if (planLevel() === 'signin') { showToast('Your free trial on this phone has finished. Create an account to keep adding. You get 7 more days free.'); openAccount('signup'); return false; }
         openPlus(planLevel() === 'none' ? PLAN_WHY.base : PLAN_WHY.all);
         return false;
       }
@@ -15152,12 +15152,12 @@
 
       function plusSummary() {
         if (!cloudReady()) return 'Not available on this copy';
-        if (!signedIn()) return 'Free for 7 days. No card needed';
+        if (!signedIn()) return 'Free for 14 days. No card needed';
         if (!plusStatus) return 'Checking…';
         if (!plusStatus.gate) return 'Everything is free while we get ready';
         if (plusStatus.paid) return plusStatus.tier === 'base' ? 'You’re on Base. Thank you' : 'You’re on Everything. Thank you';
         if (plusStatus.in_trial) { const d = plusDaysLeft(); return `Free trial · ${d} day${d === 1 ? '' : 's'} left`; }
-        return 'Your free week has finished';
+        return 'Your free trial has finished';
       }
       function renderPlusRow() {
         const el = document.getElementById('set-plus-sub');
@@ -15171,7 +15171,7 @@
         document.getElementById('plan-base').classList.toggle('on', paid && plusStatus.tier === 'base');
         document.getElementById('plan-all').classList.toggle('on', paid && plusStatus.tier !== 'base');
         document.getElementById('plus-note').textContent = (plusStatus && plusStatus.gate) || (!plusStatus && appGate && appGate.gate)
-          ? 'New here? You get 7 days with everything on. No card needed.'
+          ? 'New here? You get 14 days with everything on. No card needed.'
           : !plusStatus && !(appGate && appGate.at) ? 'Connect to the internet to see your options.' : 'While we get ready, everything is free.';
       }
       /* ---------- Paying on the web (Stripe: card, Google Pay, Apple Pay) ---------- */
@@ -20143,7 +20143,7 @@ Reply with JSON only, no other text:
         document.getElementById('coach-starters').classList.toggle('first', none);
         document.getElementById('coach-starters').classList.toggle('hidden', hard);
         document.getElementById('coach-ai-bar').classList.toggle('hidden', !simple || none || coachAskAi || hard);
-        const askHtml = coachAskAi ? `<div class="coach-ai"><h3>Turn on AI?</h3><p>The AI coach reads what you write and answers that, using your real list.</p><p>What you type, plus a short summary of your tasks, goals and recent feelings, goes to Claude, the AI we use, to make a reply. You can turn it off in Settings.</p><p>It’s part of the Everything plan and your free week.</p><div class="acts"><button type="button" class="btn-primary" data-coach-ai="on">Yes, turn it on</button><button type="button" class="btn-secondary" data-coach-ai="no">No thanks</button></div></div>` : '';
+        const askHtml = coachAskAi ? `<div class="coach-ai"><h3>Turn on AI?</h3><p>The AI coach reads what you write and answers that, using your real list.</p><p>What you type, plus a short summary of your tasks, goals and recent feelings, goes to Claude, the AI we use, to make a reply. You can turn it off in Settings.</p><p>It’s part of the Everything plan and your free trial.</p><div class="acts"><button type="button" class="btn-primary" data-coach-ai="on">Yes, turn it on</button><button type="button" class="btn-secondary" data-coach-ai="no">No thanks</button></div></div>` : '';
         if (none) {
           container.innerHTML = `<div class="coach-hi">${EARS.replace('CLS', '')}<h3>What’s going on?</h3><p>Tell me in your own words, or tap one below. We’ll find one small thing to do next.</p></div>
             ${askHtml || (simple ? '<div class="coach-ai"><p><b>This is the simple coach.</b> It works offline and never uses AI. The AI coach understands more of what you write.</p><div class="acts"><button type="button" class="btn-secondary" data-coach-ai="ask">Turn on AI</button></div></div>' : '')}`;
