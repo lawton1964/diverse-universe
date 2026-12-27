@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Diverse Universe" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="A calm focus app for everyone, built with ADHD and dyslexia in mind. One thing at a time." />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://accounts.google.com/gsi/ https://api.anthropic.com https://generativelanguage.googleapis.com https://*.supabase.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/ https://diverseuniverse.org; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://accounts.google.com/gsi/ https://api.anthropic.com https://generativelanguage.googleapis.com https://*.supabase.co; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/maxi-favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/maxi-apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -1746,6 +1746,13 @@
     .ev-people span.invited { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px 0 0; border-style: dashed; }
     .ev-people span.invited button { padding: 6px 4px 6px 11px; font: inherit; font-weight: 600; background: none; color: inherit; }
     .ev-people span.invited .ev-unx { padding: 4px 6px; color: var(--text-muted); font-size: 1rem; }
+    .ev-picks button { min-height: 40px; padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 700; background: var(--accent-primary-soft); color: var(--accent-primary); border: 1px solid var(--accent-primary-border); }
+    .ev-people .ev-nm { font: inherit; font-weight: 600; background: none; color: inherit; padding: 2px 0; text-decoration: underline dotted; text-underline-offset: 3px; }
+    #guest-view { position: fixed; inset: 0; z-index: 900; background: #FFFFFF; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
+    #guest-view.hidden { display: none; }
+    #guest-view-back { align-self: flex-start; min-height: 48px; padding: 0 18px; font-weight: 800; color: #33211E; background: none; }
+    #guest-view-in { flex: 1; min-height: 0; color: #33211E; }
+    #guest-view iframe { width: 100%; height: 100%; border: 0; display: block; }
     .ev-people span.no { opacity: 0.6; text-decoration: line-through; }
     .ev-chat { display: flex; flex-direction: column; gap: 6px; }
     .ev-msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 0.92rem; }
@@ -6412,6 +6419,7 @@
     </div>
   </div>
 
+  <div id="guest-view" class="hidden" role="dialog" aria-modal="true" aria-label="Shared with you"><button type="button" id="guest-view-back">‹ Back</button><div id="guest-view-in"></div></div>
   <div id="tour" class="modal-backdrop tour hidden" role="dialog" aria-modal="true" aria-labelledby="tour-title">
     <div id="tour-full" class="tour-full">
       <button type="button" class="tour-skip" data-tour="skip">Skip</button>
@@ -9438,6 +9446,10 @@
           document.getElementById('google-btn').querySelector('span').textContent = creating ? 'Sign up with Google' : 'Continue with Google';
         }
         if (signedIn()) document.getElementById('account-title').textContent = 'Your account';
+        else if (gjGet() && authMode !== 'reset') {
+          document.getElementById('account-title').textContent = authMode === 'signup' ? 'Your free account' : 'Welcome back';
+          document.getElementById('auth-intro').textContent = authMode === 'signup' ? 'Invites and lists people share with you, all in one place. Free, with no trial and no card. Use the email they know you by.' : 'Sign in and your invites and shared lists will be there.';
+        }
       }
 
       function openAccount(mode) {
@@ -9479,6 +9491,7 @@
         sfx('badge');
         showToast(isNew ? 'Account created. Your data is now backed up' : 'Signed in. Syncing your data');
         await syncNow('signin');
+        if (await gjFinish()) { guestJoining = false; renderAccount(); return; }
         const joined = guestJoining && isNew;
         guestJoining = false;
         renderAccount();
@@ -9577,6 +9590,8 @@
       }
 
       async function signOut(clearDevice) {
+        ['du_with_me', 'du_with_keys', 'du_guest_join'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+        wmWith = { lists: [], invites: [], at: 0 };
         reelIndex = 0;
         if (syncMeta.dirty && syncAllowed()) { try { await syncNow('signout'); } catch (e) {} }
         try { await cloudFetch('/auth/v1/logout', { method: 'POST', auth: true }); } catch (e) {}
@@ -14236,7 +14251,7 @@
       }
       function openShared() { slOpenTok = ''; slMode = ''; switchTab('shared'); }
       function renderSharedPage() {
-        alSay = ''; alLoad(); wmRefresh();
+        alSay = ''; alLoad(); wmRefresh(); wmWithLoad();
         renderShared(); renderTkSwitch();
         if (!slLoaded || Date.now() - (renderSharedPage.at || 0) > 10000) { renderSharedPage.at = Date.now(); slRefresh(true); }
       }
@@ -14523,12 +14538,72 @@
           if (changed) { saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); }
         } finally { slSyncing = false; }
       }
+      /* ---------- What other people share with me ---------- */
+      let wmWith = Object.assign({ lists: [], invites: [], at: 0 }, readJSON('du_with_me', {}));
+      if (!signedIn() || wmWith.uid !== (session.user || {}).id) wmWith = { lists: [], invites: [], at: 0 };
+      async function wmWithLoad() {
+        if (!signedIn() || Date.now() - (wmWith.at || 0) < 10000) return;
+        const uid = session.user.id;
+        if (wmWith.uid !== uid) wmWith = { uid, lists: [], invites: [], at: 0 };
+        wmWith.at = Date.now();
+        const got = await Promise.allSettled([callLists({ action: 'list_for_me' }), callEvents({ action: 'ev_mine' })]);
+        if (!signedIn() || session.user.id !== uid) return;
+        if (got[0].status === 'fulfilled') wmWith.lists = got[0].value.lists || [];
+        if (got[1].status === 'fulfilled') { wmWith.invites = got[1].value.invites || []; evList = got[1].value.events || []; evSave(); }
+        writeJSON('du_with_me', wmWith);
+        if (shOnPage() && !document.querySelector('#shared-pane input:focus')) renderShared();
+      }
+      const INV_SAY = { invited: 'Tap to reply', going: 'You’re going', maybe: 'You said maybe', no: 'You can’t make it' };
+      function withMeHtml() {
+        const inv = wmWith.invites.map((x) => `<button type="button" class="pl-row" data-gv="invite:${escapeHtml(x.t)}">${plDayBox(x.date, true)}<span class="pl-rt"><b>${escapeHtml(x.name)}</b><small>${escapeHtml([x.from ? 'From ' + x.from : '', x.time, INV_SAY[x.status]].filter(Boolean).join(' · '))}</small></span>${x.status === 'invited' ? '<span class="pl-tag">New</span>' : ''}</button>`).join('');
+        const ls = wmWith.lists.map((l) => `<button type="button" class="pl-row" data-gv="list:${escapeHtml(l.t)}">${SL_FACE(l.from || 'Someone', true)}<span class="pl-rt"><b>${escapeHtml(`${l.emoji || ''} ${l.name}`.trim())}</b><small>${escapeHtml([l.from ? 'From ' + l.from : '', l.open ? `${l.open} to do` : 'All done', l.mine && l.kind !== 'person' ? `${l.mine} yours` : ''].filter(Boolean).join(' · '))}</small></span></button>`).join('');
+        return (inv ? `<h3 class="sl-h">Invites</h3><div class="pl-rows">${inv}</div>` : '') + (ls ? `<h3 class="sl-h">Shared with you</h3><div class="pl-rows">${ls}</div>` : '');
+      }
+      function guestHomeHtml() {
+        const mine = withMeHtml();
+        const get = isIosWeb() ? '<div class="al-card"><p><b>Keep this on your phone.</b> Add the app to your home screen once. After that, new invites and lists turn up in it by themselves.</p><div class="al-acts"><a class="btn-primary" href="apple.html" style="text-decoration:none">Show me how</a></div></div>'
+          : !isStandalone() && deferredInstallPrompt ? '<div class="al-card"><p><b>Get the app on this device.</b> One tap, and new invites and lists turn up in it by themselves.</p><div class="al-acts"><button type="button" class="btn-primary" data-gv="install:1">Install the app</button></div></div>' : '';
+        return `${get}${mine && !isIosWeb() ? alertsHtml('top', '') : ''}${mine || '<div class="sl-empty"><p><b>Nothing shared with you yet.</b> When someone invites you or shares a list with this email, it shows up here.</p></div>'}
+          <div class="card stack-sm" style="margin-top:22px"><h3 style="margin:0">Want your own?</h3><p class="sl-help">Make your own lists and events, plan your day and focus on one thing at a time. Free for 14 days, no card. This page stays free either way.</p><button type="button" class="btn-primary" data-gv="trial:1">Try everything free</button></div>`;
+      }
+      // Opens an invite or a list inside the app, so nobody gets sent off to another page
+      async function openGuestView(kind, tok, gid) {
+        const box = document.getElementById('guest-view'), hold = document.getElementById('guest-view-in');
+        hold.innerHTML = '<p class="sl-help" style="padding:24px">Opening…</p>'; box.classList.remove('hidden');
+        document.getElementById('guest-view-back').focus({ preventScroll: true });
+        const ask = openGuestView.n = (openGuestView.n || 0) + 1;
+        let url = '';
+        if (kind === 'invite') { const x = wmWith.invites.find((i) => i.t === tok); const g = gid || (x && x.g); if (g) url = `https://diverseuniverse.org/e#${tok}~${g}`; }
+        else {
+          const keys = readJSON('du_with_keys', {}), id = `${session.user.id}:${tok}`;
+          try { if (!keys[id]) { keys[id] = (await callLists({ action: 'list_for_me_key', token: tok })).key; writeJSON('du_with_keys', keys); } url = `https://diverseuniverse.org/l#${tok}&k=${keys[id]}`; } catch (e) {}
+        }
+        if (ask !== openGuestView.n || box.classList.contains('hidden')) return;
+        if (!url) { box.classList.add('hidden'); showToast('Couldn’t open that. Check your connection'); return; }
+        const f = document.createElement('iframe'); f.title = kind === 'invite' ? 'Invite' : 'Shared list'; f.allow = 'microphone; clipboard-write'; f.src = url;
+        hold.replaceChildren(f);
+      }
+      function closeGuestView() {
+        const box = document.getElementById('guest-view'); if (box.classList.contains('hidden')) return;
+        openGuestView.n = (openGuestView.n || 0) + 1; box.classList.add('hidden'); document.getElementById('guest-view-in').replaceChildren();
+        wmWith.at = 0; wmWithLoad();
+      }
+      document.getElementById('guest-view-back').addEventListener('click', closeGuestView);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGuestView(); });
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('[data-gv]'); if (!b) return;
+        const [k, id] = b.dataset.gv.split(/:(.*)/s);
+        if (k === 'install') { const pr = deferredInstallPrompt; deferredInstallPrompt = null; if (pr) { pr.prompt(); pr.userChoice.then(() => renderShared()).catch(() => {}); } return; }
+        if (k === 'trial') startTrial(); else openGuestView(k, id);
+      });
+      async function openWithMe(kind, tok) { openShared(); wmWith.at = 0; await wmWithLoad(); if (tok) openGuestView(kind, tok); }
       function renderShared() {
         const pane = document.getElementById('shared-pane');
         if (!pane) return;
         document.getElementById('tab-shared').classList.toggle('inside', !!(slOpenTok && (slByTok(slOpenTok) || slGet(slOpenTok))));
         if (!signedIn()) { pane.innerHTML = wmHtml() + '<div class="sl-empty"><p>Share a list with a partner, housemate or friend. You need an account, so it knows who’s who. It’s free for them.</p><button type="button" class="btn-primary" data-sl="account">Create an account</button><button type="button" class="link-btn" data-sl="signin">I have one</button></div>'; return; }
-        if (!planAllows('all')) { pane.innerHTML = wmHtml() + '<div class="sl-empty"><p><b>Shared lists are on the Everything plan.</b> The person you share with joins free.</p><button type="button" class="btn-primary" data-sl="plans">See plans</button></div>'; return; }
+        if (isGuest()) { pane.innerHTML = guestHomeHtml() + wmHtml(); return; }
+        if (!planAllows('all')) { pane.innerHTML = withMeHtml() + wmHtml() + '<div class="sl-empty"><p><b>Shared lists are on the Everything plan.</b> The person you share with joins free.</p><button type="button" class="btn-primary" data-sl="plans">See plans</button></div>'; return; }
         const person = slOpenTok && slByTok(slOpenTok);
         if (person) { shMark(person.token, person); pane.innerHTML = slPersonHtml(person); return; }
         const l = slOpenTok && slGet(slOpenTok);
@@ -14537,6 +14612,7 @@
           const talk = shTalk(true), prj = pjList().filter((p) => p.share);
           const names = [...new Set([...slLists.filter((x) => x.guest_email).map(slThem), ...prj.map((p) => p.share.guest), ...slPeople.map((p) => p.guest_name)])];
           pane.innerHTML = (slMode === 'new' ? slFormHtml(null) : `
+            ${withMeHtml()}
             ${names.length ? alertsHtml('top', names.length === 1 ? names[0] : '') : ''}
             ${talk.length ? `<h3 class="sl-h">To discuss</h3><div class="gh-card sh-talk">${talk.map((x) => shRow(x, SL_CHAT, x.item.text, `${x.item.talk === 'me' ? 'You' : x.them} · ${x.name}`)).join('')}</div>` : ''}
             ${prj.length && slLists.length ? '<h3 class="sl-h">Lists</h3>' : ''}
@@ -15004,7 +15080,7 @@
         const started = state.priorities.length || state.wins.length || (state.projects || []).length || (state.threads || []).length;
         // Left part way through last time: don't start again, just offer the quick look
         if (t.begun && !t.seen && started) { setTimeout(() => { if (!anyModalOpen() && !tourState().seen) offerLook(); }, 700); return; }
-        if (t.seen || suState().done || started) return;
+        if (t.seen || suState().done || started || gjGet() || isGuest()) return;
         // New people start with a short block. Anyone who has picked a length keeps it
         if (!state.focusDefault) { state.focusDefault = 10; saveState(); applyFocusDefault(); }
         setTimeout(() => { if (!anyModalOpen() && !tourState().seen && !state.priorities.length) openTour(); }, 700);
@@ -15084,6 +15160,45 @@
       /* ----------------------------------------------------------------------
          PLANS: 14-day free trial, then Base or Everything (server switch 'plus_gate')
          ---------------------------------------------------------------------- */
+      /* ---------- Free guest accounts ----------
+         Someone who came from an invite or a shared list. What people share with them is free for good.
+         Their 14 days only start when they ask for them. */
+      const GJ_KEY = 'du_guest_join';
+      function gjGet() { const x = readJSON(GJ_KEY, null); return x && Date.now() - (x.at || 0) < 7 * 86400000 ? x : null; }
+      const isGuest = () => planLevel() === 'guest';
+      async function cloudRpc(name, body = {}) {
+        await ensureFreshSession();
+        const res = await fetchWithTimeout(`${CLOUD.url}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) }, 12000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      }
+      // Signed in after tapping "Get the free app": make them a guest if they're new, and bring their invite along
+      let gjBusy = false;
+      async function gjFinish() {
+        if (gjBusy) return true; gjBusy = true;
+        try { return await gjRun(); } finally { gjBusy = false; }
+      }
+      async function gjRun() {
+        const g = gjGet(); if (!g || !signedIn()) return false;
+        try { await cloudRpc('become_guest'); } catch (e) { /* already has an account, or offline */ }
+        let own = false, unproved = false;
+        if (g.t) {
+          try { const d = await callEvents({ action: 'ev_join', token: g.t, gid: g.g }); own = !!d.own; if (d.gid) g.g = d.gid; }
+          catch (e) { if (e.status === 403) unproved = true; else if (e.status !== 404) { showToast('Signed in, but your invite didn’t come across. Check your connection and open it again.'); return false; } }
+        }
+        writeJSON(GJ_KEY, null);
+        await loadPlusStatus();
+        wmWith.at = 0; await wmWithLoad();
+        if (own) { state.plansView = 'event'; evOpenTok = g.t; switchTab('goals'); renderPlans(); evLoad(true); return true; }
+        openShared();
+        if (unproved && g.t) openGuestView('invite', g.t, g.g);
+        showToast(g.t ? 'You’re in. Your invite is here' : 'You’re in. What people share with you is here');
+        return true;
+      }
+      async function startTrial() {
+        try { await cloudRpc('start_trial'); await loadPlusStatus(); closePlus(); renderShared(); showToast('Everything is on for 14 days. Have a look around'); maybeOfferSetup(); }
+        catch (e) { showToast('Couldn’t start it. Check your connection and try again'); }
+      }
       let plusStatus = null;
       let plusAsked = false; // true once we've tried to find out which plan this person has
       async function loadPlusStatus() {
@@ -15137,17 +15252,18 @@
         // The Android app stays fully free until Google Play payments are added (Play doesn't allow web payments there)
         if (inAndroidApp()) return 'all';
         if (!signedIn()) return appGate.gate && cloudReady() && deviceTrialOver() ? 'signin' : 'all';
-        return plusStatus && plusStatus.gate && ['base', 'none'].includes(plusStatus.level) ? plusStatus.level : 'all';
+        return plusStatus && plusStatus.gate && ['base', 'none', 'guest'].includes(plusStatus.level) ? plusStatus.level : 'all';
       };
       function planAllows(need) { const l = planLevel(); return l === 'all' || (need === 'base' && l === 'base'); }
       const PLAN_WHY = {
+        guest: 'What people share with you stays free. To make your own, try everything free for 14 days.',
         base: 'Your free trial has finished. Everything you made is still here to see, tick off and export. Pick a plan to add more.',
         all: 'This one is part of Everything. What you already made is still here to see and tick off.'
       };
       function planGuard(need) {
         if (planAllows(need)) return true;
         if (planLevel() === 'signin') { showToast('Your free trial on this phone has finished. Create an account to keep adding. You get 14 more days free.'); openAccount('signup'); return false; }
-        openPlus(planLevel() === 'none' ? PLAN_WHY.base : PLAN_WHY.all);
+        openPlus(planLevel() === 'guest' ? PLAN_WHY.guest : planLevel() === 'none' ? PLAN_WHY.base : PLAN_WHY.all);
         return false;
       }
       // One place decides what each plan can add. Seeing, ticking off and exporting are never on this list.
@@ -15168,6 +15284,7 @@
         if (!plusStatus.gate) return 'Everything is free while we get ready';
         if (plusStatus.paid) return plusStatus.tier === 'base' ? 'You’re on Base. Thank you' : 'You’re on Everything. Thank you';
         if (plusStatus.in_trial) { const d = plusDaysLeft(); return `Free trial · ${d} day${d === 1 ? '' : 's'} left`; }
+        if (plusStatus.level === 'guest') return 'Free account. What people share with you is free';
         return 'Your free trial has finished';
       }
       function renderPlusRow() {
@@ -15203,6 +15320,7 @@
         btn.disabled = false;
         if (!signedIn()) { btn.textContent = 'Create an account to start'; btn.dataset.act = 'signup'; return; }
         if (plusStatus && plusStatus.paid && plusStatus.tier) { btn.textContent = 'Change or cancel my plan'; btn.dataset.act = 'portal'; return; }
+        if (isGuest()) { btn.textContent = 'Try everything free for 14 days'; btn.dataset.act = 'trial'; return; }
         btn.textContent = `Continue with ${PLAN_LABEL[selectedPlan]}`;
         btn.dataset.act = 'checkout';
         note.classList.remove('hidden');
@@ -15221,6 +15339,7 @@
         const btn = document.getElementById('plus-buy');
         const act = btn.dataset.act;
         if (act === 'signup') { closePlus(); openAccount('signup'); return; }
+        if (act === 'trial') { startTrial(); return; }
         if (act !== 'checkout' && act !== 'portal') return;
         const label = btn.textContent;
         btn.disabled = true; btn.textContent = 'Opening secure checkout…';
@@ -16181,13 +16300,31 @@ How to reply:
       async function evLoad(force) {
         if (!signedIn() || (!force && Date.now() - evLoadedAt < 15000)) return;
         evLoadedAt = Date.now();
-        try { const d = await callEvents({ action: 'ev_mine' }); evList = d.events || []; evSave(); renderPlans(); } catch (e) { /* keep the copy we have */ }
+        if (!slLoaded && planAllows('all')) slRefresh(true).then(() => renderPlans()).catch(() => {}); // the people to pick from
+        try { const d = await callEvents({ action: 'ev_mine' }); evList = d.events || []; evSave(); wmWith.invites = d.invites || []; renderPlans(); } catch (e) { /* keep the copy we have */ }
       }
       async function evOp(op) {
         const e = evGet(evOpenTok); if (!e) return;
         try { const d = await callEvents({ action: 'ev_op', token: e.t, op }); evPut(d.event); }
         catch (err) { if (err.data && err.data.event) evPut(err.data.event); showToast(err.status === 409 ? 'Someone else got there first' : 'Couldn’t save that. Check your connection'); }
         renderPlans();
+      }
+      // Invite someone you already share with. It goes to their app or shared page, so there's no link to send
+      let evWho = '';
+      async function evPick(email, name, k) {
+        const e = evGet(evOpenTok); if (!e) return;
+        evWho = '';
+        try {
+          const d = await callEvents({ action: 'ev_op', token: e.t, op: k ? { type: 'guest_is', k, email } : { type: 'invite_named', name, email } });
+          evPut(d.event); renderPlans();
+          if (k) { showToast(`Done. ${name} will see it with everything else you share`); return; }
+          const g = (d.event.guests || []).find((x) => x.k === d.k);
+          if (d.told) showToast(`${name} has been notified`);
+          else if (g && g.status === 'invited' && g.link) { showToast(`It’s on ${name}’s page. Notifications are off for them, so send a message too`); evShare(d.event, false, g); }
+        } catch (err) {
+          if (err.data && err.data.event) evPut(err.data.event); renderPlans();
+          showToast(err.status === 409 ? `${name} is already on this one` : 'Couldn’t do that. Check your connection');
+        }
       }
       const evWhenLine = (e) => [plWhen(e.on_date), e.at_time, e.place ? `at ${e.place}` : ''].filter(Boolean).join(' · ') || 'No date yet';
       async function evShare(e, nudge, g) {
@@ -16239,7 +16376,13 @@ How to reply:
         const order = { going: 0, maybe: 1, no: 2 };
         const people = (e.guests || []).filter((g) => !g.wait && g.status !== 'invited').sort((a, b) => order[a.status] - order[b.status]);
         const named = (e.guests || []).filter((g) => g.status === 'invited');
-        const invRow = off ? '' : `<div class="ev-addrow" style="margin-top:10px"><input id="ev-inv-in" maxlength="40" placeholder="Invite someone by name" enterkeyhint="send" autocomplete="off"><button type="button" data-ev="invname">Invite</button></div><p class="pl-sub">They get their own link with their name on it, so you know who’s who.</p>`;
+        const taken = new Set((e.guests || []).filter((g) => g.known).map((g) => g.name.toLowerCase()));
+        const folk = pjPeople();
+        const picks = off ? [] : folk.filter((p) => !taken.has(p.name.toLowerCase())).slice(0, 12);
+        const pickRow = picks.length ? `<div class="pl-h"><span>People you share with</span></div><div class="ev-people ev-picks">${picks.map((p) => `<button type="button" data-ev-pick="${escapeHtml(p.email)}" data-name="${escapeHtml(p.name)}">+ ${escapeHtml(p.name)}</button>`).join('')}</div><p class="pl-sub">Tap to invite. It shows up in their app or shared page, with nothing to set up.</p>` : '';
+        const asking = evWho && people.find((g) => g.k === evWho);
+        const whoRow = asking && folk.length ? `<div class="ev-link"><b>Who is ${escapeHtml(asking.name)}?</b><div class="ev-people ev-picks">${folk.map((p) => `<button type="button" data-ev-is="${escapeHtml(p.email)}" data-name="${escapeHtml(p.name)}">${escapeHtml(p.name)}</button>`).join('')}<button type="button" data-ev-is="">None of these</button></div><small>Their reply stays, and the invite shows up with everything else you share with them.</small></div>` : '';
+        const invRow = off ? '' : `${pickRow}<div class="ev-addrow" style="margin-top:10px"><input id="ev-inv-in" maxlength="40" placeholder="Invite someone by name" enterkeyhint="send" autocomplete="off"><button type="button" data-ev="invname">Invite</button></div><p class="pl-sub">They get their own link with their name on it, so you know who’s who.</p>`;
         const waiting = (e.guests || []).filter((g) => g.wait === 'wait');
         const wait = waiting.length ? `<div class="pl-h"><span>Waiting for you</span></div>
           <div class="pl-rows">${waiting.map((g) => `<div class="ev-bring ev-wait"><div class="pl-rt"><b>${escapeHtml(g.name)}</b><small>${g.status === 'going' ? 'Wants to come' : g.status === 'maybe' ? 'Might come' : 'Can’t make it'}</small></div>
@@ -16272,7 +16415,7 @@ How to reply:
           <div class="pl-rows">${bring || '<p class="pl-empty" style="padding:12px">Add what you need, like salads, drinks or chairs. Guests pick one.</p>'}
             <div class="ev-addrow"><input id="ev-bring-in" maxlength="80" placeholder="Add something to bring" enterkeyhint="done"><button type="button" data-ev="bring">Add</button></div></div>
           <div class="pl-h"><span>Who’s coming</span></div>
-          ${people.length ? `<div class="ev-people">${people.map((g) => `<span class="${g.status} rm">${escapeHtml(g.name)}${g.status === 'maybe' ? ' (maybe)' : ''}<button type="button" class="ev-unx" data-ev-rm="${escapeHtml(g.k)}" aria-label="Remove ${escapeHtml(g.name)}">×</button></span>`).join('')}</div>` : named.length ? '' : '<p class="pl-empty" style="padding:12px">No replies yet. Send the invite to your group chat.</p>'}
+          ${people.length ? `<div class="ev-people">${people.map((g) => `<span class="${g.status} rm">${g.known || !folk.length ? escapeHtml(g.name) : `<button type="button" class="ev-nm" data-ev-ask="${escapeHtml(g.k)}" aria-label="Who is ${escapeHtml(g.name)}?">${escapeHtml(g.name)}</button>`}${g.status === 'maybe' ? ' (maybe)' : ''}<button type="button" class="ev-unx" data-ev-rm="${escapeHtml(g.k)}" aria-label="Remove ${escapeHtml(g.name)}">×</button></span>`).join('')}</div>${whoRow}${folk.length && people.some((g) => !g.known) ? '<p class="pl-sub">Is one of these someone you share with? Tap their name to link them.</p>' : ''}` : named.length ? '' : '<p class="pl-empty" style="padding:12px">No replies yet. Send the invite to your group chat.</p>'}
           ${named.length ? `<p class="pl-sub" style="margin-top:10px">Invited, not replied yet. Tap a name to send their link again.</p><div class="ev-people">${named.map((g) => `<span class="invited"><button type="button" data-ev-resend="${escapeHtml(g.k)}">${escapeHtml(g.name)}</button><button type="button" class="ev-unx" data-ev-uninv="${escapeHtml(g.k)}" aria-label="Take ${escapeHtml(g.name)} off">×</button></span>`).join('')}</div>` : ''}
           <div class="pl-h"><span>Chat</span></div>
           <div class="ev-chat">${chat}</div>
@@ -16406,13 +16549,14 @@ How to reply:
       function plComingItems() {
         const items = [];
         evList.filter((e) => !e.cancelled && (plDiff(e.on_date) >= 0)).forEach((e) => items.push({ k: 'event', id: e.t, date: e.on_date || '', title: e.name, sub: [e.at_time, e.place, `${(e.counts || {}).going || 0} going`].filter(Boolean).join(' · '), ev: e }));
+        wmWith.invites.filter((x) => x.status !== 'no' && plDiff(x.date) >= 0).forEach((x) => items.push({ k: 'invite', id: x.t, date: x.date || '', title: x.name, sub: [x.time, x.from ? `From ${x.from}` : '', INV_SAY[x.status]].filter(Boolean).join(' · ') }));
         laTasks().filter((p) => !p.done && laValidDate(p.due)).forEach((p) => items.push({ k: 'admin', id: p.id, date: p.due, title: p.text, sub: [LA_TAGS[laKindOf(p)], laTime(p.dueTime)].filter(Boolean).join(' · ') }));
         pjActive().filter((p) => laValidDate(p.due)).forEach((p) => items.push({ k: 'project', id: p.id, date: p.due, title: p.name, sub: 'Project due' }));
         bdSorted().filter((b) => plDiff(b.next) <= 30).forEach((b) => items.push({ k: 'birthday', id: b.id, date: b.next, title: bdTitle(b), sub: bdTurns(b) }));
         return items.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
       }
       function plRow(x) {
-        const tag = x.k === 'event' ? 'Event' : x.k === 'project' ? 'Project' : x.k === 'birthday' ? 'Birthday' : '';
+        const tag = x.k === 'event' ? 'Event' : x.k === 'invite' ? 'Invite' : x.k === 'project' ? 'Project' : x.k === 'birthday' ? 'Birthday' : '';
         return `<button type="button" class="pl-row" data-pl-item="${x.k}:${escapeHtml(x.id)}">${plDayBox(x.date, x.k === 'event')}<span class="pl-rt"><b>${escapeHtml(x.title)}</b><small>${escapeHtml([plDiff(x.date) <= 1 ? plWhen(x.date) : '', x.sub].filter(Boolean).join(' · '))}</small></span>${plDiff(x.date) < 0 ? '<span class="pl-tag">Overdue</span>' : tag ? `<span class="pl-tag">${tag}</span>` : ''}</button>`;
       }
       function renderPlansHome() {
@@ -16971,6 +17115,7 @@ How to reply:
           if (it) {
             const [k, id] = it.dataset.plItem.split(/:(.*)/s);
             if (k === 'event') { state.plansView = 'event'; evOpenTok = id; evEditing = false; saveState(); renderPlans(); evLoad(true); }
+            else if (k === 'invite') { openGuestView('invite', id); return; }
             else if (k === 'project') { state.plansView = 'projects'; saveState(); openProject(id); }
             else if (k === 'birthday') { openBdSheet(id); return; }
             else { state.plansView = 'admin'; saveState(); renderPlans(); }
@@ -16991,6 +17136,9 @@ How to reply:
           // Event host page
           const cl = t.closest('[data-ev-claim]'); if (cl) { const b = (evGet(evOpenTok).bring || []).find((x) => x.id === cl.dataset.evClaim); evOp({ type: 'bring_claim', id: cl.dataset.evClaim, on: !(b && b.by === 'host') }); return; }
           const dl = t.closest('[data-ev-del]'); if (dl) { evOp({ type: 'bring_del', id: dl.dataset.evDel }); return; }
+          const pk = t.closest('[data-ev-pick]'); if (pk) { if (!pk.disabled) { pk.disabled = true; evPick(pk.dataset.evPick, pk.dataset.name); } return; }
+          const ask = t.closest('[data-ev-ask]'); if (ask) { evWho = evWho === ask.dataset.evAsk ? '' : ask.dataset.evAsk; renderPlans(); return; }
+          const isb = t.closest('[data-ev-is]'); if (isb) { if (isb.dataset.evIs) evPick(isb.dataset.evIs, isb.dataset.name, evWho); else { evWho = ''; renderPlans(); } return; }
           const rs = t.closest('[data-ev-resend]'); if (rs) { const ev0 = evGet(evOpenTok); const g = ev0 && (ev0.guests || []).find((x) => x.k === rs.dataset.evResend); if (g) evShare(ev0, false, g); return; }
           const rm = t.closest('[data-ev-rm]'); if (rm) { const ev0 = evGet(evOpenTok); const g = ev0 && (ev0.guests || []).find((x) => x.k === rm.dataset.evRm); if (!confirm(`Remove ${g ? g.name : 'them'}? They’ll drop off the list, anything they picked goes back to “still needed”, and their link stops letting them reply.`)) return; evOp({ type: 'guest_ok', k: rm.dataset.evRm, ok: false }).then(() => showToast(`${g ? g.name : 'They'} removed`)); return; }
           const un = t.closest('[data-ev-uninv]'); if (un) { const ev0 = evGet(evOpenTok); const g = ev0 && (ev0.guests || []).find((x) => x.k === un.dataset.evUninv); if (!confirm(`Take ${g ? g.name : 'them'} off? Their link will stop working.`)) return; evOp({ type: 'guest_del', k: un.dataset.evUninv }); return; }
@@ -18115,7 +18263,7 @@ How to reply:
         });
         document.getElementById('ci-pop').addEventListener('click', (e) => { if (e.target.id === 'ci-pop') { ciState().snoozeUntil = Date.now() + 60 * 60000; saveState(); closeCheckinPop(); } });
         // Opened from the check-in notification
-        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { openSharedList(e.data.list); slRefresh(true); } if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
+        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { openSharedList(e.data.list); slRefresh(true); } if (e.data && e.data.open === 'withme') openWithMe(e.data.kind, e.data.tok); if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
         renderCheckinCard();
         setInterval(maybeShowCheckinPopup, 5 * 60000);
         setTimeout(maybeShowCheckinPopup, 1500);
@@ -22266,12 +22414,14 @@ Reply with JSON only, no other text:
          ---------------------------------------------------------------------- */
       const openSheetNow = () => [...document.querySelectorAll('.modal-backdrop:not(.hidden)')].some((m) => m.offsetParent !== null || getComputedStyle(m).position === 'fixed');
       const pausedFocus = () => !timerRunning && timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds;
-      const somewhereToGo = () => openSheetNow() || pausedFocus() || !document.getElementById('tab-priorities').classList.contains('active');
+      const guestViewOpen = () => !document.getElementById('guest-view').classList.contains('hidden');
+      const somewhereToGo = () => guestViewOpen() || openSheetNow() || pausedFocus() || !document.getElementById('tab-priorities').classList.contains('active');
       function bindBack() {
         const arm = () => { try { if (!(history.state && history.state.du) && somewhereToGo()) history.pushState({ du: 1 }, ''); } catch (e) {} };
         document.addEventListener('click', () => setTimeout(arm, 80));
         window.addEventListener('popstate', () => {
-          if (openSheetNow()) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          if (guestViewOpen()) closeGuestView();
+          else if (openSheetNow()) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
           else if (erOnPage()) { if (erOpen) { erOpen = ''; renderErrands(); } else if (erEditing) { erEditing = false; renderErrands(); } else if (!erHome && !(state.run && state.run.on) && (state.runs || []).length) { erHome = true; renderErrands(); } else switchTab('tasks'); }
           else if (!document.getElementById('tab-priorities').classList.contains('active')) { switchTab('priorities'); renderNowCard(); }
           else if (pausedFocus()) leaveFocus();
@@ -22368,6 +22518,16 @@ Reply with JSON only, no other text:
           const p = pjList().find((x) => x.share && x.share.tok === tok);
           state.plansView = 'projects'; switchTab('goals'); if (p) openProject(p.id); else renderPlans();
         }
+        if (params.get('plans') === 'invite' || params.get('plans') === 'withme') { const inv = params.get('plans') === 'invite', tk = params.get(inv ? 'ev' : 'list') || ''; history.replaceState(null, '', location.pathname); openWithMe(inv ? 'invite' : 'list', /^[A-Za-z0-9_-]{20,64}$/.test(tk) ? tk : ''); }
+        // From "Get the free app" on an invite or a shared list
+        if (params.get('guest') === '1') {
+          const m = String(params.get('inv') || '').match(/^([A-Za-z0-9_-]{20,64})~([A-Za-z0-9_-]{12,40})$/);
+          writeJSON(GJ_KEY, { t: m ? m[1] : '', g: m ? m[2] : '', at: Date.now() });
+          history.replaceState(null, '', location.pathname);
+          if (signedIn()) gjFinish(); else setTimeout(() => openAccount('signup'), 300);
+        }
+        else if (signedIn() && gjGet()) gjFinish();
+        else if (signedIn() && !params.toString()) loadPlusStatus().then(() => { if (isGuest()) openShared(); });
         if (params.get('plans') === 'shared') { history.replaceState(null, '', location.pathname); openSharedList(params.get('list')); }
         if (params.has('lab')) { history.replaceState(null, '', location.pathname); if (params.get('lab') === 'errands' && signedIn()) erUnlock(); else { try { localStorage.removeItem('du_lab'); } catch (e) {} } }
         if (![...params.keys()].length && !location.hash && erLab() && erRun() && erRun().on) switchTab('errands'); // back from Maps: carry on where you were
