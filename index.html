@@ -2609,6 +2609,17 @@
     .cl-empty, .cl-hint { margin: 4px 0 0; font-size: 0.92rem; color: var(--text-secondary); }
     .cl-hint .link-btn { font-size: inherit; margin-left: 6px; }
     .cl-new { display: flex; gap: 8px; margin-top: 10px; }
+    .ios-app .no-ios { display: none !important; }
+    .ios-only { display: none; }
+    .ios-app .ios-only { display: inline; }
+    .ai-ok-list { margin: 10px 0 0; padding-left: 1.1em; display: grid; gap: 6px; line-height: 1.4; }
+    #ai-ok .pl-qbox, #rep-sheet .pl-qbox { max-height: 88vh; overflow-y: auto; }
+    .rep-mini { margin-left: 8px; padding: 2px 8px; min-height: 28px; border-radius: 8px; background: transparent; border: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 0.75rem; font-weight: 700; }
+    .rep-h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rep-quote { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--bg-subtle, #f6efea); font-style: italic; }
+    .rep-why { display: grid; gap: 8px; margin-top: 12px; }
+    .rep-why label { display: flex; align-items: center; gap: 10px; min-height: 40px; font-weight: 600; }
+    #rep-note { width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; }
     .cl-bulk-open { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 10px; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px dashed var(--border-subtle); background: transparent; color: var(--text-primary); font-weight: 700; font-size: 0.92rem; }
     .cl-bulk-open .cl-spark { color: var(--accent, #FF8552); }
     .cl-bulk { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -6073,7 +6084,7 @@
       </div>
       <div class="va-block">
         <h3>Share from any app</h3>
-        <p>On Android, tap <b>Share</b> on an email, message or web page, then pick <b>Diverse Universe</b>. I'll suggest tasks and dates. Nothing is added until you say yes.</p>
+        <p class="no-ios">On Android, tap <b>Share</b> on an email, message or web page, then pick <b>Diverse Universe</b>. I'll suggest tasks and dates. Nothing is added until you say yes.</p>
         <p class="va-small">On iPhone, copy the text and paste it into Brain dump.</p>
       </div>
       <div class="va-block">
@@ -6094,7 +6105,7 @@
           <p class="va-small">Keep the link private. Anyone with it can add tasks to your list. <button id="va-new" type="button" class="sg-skip">Make a new link</button> turns the old one off.</p>
         </div>
       </div>
-      <div class="va-block">
+      <div class="va-block no-ios">
         <h3>Android: talk to add</h3>
         <ul>
           <li>Hold the app icon and tap <b>Add by voice</b>. It opens straight into listening. Drag it onto your home screen for one tap.</li>
@@ -6413,7 +6424,7 @@
         </section>
       </div>
       <button id="plus-buy" type="button" class="btn-primary" style="width: 100%;" disabled>Coming soon</button>
-      <p id="plus-pay-note" class="plus-note hidden">Pay with a card, Google Pay or Apple Pay. It renews each month until you cancel, and you can cancel any time. <a href="https://diverseuniverse.org/terms/" target="_blank" rel="noopener" class="link-btn">Terms and refunds</a></p>
+      <p id="plus-pay-note" class="plus-note hidden no-ios">Pay with a card, Google Pay or Apple Pay. It renews each month until you cancel, and you can cancel any time. <a href="https://diverseuniverse.org/terms/" target="_blank" rel="noopener" class="link-btn">Terms and refunds</a></p>
       <p id="plus-note" class="plus-note">While we get ready, everything is free.</p>
       <p class="plus-note">Your list is always yours. Even without a plan you can see it, tick things off and export it.</p>
     </div>
@@ -6765,7 +6776,7 @@
         <span class="set-text"><b id="set-account-email">Account</b><span id="set-account-status"></span></span>
         <span class="chev-r">›</span>
       </button>
-            <button id="set-plus" type="button" class="set-row set-plan-card">
+            <button id="set-plus" type="button" class="set-row set-plan-card no-ios">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path></svg></span>
           <span class="set-text"><b>Your plan</b><span id="set-plus-sub">14 days free with an account</span></span>
           <span class="chev-r">›</span>
@@ -6799,7 +6810,7 @@
           </button>
           <button type="button" class="set-cat" data-set-go="share" aria-controls="set-pane-share">
             <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></span>
-            <span class="set-text"><b>Sharing and shortcuts</b><span>Siri and Google, people, invite a friend</span></span>
+            <span class="set-text"><b>Sharing and shortcuts</b><span><span class="no-ios">Siri and Google</span><span class="ios-only">Siri and Shortcuts</span>, people, invite a friend</span></span>
             <span class="chev-r" aria-hidden="true">›</span>
           </button>
           <button type="button" class="set-cat" data-set-go="data" aria-controls="set-pane-data">
@@ -6881,6 +6892,10 @@
           <div class="set-group"><button id="set-worksafe" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
           <span class="set-text"><b>Work-Safe mode</b><span>Keeps the AI coach offline</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-aiok" type="button" class="set-row" role="switch" aria-checked="false">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"></path><path d="M8 9h8M8 12h5"></path></svg></span>
+          <span class="set-text"><b>Allow AI help</b><span>Sends what you ask about to Anthropic (Claude)</span></span>
           <span class="switch" aria-hidden="true"></span>
         </button><button id="set-coach" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"></path></svg></span>
@@ -9321,7 +9336,7 @@
       function buildReel() {
         if (reelBuilt) return;
         reelBuilt = true;
-        if (inAndroidApp()) document.getElementById('reel-free').textContent = 'Free'; // no charge in the Android app yet
+        if (inStoreApp()) document.getElementById('reel-free').textContent = 'Free'; // no charge in the Android app yet
         const slides = document.querySelectorAll('.reel-slide');
         document.getElementById('reel-dots').innerHTML = [...slides]
           .map((_, i) => `<button type="button" class="reel-dot" role="tab" aria-label="Highlight ${i + 1}" data-reel="${i}"></button>`).join('');
@@ -9375,7 +9390,7 @@
         tryBtn.className = tryBtn.className.replace(/btn-(primary|secondary)/, inAppName ? 'btn-secondary' : 'btn-primary');
         tryBtn.textContent = inAppName ? 'Or start here' : 'Start now';
         document.getElementById('reel-price').classList.toggle('hidden', !can);
-        document.getElementById('reel-price').textContent = inAndroidApp() ? 'No account needed to start.' : 'No account or card needed. 14 days free, then from A$2.49 a month.';
+        document.getElementById('reel-price').textContent = inStoreApp() ? 'No account needed to start.' : 'No account or card needed. 14 days free, then from A$2.49 a month.';
         document.getElementById('reel-signup').classList.toggle('hidden', can);
         document.getElementById('reel-offline').classList.toggle('hidden', can || navigator.onLine);
         document.getElementById('reel-google').classList.toggle('hidden', can || !providers.google || !!inAppName);
@@ -9433,7 +9448,7 @@
           const creating = authMode === 'signup';
           document.getElementById('account-title').textContent = creating ? 'Create your account' : 'Your account';
           document.getElementById('auth-intro').textContent = creating
-            ?  inAndroidApp() ? 'Private to you. Your list is saved so you can use it on your phone and computer.' : '14 days free with everything on. No card needed. After that it’s from A$2.49 a month, only if you pick a plan.'
+            ?  inStoreApp() ? 'Private to you. Your list is saved so you can use it on your phone and computer.' : '14 days free with everything on. No card needed. After that it’s from A$2.49 a month, only if you pick a plan.'
             : 'Sign in to keep your data safe and use the app on your phone and PC.';
           document.getElementById('auth-submit').textContent = creating ? 'Create account' : 'Sign in';
           document.getElementById('auth-switch').textContent = creating ? 'Have an account? Sign in' : 'New here? Create an account';
@@ -12486,7 +12501,7 @@
           const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
-            body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode: 'photo', admin: 1, today: todayKey(), input: typed, context: briefDayContext(), image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
+            body: JSON.stringify({ client: clientName(), mode: 'photo', admin: 1, today: todayKey(), input: typed, context: briefDayContext(), image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
           }, 60000);
           let data = null;
           try { data = await res.json(); } catch (e) {}
@@ -13450,7 +13465,7 @@
           const head = `${won ? TOUR_BUN : ''}<h2 id="tour-title" tabindex="-1">${won ? 'That’s your first win.' : 'No rush. It’s on your list.'}</h2>`;
           const canAsk = signedIn() && !(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn);
           if (guesting()) {
-            box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : 'It’ll be waiting on Today when you’re ready.'}</p><p>Right now your list is only on this device. Make an account to keep it safe and use it anywhere.</p>${inAndroidApp() ? '' : '<p class="tour-note">14 days free, then from A$2.49 a month if you want to keep going. No card needed.</p>'}
+            box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : 'It’ll be waiting on Today when you’re ready.'}</p><p>Right now your list is only on this device. Make an account to keep it safe and use it anywhere.</p>${inStoreApp() ? '' : '<p class="tour-note">14 days free, then from A$2.49 a month if you want to keep going. No card needed.</p>'}
               <div class="tour-acts"><button type="button" class="tour-btn" data-tour="save">Save my list</button><button type="button" class="tour-btn alt" data-tour="look">Not now</button></div>`;
           } else if (canAsk && pushSupported() && Notification.permission !== 'denied') {
             box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : ''} Want a gentle reminder tomorrow morning? One message, once a day.</p>
@@ -13931,7 +13946,7 @@
       const slThem = (l) => (l && l.guest_name) || 'Them';
       async function callLists(body) {
         await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/lists`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', ...body }) }, 20000);
+        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/lists`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ client: clientName(), ...body }) }, 20000);
         let data = null; try { data = await res.json(); } catch (e) {}
         if (res.status === 402) setTimeout(() => openPlus(PLAN_WHY.all), 300);
         if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; throw err; }
@@ -14391,7 +14406,7 @@
           ${asks.length ? `<h3 class="sl-h">${nm} is asking for</h3><div class="gh-card sh-talk">${asks.map((a) => `<div class="sh-ask"><p>${escapeHtml(a.text)}</p>${places.length ? `<label>Add it to<select data-ask-to="${escapeHtml(a.id)}">${places.map(([t, n]) => `<option value="${escapeHtml(t)}" ${slAskTo[a.id] === t ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}</select></label>` : '<span class="sl-help">Make a shared list first, then you can add this to it.</span>'}<div>${places.length ? `<button type="button" class="btn-primary" data-ask-yes="${escapeHtml(a.id)}">Yes, add it</button>` : ''}<button type="button" class="btn-secondary" data-ask-no="${escapeHtml(a.id)}">Not this time</button></div></div>`).join('')}</div>` : ''}
           <h3 class="sl-h">${nm}’s tasks</h3>
           ${ts.length ? `<div class="gh-card sh-talk">${ts.map((x) => shRow(x, x.item.done ? SH_TICK : SH_PEN, x.item.text, [x.item.done ? 'Done' : x.item.due ? (x.item.due < slDay(0) ? 'Was due ' : 'Due ') + slDueText(x.item.due) : 'No date', x.name].join(' · '))).join('')}</div>` : `<p class="sl-help">Nothing yet. Open a task on a shared list or project and choose ${nm} under Who’s doing it.</p>`}
-          <section class="sl-notes"><h3>Messages</h3>${ns.length ? ns.map((n) => `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : nm}${n.about ? ` · ${escapeHtml(n.about)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`).join('') : `<p class="sl-help">Just between you and ${nm}.</p>`}
+          <section class="sl-notes"><h3 class="rep-h3">Messages<button type="button" class="rep-mini" data-report="list">Report a problem</button></h3>${ns.length ? ns.map((n) => `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : nm}${n.about ? ` · ${escapeHtml(n.about)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`).join('') : `<p class="sl-help">Just between you and ${nm}.</p>`}
             <form class="cl-new" data-p-note><input id="sl-pnote" data-tok="${escapeHtml(p.token)}" type="text" maxlength="600" autocomplete="off" placeholder="Message ${nm}" aria-label="Message ${nm}" value="${escapeHtml(keep)}"><button type="submit" class="btn-secondary">Send</button></form></section>
           <p class="sl-help">${escapeHtml(p.guest_email)}. To share a whole list or project, use the same email and it shows on the same page.</p>
           <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-p-act="email">Email ${nm} the link</button><button type="button" class="sg-skip" data-p-act="remove">Remove ${nm}</button></div>`;
@@ -14666,7 +14681,7 @@
           <div class="sl-filters" role="group" aria-label="Show">${[['all', `To do ${left.length}`], ['mine', `Mine ${left.filter(isMine).length}`], ['them', `${escapeHtml(them)} ${left.filter(isTheirs).length}`]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
           <ul class="sl-items">${shown.length ? shown.map((i, n) => dayHead(n) + rowHtml(i, byDay && days[n + 1] !== days[n])).join('') : `<li class="sl-help">${!items.length ? 'Nothing on it yet. Add the first thing above.' : fin.length ? 'All done. Nice work.' : 'Nothing here.'}</li>`}
             ${fin.length ? `<li class="sl-day fin"><button type="button" data-sl="done-open" aria-expanded="${slDoneOpen}">Done<span><b>${fin.length}</b><i aria-hidden="true" style="font-style: normal">${slDoneOpen ? '▴' : '▾'}</i></span></button></li>${slDoneOpen ? fin.map((i) => rowHtml(i)).join('') + (slFilter === 'all' ? `<li class="sl-row sl-clr"><button type="button" class="link-btn sl-clear" data-sl="clear">Clear finished things</button></li>` : '') : ''}` : ''}</ul>
-          <section class="sl-notes"><h3>Messages</h3>
+          <section class="sl-notes"><h3 class="rep-h3">Messages<button type="button" class="rep-mini" data-report="list">Report a problem</button></h3>
             ${notes.length ? notes.map((n) => { const it = n.item_id && items.find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : escapeHtml(them)}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${escapeHtml(them)} show here.</p>`}
             <form class="cl-new" data-sl-note><input id="sl-note" type="text" maxlength="600" autocomplete="off" placeholder="Message ${escapeHtml(them)}" aria-label="Message ${escapeHtml(them)}"><button type="submit" class="btn-secondary">Send</button></form>
             ${l.guest_email ? alertsHtml('list', them) : ''}
@@ -15008,7 +15023,7 @@
             <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-pj-sh="resend">Send the invite again</button><button type="button" class="btn-secondary" data-pj-sh="stop">Stop sharing</button><button type="button" class="sg-skip" data-pj-sh="cancel">Close</button></div></div>` : ''}`;
         const half = document.getElementById('pj-note-in'), keep = half && half.dataset.tok === p.share.tok ? half.value : '';
         const ns = row ? (row.notes || []).slice(-6) : [];
-        notes.innerHTML = `<section class="sl-notes"><h3>Messages</h3>${ns.length ? ns.map((n) => { const it = n.item_id && (p.tasks || []).find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : them}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${them} show here.</p>`}
+        notes.innerHTML = `<section class="sl-notes"><h3 class="rep-h3">Messages<button type="button" class="rep-mini" data-report="list">Report a problem</button></h3>${ns.length ? ns.map((n) => { const it = n.item_id && (p.tasks || []).find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : them}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${them} show here.</p>`}
           <form class="cl-new" id="pj-note"><input id="pj-note-in" data-tok="${escapeHtml(p.share.tok)}" type="text" maxlength="600" autocomplete="off" placeholder="Message ${them}" aria-label="Message ${them}" value="${escapeHtml(keep)}"><button type="submit" class="btn-secondary">Send</button></form></section>`;
       }
       async function pjShareWith(p, name, email, me, btn) {
@@ -15220,7 +15235,7 @@
       const extKey = () => 'du_ext_note_jan10_' + (session && session.user ? session.user.id : '');
       function renderExtNote() {
         const el = document.getElementById('ext-card');
-        if (el) el.classList.toggle('hidden', !(signedIn() && !inAndroidApp() && plusStatus && plusStatus.extended && !readJSON(extKey(), false)));
+        if (el) el.classList.toggle('hidden', !(signedIn() && !inStoreApp() && plusStatus && plusStatus.extended && !readJSON(extKey(), false)));
       }
       document.getElementById('ext-ok').addEventListener('click', () => { writeJSON(extKey(), true); renderExtNote(); });
       function plusDaysLeft() {
@@ -15244,13 +15259,21 @@
         return Date.now() - first > (appGate.trial_days || 14) * 86400000;
       }
       // In the Android app (Play Store). Remembered, because only the first open carries the app referrer
+      // In the iPhone app (App Store). Its shell adds "DiverseUniverseApp-iOS" to the browser name
+      function inIOSApp() {
+        try { if (/DiverseUniverseApp-iOS/.test(navigator.userAgent)) localStorage.setItem('du_ios_app', '1'); return localStorage.getItem('du_ios_app') === '1'; } catch (e) { return /DiverseUniverseApp-iOS/.test(navigator.userAgent); }
+      }
+      // Either store app: payments there go through the store, so they stay free until that's added
+      const inStoreApp = () => inAndroidApp() || inIOSApp();
+      const clientName = () => inIOSApp() ? 'ios' : inAndroidApp() ? 'android' : 'web';
+      if (inIOSApp()) document.documentElement.classList.add('ios-app');
       function inAndroidApp() {
         try { if (document.referrer.startsWith('android-app://io.github.lawton1964.diverseuniverse')) localStorage.setItem('du_twa', '1'); } catch (e) {}
         return localStorage.getItem('du_twa') === '1';
       }
       const planLevel = () => {
         // The Android app stays fully free until Google Play payments are added (Play doesn't allow web payments there)
-        if (inAndroidApp()) return 'all';
+        if (inStoreApp()) return 'all';
         if (!signedIn()) return appGate.gate && cloudReady() && deviceTrialOver() ? 'signin' : 'all';
         return plusStatus && plusStatus.gate && ['base', 'none', 'guest'].includes(plusStatus.level) ? plusStatus.level : 'all';
       };
@@ -15315,7 +15338,7 @@
         document.getElementById('plan-all').classList.toggle('picked', selectedPlan === 'all');
         note.classList.add('hidden');
         btn.dataset.act = '';
-        if (inAndroidApp()) { btn.disabled = true; btn.textContent = 'Coming soon in the Android app'; return; }
+        if (inStoreApp()) { btn.disabled = true; btn.textContent = inIOSApp() ? 'Coming soon' : 'Coming soon in the Android app'; return; }
         if (!on) { btn.disabled = true; btn.textContent = 'Coming soon'; return; }
         btn.disabled = false;
         if (!signedIn()) { btn.textContent = 'Create an account to start'; btn.dataset.act = 'signup'; return; }
@@ -16290,7 +16313,7 @@ How to reply:
       const evLink = (e) => `${EV_PAGE}#${e.t}`;
       async function callEvents(body) {
         await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/events`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', ...body }) }, 20000);
+        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/events`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ client: clientName(), ...body }) }, 20000);
         let data = null; try { data = await res.json(); } catch (e) {}
         if (res.status === 402) setTimeout(() => openPlus(PLAN_WHY.all), 300);
         if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; err.data = data; throw err; }
@@ -16398,7 +16421,7 @@ How to reply:
         const appr = off ? '' : `<button type="button" class="set-row ev-appr" data-ev="approve" role="switch" aria-checked="${e.approve ? 'true' : 'false'}">
             <span class="set-text"><b>Approve new guests</b><span>${e.approve ? 'New people wait until you say yes' : 'Anyone with the link can reply'}</span></span>
             <span class="switch ${e.approve ? 'on' : ''}" aria-hidden="true"></span></button>`;
-        const chat = (e.chat || []).map((m) => `<div class="ev-msg ${m.by === 'host' ? 'me' : ''}"><small>${m.by === 'host' ? 'You' : escapeHtml(m.who)}</small>${escapeHtml(m.text)}</div>`).join('');
+        const chat = (e.chat || []).map((m) => `<div class="ev-msg ${m.by === 'host' ? 'me' : ''}"><small>${m.by === 'host' ? 'You' : `${escapeHtml(m.who)}<button type="button" class="rep-mini" data-report="event" data-rep-ref="${escapeHtml(e.token || '')}" data-rep-about="${escapeHtml(m.who)}" data-rep-text="${escapeHtml(String(m.text).slice(0, 300))}" aria-label="Report this message from ${escapeHtml(m.who)}">Report</button>`}</small>${escapeHtml(m.text)}</div>`).join('');
         el.innerHTML = `<div class="ev-hero">${EARS.replace('CLS', '')}
             <h3>${escapeHtml(e.name)}</h3><p>${escapeHtml(evWhenLine(e))}</p>
             <button type="button" class="ev-edit-btn" data-ev="edit" aria-label="Change the name, day or place"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button>
@@ -16759,7 +16782,7 @@ How to reply:
           const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
-            body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode: 'dates', today: todayKey(), input: text, image: doc || undefined })
+            body: JSON.stringify({ client: clientName(), mode: 'dates', today: todayKey(), input: text, image: doc || undefined })
           }, 90000);
           let data = null; try { data = await res.json(); } catch (e) {}
           if (!res.ok || !data || !data.text) { const err = new CoachApiError((data && data.error) || `HTTP ${res.status}`, res.status); err.code = data && data.error; throw err; }
@@ -18321,6 +18344,7 @@ How to reply:
         sw('set-sound', state.soundEnabled);
         sw('set-text', state.textSize === 'large');
         sw('set-worksafe', state.workSafeMode);
+        sw('set-aiok', state.aiOk === true);
         const sg = document.querySelector('.pal-grid[data-scope="settings"]');
         if (sg) sg.innerHTML = paletteGridHtml('settings');
         renderLooks();
@@ -18436,6 +18460,8 @@ How to reply:
         });
         document.getElementById('set-text').addEventListener('click', () => { document.getElementById('text-size-toggle').click(); renderSettings(); });
         document.getElementById('set-worksafe').addEventListener('click', () => { document.getElementById('work-safe-toggle').click(); renderSettings(); });
+        document.getElementById('set-aiok').addEventListener('click', () => { state.aiOk = state.aiOk !== true; saveState(); paintAiOk(); showToast(state.aiOk ? 'AI help is on' : 'AI help is off. Nothing goes to the AI'); });
+        paintAiOk();
         document.getElementById('set-coach').addEventListener('click', () => { closeSettings(); openCoachOverlay(); openAiSettings(); });
         document.getElementById('set-install').addEventListener('click', () => { closeSettings(); openInstall(); });
         document.getElementById('set-share').addEventListener('click', () => shareApp());
@@ -20096,7 +20122,63 @@ How to reply:
 
       const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
+      /* Apple guideline 5.1.2: say what goes to the AI, and who runs it, and ask before the first time */
+      const AI_URL_RE = /\/functions\/v1\/coach|api\.anthropic\.com|generativelanguage\.googleapis\.com/;
+      let aiAsk = null;
+      function askAiConsent() {
+        if (aiAsk) return aiAsk;
+        aiAsk = new Promise((done) => {
+          let el = document.getElementById('ai-ok');
+          if (!el) { el = document.createElement('div'); el.id = 'ai-ok'; el.className = 'pl-quick'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ai-ok-h'); document.body.append(el); }
+          el.innerHTML = `<div class="pl-qbox"><h3 id="ai-ok-h">Use AI help?</h3>
+            <p class="pl-read">Brain dump sorting, I’m stuck, reading photos, dates and the coach use AI. To do that, what you type or photograph for that feature is sent to <b>Anthropic</b>, the company that makes Claude, to work it out (or to the AI service whose key you added in Settings).</p>
+            <ul class="ai-ok-list"><li>Only what you ask about is sent, with a little of today’s list when it helps.</li><li>It’s never used for advertising, and Anthropic doesn’t use it to train AI.</li><li>Change your mind any time in Settings, AI coach and privacy.</li></ul>
+            <p class="pl-sub">Everything else in Diverse Universe works without AI. <a href="https://app.diverseuniverse.org/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+            <div class="pl-qbtns"><button type="button" class="plain" data-ai-ok="no">Not now</button><button type="button" class="go" data-ai-ok="yes">Allow AI help</button></div></div>`;
+          el.classList.remove('hidden');
+          const finish = (yes) => { el.classList.add('hidden'); state.aiOk = yes; saveState(); paintAiOk(); done(yes); };
+          el.onclick = (e) => { const b = e.target.closest('[data-ai-ok]'); if (b) finish(b.dataset.aiOk === 'yes'); };
+          setTimeout(() => { const b = el.querySelector('[data-ai-ok="yes"]'); if (b) b.focus(); }, 60);
+        }).finally(() => { aiAsk = null; });
+        return aiAsk;
+      }
+      /* Report a message or person (Apple guideline 1.2). Goes to the content_reports table for review */
+      function openReport(r) {
+        let el = document.getElementById('rep-sheet');
+        if (!el) { el = document.createElement('div'); el.id = 'rep-sheet'; el.className = 'pl-quick'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'rep-h'); document.body.append(el); }
+        const why = ['Abusive or harassing', 'Spam or a scam', 'Inappropriate content', 'Something else'];
+        el.innerHTML = `<div class="pl-qbox"><h3 id="rep-h">Report ${r.about ? escapeHtml(r.about) : 'a problem'}</h3>
+          ${r.excerpt ? `<p class="rep-quote">“${escapeHtml(r.excerpt)}”</p>` : ''}
+          <div class="rep-why" role="radiogroup" aria-label="What’s wrong">${why.map((w, i) => `<label><input type="radio" name="rep-why" value="${w}" ${i === 0 ? 'checked' : ''}> ${w}</label>`).join('')}</div>
+          <textarea id="rep-note" maxlength="300" rows="3" placeholder="Anything else we should know (optional)"></textarea>
+          <p class="pl-sub">We look at every report within 24 hours. ${r.block || ''}</p>
+          <div class="pl-qbtns"><button type="button" class="plain" data-rep="cancel">Cancel</button><button type="button" class="go" data-rep="send">Send report</button></div></div>`;
+        el.classList.remove('hidden');
+        el.onclick = async (e) => {
+          if (e.target === el || e.target.closest('[data-rep="cancel"]')) { el.classList.add('hidden'); return; }
+          const b = e.target.closest('[data-rep="send"]'); if (!b) return;
+          b.disabled = true; b.textContent = 'Sending…';
+          const pick = el.querySelector('input[name="rep-why"]:checked'), note = document.getElementById('rep-note').value.trim();
+          const body = { p_kind: r.kind, p_ref: r.ref || '', p_about: r.about || '', p_excerpt: r.excerpt || '', p_reason: `${pick ? pick.value : ''}${note ? ': ' + note : ''}` };
+          try {
+            if (signedIn()) await cloudRpc('report_content', body);
+            else { const res = await fetchWithTimeout(`${CLOUD.url}/rest/v1/rpc/report_content`, { method: 'POST', headers: { apikey: CLOUD.anonKey, 'content-type': 'application/json' }, body: JSON.stringify(body) }, 12000); if (!res.ok) throw new Error('HTTP ' + res.status); }
+            el.classList.add('hidden'); showToast('Thanks. We’ll look at it within 24 hours');
+          } catch (err) { b.disabled = false; b.textContent = 'Send report'; showToast('Couldn’t send it. Check your connection, or email diverseuniverse.app@gmail.com'); }
+        };
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-report]'); if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        const kind = b.dataset.report;
+        const block = kind === 'event' ? 'To remove them from your event, tap the × next to their name.' : kind === 'list' ? 'To stop hearing from them, stop sharing this with them.' : '';
+        openReport({ kind, ref: b.dataset.repRef || (kind === 'list' && typeof slOpenTok !== 'undefined' ? slOpenTok : ''), about: b.dataset.repAbout || '', excerpt: b.dataset.repText || '', block });
+      });
+      function paintAiOk() { const b = document.getElementById('set-aiok'); if (!b) return; b.setAttribute('aria-checked', String(state.aiOk === true)); const k = b.querySelector('.switch'); if (k) k.classList.toggle('on', state.aiOk === true); }
       async function fetchWithTimeout(url, options, ms = 25000) {
+        if (AI_URL_RE.test(String(url)) && state.aiOk !== true) {
+          if (!(await askAiConsent())) { const e = new Error('ai_declined'); e.code = 'ai_declined'; throw e; }
+        }
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), ms);
         try {
@@ -20179,7 +20261,7 @@ How to reply:
           res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
-            body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode, context, history, input, ...extra })
+            body: JSON.stringify({ client: clientName(), mode, context, history, input, ...extra })
           }, 30000);
         } catch (e) {
           throw new CoachApiError(e && e.name === 'AbortError' ? 'Timed out' : 'Network error', 0);
@@ -20263,6 +20345,7 @@ Reply with JSON only, no other text:
         const status = err && err.status;
         if (err && err.code === 'plus_required') { setTimeout(() => openPlus(PLAN_WHY[planLevel() === 'none' ? 'base' : 'all']), 400); return 'AI help is part of the Everything plan'; }
         if (err && err.code === 'daily_limit') return "You've used today's AI help. It resets tomorrow";
+        if (err && err.code === 'ai_declined') return 'No problem. AI help stays off. Turn it on any time in Settings, AI coach and privacy';
         if (err && err.code === 'not_configured') return "The app's AI isn't switched on yet. Using the simple coach";
         if (err && err.code === 'not_signed_in') return 'Sign in again to use the AI coach';
         if (status === 401 || status === 403) return 'API key was rejected. Check Coach Settings';
@@ -21708,7 +21791,7 @@ Reply with JSON only, no other text:
         const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
-          body: JSON.stringify({ client: inAndroidApp() ? 'android' : 'web', mode: 'admin_photo', input: `Today is ${new Date().toDateString()} (${todayKey()}).`, image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
+          body: JSON.stringify({ client: clientName(), mode: 'admin_photo', input: `Today is ${new Date().toDateString()} (${todayKey()}).`, image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
         }, 60000);
         let data = null;
         try { data = await res.json(); } catch (e) {}
