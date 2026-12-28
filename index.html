@@ -1738,6 +1738,13 @@
     .ev-addrow input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--text-primary); padding: 8px 0; outline: none !important; box-shadow: none !important; }
     .ev-addrow:focus-within { border-color: var(--accent-primary); border-style: solid; }
     .ev-addrow button { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--accent-primary-soft); color: var(--accent-primary); font-weight: 800; font-size: 0.86rem; }
+    .ev-inv { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+    .ev-inv label { display: grid; gap: 4px; min-width: 0; font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+    .ev-inv input { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--border-strong); border-radius: 14px; background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 500; }
+    .ev-inv button { min-height: 46px; padding: 0 20px; border-radius: 14px; background: var(--accent-primary); color: var(--accent-text); font-weight: 800; }
+    .ev-inv button:disabled { opacity: 0.6; }
+    @media (max-width: 560px) { .ev-inv { grid-template-columns: 1fr; } }
+    .ev-people span.invited small { font-weight: 500; opacity: 0.75; }
     .ev-people { display: flex; flex-wrap: wrap; gap: 6px; }
     .ev-people span { padding: 6px 11px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; background: var(--bg-card); border: 1px solid var(--border-subtle); }
     .ev-people span.maybe { border-style: dashed; color: var(--text-secondary); }
@@ -7332,7 +7339,7 @@
       let storageAvailable = true;
       const MAX_PRIORITY_FLAGS = 5;
       let state = loadState();
-      setTimeout(() => { if (!idsSeen) { idsSeen = listIds(state); idsSeenFor = state; } }, 0);
+      setTimeout(() => { if (!idsSeen) rememberItems(); }, 0);
 
       // UI selections
       let selectedNewRole = 'Do';
@@ -7412,7 +7419,7 @@
 
       /* Deletions are remembered (id -> when), so a sync can never bring back something you cleared.
          A positive time means deleted; a negative one means it was put back (undo, restored backup). Newest wins. */
-      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'birthdays', 'breaks', 'lensLog', 'places', 'runs'];
+      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'birthdays', 'breaks', 'lensLog', 'places', 'runs', 'calDates', 'calFeeds', 'replies'];
       let idsSeen = null;
       let idsSeenFor = null;
       function listIds(st) {
@@ -7420,7 +7427,29 @@
         ID_LISTS.forEach((k) => (Array.isArray(st[k]) ? st[k] : []).forEach((x) => { if (x && x.id) ids.add(x.id); }));
         return ids;
       }
+      /* Each item also carries when it last changed (_m), so if two devices were used at once, the latest edit to
+         each task wins, not one whole device over the other. Kept in memory: id -> { what it looked like, when } */
+      let itemsSeen = new Map();
+      const eachItem = (st, fn) => ID_LISTS.forEach((k) => (Array.isArray(st[k]) ? st[k] : []).forEach((x) => { if (x && x.id) fn(x); }));
+      const itemText = (x) => JSON.stringify(x, (k, v) => (k === '_m' ? undefined : v));
+      function rememberItems() {
+        itemsSeen = new Map();
+        eachItem(state, (x) => itemsSeen.set(x.id, { text: itemText(x), m: x._m || 0 }));
+        idsSeen = listIds(state);
+        idsSeenFor = state;
+      }
+      function stampChanges() {
+        if (!idsSeen || idsSeenFor !== state) return;
+        const t = Date.now();
+        eachItem(state, (x) => {
+          const was = itemsSeen.get(x.id), text = itemText(x);
+          if (!was || was.text !== text) x._m = t;
+          else if (was.m && x._m !== was.m) x._m = was.m;
+          itemsSeen.set(x.id, { text, m: x._m || 0 });
+        });
+      }
       function noteDeletions() {
+        stampChanges();
         const now = listIds(state);
         if (idsSeen && idsSeenFor === state) {
           const gone = state.gone && typeof state.gone === 'object' ? state.gone : {};
@@ -9034,7 +9063,7 @@
         session = {
           access_token: data.access_token,
           refresh_token: data.refresh_token,
-          expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+          expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600), // by this device's clock, which may be wrong
           user: { id: data.user.id, email: data.user.email }
         };
         writeJSON(SESSION_KEY, session);
@@ -9042,22 +9071,59 @@
         try { const r = JSON.parse(localStorage.getItem('du_oauth_return') || 'null'); if (r && Date.now() - r.at < 900000 && /^\/oauth\/consent\?authorization_id=[\w-]+$/.test(r.path)) { localStorage.removeItem('du_oauth_return'); setTimeout(() => location.assign(r.path), 400); } } catch (e) {}
       }
 
-      async function ensureFreshSession() {
+      /* Keeping the session fresh. Several parts of the app ask at once when it opens, so they share one renewal,
+         and a lock stops a second tab renewing with the same key. A renewal key only works once: using it twice
+         looks like a stolen session and signs the person out. */
+      let renewing = null;
+      const sessionFresh = (s) => !!s && s.expires_at * 1000 - 90000 > Date.now();
+      function ensureFreshSession() {
+        if (!session) return Promise.reject(new CloudError('Not signed in', 401));
+        if (sessionFresh(session)) return Promise.resolve();
+        if (!renewing) {
+          const locked = navigator.locks ? navigator.locks.request('du-session', renewSession) : renewSession();
+          renewing = Promise.resolve(locked).finally(() => { renewing = null; });
+        }
+        return renewing;
+      }
+      async function renewSession() {
         if (!session) throw new CloudError('Not signed in', 401);
-        if (session.expires_at * 1000 - 90000 > Date.now()) return;
+        // Another tab may have renewed while we waited
+        if (sessionFresh(session)) return;
+        const saved = readJSON(SESSION_KEY, null);
+        const mine = saved && saved.user && saved.user.id === session.user.id ? saved : session;
+        if (mine.access_token !== session.access_token && sessionFresh(mine)) { session = mine; return; }
+        let data;
         try {
-          const data = await cloudFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: session.refresh_token } });
-          setSession(data);
+          data = await cloudFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: mine.refresh_token } });
         } catch (e) {
-          if (e.offline) throw e;
-          // refresh token no longer valid: sign out softly, keep data on this device
-          session = null;
-          writeJSON(SESSION_KEY, null);
-          renderAccount();
-          renderWelcome();
-          showToast('Please sign in again to keep syncing');
+          // Only a clear "this session is over" signs them out. A busy or broken server never does
+          if (session && [400, 401, 403].includes(e.status)) {
+            session = null;
+            writeJSON(SESSION_KEY, null);
+            renderAccount();
+            renderWelcome();
+            showToast('Please sign in again to keep syncing');
+          }
           throw e;
         }
+        if (!session) throw new CloudError('Not signed in', 401); // signed out while this was on its way
+        setSession(data);
+      }
+      window.addEventListener('storage', (e) => {
+        if (e.key !== SESSION_KEY || !session) return;
+        const other = readJSON(SESSION_KEY, null);
+        if (other && other.user && other.user.id === session.user.id) session = other;
+      });
+
+      // Every signed-in call to our servers goes through here. If the server says the session is stale, renew once and try again
+      async function signedFetch(url, options = {}, ms) {
+        await ensureFreshSession();
+        const send = () => fetchWithTimeout(url, { ...options, headers: { ...(options.headers || {}), apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` } }, ms);
+        const res = await send();
+        if (res.status !== 401 || !session) return res;
+        session.expires_at = 0;
+        await ensureFreshSession();
+        return send();
       }
 
       async function restFetch(path, opts = {}) {
@@ -9065,7 +9131,7 @@
         try {
           return await cloudFetch('/rest/v1/' + path, { ...opts, auth: true });
         } catch (e) {
-          if (e.status === 401) {
+          if (e.status === 401 && session) {
             session.expires_at = 0; // force a refresh and retry once
             await ensureFreshSession();
             return cloudFetch('/rest/v1/' + path, { ...opts, auth: true });
@@ -9101,14 +9167,21 @@
         const older = aNewer ? b : a;
         const out = { ...older, ...newer };
         const byId = (x) => x && x.id;
-        ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'reflections', 'projects', 'threads', 'birthdays', 'breaks', 'lensLog', 'places', 'runs'].forEach((k) => {
-          out[k] = unionBy(newer[k] || [], older[k] || [], byId);
+        // The same item on both sides: whichever was changed last
+        const latestOf = (k) => {
+          const old = new Map((older[k] || []).map((x) => [byId(x), x]));
+          return unionBy(newer[k] || [], older[k] || [], byId).map((x) => { const o = old.get(byId(x)); return o && o !== x && (o._m || 0) > (x._m || 0) ? o : x; });
+        };
+        // Every list that remembers deletions is also merged, so a new list can't be added to one and forgotten in the other
+        ID_LISTS.filter((k) => k !== 'habits').forEach((k) => {
+          out[k] = latestOf(k);
         });
+        out.shares = { ...(older.shares || {}), ...(newer.shares || {}) };
         out.checkins = unionBy(newer.checkins || [], older.checkins || [], (c) => `${c.date}|${c.time}|${c.result}`);
         out.sleepLogs = unionBy(newer.sleepLogs || [], older.sleepLogs || [], (l) => l && l.date).sort((x, y) => (x.date < y.date ? 1 : -1));
         out.pulseLogs = unionBy(newer.pulseLogs || [], older.pulseLogs || [], (l) => l.date).sort((x, y) => (x.date < y.date ? 1 : -1));
         const oldHabits = new Map((older.habits || []).map((h) => [h.id, h]));
-        out.habits = unionBy(newer.habits || [], older.habits || [], byId).map((h) => {
+        out.habits = latestOf('habits').map((h) => {
           const o = oldHabits.get(h.id);
           return o && o !== h ? { ...h, log: { ...(o.log || {}), ...(h.log || {}) } } : h;
         });
@@ -9142,8 +9215,7 @@
           } catch (e) {
             state = { ...defaultState, ...next };
           }
-          idsSeen = listIds(state);
-          idsSeenFor = state;
+          rememberItems();
           renderAll();
           renderTimerAnchorOptions();
         } finally {
@@ -9162,18 +9234,23 @@
         return Array.isArray(rows) && rows.length ? rows[0] : null;
       }
 
-      async function pushRemote() {
+      /* Saves this device's copy, but only over the version we last saw. If another device saved in between,
+         nothing is written and the answer is false, so the caller merges first and no one's changes are lost. */
+      async function pushRemote(over) {
         const stamp = new Date().toISOString();
         const sentAt = state.__savedAt;
-        await restFetch('user_state?on_conflict=user_id', {
-          method: 'POST',
-          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-          body: { user_id: session.user.id, data: syncableState(), updated_at: stamp }
-        });
+        const row = { data: syncableState(), updated_at: stamp };
+        if (over) {
+          const done = await restFetch(`user_state?user_id=eq.${session.user.id}&updated_at=eq.${encodeURIComponent(over)}&select=updated_at`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: row });
+          if (!Array.isArray(done) || !done.length) return false;
+        } else {
+          await restFetch('user_state?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { user_id: session.user.id, ...row } });
+        }
         syncMeta.lastSyncedAt = stamp;
         // Something changed while this was sending: keep it marked so it goes up next time
         syncMeta.dirty = state.__savedAt !== sentAt;
         saveSyncMeta();
+        return true;
       }
 
       // The server writes the same moment as +00:00 where we write Z, so compare times, not text
@@ -9191,21 +9268,25 @@
         clearTimeout(pushTimer);
         setSyncStatus('syncing');
         try {
-          const remote = await pullRemote();
-          if (!remote) {
-            await pushRemote();
-          } else if (sameMoment(remote.updated_at, syncMeta.lastSyncedAt)) {
-            if (syncMeta.dirty) await pushRemote();
-          } else if (!syncMeta.dirty) {
-            const incoming = remote.data || {};
-            applyRemoteState(dropGone({ ...incoming, gone: mergeGone(state.gone, incoming.gone) }));
-            syncMeta.lastSyncedAt = remote.updated_at;
-            saveSyncMeta();
-          } else {
-            const mine = syncableState();
-            if (guestJoining) mine.__savedAt = 1; // keep both lists, but the account's own settings win
-            applyRemoteState(mergeStates(mine, remote.data || {}));
-            await pushRemote();
+          for (let go = 0, saved = false; !saved; go++) {
+            const remote = await pullRemote();
+            if (!remote) {
+              saved = await pushRemote();
+            } else if (sameMoment(remote.updated_at, syncMeta.lastSyncedAt)) {
+              saved = !syncMeta.dirty || await pushRemote(remote.updated_at);
+            } else if (!syncMeta.dirty) {
+              const incoming = remote.data || {};
+              applyRemoteState(dropGone({ ...incoming, gone: mergeGone(state.gone, incoming.gone) }));
+              syncMeta.lastSyncedAt = remote.updated_at;
+              saveSyncMeta();
+              saved = true;
+            } else {
+              const mine = syncableState();
+              if (guestJoining) mine.__savedAt = 1; // keep both lists, but the account's own settings win
+              applyRemoteState(mergeStates(mine, remote.data || {}));
+              saved = await pushRemote(remote.updated_at);
+            }
+            if (!saved && go >= 3) throw new CloudError('Another device is saving. Trying again soon', 409);
           }
           syncMeta.lastSyncAt = Date.now();
           syncMeta.userId = session ? session.user.id : syncMeta.userId;
@@ -9232,11 +9313,14 @@
           const rows = await restFetch('ai_inbox?select=id,kind,payload&order=created_at.asc&limit=50');
           if (!Array.isArray(rows) || !rows.length) return;
           let tasks = 0, dates = 0, parked = 0; const base = Date.now();
+          // The id comes from the server's row. If clearing the inbox fails, or two devices collect it together, nothing doubles up
+          const have = listIds(state);
+          const isNew = (id) => !have.has(id) && !(state.gone && id in state.gone);
           rows.forEach((r, ri) => {
             const p = r.payload || {};
-            if (r.kind === 'task') (p.tasks || []).forEach((t, i) => { const text = String(t.text || '').trim().slice(0, 160); if (!text) return; state.priorities.push({ id: `p_ai${base.toString(36)}${ri}_${i}`, text: text.charAt(0).toUpperCase() + text.slice(1), role: 'Do', isPriority: !!t.top, done: false, date: todayKey(), due: /^\d{4}-\d{2}-\d{2}$/.test(t.due || '') ? t.due : '', dueTime: /^\d{2}:\d{2}$/.test(t.time || '') ? t.time : '', fromAi: true }); tasks++; });
-            if (r.kind === 'dates') { state.calDates = state.calDates || []; (p.dates || []).forEach((d, i) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date || '') || !d.title) return; state.calDates.push({ id: `cd_ai${base.toString(36)}${ri}_${i}`, title: String(d.title).slice(0, 80), date: d.date, end: /^\d{4}-\d{2}-\d{2}$/.test(d.end || '') ? d.end : '', time: /^\d{2}:\d{2}$/.test(d.time || '') ? d.time : '', kind: d.kind || 'other', group: String(p.group || 'Added by your assistant').slice(0, 60) }); dates++; }); }
-            if (r.kind === 'park' && p.text) { state.parkItems = state.parkItems || []; state.parkItems.unshift({ id: `k_ai${base.toString(36)}${ri}`, text: String(p.text).slice(0, 200), category: 'Later', done: false, createdAt: base + ri }); parked++; }
+            if (r.kind === 'task') (p.tasks || []).forEach((t, i) => { const text = String(t.text || '').trim().slice(0, 160); const id = `p_ai${r.id}_${i}`; if (!text || !isNew(id)) return; state.priorities.push({ id, text: text.charAt(0).toUpperCase() + text.slice(1), role: 'Do', isPriority: !!t.top, done: false, date: todayKey(), due: /^\d{4}-\d{2}-\d{2}$/.test(t.due || '') ? t.due : '', dueTime: /^\d{2}:\d{2}$/.test(t.time || '') ? t.time : '', fromAi: true }); tasks++; });
+            if (r.kind === 'dates') { state.calDates = state.calDates || []; (p.dates || []).forEach((d, i) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date || '') || !d.title || !isNew(`cd_ai${r.id}_${i}`)) return; state.calDates.push({ id: `cd_ai${r.id}_${i}`, title: String(d.title).slice(0, 80), date: d.date, end: /^\d{4}-\d{2}-\d{2}$/.test(d.end || '') ? d.end : '', time: /^\d{2}:\d{2}$/.test(d.time || '') ? d.time : '', kind: d.kind || 'other', group: String(p.group || 'Added by your assistant').slice(0, 60) }); dates++; }); }
+            if (r.kind === 'park' && p.text && isNew(`k_ai${r.id}`)) { state.parkItems = state.parkItems || []; state.parkItems.unshift({ id: `k_ai${r.id}`, text: String(p.text).slice(0, 200), category: 'Later', done: false, createdAt: base + ri }); parked++; }
           });
           saveState();
           await restFetch(`ai_inbox?id=in.(${rows.map((r) => r.id).join(',')})`, { method: 'DELETE' }).catch(() => {});
@@ -9629,7 +9713,7 @@
         wmWith = { lists: [], invites: [], at: 0 };
         reelIndex = 0;
         if (syncMeta.dirty && syncAllowed()) { try { await syncNow('signout'); } catch (e) {} }
-        try { await cloudFetch('/auth/v1/logout', { method: 'POST', auth: true }); } catch (e) {}
+        try { await cloudFetch('/auth/v1/logout?scope=local', { method: 'POST', auth: true }); } catch (e) {}
         session = null;
         writeJSON(SESSION_KEY, null);
         writeJSON(GUEST_KEY, null);
@@ -9875,7 +9959,7 @@
         session = {
           access_token: token,
           refresh_token: hash.get('refresh_token'),
-          expires_at: Number(hash.get('expires_at')) || Math.floor(Date.now() / 1000) + expiresIn,
+          expires_at: Math.floor(Date.now() / 1000) + expiresIn,
           user: { id: '', email: '' }
         };
         let isNew = false;
@@ -9947,6 +10031,8 @@
         document.getElementById('welcome-later').addEventListener('click', () => { writeJSON(WELCOME_KEY, true); renderWelcome(); });
 
         window.addEventListener('online', () => syncNow('online'));
+        // Leaving the app: send any change now instead of waiting for the usual pause
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && syncMeta.dirty) syncNow('leave'); });
         window.addEventListener('offline', () => { if (signedIn()) setSyncStatus('offline'); });
         // Check every 2 to 2.5 minutes. The random part stops thousands of phones all asking at the same second,
         // and after a server problem it waits longer each time (up to 10 minutes) so the server can recover
@@ -10170,7 +10256,7 @@
       const erSay = (w) => [w.next.length ? `${w.next.map(([a, b]) => `${erNm(a)} is next to ${erNm(b)}`).join(', and ')}, so that’s one stop.` : 'Planned for the least driving.', w.cold && !w.next.some((x) => x.includes(w.cold)) ? `${erNm(w.cold)} is last, so cold things stay cold.` : '', w.lost.length ? `I couldn’t find ${w.lost.map(erNm).join(' or ')}. Tap it to add a suburb.` : ''].filter(Boolean).join(' ');
       async function erCall(body) {
         await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/places`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(body) }, 25000);
+        const res = await signedFetch(`${CLOUD.url}/functions/v1/places`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, 25000);
         const d = await res.json().catch(() => ({}));
         if (!res.ok || d.error) { const e = new Error(d.error || 'failed'); e.code = d.error; throw e; }
         return d;
@@ -10981,10 +11067,9 @@
       function closeSend() { document.getElementById('send-modal').classList.add('hidden'); }
 
       async function callShare(body, auth = true) {
-        if (auth) await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/share`, {
+        const res = await (auth ? signedFetch : fetchWithTimeout)(`${CLOUD.url}/functions/v1/share`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, ...(auth ? { Authorization: `Bearer ${session.access_token}` } : {}) },
+          headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey },
           body: JSON.stringify(body)
         }, 20000);
         let data = null; try { data = await res.json(); } catch (e) {}
@@ -11517,11 +11602,11 @@
 
       /* ---------- Quick add from Siri / Google / icon shortcuts / share ---------- */
       // One task from a spoken or typed line ("dentist tomorrow at 3" gets its date and time)
-      function addSpokenTask(raw, idSuffix = '') {
+      function addSpokenTask(raw, id = 'p_' + Date.now()) {
         let t = String(raw || '').replace(/[.\s]+$/, '').trim(); t = t.charAt(0).toUpperCase() + t.slice(1);
         const sm = laSmart(t);
         const tagged = sm.kind && (sm.date || sm.time);
-        const np = { id: 'p_' + Date.now() + idSuffix, text: (tagged ? sm.text.charAt(0).toUpperCase() + sm.text.slice(1) : t).slice(0, 160), role: 'Do', isPriority: !state.priorities.some((p) => !p.done), done: false, date: todayKey() };
+        const np = { id, text: (tagged ? sm.text.charAt(0).toUpperCase() + sm.text.slice(1) : t).slice(0, 160), role: 'Do', isPriority: !state.priorities.some((p) => !p.done), done: false, date: todayKey() };
         if (tagged) { np.tags = [sm.kind]; if (sm.date) np.due = sm.date; if (sm.time) np.dueTime = sm.time; t = np.text; }
         state.priorities.push(np);
         return t;
@@ -11534,10 +11619,11 @@
         try {
           const rows = await restFetch(`voice_inbox?select=id,text&order=created_at.asc&limit=50`);
           if (!Array.isArray(rows) || !rows.length) return;
-          const added = rows.map((r, i) => addSpokenTask(r.text, '_v' + i));
+          const have = listIds(state); // never add the same one twice, even if clearing the inbox fails
+          const added = rows.filter((r) => !have.has(`p_v${r.id}`) && !(state.gone && `p_v${r.id}` in state.gone)).map((r) => addSpokenTask(r.text, `p_v${r.id}`));
           saveState(); renderPriorities(); renderTimerAnchorOptions(); if (typeof renderNowCard === 'function') renderNowCard();
           await restFetch(`voice_inbox?id=in.(${rows.map((r) => r.id).join(',')})`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
-          showToast(added.length === 1 ? `Added by voice: ${added[0].slice(0, 36)}` : `${added.length} tasks added by voice`);
+          if (added.length) showToast(added.length === 1 ? `Added by voice: ${added[0].slice(0, 36)}` : `${added.length} tasks added by voice`);
         } catch (e) { /* quiet: try again next time */ }
         finally { pullingVoice = false; }
       }
@@ -12520,9 +12606,9 @@
         const typed = document.getElementById('dump-text').value.trim();
         try {
           await ensureFreshSession();
-          const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
+          const res = await signedFetch(`${CLOUD.url}/functions/v1/coach`, {
             method: 'POST',
-            headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
+            headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ client: clientName(), mode: 'photo', admin: 1, today: todayKey(), input: typed, context: briefDayContext(), image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
           }, 60000);
           let data = null;
@@ -12851,9 +12937,9 @@
       async function nudgeApi(path, { method = 'GET', body, prefer } = {}) {
         if (!CLOUD.url || !signedIn()) throw new Error('not signed in');
         await ensureFreshSession();
-        const headers = { apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' };
+        const headers = { 'content-type': 'application/json' };
         if (prefer) headers.Prefer = prefer;
-        const res = await fetchWithTimeout(`${CLOUD.url}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined }, 15000);
+        const res = await signedFetch(`${CLOUD.url}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined }, 15000);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
         return text ? JSON.parse(text) : null;
@@ -13019,7 +13105,7 @@
         btn.textContent = 'Sending…';
         try {
           await ensureFreshSession();
-          const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/nudges`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ mode: 'test' }) }, 20000);
+          const res = await signedFetch(`${CLOUD.url}/functions/v1/nudges`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'test' }) }, 20000);
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.sent > 0) showToast('Test nudge sent. It should appear in a few seconds.');
           else if (res.ok) { await subscribeThisDevice().catch(() => {}); showToast('This device wasn’t registered yet. Fixed, tap test again.'); }
@@ -13968,7 +14054,7 @@
       const slThem = (l) => (l && l.guest_name) || 'Them';
       async function callLists(body) {
         await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/lists`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ client: clientName(), ...body }) }, 20000);
+        const res = await signedFetch(`${CLOUD.url}/functions/v1/lists`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client: clientName(), ...body }) }, 20000);
         let data = null; try { data = await res.json(); } catch (e) {}
         if (res.status === 402) setTimeout(() => openPlus(PLAN_WHY.all), 300);
         if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; throw err; }
@@ -15210,7 +15296,7 @@
       const isGuest = () => planLevel() === 'guest';
       async function cloudRpc(name, body = {}) {
         await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' }, body: JSON.stringify(body) }, 12000);
+        const res = await signedFetch(`${CLOUD.url}/rest/v1/rpc/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, 12000);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       }
@@ -15247,8 +15333,8 @@
         if (!signedIn()) { plusStatus = null; return null; }
         try {
           await ensureFreshSession();
-          const res = await fetchWithTimeout(`${CLOUD.url}/rest/v1/rpc/get_plus_status`, {
-            method: 'POST', headers: { apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' }, body: '{}'
+          const res = await signedFetch(`${CLOUD.url}/rest/v1/rpc/get_plus_status`, {
+            method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}'
           }, 12000);
           if (res.ok) plusStatus = await res.json();
         } catch (e) {}
@@ -15377,8 +15463,8 @@
       }
       async function billing(action, extra = {}) {
         await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/billing`, {
-          method: 'POST', headers: { apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' },
+        const res = await signedFetch(`${CLOUD.url}/functions/v1/billing`, {
+          method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ action, ...extra })
         }, 20000);
         let data = null; try { data = await res.json(); } catch (e) {}
@@ -16340,7 +16426,7 @@ How to reply:
       const evLink = (e) => `${EV_PAGE}#${e.t}`;
       async function callEvents(body) {
         await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/events`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ client: clientName(), ...body }) }, 20000);
+        const res = await signedFetch(`${CLOUD.url}/functions/v1/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client: clientName(), ...body }) }, 20000);
         let data = null; try { data = await res.json(); } catch (e) {}
         if (res.status === 402) setTimeout(() => openPlus(PLAN_WHY.all), 300);
         if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; err.data = data; throw err; }
@@ -16356,7 +16442,7 @@ How to reply:
       async function evOp(op) {
         const e = evGet(evOpenTok); if (!e) return;
         try { const d = await callEvents({ action: 'ev_op', token: e.t, op }); evPut(d.event); }
-        catch (err) { if (err.data && err.data.event) evPut(err.data.event); showToast(err.status === 409 ? 'Someone else got there first' : 'Couldn’t save that. Check your connection'); }
+        catch (err) { if (err.data && err.data.event) evPut(err.data.event); showToast(err.status === 409 ? 'That didn’t change anything. Here’s the latest' : err.status ? 'Couldn’t save that just now. Try again' : 'Couldn’t save that. Check your connection'); }
         renderPlans();
       }
       // Invite someone you already share with. It goes to their app or shared page, so there's no link to send
@@ -16375,6 +16461,32 @@ How to reply:
         } catch (err) {
           if (err.data && err.data.event) evPut(err.data.event); renderPlans();
           showToast(err.status === 409 ? `${name} is already on this one` : 'Couldn’t do that. Check your connection');
+        }
+      }
+      // Email someone their own invite link. k is someone already on the list who hasn't replied yet
+      const EV_MAIL = {
+        sent: (n) => `Emailed ${n} their invite`,
+        just_sent: (n) => `${n} was emailed a few minutes ago. Give it a moment`,
+        enough: (n) => `${n} has had 3 emails already. Send the link in a message instead`,
+        limit: () => 'That’s your 20 invite emails for today. Send the link in a message instead',
+        stopped: (n) => `${n} doesn’t get event emails from us. Send the link in a message instead`,
+        busy_inbox: (n) => `${n} can’t get another invite email today. Send the link in a message instead`,
+        failed: (n) => `The email to ${n} didn’t send. Send the link in a message instead`
+      };
+      async function evEmail(email, name, k = '') {
+        const e = evGet(evOpenTok); if (!e) return false;
+        try {
+          const d = await callEvents({ action: 'ev_email', token: e.t, email, name, k });
+          evPut(d.event); renderPlans();
+          const g = (d.event.guests || []).find((x) => x.k === d.k), who = (g && g.name) || name || 'They';
+          showToast((EV_MAIL[d.mail] || EV_MAIL.failed)(who));
+          if (!['sent', 'just_sent'].includes(d.mail) && g && g.link) evShare(d.event, false, g);
+          return true;
+        } catch (err) {
+          if (err.data && err.data.event) evPut(err.data.event); renderPlans();
+          const why = err.data && err.data.error;
+          if (err.status !== 402) showToast(why === 'bad_email' ? 'Check that email address' : why === 'already_here' ? 'They’re already on this one' : why === 'declined' ? 'You declined this person before. Send them the event link if that’s changed' : why === 'full' ? 'This event is full at 150 guests' : 'Couldn’t send that. Check your connection and try again');
+          return false;
         }
       }
       const evWhenLine = (e) => [plWhen(e.on_date), e.at_time, e.place ? `at ${e.place}` : ''].filter(Boolean).join(' · ') || 'No date yet';
@@ -16433,7 +16545,7 @@ How to reply:
         const pickRow = picks.length ? `<div class="pl-h"><span>People you share with</span></div><div class="ev-people ev-picks">${picks.map((p) => `<button type="button" data-ev-pick="${escapeHtml(p.email)}" data-name="${escapeHtml(p.name)}">+ ${escapeHtml(p.name)}</button>`).join('')}</div><p class="pl-sub">Tap to invite. It shows up in their app or shared page, with nothing to set up.</p>` : '';
         const asking = evWho && people.find((g) => g.k === evWho);
         const whoRow = asking && folk.length ? `<div class="ev-link"><b>Who is ${escapeHtml(asking.name)}?</b><div class="ev-people ev-picks">${folk.map((p) => `<button type="button" data-ev-is="${escapeHtml(p.email)}" data-name="${escapeHtml(p.name)}">${escapeHtml(p.name)}</button>`).join('')}<button type="button" data-ev-is="">None of these</button></div><small>Their reply stays, and the invite shows up with everything else you share with them.</small></div>` : '';
-        const invRow = off ? '' : `${pickRow}<div class="ev-addrow" style="margin-top:10px"><input id="ev-inv-in" maxlength="40" placeholder="Invite someone by name" enterkeyhint="send" autocomplete="off"><button type="button" data-ev="invname">Invite</button></div><p class="pl-sub">They get their own link with their name on it, so you know who’s who.</p>`;
+        const invRow = off ? '' : `${pickRow}<div class="pl-h"><span>Invite one person</span></div><div class="ev-inv"><label>Name<input id="ev-inv-in" maxlength="40" placeholder="e.g. Sam" enterkeyhint="next" autocomplete="off"></label><label>Email (optional)<input id="ev-inv-em" type="email" maxlength="254" inputmode="email" placeholder="name@example.com" enterkeyhint="send" autocomplete="off" autocapitalize="off"></label><button type="button" data-ev="invname">Invite</button></div><p class="pl-sub">Add their email and we send the invite for you. Without one, you get a personal link to send yourself.</p>`;
         const waiting = (e.guests || []).filter((g) => g.wait === 'wait');
         const wait = waiting.length ? `<div class="pl-h"><span>Waiting for you</span></div>
           <div class="pl-rows">${waiting.map((g) => `<div class="ev-bring ev-wait"><div class="pl-rt"><b>${escapeHtml(g.name)}</b><small>${g.status === 'going' ? 'Wants to come' : g.status === 'maybe' ? 'Might come' : 'Can’t make it'}</small></div>
@@ -16452,7 +16564,7 @@ How to reply:
           <button type="button" class="set-row ev-appr" data-ev="needemail" role="switch" aria-checked="${e.need_email ? 'true' : 'false'}">
             <span class="set-text"><b>Ask guests for their email</b><span>${e.need_email ? 'Guests add their email to reply, so you know who’s who' : 'Guests can add their email if they like'}</span></span>
             <span class="switch ${e.need_email ? 'on' : ''}" aria-hidden="true"></span></button>`;
-        const chat = (e.chat || []).map((m) => `<div class="ev-msg ${m.by === 'host' ? 'me' : ''}"><small>${m.by === 'host' ? 'You' : `${escapeHtml(m.who)}<button type="button" class="rep-mini" data-report="event" data-rep-ref="${escapeHtml(e.token || '')}" data-rep-about="${escapeHtml(m.who)}" data-rep-text="${escapeHtml(String(m.text).slice(0, 300))}" aria-label="Report this message from ${escapeHtml(m.who)}">Report</button>`}</small>${escapeHtml(m.text)}</div>`).join('');
+        const chat = (e.chat || []).map((m) => `<div class="ev-msg ${m.by === 'host' ? 'me' : ''}"><small>${m.by === 'host' ? 'You' : `${escapeHtml(m.who)}<button type="button" class="rep-mini" data-report="event" data-rep-ref="${escapeHtml(e.t || '')}" data-rep-about="${escapeHtml(m.who)}" data-rep-text="${escapeHtml(String(m.text).slice(0, 300))}" aria-label="Report this message from ${escapeHtml(m.who)}">Report</button>`}</small>${escapeHtml(m.text)}</div>`).join('');
         el.innerHTML = `<div class="ev-hero">${EARS.replace('CLS', '')}
             <h3>${escapeHtml(e.name)}</h3><p>${escapeHtml(evWhenLine(e))}</p>
             <button type="button" class="ev-edit-btn" data-ev="edit" aria-label="Change the name, day or place"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button>
@@ -16470,7 +16582,7 @@ How to reply:
             <div class="ev-addrow"><input id="ev-bring-in" maxlength="80" placeholder="Add something to bring" enterkeyhint="done"><button type="button" data-ev="bring">Add</button></div></div>
           <div class="pl-h"><span>Who’s coming</span></div>
           ${people.length ? `<div class="ev-people">${people.map((g) => `<span class="${g.status} rm">${g.known || !folk.length ? escapeHtml(g.name) : `<button type="button" class="ev-nm" data-ev-ask="${escapeHtml(g.k)}" aria-label="Who is ${escapeHtml(g.name)}?">${escapeHtml(g.name)}</button>`}${g.status === 'maybe' ? ' (maybe)' : ''}<button type="button" class="ev-unx" data-ev-rm="${escapeHtml(g.k)}" aria-label="Remove ${escapeHtml(g.name)}">×</button></span>`).join('')}</div>${whoRow}${folk.length && people.some((g) => !g.known) ? '<p class="pl-sub">Is one of these someone you share with? Tap their name to link them.</p>' : ''}` : named.length ? '' : '<p class="pl-empty" style="padding:12px">No replies yet. Send the invite to your group chat.</p>'}
-          ${named.length ? `<p class="pl-sub" style="margin-top:10px">Invited, not replied yet. Tap a name to send their link again.</p><div class="ev-people">${named.map((g) => `<span class="invited"><button type="button" data-ev-resend="${escapeHtml(g.k)}">${escapeHtml(g.name)}</button><button type="button" class="ev-unx" data-ev-uninv="${escapeHtml(g.k)}" aria-label="Take ${escapeHtml(g.name)} off">×</button></span>`).join('')}</div>` : ''}
+          ${named.length ? `<p class="pl-sub" style="margin-top:10px">Invited, not replied yet. Tap a name to send their invite again.</p><div class="ev-people">${named.map((g) => `<span class="invited"><button type="button" data-ev-resend="${escapeHtml(g.k)}">${escapeHtml(g.name)}${g.to ? ` <small>${escapeHtml(g.to)}${g.mailed ? '' : ' (not emailed)'}</small>` : ''}</button><button type="button" class="ev-unx" data-ev-uninv="${escapeHtml(g.k)}" aria-label="Take ${escapeHtml(g.name)} off">×</button></span>`).join('')}</div>` : ''}
           <div class="pl-h"><span>Chat</span></div>
           <div class="ev-chat">${chat}</div>
           <div class="ev-addrow" style="margin-top:8px"><input id="ev-chat-in" maxlength="400" placeholder="Message everyone, ${escapeHtml(host)}" enterkeyhint="send"><button type="button" data-ev="chat">Send</button></div>
@@ -16810,9 +16922,9 @@ How to reply:
         q.text = text; q.step = 'loading'; q.note = ''; renderCalAdd();
         try {
           await ensureFreshSession();
-          const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
+          const res = await signedFetch(`${CLOUD.url}/functions/v1/coach`, {
             method: 'POST',
-            headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
+            headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ client: clientName(), mode: 'dates', today: todayKey(), input: text, image: doc || undefined })
           }, 90000);
           let data = null; try { data = await res.json(); } catch (e) {}
@@ -16852,7 +16964,7 @@ How to reply:
       /* Link calendars: your dates in Google or Apple Calendar, and their calendars shown here */
       async function callCal(body) {
         await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/calendar`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` }, body: JSON.stringify(body) }, 30000);
+        const res = await signedFetch(`${CLOUD.url}/functions/v1/calendar`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, 30000);
         let data = null; try { data = await res.json(); } catch (e) {}
         if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; err.code = data && data.error; throw err; }
         return data || {};
@@ -17156,7 +17268,8 @@ How to reply:
         tab.addEventListener('keydown', (e) => {
           if (e.key !== 'Enter') return;
           if (e.target.id === 'ev-bring-in') { e.preventDefault(); tab.querySelector('[data-ev="bring"]').click(); }
-          if (e.target.id === 'ev-inv-in') { e.preventDefault(); tab.querySelector('[data-ev="invname"]').click(); }
+          if (e.target.id === 'ev-inv-in') { e.preventDefault(); document.getElementById('ev-inv-em').focus(); }
+          if (e.target.id === 'ev-inv-em') { e.preventDefault(); tab.querySelector('[data-ev="invname"]').click(); }
           if (e.target.id === 'ev-chat-in') { e.preventDefault(); tab.querySelector('[data-ev="chat"]').click(); }
         });
         tab.addEventListener('click', (e) => {
@@ -17193,7 +17306,7 @@ How to reply:
           const pk = t.closest('[data-ev-pick]'); if (pk) { if (!pk.disabled) { pk.disabled = true; evPick(pk.dataset.evPick, pk.dataset.name); } return; }
           const ask = t.closest('[data-ev-ask]'); if (ask) { evWho = evWho === ask.dataset.evAsk ? '' : ask.dataset.evAsk; renderPlans(); return; }
           const isb = t.closest('[data-ev-is]'); if (isb) { if (isb.dataset.evIs) evPick(isb.dataset.evIs, isb.dataset.name, evWho); else { evWho = ''; renderPlans(); } return; }
-          const rs = t.closest('[data-ev-resend]'); if (rs) { const ev0 = evGet(evOpenTok); const g = ev0 && (ev0.guests || []).find((x) => x.k === rs.dataset.evResend); if (g) evShare(ev0, false, g); return; }
+          const rs = t.closest('[data-ev-resend]'); if (rs) { const ev0 = evGet(evOpenTok); const g = ev0 && (ev0.guests || []).find((x) => x.k === rs.dataset.evResend); if (!g) return; if (g.to) { if (confirm(`Email ${g.name} the invite again?`)) evEmail('', g.name, g.k); } else evShare(ev0, false, g); return; }
           const rm = t.closest('[data-ev-rm]'); if (rm) { const ev0 = evGet(evOpenTok); const g = ev0 && (ev0.guests || []).find((x) => x.k === rm.dataset.evRm); if (!confirm(`Remove ${g ? g.name : 'them'}? They’ll drop off the list, anything they picked goes back to “still needed”, and their link stops letting them reply.`)) return; evOp({ type: 'guest_ok', k: rm.dataset.evRm, ok: false }).then(() => showToast(`${g ? g.name : 'They'} removed`)); return; }
           const un = t.closest('[data-ev-uninv]'); if (un) { const ev0 = evGet(evOpenTok); const g = ev0 && (ev0.guests || []).find((x) => x.k === un.dataset.evUninv); if (!confirm(`Take ${g ? g.name : 'them'} off? Their link will stop working.`)) return; evOp({ type: 'guest_del', k: un.dataset.evUninv }); return; }
           const lk = t.closest('[data-ev-link]'); if (lk) { const h = Number(lk.dataset.evLink); const ev0 = evGet(evOpenTok); if (ev0 && (ev0.link_hours || 0) !== h) { ev0.link_hours = h; renderPlans(); evOp({ type: 'link_mode', hours: h }).then(() => { if (h) showToast('The link is open now. Each time you share it, it opens again'); }); } return; }
@@ -17208,7 +17321,19 @@ How to reply:
           else if (act === 'edit') { evEditing = !evEditing; renderPlans(); }
           else if (act === 'retype') openRetype('event', ev.t);
           else if (act === 'invname') {
-            const i = document.getElementById('ev-inv-in'); const v = i.value.trim(); if (!v) { i.focus(); return; }
+            const i = document.getElementById('ev-inv-in'), m = document.getElementById('ev-inv-em');
+            let v = i.value.trim(), mail = m.value.trim();
+            if (!mail && /^\S+@\S+\.\S+$/.test(v)) { mail = v; v = ''; } // they typed the email in the name box
+            if (!v && !mail) { i.focus(); return; }
+            if (mail) {
+              if (!m.checkValidity() || !/^\S+@\S+\.\S+$/.test(mail)) { showToast('Check that email address'); m.focus(); return; }
+              a.disabled = true; a.textContent = 'Sending…'; i.value = ''; m.value = '';
+              evEmail(mail, v).then((ok) => {
+                const i2 = document.getElementById('ev-inv-in'), m2 = document.getElementById('ev-inv-em');
+                if (!ok && i2 && m2 && !i2.value && !m2.value) { i2.value = v; m2.value = mail; } // keep what they typed
+              });
+              return;
+            }
             i.value = '';
             const before = new Set((ev.guests || []).map((x) => x.k));
             evOp({ type: 'invite_named', name: v }).then(() => { const e2 = evGet(evOpenTok); const g = e2 && (e2.guests || []).find((x) => x.status === 'invited' && x.link && !before.has(x.k)); if (g) evShare(e2, false, g); });
@@ -20290,15 +20415,16 @@ How to reply:
       const aiReady = () => !state.workSafeMode && navigator.onLine && (!!getApiKey() || signedIn());
 
       async function callCloudAi({ mode, context = '', history, input, extra = {} }) {
-        try { await ensureFreshSession(); } catch (e) { throw new CoachApiError('Not signed in', 401); }
+        try { await ensureFreshSession(); } catch (e) { throw e.status === 401 || e.status === 400 ? new CoachApiError('Not signed in', 401) : new CoachApiError('Network error', 0); }
         let res;
         try {
-          res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
+          res = await signedFetch(`${CLOUD.url}/functions/v1/coach`, {
             method: 'POST',
-            headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
+            headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ client: clientName(), mode, context, history, input, ...extra })
           }, 30000);
         } catch (e) {
+          if (e && e.code === 'ai_declined') throw e;
           throw new CoachApiError(e && e.name === 'AbortError' ? 'Timed out' : 'Network error', 0);
         }
         let data = null;
@@ -20763,13 +20889,13 @@ Reply with JSON only, no other text:
           const hadController = !!navigator.serviceWorker.controller;
           let swReg = null, swAway = 0;
           navigator.serviceWorker.register('sw.js').then((r) => { swReg = r; }).catch(() => {});
-          // A new version took over: reload by itself when nothing is being typed, otherwise ask
-          const swQuiet = () => document.visibilityState === 'hidden' || (!(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) && !(typeof anyModalOpen === 'function' && anyModalOpen()));
-          navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (!hadController) return;
-            if (swQuiet()) location.reload();
-            else showToast('Update installed. Close and reopen to use it');
-          });
+          // A new version took over: reload by itself, but not over a half-typed box or an open window
+          const swQuiet = () => !syncing && (!(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) && !(typeof anyModalOpen === 'function' && anyModalOpen()));
+          // Never while someone is looking at it: wait until they put the app away
+          let swWaiting = false;
+          const swSwap = () => { if (swWaiting && document.visibilityState === 'hidden' && swQuiet()) location.reload(); };
+          navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) { swWaiting = true; swSwap(); } });
+          document.addEventListener('visibilitychange', swSwap);
           // Apps left open in the background never reload, so look for a new version each time it comes back
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden') { swAway = Date.now(); return; }
@@ -21823,9 +21949,9 @@ Reply with JSON only, no other text:
       async function laAiPhoto(file) {
         const dataUrl = await shrinkPhoto(file);
         await ensureFreshSession();
-        const res = await fetchWithTimeout(`${CLOUD.url}/functions/v1/coach`, {
+        const res = await signedFetch(`${CLOUD.url}/functions/v1/coach`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', apikey: CLOUD.anonKey, Authorization: `Bearer ${session.access_token}` },
+          headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ client: clientName(), mode: 'admin_photo', input: `Today is ${new Date().toDateString()} (${todayKey()}).`, image: { media_type: 'image/jpeg', data: dataUrl.split(',')[1] } })
         }, 60000);
         let data = null;

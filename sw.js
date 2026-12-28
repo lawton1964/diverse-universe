@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v198';
+const CACHE = 'diverse-universe-v199';
 // Kept small so the first visit is quick. The reading fonts are saved the first time someone picks one
 const APP_FILES = [
   './',
@@ -27,6 +27,21 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// On a weak signal, waiting for the network can leave a blank screen. After 4 seconds, open the saved copy
+// and let the newer one finish in the background for next time
+const OPEN_WAIT = 4000;
+async function openApp(event, req) {
+  const saved = await caches.match('./');
+  const network = fetch(req).then(async (res) => {
+    if (res.ok) await (await caches.open(CACHE)).put('./', res.clone());
+    return res;
+  });
+  event.waitUntil(network.catch(() => {}));
+  if (!saved) return network;
+  const slow = new Promise((done) => setTimeout(() => done(saved), OPEN_WAIT));
+  return Promise.race([network.then((res) => (res.ok ? res : saved)).catch(() => saved), slow]);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -37,17 +52,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     // Other pages (reply pages, privacy) are left to the network so they never replace the app's saved copy
     if (!/\/(index\.html)?$/.test(url.pathname)) return;
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put('./', copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./'))
-    );
+    event.respondWith(openApp(event, req));
     return;
   }
 
