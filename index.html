@@ -4284,7 +4284,6 @@
     #tk-list .tk-gh, #tk-list .tk-gh.late { margin: 0 4px 8px; font-size: 1rem; font-weight: 700; }
     .tk-card { border-radius: 20px; background: var(--bg-card); overflow: hidden; }
     html[data-palette="coral"] .tk-card, html[data-palette="sherbet"] .tk-card, html[data-palette="peachdawn"] .tk-card, html[data-palette="cocoa"] .tk-card { box-shadow: inset 0 0 0 1.5px var(--border-subtle); }
-    html[data-soft] body #tk-list .g-doing .tk-card { box-shadow: inset 0 0 0 2.5px var(--accent-primary); }
     html[data-soft] body #tk-list .tk-row, #tk-list .tk-row { margin: 0; padding: 10px 6px 10px 16px; border-radius: 0; background: none; border-top: 1px solid var(--border-subtle); }
     #tk-list .tk-card > .tk-row:first-child { border-top-color: transparent; }
     html[data-soft] body #tk-list .tk-row.is-one { background: var(--one); }
@@ -4653,6 +4652,7 @@
     /* Today */
     #now-card.nc-hero .hero-acts { gap: 8px; }
     .when-l { flex: none; align-self: center; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--bg-card); color: var(--text-secondary); white-space: nowrap; }
+    .tk-card .when-l:last-child { margin-right: 8px; }
     .tk-card .when-l { background: var(--softbtn); color: var(--text-primary); }
     .tk-card .when-l.one { background: var(--go, var(--marigold)); color: var(--go-ink, #2C1A14); }
     html body #tab-priorities.tab-panel > #up-next { order: 3; margin-bottom: 14px; }
@@ -14598,8 +14598,8 @@
       function renderTkSwitch(fresh) {
         if (fresh !== undefined) tkFresh = fresh;
         const mine = openLate(state.priorities.filter(isTask)), sh = shLoad(), have = shHave(), on = shOnPage();
-        const mineToday = state.priorities.filter((p) => !p.done && isTask(p) && !tkWaiting(p) && (tkDays(p.due) === null || tkDays(p.due) <= 0)).length, doneN = state.priorities.filter((p) => p.done).length, forMe = shMineCount();
-        const say = { tasks: [mineToday ? `${mineToday} today` : '', doneN ? `${doneN} done` : ''].filter(Boolean).join(', ') || 'Nothing waiting', shared: sh.open ? (forMe ? `${forMe} ${forMe === 1 ? 'is' : 'are'} yours` : 'None are yours') : 'All done' };
+        const doingN = state.priorities.filter((p) => isTask(p) && tkDoing(p)).length, mineToday = state.priorities.filter((p) => !p.done && isTask(p) && !tkDoing(p) && !tkWaiting(p) && (tkDays(p.due) === null || tkDays(p.due) <= 0)).length, doneN = state.priorities.filter((p) => p.done).length, forMe = shMineCount();
+        const say = { tasks: [doingN ? `${doingN} on the go` : '', mineToday ? `${mineToday} today` : '', doneN ? `${doneN} done` : ''].filter(Boolean).slice(0, 2).join(', ') || 'None for today', shared: sh.open ? (forMe ? `${forMe} ${forMe === 1 ? 'is' : 'are'} yours` : 'None are yours') : 'All done' };
         const side = (go, name, n, pressed, extra = '') => `<button type="button" class="tk-side ${n ? '' : 'bare'}" data-tk-go="${go}" aria-pressed="${pressed}">${go === 'shared' ? TK_PALS : TK_SOLO}<b>${name}</b>${n ? `<span class="num"><span>${n.open}</span> <small>to do</small></span><span class="tk-say">${say[go]}</span>` : '<span class="sl-card-sub">Make a list, or open one shared with you</span>'}${extra}</button>`;
         const html = side('tasks', 'My tasks', mine, !on) + side('shared', 'Shared', have || wmGroups.length || (wmWith.lists || []).length || (wmWith.invites || []).length ? sh : null, on, tkFresh ? `<span class="news">${tkAdded ? `${tkAdded} new` : 'New'}</span>` : '');
         document.querySelectorAll('.tk-switch').forEach((e) => { if (e.innerHTML !== html) { const f = document.activeElement && e.contains(document.activeElement) && document.activeElement.dataset.tkGo; e.innerHTML = html; if (f) e.querySelector(`[data-tk-go="${f}"]`).focus({ preventScroll: true }); } });
