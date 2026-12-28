@@ -5955,7 +5955,7 @@
   <div id="climb-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="climb-title">
     <div class="card card-lg modal-card stack-md">
 
-        <svg class="climb-scene" viewBox="0 0 300 210" role="img" aria-label="A rabbit climbing out of a rabbit hole">
+        <svg class="climb-scene" viewBox="0 0 300 210" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A rabbit climbing out of a rabbit hole">
           <defs>
             <linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--scene-a)"/><stop offset="1" style="stop-color: var(--scene-b)"/></linearGradient>
             <linearGradient id="neon-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--neon-a)"/><stop offset="1" style="stop-color: var(--neon-b)"/></linearGradient>
@@ -10807,7 +10807,7 @@
         const row = (g) => (p) => `<div class="tk-row ${one && one.id === p.id ? 'is-one' : ''}">
             <button type="button" class="un-tick" data-tk-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
             <button type="button" class="tk-text" data-tk-open="${p.id}"><span>${escapeHtml(p.text)}</span>${meta(p, g)}</button>
- ${isEvt(p) ? '' : one && one.id === p.id ? '<span class="when-l one">One thing</span>' : whenLabel(p)}
+ ${isEvt(p) ? '' : one && one.id === p.id ? '<span class="when-l one">One thing</span>' : whenPill(p)}
             ${(one && one.id === p.id) || isEvt(p) ? '' : `<button type="button" class="un-up" data-tk-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>`}
           </div>`;
         const sharedOn = tkFilter === 'all' ? shDoing().filter((x) => !q || x.i.text.toLowerCase().includes(q)) : [];
@@ -11874,7 +11874,7 @@
       }
 
       // One small label on the right of a task: its time, its day, or the day it came from. Never "late"
-      function whenLabel(p) {
+      function whenPill(p) {
         const d = tkDays(p.due), day = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short' });
         const t = d === null ? ((p.tags || []).includes('urgent') ? 'Urgent' : '') : d < -6 ? `From ${laShort(p.due).replace(/^\w+ /, '')}` : d < 0 ? `From ${day(p.due)}` : d === 0 ? (p.dueTime ? laTime(p.dueTime) : 'Today') : d === 1 ? 'Tomorrow' : d < 7 ? day(p.due) : laShort(p.due).replace(/^\w+ /, '');
         return t ? `<span class="when-l">${escapeHtml(t)}</span>` : '';
@@ -11890,7 +11890,7 @@
           <div class="un-row">
             <button type="button" class="un-tick" data-un-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
             <button type="button" class="un-pick" data-un-pick="${p.id}" title="Make this my one thing">${escapeHtml(p.text)}</button>
-            ${whenLabel(p)}
+            ${whenPill(p)}
           </div>`).join('') : '<p class="un-none">Nothing else yet. Add one below, or brain dump.</p>';
         const openCount = state.priorities.filter((p) => !p.done && isTask(p)).length;
         const doneN = state.priorities.filter((p) => p.done).length;
@@ -13370,7 +13370,7 @@
         setSwitch('ci-push', c.push);
         renderCheckinCard();
       }
-      function saveCheckin() {
+      function saveCheckinPrefs() {
         saveState();
         renderCheckinSheet();
         if (ciState().push) pushCheckinToServer();
@@ -18768,16 +18768,16 @@ How to reply:
           const c = ciState();
           c.at = e.target.value;
           c.dismissDay = ''; c.snoozeUntil = 0;
-          saveCheckin();
+          saveCheckinPrefs();
         });
         document.querySelectorAll('.ci-day').forEach((b) => b.addEventListener('click', () => {
           const c = ciState();
           c.days = c.days.includes(b.dataset.d) ? c.days.replace(b.dataset.d, '') : sortDays(c.days + b.dataset.d);
-          saveCheckin();
+          saveCheckinPrefs();
         }));
         document.querySelectorAll('.ci-presets button').forEach((b) => b.addEventListener('click', () => {
           ciState().days = b.dataset.preset;
-          saveCheckin();
+          saveCheckinPrefs();
         }));
         document.getElementById('ci-popup').addEventListener('click', () => {
           const c = ciState();
