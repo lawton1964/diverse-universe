@@ -2617,6 +2617,11 @@
     .cl-hint .link-btn { font-size: inherit; margin-left: 6px; }
     .cl-new { display: flex; gap: 8px; margin-top: 10px; }
     .ios-app .no-ios { display: none !important; }
+    /* In the App Store app: no install steps, web prices or server notifications (the phone sends its own) */
+    .ios-app #open-install-btn, .ios-app #set-install, .ios-app #home-card, .ios-app #plus-modal .plan-cards, .ios-app #plus-buy, .ios-app #plus-note, .ios-app #set-coach { display: none !important; }
+    html:not(.ios-app) #set-ios-remind { display: none; }
+    .apple-mark { font-family: -apple-system, system-ui; font-size: 1.25rem; line-height: 1; }
+    .apple-btn { background: #000; color: #fff; border-color: #000; }
     .ios-only { display: none; }
     .ios-app .ios-only { display: inline; }
     .ai-ok-list { margin: 10px 0 0; padding-left: 1.1em; display: grid; gap: 6px; line-height: 1.4; }
@@ -5999,6 +6004,7 @@
       <!-- Signed out: sign in / create account -->
       <form id="auth-form" class="stack-md hidden" autocomplete="on" novalidate>
         <p id="auth-intro" style="font-size: 0.88rem; color: var(--text-secondary);">Sign in to keep your data safe and use the app on your phone and PC.</p>
+        <button id="apple-btn" type="button" class="google-btn apple-btn hidden"><span class="apple-mark" aria-hidden="true"></span><span>Continue with Apple</span></button>
         <button id="google-btn" type="button" class="google-btn hidden"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
         <div id="auth-or" class="or-divider hidden">or use your email</div>
         <div>
@@ -6881,7 +6887,11 @@
         </section>
         <section id="set-pane-remind" class="set-pane stack-md" data-pane="remind" aria-label="Reminders" hidden>
           <h3 class="set-pane-title">Reminders</h3>
-          <div class="set-group"><button id="set-nudges" type="button" class="set-row">
+          <div class="set-group"><button id="set-ios-remind" type="button" class="set-row" role="switch" aria-checked="false">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.500 2M5 3 2.500 5.500M19 3l2.500 2.500"></path></svg></span>
+          <span class="set-text"><b>Task reminders</b><span>10 minutes before a task with a time. They work with no internet</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-nudges" type="button" class="set-row no-ios">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
           <span class="set-text"><b>Gentle nudges</b><span id="set-nudges-sub">Reminders for your tasks, and a few kind nudges</span></span>
           <span class="chev-r">›</span>
@@ -7487,6 +7497,7 @@
           }
         }
         if (typeof onLocalChange === 'function') onLocalChange();
+        nativeSync();
         if (typeof pjShChanged === 'function') pjShChanged();
       }
 
@@ -9007,7 +9018,7 @@
       const DEVICE_ONLY = ['localThreads', 'timerState', 'workSafeMode', 'soundEnabled', 'voiceReplyEnabled', 'voiceV', 'textSize', 'focusRun', 'breakNow', '__savedAt'];
 
       const readJSON = (k, fallback) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } };
-      const writeJSON = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+      const writeJSON = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); if (k === SESSION_KEY) nativeSync(); } catch (e) {} };
 
       let session = readJSON(SESSION_KEY, null);
       let syncMeta = readJSON(SYNC_META_KEY, { lastSyncedAt: '', dirty: false, userId: '', lastSyncAt: 0 });
@@ -9543,6 +9554,7 @@
           const google = !!providers.google && !inAppName;
           document.getElementById('google-btn').classList.toggle('hidden', !google);
           document.getElementById('auth-or').classList.toggle('hidden', !google);
+          document.getElementById('apple-btn').classList.toggle('hidden', !providers.apple);
           document.getElementById('google-btn').querySelector('span').textContent = creating ? 'Sign up with Google' : 'Continue with Google';
         }
         if (signedIn()) document.getElementById('account-title').textContent = 'Your account';
@@ -9819,7 +9831,9 @@
         if (!force && Date.now() - (providers.checkedAt || 0) < 10 * 60000) return;
         try {
           const st = await cloudFetch('/auth/v1/settings');
-          providers = { google: !!(st && st.external && st.external.google), checkedAt: Date.now() };
+          const ext = (st && st.external) || {};
+          // Apple asks that an app offering Google also offers Sign in with Apple, so in the iPhone app it's both or neither
+          providers = { google: !!ext.google && (!NATIVE || !!ext.apple), apple: !!ext.apple && !!NATIVE, checkedAt: Date.now() };
           writeJSON(PROVIDERS_KEY, providers);
           if (!document.getElementById('account-modal').classList.contains('hidden')) renderAccount();
           if (reelBuilt) renderReelExtras();
@@ -9904,6 +9918,7 @@
         location.href = `${CLOUD.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirect)}`;
       }
       async function googleRedirect() {
+        if (NATIVE) { nativeSignIn('google'); return; }
         if (!GOOGLE_DIRECT || !GOOGLE_CLIENT_ID || !window.crypto || !crypto.subtle) { googleViaServer(); return; }
         const nonce = randomHex();
         const stateKey = randomHex();
@@ -12930,9 +12945,9 @@
         return nudgeDeviceOn;
       }
 
-      const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !isFileProtocol;
+      const pushSupported = () => !NATIVE && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !isFileProtocol;
       const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      const isStandalone = () => !!NATIVE || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
       async function nudgeApi(path, { method = 'GET', body, prefer } = {}) {
         if (!CLOUD.url || !signedIn()) throw new Error('not signed in');
@@ -13053,7 +13068,7 @@
         document.getElementById('nudge-modal').classList.remove('hidden');
         if (!signedIn()) { nudgeNote('Sign in to get nudges. They come from the Diverse Universe server, so they need your account.'); renderNudgeSheet(); return; }
         if (!pushSupported()) {
-          nudgeNote(isIOS() ? 'On iPhone, nudges work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer. Open it from the home-screen icon, then come back here.' : 'This browser can’t show notifications. Try Chrome on Android, or install the app.');
+          nudgeNote(NATIVE ? 'In this app, turn on Task reminders in Settings, Reminders.' : isIOS() ? 'On iPhone, nudges work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer. Open it from the home-screen icon, then come back here.' : 'This browser can’t show notifications. Try Chrome on Android, or install the app.');
           renderNudgeSheet();
           return;
         }
@@ -13250,7 +13265,7 @@
           return;
         }
         if (!signedIn()) { ciNote('Sign in to get phone notifications. They come from the Diverse Universe server, so they need your account. The pop-up works without signing in.'); return; }
-        if (!pushSupported()) { ciNote(isIOS() ? 'On iPhone, notifications work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer.' : 'This browser can’t show notifications. The pop-up still works.'); return; }
+        if (!pushSupported()) { ciNote(NATIVE ? 'The pop-up shows when you open the app.' : isIOS() ? 'On iPhone, notifications work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer.' : 'This browser can’t show notifications. The pop-up still works.'); return; }
         btn.disabled = true;
         try {
           const perm = await Notification.requestPermission();
@@ -14350,7 +14365,7 @@
       }
       // where: 'top' on the Shared page, where it can be put away, or 'list' under Messages, where it stays small
       function alertsHtml(where, them) {
-        if (!nudgePrefs || !signedIn()) return '';
+        if (NATIVE || !nudgePrefs || !signedIn()) return '';
         const who = them ? escapeHtml(them) : 'someone';
         if (alOn()) return where === 'list' ? '<p class="sl-help">Message notifications are on for this device. <button type="button" class="link-btn" data-sl="alerts-set">Change</button></p>' : '';
         if (where === 'top' && alNo() && !alSay) return '';
@@ -15265,7 +15280,7 @@
         saveState();
         renderPaperSnap();
         const img = document.querySelector('#print-sheet img');
-        const go = () => setTimeout(() => window.print(), 60);
+        const go = () => setTimeout(printPage, 60);
         if (img && !img.complete) { img.onload = go; img.onerror = go; } else go();
       }
       function paperSnapDue() {
@@ -15380,6 +15395,88 @@
       const inStoreApp = () => inAndroidApp() || inIOSApp();
       const clientName = () => inIOSApp() ? 'ios' : inAndroidApp() ? 'android' : 'web';
       if (inIOSApp()) document.documentElement.classList.add('ios-app');
+      /* ---------- The iPhone app (ios/) ----------
+         The shell and this page talk through one small door. We send: what's on Today (widgets, Siri), the focus timer
+         (Lock Screen), dated tasks (reminders) and a safety copy of the list. It calls window.duApp to add a task or open a page. */
+      const NATIVE = inIOSApp() && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.du;
+      const native = (type, data = {}) => (NATIVE ? NATIVE.postMessage({ type, ...data }) : Promise.reject(new Error('not_in_app')));
+      const tell = (type, data) => { if (NATIVE) native(type, data).catch(() => {}); };
+      const REMIND_KEY = 'du_ios_remind';
+      const REMIND_LEAD = 10; // minutes before a task's time
+      function nativeToday() {
+        const open = state.priorities.filter((p) => !p.done), one = currentOneThing();
+        return { one: one ? one.text : '', next: open.filter((p) => !one || p.id !== one.id).slice(0, 3).map((p) => p.text), left: open.length, done: state.priorities.filter((p) => p.done && (p.date === todayKey() || p.doneAt >= new Date(todayKey() + 'T00:00').getTime())).length };
+      }
+      function nativeReminders() {
+        if (!readJSON(REMIND_KEY, false)) return [];
+        const now = Date.now(), soon = now + 14 * 86400000;
+        return state.priorities.filter((p) => !p.done && p.due && p.dueTime).map((p) => ({ id: p.id, text: p.text, time: p.dueTime, at: new Date(`${p.due}T${p.dueTime}`).getTime() - REMIND_LEAD * 60000 }))
+          .filter((r) => r.at > now && r.at < soon).sort((a, b) => a.at - b.at).slice(0, 50);
+      }
+      let nativeTimer = 0;
+      function nativeSync() {
+        if (!NATIVE) return;
+        clearTimeout(nativeTimer);
+        nativeTimer = setTimeout(() => {
+          tell('today', nativeToday());
+          tell('reminders', { items: nativeReminders() });
+          const one = currentOneThing();
+          tell('timer', timerRunning ? { endsAt: timerEndsAt, startedAt: timerEndsAt - timerTotalSeconds * 1000, task: one ? one.text : '' } : {});
+          tell('keep', { state: localStorage.getItem(STORAGE_KEY) || '', session: localStorage.getItem(SESSION_KEY) || '' });
+        }, 300);
+      }
+      if (NATIVE) {
+        window.duApp = {
+          // Tasks added from Siri, the widget or the Share button. The id means the same one can't be added twice
+          add(items) {
+            const have = listIds(state); let n = 0;
+            (items || []).forEach((x) => {
+              const id = `p_i${x.id}`; if (!x.text || have.has(id) || (state.gone && id in state.gone)) return;
+              if (x.shared) addShared(x.text, x.text); else { addSpokenTask(x.text, id); n++; }
+            });
+            if (n) { saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); showToast(n === 1 ? 'Added to your list' : `${n} tasks added`); }
+            return true;
+          },
+          go(what) { handleLaunchParams(new URLSearchParams({ do: String(what) })); return true; }
+        };
+        // A saved file (backup, spreadsheet, calendar date) opens the share sheet, since an app has no Downloads folder
+        const plainClick = HTMLAnchorElement.prototype.click;
+        HTMLAnchorElement.prototype.click = function () {
+          if (!this.download || !this.href.startsWith('blob:')) return plainClick.call(this);
+          const name = this.download;
+          fetch(this.href).then((r) => r.blob()).then((b) => new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.readAsDataURL(b); }))
+            .then((data) => native('file', { name, data })).catch(() => showToast('Couldn’t save that file. Try again'));
+        };
+      }
+      const printPage = () => (NATIVE ? tell('print') : window.print());
+      // Google and Apple sign-in open the phone's own secure sheet
+      async function nativeSignIn(which) {
+        try {
+          if (which === 'apple') {
+            const r = await native('apple');
+            const data = await cloudFetch('/auth/v1/token?grant_type=id_token', { method: 'POST', body: { provider: 'apple', id_token: r.token, nonce: r.nonce } });
+            setSession(data);
+            await afterSignIn(!!(data.user && data.user.created_at && Date.now() - Date.parse(data.user.created_at) < 5 * 60000));
+          } else {
+            const r = await native('google', { url: `${CLOUD.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent('diverseuniverse://auth')}` });
+            history.replaceState(null, '', location.pathname + '#' + r.fragment);
+            await handleOAuthReturn();
+          }
+        } catch (e) {
+          if (/cancel/i.test(String((e && e.message) || e))) return;
+          openAccount('signin'); showAuthError('auth-error', e && e.offline ? "You're offline. Connect to the internet to sign in." : 'Sign-in didn’t finish. Please try again.');
+        }
+      }
+      async function toggleNativeReminders() {
+        const on = !readJSON(REMIND_KEY, false);
+        if (on) { const r = await native('ask-reminders').catch(() => null); if (!r || !r.ok) { showToast('Allow notifications in your phone’s Settings, under Diverse Universe, then try again'); return; } }
+        writeJSON(REMIND_KEY, on); renderNativeReminders(); nativeSync();
+        showToast(on ? `Reminders on. I’ll tell you ${REMIND_LEAD} minutes before` : 'Reminders off');
+      }
+      function renderNativeReminders() {
+        const b = document.getElementById('set-ios-remind'); if (!b) return; const on = readJSON(REMIND_KEY, false) === true;
+        b.setAttribute('aria-checked', String(on)); b.querySelector('.switch').classList.toggle('on', on);
+      }
       function inAndroidApp() {
         try { if (document.referrer.startsWith('android-app://io.github.lawton1964.diverseuniverse')) localStorage.setItem('du_twa', '1'); } catch (e) {}
         return localStorage.getItem('du_twa') === '1';
@@ -16108,7 +16205,7 @@ How to reply:
         const cleanup = () => { sheet.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
         window.addEventListener('afterprint', cleanup);
         const img = sheet.querySelector('img');
-        const go = () => setTimeout(() => window.print(), 60);
+        const go = () => setTimeout(printPage, 60);
         if (img && !img.complete) { img.onload = go; img.onerror = go; } else go();
       }
       function thSetLocal(t, on) {
@@ -17549,7 +17646,7 @@ How to reply:
         const cleanup = () => { style.remove(); sheet.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
         window.addEventListener('afterprint', cleanup);
         const img = sheet.querySelector('img');
-        const go = () => setTimeout(() => window.print(), 60);
+        const go = () => setTimeout(printPage, 60);
         if (img && !img.complete) { img.onload = go; img.onerror = go; } else go();
       }
       function pjQuickDate(k) {
@@ -18882,7 +18979,7 @@ How to reply:
 
       /* ---------- Feel: a small buzz on Android, swipe to finish or park, undo ---------- */
       const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      function buzz(pattern) { try { if (navigator.vibrate && state.soundEnabled !== false) navigator.vibrate(pattern); } catch (e) {} }
+      function buzz(pattern) { try { if (NATIVE) { if (state.soundEnabled !== false) tell('haptic', { kind: Array.isArray(pattern) && pattern.length > 2 ? 'success' : 'light' }); } else if (navigator.vibrate && state.soundEnabled !== false) navigator.vibrate(pattern); } catch (e) {} }
       let undoFn = null; let undoTimer = null;
       function showUndo(text, fn) {
         undoFn = fn;
@@ -22701,6 +22798,10 @@ Reply with JSON only, no other text:
         if (erOnPage()) renderErrands();
       }
 
+      document.getElementById('apple-btn').addEventListener('click', () => nativeSignIn('apple'));
+      document.getElementById('set-ios-remind').addEventListener('click', toggleNativeReminders);
+      renderNativeReminders();
+
       window.addEventListener('DOMContentLoaded', () => {
         document.getElementById('header-date').textContent = formatFriendlyDate();
         initAppInstallSupport();
@@ -22778,6 +22879,9 @@ Reply with JSON only, no other text:
         if (params.get('coach') === '1') openCoachOverlay();
         if (startTab === 'timer' && params.get('start') === '1') setTimeout(() => { if (!timerRunning) startTimer(); }, 400);
         handleLaunchParams(params);
+        nativeSync();
+        // Once the first screen has been drawn, so the opening picture gives way to a finished page
+        if (NATIVE) requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => tell('ready'), 60)));
         renderSuggest();
         renderReplies();
         if (location.hash === '#replies') { history.replaceState(null, '', location.pathname + location.search); switchTab('priorities'); }
