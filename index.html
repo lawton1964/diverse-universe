@@ -50,7 +50,7 @@
       if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       if (!(st.styleV >= 3)) t = 'light';
       de.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
-      var pl = st.palette || 'coral';
+      var pl = st.palette || (st.styleV ? 'coral' : 'sunrise'); // Sunrise for new people. Anyone already here keeps their look
       if (!/^(coral|sherbet|peachdawn|apricot|sunrise|cocoa|shell|dusk|moonstone)$/.test(pl)) pl = 'coral'; // older themes are gone
       if (t !== 'dark') {
         de.setAttribute('data-palette', pl);
@@ -1375,7 +1375,7 @@
     html[data-theme="dark"] .tk-side[aria-pressed="false"] { background: color-mix(in srgb, var(--tk) 24%, var(--bg-card)); }
     html[data-theme="dark"] .tk-side[aria-pressed="true"] { border-color: #FFFFFF; }
     html[data-palette="sherbet"] { --tka: #FFBE8A; --tkb: #D5B4F2; } html[data-palette="peachdawn"] { --tka: #FFC3A6; --tkb: #FFB9C7; } html[data-palette="apricot"] { --tka: #FFBC85; --tkb: #F9CDB6; }
-    html[data-palette="sunrise"] { --tka: #FBB9C1; --tkb: #CDBBE8; } html[data-palette="cocoa"] { --tka: #E8C7B2; --tkb: #DCCBBE; } html[data-palette="shell"] { --tka: #FBC9C4; --tkb: #D9C6F0; }
+    html[data-palette="sunrise"] { --tka: #FFFFFF; --tkb: #FFFFFF; } html[data-palette="cocoa"] { --tka: #E8C7B2; --tkb: #DCCBBE; } html[data-palette="shell"] { --tka: #FBC9C4; --tkb: #D9C6F0; }
     html[data-palette="dusk"] { --tka: #FFB3A0; --tkb: #D3B8E6; } html[data-palette="moonstone"] { --tka: #CDD2E3; --tkb: #DCD3E4; }
     /* Two rabbits, because it takes two to share */
     .tk-pals { position: absolute; right: 8px; bottom: 0; width: 70px; height: 42px; pointer-events: none; }
@@ -2743,9 +2743,9 @@
 
     .nav-me { display: none !important; }
     .nav-btn[data-tab="feelings"], .nav-btn[data-tab="sleep"] { display: none !important; }
-    html[data-layout="simple"] .nav-me { display: flex !important; }
-    html[data-layout="simple"] .nav-btn[data-tab="feelings"], html[data-layout="simple"] .nav-btn[data-tab="sleep"], html[data-layout="simple"] .nav-btn[data-tab="pulse"] { display: none !important; }
-    html[data-layout="simple"] .bottom-nav-inner { grid-template-columns: repeat(5, 1fr); }
+    .bottom-nav .nav-me { display: flex !important; }
+    .nav-btn[data-tab="feelings"], .nav-btn[data-tab="sleep"], .nav-btn[data-tab="pulse"] { display: none !important; }
+    html body .bottom-nav-inner { grid-template-columns: repeat(5, 1fr); }
     .me-list { display: flex; flex-direction: column; gap: 12px; }
     .me-row { display: flex; align-items: center; gap: 16px; min-height: 84px; padding: 0 18px; border-radius: 20px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); text-align: left; box-shadow: var(--shadow-soft); }
     .me-ico { width: 48px; height: 48px; border-radius: 14px; background: var(--accent-primary-soft); color: var(--accent-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -4391,7 +4391,7 @@
     html[data-palette="sherbet"][data-soft][data-theme] { --bg-base: #FFFFFF; --bg-card: #FFFFFF; --bg-card-elevated: #E9DDF6; --bg-input: #F8F3FA; --border-subtle: #EBE0EE; --border-strong: color-mix(in srgb,#2A1E2E 42%,#FFFFFF); --text-primary: #2A1E2E; --text-secondary: #4F4254; --text-muted: #645669; --accent-primary: #2A1E2E; --accent-text: #FFFFFF; --grad: #2A1E2E; --grad-text: #FFFFFF; --accent-primary-soft: rgba(42,30,46,0.1); --accent-primary-border: rgba(42,30,46,0.3); --do-bg: #FFD3DC; --do-border: #FFD3DC; --do-text: #2A1E2E; --delegate-bg: #FFCBA6; --delegate-border: #FFCBA6; --delegate-text: #2A1E2E; --coach-bg: #E9DDF6; --coach-border: #E9DDF6; --coach-text: #2A1E2E; --nav-bg: #FFFFFF; --ring-track: #FFD3DC; --ring-progress: #FF8A5C; --modal-backdrop: rgba(42,30,46,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #2A1E2E; --ink: #FFFFFF; --marigold-edge: transparent; --go: #2A1E2E; --go-ink: #FFFFFF; --focus-warm-a: #FFCBA6; --focus-warm-b: #FF8A5C; --hero: linear-gradient(120deg,#FFBE8A 0%,#FF9FB4 52%,#D5B4F2 100%); --hero-ink: #2A1E2E; --hero-meta: #4B3040; --one: linear-gradient(120deg,#FFBE8A 0%,#FF9FB4 52%,#D5B4F2 100%); --one-ink: #2A1E2E; --one-meta: #4B3040; --screen: none; --quiet: #F8F3FA; --late: #FFCBA6; --today: #FFD3DC; --week: #E9DDF6; --due: #FFDCE3; --kind: #F0EAF5; --carrot: #FF8A5C; --nebula-1: rgba(255,203,166,0.16); --nebula-2: rgba(233,221,246,0.5); --scene-a: #E9DDF6; --scene-b: #FFD3DC; --scene-ground: #F8F3FA; --scene-line: #EBE0EE; --scene-hole: #1E161E; --scene-star: #FF8A5C; --scene-fill: #FFFFFF; --mist-glow: rgba(255,203,166,0.3); --neon-a: #FFCBA6; --neon-b: #FF8A5C; }
     html[data-palette="peachdawn"][data-soft][data-theme] { --bg-base: #FFFFFF; --bg-card: #FFFFFF; --bg-card-elevated: #F4EFEF; --bg-input: #FFF1EA; --border-subtle: #EFE4E4; --border-strong: color-mix(in srgb,#2E2226 42%,#FFFFFF); --text-primary: #2E2226; --text-secondary: #54444A; --text-muted: #69585E; --accent-primary: #2E2226; --accent-text: #FFFFFF; --grad: #2E2226; --grad-text: #FFFFFF; --accent-primary-soft: rgba(46,34,38,0.1); --accent-primary-border: rgba(46,34,38,0.3); --do-bg: #FFE0DC; --do-border: #FFE0DC; --do-text: #2E2226; --delegate-bg: #FFC9B0; --delegate-border: #FFC9B0; --delegate-text: #2E2226; --coach-bg: #F4EFEF; --coach-border: #F4EFEF; --coach-text: #2E2226; --nav-bg: #FFFFFF; --ring-track: #FFE0DC; --ring-progress: #FF8A5C; --modal-backdrop: rgba(46,34,38,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #2E2226; --ink: #FFFFFF; --marigold-edge: transparent; --go: #2E2226; --go-ink: #FFFFFF; --focus-warm-a: #FFC9B0; --focus-warm-b: #FF8A5C; --hero: linear-gradient(135deg,#FFD3B0,#FFB2C0); --hero-ink: #2E2226; --hero-meta: #54393F; --one: linear-gradient(135deg,#FFD3B0,#FFB2C0); --one-ink: #2E2226; --one-meta: #54393F; --screen: none; --quiet: #FFF1EA; --late: #FFC9B0; --today: #FFE0DC; --week: #F4EFEF; --due: #FFDAD6; --kind: #F1EBEC; --carrot: #FF8A5C; --nebula-1: rgba(255,201,176,0.16); --nebula-2: rgba(244,239,239,0.5); --scene-a: #F4EFEF; --scene-b: #FFE0DC; --scene-ground: #FFF1EA; --scene-line: #EFE4E4; --scene-hole: #1E161E; --scene-star: #FF8A5C; --scene-fill: #FFFFFF; --mist-glow: rgba(255,201,176,0.3); --neon-a: #FFC9B0; --neon-b: #FF8A5C; }
     html[data-palette="apricot"][data-soft][data-theme] { --bg-base: #FFF3E8; --bg-card: #FFFDFB; --bg-card-elevated: #F8DCC6; --bg-input: #FFFDFB; --border-subtle: #F3D8C3; --border-strong: color-mix(in srgb,#3A2015 42%,#FFFDFB); --text-primary: #3A2015; --text-secondary: #5E4032; --text-muted: #735243; --accent-primary: #7A2F12; --accent-text: #FFFFFF; --grad: #7A2F12; --grad-text: #FFFFFF; --accent-primary-soft: rgba(122,47,18,0.1); --accent-primary-border: rgba(122,47,18,0.3); --do-bg: #FFCFA6; --do-border: #FFCFA6; --do-text: #3A2015; --delegate-bg: #FFB092; --delegate-border: #FFB092; --delegate-text: #3A2015; --coach-bg: #F8DCC6; --coach-border: #F8DCC6; --coach-text: #3A2015; --nav-bg: #FFFDFB; --ring-track: #FFCFA6; --ring-progress: #FF8A5C; --modal-backdrop: rgba(58,32,21,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #7A2F12; --ink: #FFFFFF; --marigold-edge: transparent; --go: #7A2F12; --go-ink: #FFFFFF; --focus-warm-a: #FFB092; --focus-warm-b: #FF8A5C; --hero: linear-gradient(135deg,#FFCB95,#FFA77F); --hero-ink: #3A2015; --hero-meta: #5A2F1C; --one: linear-gradient(135deg,#FFCB95,#FFA77F); --one-ink: #3A2015; --one-meta: #5A2F1C; --screen: linear-gradient(180deg,#FFF3E8,#FFE6D3); --quiet: #FFFDFB; --late: #FFB092; --today: #FFCFA6; --week: #F8DCC6; --due: #FFD9B8; --kind: #F6E6DA; --carrot: #FF8A5C; --nebula-1: transparent; --nebula-2: transparent; --scene-a: #F8DCC6; --scene-b: #FFCFA6; --scene-ground: #FFFDFB; --scene-line: #F3D8C3; --scene-hole: #1E161E; --scene-star: #FF8A5C; --scene-fill: #FFFDFB; --mist-glow: rgba(255,176,146,0.3); --neon-a: #FFB092; --neon-b: #FF8A5C; }
-    html[data-palette="sunrise"][data-soft][data-theme] { --bg-base: #E9E2F2; --bg-card: #FFFFFF; --bg-card-elevated: #DDD3EA; --bg-input: #FFFFFF; --border-subtle: #E9DDE6; --border-strong: color-mix(in srgb,#2C2733 42%,#FFFFFF); --text-primary: #2C2733; --text-secondary: #4B4454; --text-muted: #5E5667; --accent-primary: #2C2733; --accent-text: #FFFFFF; --grad: #2C2733; --grad-text: #FFFFFF; --accent-primary-soft: rgba(44,39,51,0.1); --accent-primary-border: rgba(44,39,51,0.3); --do-bg: #F9D0D6; --do-border: #F9D0D6; --do-text: #2C2733; --delegate-bg: #FFC3AB; --delegate-border: #FFC3AB; --delegate-text: #2C2733; --coach-bg: #DDD3EA; --coach-border: #DDD3EA; --coach-text: #2C2733; --nav-bg: #FFFFFF; --ring-track: #F9D0D6; --ring-progress: #FF8F66; --modal-backdrop: rgba(44,39,51,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #FF9E7D; --ink: #2C1A14; --marigold-edge: transparent; --go: #FF9E7D; --go-ink: #2C1A14; --focus-warm-a: #FFC3AB; --focus-warm-b: #FF8F66; --hero: #FFFFFF; --hero-ink: #2C2733; --hero-meta: #5E5667; --one: linear-gradient(135deg,#FFCFB8,#FBCFDA); --one-ink: #2C2733; --one-meta: #5E5667; --screen: linear-gradient(180deg,#E9E2F2 0%,#FBDDDD 48%,#FFE7CC 100%); --quiet: #FFFFFF; --late: #FFC3AB; --today: #F9D0D6; --week: #E4DCEF; --due: #FADCE0; --kind: #EEE9F3; --carrot: #FF8F66; --nebula-1: transparent; --nebula-2: transparent; --scene-a: #DDD3EA; --scene-b: #F9D0D6; --scene-ground: #FFFFFF; --scene-line: #E9DDE6; --scene-hole: #1E161E; --scene-star: #FF8F66; --scene-fill: #FFFFFF; --mist-glow: rgba(255,195,171,0.3); --neon-a: #FFC3AB; --neon-b: #FF8F66; }
+    html[data-palette="sunrise"][data-soft][data-theme] { --bg-base: #E9E2F2; --bg-card: #FFFFFF; --bg-card-elevated: #DDD3EA; --bg-input: #FFFFFF; --border-subtle: #E9DDE6; --border-strong: color-mix(in srgb,#2C2733 42%,#FFFFFF); --text-primary: #2C2733; --text-secondary: #4B4454; --text-muted: #5E5667; --accent-primary: #2C2733; --accent-text: #FFFFFF; --grad: #2C2733; --grad-text: #FFFFFF; --accent-primary-soft: rgba(44,39,51,0.1); --accent-primary-border: rgba(44,39,51,0.3); --do-bg: #F9D0D6; --do-border: #F9D0D6; --do-text: #2C2733; --delegate-bg: #FFC3AB; --delegate-border: #FFC3AB; --delegate-text: #2C2733; --coach-bg: #DDD3EA; --coach-border: #DDD3EA; --coach-text: #2C2733; --nav-bg: #FFFFFF; --ring-track: #F9D0D6; --ring-progress: #FF8F66; --modal-backdrop: rgba(44,39,51,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #FF9E7D; --ink: #2C1A14; --marigold-edge: transparent; --go: #FF9E7D; --go-ink: #2C1A14; --focus-warm-a: #FFC3AB; --focus-warm-b: #FF8F66; --hero: #FFFFFF; --hero-ink: #2C2733; --hero-meta: #5E5667; --one: #FFFFFF; --one-ink: #2C2733; --one-meta: #5E5667; --screen: linear-gradient(180deg,#E9E2F2 0%,#FBDDDD 48%,#FFE7CC 100%); --quiet: #FFFFFF; --late: #FFC3AB; --today: #F9D0D6; --week: #E4DCEF; --due: #FADCE0; --kind: #EEE9F3; --carrot: #FF8F66; --nebula-1: transparent; --nebula-2: transparent; --scene-a: #DDD3EA; --scene-b: #F9D0D6; --scene-ground: #FFFFFF; --scene-line: #E9DDE6; --scene-hole: #1E161E; --scene-star: #FF8F66; --scene-fill: #FFFFFF; --mist-glow: rgba(255,195,171,0.3); --neon-a: #FFC3AB; --neon-b: #FF8F66; }
     html[data-palette="cocoa"][data-soft][data-theme] { --bg-base: #FFFFFF; --bg-card: #FFFFFF; --bg-card-elevated: #F3EDE8; --bg-input: #F7F2EE; --border-subtle: #E8DED7; --border-strong: color-mix(in srgb,#33241D 42%,#FFFFFF); --text-primary: #33241D; --text-secondary: #57453C; --text-muted: #6B584E; --accent-primary: #4A2F24; --accent-text: #FFFFFF; --grad: #4A2F24; --grad-text: #FFFFFF; --accent-primary-soft: rgba(74,47,36,0.1); --accent-primary-border: rgba(74,47,36,0.3); --do-bg: #EBD8CA; --do-border: #EBD8CA; --do-text: #33241D; --delegate-bg: #F3C4AE; --delegate-border: #F3C4AE; --delegate-text: #33241D; --coach-bg: #F3EDE8; --coach-border: #F3EDE8; --coach-text: #33241D; --nav-bg: #FFFFFF; --ring-track: #EBD8CA; --ring-progress: #E98B63; --modal-backdrop: rgba(51,36,29,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #4A2F24; --ink: #FFFFFF; --marigold-edge: transparent; --go: #4A2F24; --go-ink: #FFFFFF; --focus-warm-a: #F3C4AE; --focus-warm-b: #E98B63; --hero: #EBD8CA; --hero-ink: #33241D; --hero-meta: #5B463B; --one: #EBD8CA; --one-ink: #33241D; --one-meta: #5B463B; --screen: none; --quiet: #F7F2EE; --late: #F3C4AE; --today: #EBD8CA; --week: #F3EDE8; --due: #EFDDD1; --kind: #F1ECE8; --carrot: #E98B63; --nebula-1: rgba(243,196,174,0.16); --nebula-2: rgba(243,237,232,0.5); --scene-a: #F3EDE8; --scene-b: #EBD8CA; --scene-ground: #F7F2EE; --scene-line: #E8DED7; --scene-hole: #1E161E; --scene-star: #E98B63; --scene-fill: #FFFFFF; --mist-glow: rgba(243,196,174,0.3); --neon-a: #F3C4AE; --neon-b: #E98B63; }
     html[data-palette="shell"][data-soft][data-theme] { --bg-base: #FCFAFB; --bg-card: #FFFFFF; --bg-card-elevated: #EAE2F3; --bg-input: #FFFFFF; --border-subtle: #E9E1EC; --border-strong: color-mix(in srgb,#2F2833 42%,#FFFFFF); --text-primary: #2F2833; --text-secondary: #51475A; --text-muted: #655A6D; --accent-primary: #3D3346; --accent-text: #FFFFFF; --grad: #3D3346; --grad-text: #FFFFFF; --accent-primary-soft: rgba(61,51,70,0.1); --accent-primary-border: rgba(61,51,70,0.3); --do-bg: #F6DCE4; --do-border: #F6DCE4; --do-text: #2F2833; --delegate-bg: #FAC7BC; --delegate-border: #FAC7BC; --delegate-text: #2F2833; --coach-bg: #EAE2F3; --coach-border: #EAE2F3; --coach-text: #2F2833; --nav-bg: #FFFFFF; --ring-track: #F6DCE4; --ring-progress: #F58D72; --modal-backdrop: rgba(47,40,51,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #3D3346; --ink: #FFFFFF; --marigold-edge: transparent; --go: #3D3346; --go-ink: #FFFFFF; --focus-warm-a: #FAC7BC; --focus-warm-b: #F58D72; --hero: linear-gradient(135deg,#FBD3CF,#E0D0F0); --hero-ink: #2F2833; --hero-meta: #54485C; --one: linear-gradient(135deg,#FBD3CF,#E0D0F0); --one-ink: #2F2833; --one-meta: #54485C; --screen: none; --quiet: #F5F0F7; --late: #FAC7BC; --today: #F6DCE4; --week: #EAE2F3; --due: #F8DDE2; --kind: #EFEAF4; --carrot: #F58D72; --nebula-1: transparent; --nebula-2: transparent; --scene-a: #EAE2F3; --scene-b: #F6DCE4; --scene-ground: #F5F0F7; --scene-line: #E9E1EC; --scene-hole: #1E161E; --scene-star: #F58D72; --scene-fill: #FFFFFF; --mist-glow: rgba(250,199,188,0.3); --neon-a: #FAC7BC; --neon-b: #F58D72; }
     html[data-palette="coral"][data-soft][data-theme] { --bg-base: #FFFFFF; --bg-card: #FFFFFF; --bg-card-elevated: #F7EEEA; --bg-input: #FFF2EF; --border-subtle: #E9E3E6; --border-strong: color-mix(in srgb,#33211E 42%,#FFFFFF); --text-primary: #33211E; --text-secondary: #5A4540; --text-muted: #7A6560; --accent-primary: #33211E; --accent-text: #FFFFFF; --grad: #33211E; --grad-text: #FFFFFF; --accent-primary-soft: rgba(51,33,30,0.1); --accent-primary-border: rgba(51,33,30,0.3); --do-bg: #FFDAD3; --do-border: #FFDAD3; --do-text: #33211E; --delegate-bg: #FFC2A0; --delegate-border: #FFC2A0; --delegate-text: #33211E; --coach-bg: #F7EEEA; --coach-border: #F7EEEA; --coach-text: #33211E; --nav-bg: #FFFFFF; --ring-track: #FFDAD3; --ring-progress: #FF8552; --modal-backdrop: rgba(51,33,30,0.45); --shadow-soft: none; --glow: none; --edge: transparent; --marigold: #FFFFFF; --ink: #33211E; --marigold-edge: transparent; --go: #33211E; --go-ink: #FFFFFF; --focus-warm-a: #FFC2A0; --focus-warm-b: #FF8552; --hero: #FFA898; --hero-ink: #33211E; --hero-meta: #4A3530; --one: #FFA898; --one-ink: #33211E; --one-meta: #4A3530; --screen: none; --quiet: #FFF2EF; --late: #FFC2A0; --today: #FFDAD3; --week: #F7EEEA; --due: #FFDAD3; --kind: #EBEEF3; --carrot: #FF8552; --nebula-1: rgba(255,194,160,0.16); --nebula-2: rgba(244,238,237,0.5); --scene-a: #F7EEEA; --scene-b: #FFDAD3; --scene-ground: #FFF2EF; --scene-line: #E9E3E6; --scene-hole: #1E161E; --scene-star: #FF8552; --scene-fill: #FFFFFF; --mist-glow: rgba(255,194,160,0.3); --neon-a: #FFC2A0; --neon-b: #FF8552; }
@@ -4625,6 +4625,170 @@
       html body #tab-priorities.tab-panel.active:not(.list-open) > #quick-add { position: static !important; max-width: none; grid-column: 2; order: 4; margin: 18px 0 0 !important; width: 100%; }
       html[data-soft] body .nav-btn.active, html[data-soft] body .nav-btn:hover { background: var(--today); color: var(--text-primary); }
       html body #now-card.nc-hero { margin-top: 26px; }
+    }
+    /* ===================== Five calm pages (Dec 2026) =====================
+       One main card with Maxi on it, one add bar at the bottom, short lists, and the rest folded away. */
+    html { --line: color-mix(in srgb, var(--text-primary) 13%, transparent); --softbtn: color-mix(in srgb, var(--carrot, var(--marigold)) 20%, var(--bg-card)); --quiet-card: color-mix(in srgb, var(--bg-card) 62%, transparent); --cardline: var(--border-subtle); }
+    html[data-palette="sunrise"] { --softbtn: #FBE4E6; --cardline: transparent; }
+    #header-date { display: none; }
+    html body .nh-row { align-items: center; }
+    html body .nh-greet { margin: 0; font-size: 1.62rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.02em; }
+    :is(#tab-goals, #tab-park, #tab-me) > .section-head, #tab-shared .sh-page-head, #tasks-heading, #tk-sub { display: none !important; }
+    #tasks-heading, #shared-heading { display: none; }
+    #tab-tasks .tk-head { display: contents; }
+
+    .nav-date { width: 25px; height: 23px; border-radius: 6px; border: 2px solid currentColor; border-top-width: 6px; display: grid; place-items: center; font-size: 0.7rem !important; font-weight: 800; line-height: 1; opacity: 1 !important; box-sizing: border-box; letter-spacing: -0.02em; }
+    .nav-btn.active .nav-date { background: var(--carrot, var(--marigold)); color: #2C1A14; border-color: var(--text-primary); }
+
+    /* The add bar: same place, same shape, on every page that has one */
+    form.dock { position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); z-index: 40; display: flex; gap: 8px; align-items: center; margin: 0 auto; max-width: 560px; padding: 7px 7px 7px 10px; border-radius: 22px; background: var(--nav-bg); border: 1.5px solid var(--border-subtle); }
+    form.dock.hidden { display: none; }
+    form.dock .input-field { flex: 1; min-width: 0; min-height: 46px; border: 0 !important; background: transparent !important; box-shadow: none !important; font-size: 1rem; }
+    form.dock .btn-primary { min-height: 46px; padding: 0 18px; flex-shrink: 0; border-radius: 15px; font-size: 1rem; }
+    html.keyboard-open form.dock { bottom: 10px; }
+    #tab-goals:not(.show-home) #pl-add-form { display: none; }
+    :is(#tab-tasks, #tab-shared, #tab-goals, #tab-park).tab-panel.active { padding-bottom: 96px; }
+    #tk-form .tk-add { margin: 0; }
+
+    /* Today */
+    #now-card.nc-hero .hero-acts { gap: 8px; }
+    .when-l { flex: none; align-self: center; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--bg-card); color: var(--text-secondary); white-space: nowrap; }
+    .tk-card .when-l { background: var(--softbtn); color: var(--text-primary); }
+    .tk-card .when-l.one { background: var(--go, var(--marigold)); color: var(--go-ink, #2C1A14); }
+    html body #tab-priorities.tab-panel > #up-next { order: 3; margin-bottom: 14px; }
+    html body #tab-priorities.tab-panel > #ci-today { order: 4; margin-bottom: 10px; }
+    html body #tab-priorities.tab-panel > #today-pills { order: 5; }
+    html body #tab-priorities.tab-panel > #cal-strip { display: none !important; }
+    #up-next .un-head span { font-size: 1.02rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--text-primary); }
+    #up-next .un-row { background: transparent; border-color: var(--line); flex-wrap: nowrap; }
+    #up-next .un-row.swiping { background: var(--bg-card); }
+    #up-next .un-pick { flex: 1; min-width: 0; }
+    .ci-one { background: var(--bg-card); border: 1px solid var(--cardline); border-radius: 22px; padding: 13px 12px 12px; }
+    .ci-one h3 { margin: 0 4px 8px; font-size: 1rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .ci-one h3 .link-btn { font-size: 0.84rem; font-weight: 600; min-height: 32px; padding: 0 4px; color: var(--text-muted); }
+    .ci-faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+    .ci-faces button { background: none; border: 0; padding: 4px 0; min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--text-primary); cursor: pointer; border-radius: 12px; }
+    .ci-faces button:active { transform: scale(0.92); }
+    @media (max-width: 1023px) {
+      .today-pills { flex-direction: row; margin: 0; }
+      .tp-pill { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 6px 8px; }
+      .tp-pill::after, .tp-pill small { display: none; }
+      .tp-pill[data-pill="goal"] { display: none; }
+      .tp-pill .tp-brain, .tp-pill .tp-rabbit { width: 26px; height: 26px; }
+    }
+
+    /* Tasks */
+    .tk-switch { margin-top: 40px; }
+    .tk-side { overflow: visible; min-height: 104px; border-color: var(--cardline); }
+    .tk-side[aria-pressed="true"] { border-color: var(--hero-ink, #33211E); }
+    html[data-palette="dusk"] .tk-side[aria-pressed="true"], html[data-theme="dark"] .tk-side[aria-pressed="true"] { border-color: #FFFFFF; }
+    .tk-pals, .tk-pals.solo { right: 10px; bottom: 100%; width: 84px; height: 38px; overflow: hidden; }
+    .tk-pals.solo { width: 56px; height: 38px; right: 14px; }
+    .tk-side[aria-pressed="false"] .tk-pals > g { transform: none; }
+    .tk-side.bare { padding-bottom: 12px; }
+    .tk-say { font-size: 0.86rem; font-weight: 600; opacity: 0.85; }
+    .tk-side .num small { font-size: 0.95rem; }
+    .tk-tools { align-items: center; } #tk-dump { margin-left: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--softbtn); color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    #tab-priorities #today-stats.today-stats { display: none !important; }
+    #now-card.nc-hero .now-title { font-size: 1.5rem; } #now-card.nc-hero .now-title, #now-card.nc-hero .now-title-btn { font-weight: 700; }
+    #now-card.nc-hero { margin-top: 44px; }
+    .tk-moreb { display: block; width: 100%; min-height: 46px; background: none; border: 0; font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--text-primary); cursor: pointer; }
+    .tk-moreb.hidden { display: none; }
+    #tk-list .tk-fold, .pl-morebtn { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 50px; margin: 0 0 8px; padding: 0 16px; border: 1px solid var(--cardline); border-radius: 18px; background: var(--quiet-card); color: var(--text-primary); font: inherit; font-size: 0.96rem; font-weight: 700; cursor: pointer; }
+    .tk-fold i { font-style: normal; } #tk-list .tk-fold + .tk-card { margin: 0 0 12px; }
+    #tk-list .tk-group { margin-bottom: 12px; }
+
+    /* Shared cards */
+    .sl-card, .sl-card:first-child, html[data-soft] body .sl-card:first-child { background: var(--bg-card); color: var(--text-primary); border-color: var(--cardline); padding: 14px 16px; }
+    .sl-card .shc-line { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.4; }
+    .sl-card .shc-line b { color: var(--text-primary); }
+    .sl-bar { display: block; height: 7px; border-radius: 4px; background: var(--softbtn); overflow: hidden; margin: 3px 0; }
+    .sl-bar i { display: block; height: 100%; border-radius: 4px; background: var(--carrot, var(--marigold)); }
+
+    /* High paw */
+    .paw-row { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 6px 10px 16px; border-radius: 20px; border: 2px solid var(--text-primary); background: var(--bg-card); font-size: 0.96rem; }
+    .paw-row > span { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+    .paw-go { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--go, var(--marigold)); color: var(--go-ink, #2C1A14); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .paw-go:active { transform: scale(0.94); } .paw-go:disabled { opacity: 0.6; }
+    .paw-x, .paw-pop button { width: 36px; height: 44px; border: 0; background: none; color: var(--text-muted); font-size: 1.3rem; cursor: pointer; }
+    .paw-t { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; vertical-align: middle; }
+    .paw-t svg { width: 18px; height: 18px; }
+    .paw-pop { position: fixed; z-index: 90; left: 16px; right: 16px; bottom: calc(168px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); max-width: 420px; margin: 0 auto; display: flex; align-items: center; padding: 14px 6px 14px 18px; border-radius: 22px; background: var(--bg-card); color: var(--text-primary); border: 2px solid var(--text-primary); box-shadow: 0 12px 30px rgba(44, 39, 51, 0.18); }
+    .paw-pop p { flex: 1; margin: 0; } .paw-pop b, .paw-pop span { display: block; } .paw-pop span { font-size: 0.92rem; color: var(--text-secondary); }
+    .paw-pop .ears { right: 40px; }
+
+    /* Chips shared by Plans and Park */
+    .chips { display: flex; gap: 7px; overflow-x: auto; margin: 0 -16px 12px; padding: 2px 16px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; } .chips.hidden { display: none; }
+    .chip-f { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--cardline); background: var(--quiet-card); color: var(--text-primary); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .chip-f[aria-pressed="true"] { background: var(--accent-primary); color: var(--accent-text); border-color: transparent; }
+
+    /* Plans */
+    .pl-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .pl-mon { min-height: 40px; padding: 0 2px; background: none; border: 0; font: inherit; font-size: 1.02rem; font-weight: 700; color: var(--text-primary); cursor: pointer; } .pl-mon i { font-style: normal; font-size: 0.8em; }
+    .pl-mon.quiet { font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); }
+    .pl-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-bottom: 14px; }
+    .pl-week button { min-height: 66px; border: 0; border-radius: 14px; background: none; color: var(--text-primary); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+    .pl-week small { font-size: 0.76rem; color: var(--text-secondary); } .pl-week b { font-size: 1.08rem; }
+    .pl-week i { width: 6px; height: 6px; border-radius: 50%; background: var(--carrot, var(--marigold)); } .pl-week i.no { visibility: hidden; }
+    .pl-week .now { background: var(--accent-primary); color: var(--accent-text); } .pl-week .now small { color: inherit; opacity: 0.85; }
+    .pl-week .on { box-shadow: inset 0 0 0 2px var(--text-primary); } .pl-week .now.on { box-shadow: inset 0 0 0 2px var(--carrot, var(--marigold)); }
+    #cal-pane { margin-bottom: 14px; } #cal-pane:empty { margin: 0; }
+    #cal-pane .pl-h, #pl-home .pl-h { font-size: 1.02rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-primary); }
+    html[data-theme="dark"] .cal-c.sel { outline-color: #FFFFFF; } html[data-theme="dark"] .cal-c:is(.hol, .sch) { color: #2B1F27; }
+    .pl-next { margin-top: 42px; border: 1px solid var(--cardline); border-radius: 24px; }
+    .pl-next .eyebrow { font-size: 0.86rem; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: 0.85; }
+    .pl-next h3 { font-size: 1.4rem; } html body .pl-next .eyebrow { color: inherit; }
+    #feelings-list:not(.all) > :nth-child(n+4), #sl-list:not(.all) > :nth-child(n+6) { display: none; } :is(#feelings-list, #sl-list).all + .tk-moreb, :is(#feelings-list, #sl-list):not(:has(> :nth-child(4))) + .tk-moreb, #sl-list:not(:has(> :nth-child(6))) + .tk-moreb { display: none; }
+    .pl-next-btns button { min-height: 46px; padding: 0 18px; font-size: 0.96rem; }
+    html[data-palette="sunrise"] .pl-next-btns button { background: var(--go); color: var(--go-ink); } html[data-palette="sunrise"] .pl-next-btns button.ghost { background: var(--softbtn); color: var(--text-primary); }
+    .pl-inv { padding: 14px 16px; border-radius: 24px; background: var(--bg-card); border: 1px solid var(--cardline); color: var(--text-primary); }
+    .pl-inv p { margin: 0; font-size: 0.92rem; color: var(--text-secondary); }
+    .pl-inv-t { display: block; width: 100%; padding: 2px 0; background: none; border: 0; text-align: left; font: inherit; font-size: 1.24rem; font-weight: 700; color: var(--text-primary); cursor: pointer; }
+    .pl-inv-b { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .pl-inv-b button { min-height: 46px; border: 0; border-radius: 999px; background: var(--softbtn); color: var(--text-primary); font: inherit; font-weight: 700; cursor: pointer; } .pl-inv-b .yes { background: var(--accent-primary); color: var(--accent-text); }
+    .pl-sm { margin: 12px 2px 6px; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); }
+    #pl-home .pl-rows { gap: 0; } #pl-home .pl-row { padding: 9px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; min-height: 62px; }
+    #pl-home .pl-day { background: var(--bg-card); }
+    #pl-home .pl-day.ev { background: var(--ear, #FFA898); color: #33211E; }
+    #pl-home .pl-in { padding-left: 16px; }
+    #pl-home .pl-tag { background: var(--quiet-card); color: var(--text-primary); padding: 4px 10px; font-size: 0.76rem; }
+    #pl-home .pl-tag.t-host { background: var(--ear, #FFA898); color: #33211E; } #pl-home .pl-tag.t-bill { background: color-mix(in srgb, #F6B35E 38%, var(--bg-card)); }
+    #pl-home .pl-tag.t-appt { background: color-mix(in srgb, #4FA9A0 24%, var(--bg-card)); } #pl-home .pl-tag.t-birthday { background: color-mix(in srgb, #E58FB5 30%, var(--bg-card)); }
+    .pl-prj button.pl-rt { background: none; border: 0; padding: 0; font: inherit; text-align: left; color: inherit; cursor: pointer; gap: 3px; } .pl-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    #pl-home .pl-rt b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .pl-prj .sl-bar { background: var(--softbtn); } html[data-palette="sunrise"] .pl-prj .sl-bar { background: rgba(255, 255, 255, 0.7); } #pl-home .pl-plus:not(.on) { background: var(--quiet-card); color: var(--text-primary); }
+    .pl-go .pl-habits { margin-bottom: 8px; } .pl-morebtn { margin-top: 16px !important; } .pl-morebtn i { font-style: normal; } .pl-all { margin-bottom: 0; }
+
+    /* Park */
+    .park-hole { min-height: 56px; padding-top: 6px !important; padding-bottom: 6px !important; margin-bottom: 14px; }
+    .park-old { margin-bottom: 14px; } .park-list { display: block; }
+    .park-row { border-bottom: 1px solid var(--line); } .park-line { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 2px; background: none; border: 0; font: inherit; text-align: left; color: var(--text-primary); cursor: pointer; }
+    .park-line .item-text { flex: 1; min-width: 0; padding: 0; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; } .park-line small { flex: none; font-size: 0.82rem; color: var(--text-secondary); }
+    .park-row.open { border: 1px solid var(--cardline); border-radius: 18px; background: var(--bg-card); padding: 0 12px 10px; margin: 8px 0; }
+    .park-sort .chips { margin: 0 0 8px; padding: 0; } .park-row .chip-f:not([aria-pressed="true"]) { background: var(--softbtn); }
+    .park-acts { display: flex; flex-wrap: wrap; gap: 4px 14px; } .park-acts button { min-height: 44px; padding: 0 2px; background: none; border: 0; font: inherit; font-size: 0.92rem; font-weight: 700; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .park-end { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; }
+
+    /* Me */
+    .me-cards { display: flex; flex-direction: column; gap: 12px; }
+    .me-card { position: relative; display: block; width: 100%; padding: 14px 16px; border-radius: 22px; border: 1px solid var(--cardline); background: var(--bg-card); color: var(--text-primary); font: inherit; text-align: left; }
+    .me-tap { cursor: pointer; } #me-breaks { margin-top: 12px; }
+    .me-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .me-h b { font-size: 1.08rem; } .me-h em { font-style: normal; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); }
+    .me-t { background: none; border: 0; padding: 8px 0; font: inherit; color: inherit; cursor: pointer; } .me-b { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent-primary); color: var(--accent-text); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    .me-card small { font-size: 0.92rem; color: var(--text-secondary); } .me-card > p { margin: 8px 0 0; font-size: 0.94rem; font-weight: 600; }
+    .me-week { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 10px; } .me-week span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; } .me-week small { font-size: 0.76rem; font-weight: 600; }
+    .me-none { width: 32px; height: 32px; border-radius: 50%; border: 2px dashed var(--line); }
+    .me-week.bars span { height: 86px; } .me-week.bars i { width: 20px; border-radius: 7px; background: var(--carrot, var(--marigold)); } .me-week.bars i.no { background: var(--line); }
+    .me-wins { margin-top: 34px; } .me-wins .ears { right: 28px; }
+
+    #now-card { position: relative; } .ears.duck .ears-g { transform: translateY(60px); }
+    @media (prefers-reduced-motion: no-preference) { .ears.duck .ears-g { animation: maxiDuck 0.6s ease-in both; } }
+    @keyframes maxiDuck { 0% { transform: none; } 25% { transform: translateY(-5px); } 100% { transform: translateY(60px); } }
+    @keyframes maxiHop { 0%, 100% { transform: none; } 30% { transform: translateY(5px); } 60% { transform: translateY(-9px); } 82% { transform: translateY(2px); } }
+    @media (prefers-reduced-motion: no-preference) { .ears.hop, .tk-pals.hop { overflow: visible; clip-path: inset(-20px 0 0 0); } .ears.hop .ears-g, .tk-pals.hop > * { animation: maxiHop 0.6s ease-out; } }
+
+    @media (min-width: 1024px) {
+      form.dock { position: static; max-width: 640px; margin: 0 0 18px; }
+      :is(#tab-goals, #tab-park, #tab-me).tab-panel.active { max-width: 720px; }
     }
   </style>
 </head>
@@ -4866,7 +5030,7 @@
 
         <!-- Up next: a short look at the rest of today -->
         <div id="up-next" class="up-next">
-          <div class="un-head"><span>Up next</span><button id="un-all" type="button" class="un-all">See all</button></div>
+          <div class="un-head"><span>Then</span><button id="un-all" type="button" class="un-all">See all</button></div>
           <div id="un-list"></div>
         </div>
 
@@ -5084,10 +5248,12 @@
 
         <div id="sh-moved" class="first-tip hidden" role="note"><p>Shared has moved to Tasks.</p><button type="button" data-moved="show">Show me</button><button type="button" data-moved="ok">OK</button></div>
         <button id="pl-back" type="button" class="pl-back hidden" data-pl-home><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Plans</button>
+        <form class="dock" id="pl-add-form" autocomplete="off"><label for="pl-add-in" class="sr-only">Add a plan</label><input id="pl-add-in" type="text" class="input-field" maxlength="120" placeholder="Add a plan…" enterkeyhint="go"><button type="submit" class="btn-primary qa-btn">Add</button></form>
+        <div id="pl-top"></div>
+        <div id="cal-pane"></div>
         <div id="pl-home"></div>
         <div id="ev-pane"></div>
         <div id="bd-pane"></div>
-        <div id="cal-pane"></div>
         <div class="seg plans-seg" role="tablist" aria-label="Plans">
           <button type="button" role="tab" data-plans="projects">Projects</button>
           <button type="button" role="tab" data-plans="goals"><span class="seg-long">Goals &amp; habits</span><span class="seg-short">Goals</span></button>
@@ -5263,16 +5429,15 @@
             <h2 id="tasks-heading" class="section-title">Tasks</h2>
             <p id="tk-sub" class="section-sub">Pick one. The rest can wait.</p>
           </div>
-          <button id="tk-dump" type="button" class="tk-dump" aria-label="Brain dump"><span aria-hidden="true"><svg class="squig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8c3-4 6 3 9-1s5 0 7-1M4 13c4-3 6 2 10-1 2-1 4 0 6 0M4 18c2-2 5 1 8 0"></path></svg></span></button>
         </div>
         <div class="tk-switch" role="group" aria-label="Which tasks"></div>
-        <form id="tk-form" class="tk-form" autocomplete="off">
+        <form id="tk-form" class="tk-form dock" autocomplete="off">
           <label for="tk-search" class="sr-only">Search or add a task</label>
           <input id="tk-search" type="search" maxlength="120" class="input-field" placeholder="Search or add a task…" enterkeyhint="done" />
           <button type="button" class="la-mic" data-mic="tk-search" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
           <button type="submit" class="btn-primary tk-add" aria-label="Add as a new task">Add</button>
         </form>
-        <div class="tk-tools"><button type="button" id="tk-show" class="tk-tool" aria-controls="tk-filters" aria-expanded="false"></button><button type="button" id="tk-run" class="er-door tk-tool"></button></div>
+        <div class="tk-tools"><button type="button" id="tk-show" class="tk-tool" aria-controls="tk-filters" aria-expanded="false"></button><button type="button" id="tk-run" class="er-door tk-tool"></button><button id="tk-dump" type="button" class="tk-tool">Brain dump</button></div>
         <div id="tk-filters" class="tk-filters" role="group" aria-label="Show"></div>
         <div id="tk-list" class="tk-list"></div>
         <p class="tk-hint" id="tk-hint">Tap ↑ to make it your one thing on Today.</p>
@@ -5281,6 +5446,11 @@
       <section id="tab-shared" class="tab-panel" aria-labelledby="shared-heading">
         <div class="sh-page-head"><h2 id="shared-heading" class="section-title" style="margin-bottom: 14px;">Tasks</h2></div>
         <div class="tk-switch" role="group" aria-label="Which tasks"></div>
+        <form id="sh-new" class="dock hidden" autocomplete="off">
+          <label for="sh-new-in" class="sr-only">Name a new shared list</label>
+          <input id="sh-new-in" type="text" maxlength="80" class="input-field" placeholder="New shared list…" enterkeyhint="go" />
+          <button type="submit" class="btn-primary qa-btn">Add</button>
+        </form>
         <div id="shared-pane"></div>
       </section>
 
@@ -5299,47 +5469,21 @@
           <div class="emblem-box emblem-rabbit" aria-hidden="true"><img class="mini-rabbit" src="icons/maxi-192.png" alt="" width="40" height="40" style="overflow: clip; border-radius: 50%;" /></div>
         </div>
 
-        <button type="button" class="open-climb-btn rabbit-hole-btn">
+        <button type="button" class="open-climb-btn rabbit-hole-btn park-hole">
           <img class="mini-rabbit" src="icons/maxi-192.png" alt="" width="44" height="44" style="overflow: clip; border-radius: 50%;" />
-          <span style="flex: 1;"><strong>Down a rabbit hole right now?</strong><span style="color: var(--text-secondary);">Climb out, park it, and reset in under a minute.</span></span>
+          <span style="flex: 1;"><strong>Down a rabbit hole?</strong><span style="color: var(--text-secondary);">Climb out in under a minute</span></span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-muted);"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </button>
 
-        <form id="park-form" class="card stack-sm" style="margin-bottom: 16px;">
+        <form id="park-form" class="dock">
           <label for="park-input" class="sr-only">Park a tangent or idea</label>
-          <input id="park-input" type="text" maxlength="160" placeholder="What popped into your head?" class="input-field" autocomplete="off" />
-
-          <div class="row-between">
-            <div class="row-wrap" role="group" aria-label="Triage tag">
-              <button type="button" data-park-cat="Later" class="new-park-cat chip-btn pill-do">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                <span>Later</span>
-              </button>
-              <button type="button" data-park-cat="Hand Off" class="new-park-cat chip-btn pill-neutral">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                <span>Hand Off</span>
-              </button>
-              <button type="button" data-park-cat="1:1" class="new-park-cat chip-btn pill-neutral">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.2 3.8L17 8l-3.8 1.2L12 13l-1.2-3.8L7 8l3.8-1.2L12 3z"></path></svg>
-                <span>Discuss</span>
-              </button>
-            </div>
-            <button type="submit" class="btn-primary">Park It</button>
-          </div>
+          <input id="park-input" type="text" maxlength="160" placeholder="What popped into your head?" class="input-field" autocomplete="off" enterkeyhint="done" />
+          <button type="submit" class="btn-primary qa-btn">Park it</button>
         </form>
-
-        <!-- Filter Pills + Clear Done -->
-        <div class="row-between" style="margin-bottom: 12px;">
-          <div class="row-wrap" role="group" aria-label="Filter parked items">
-            <button type="button" data-filter="All" class="park-filter-btn chip-sm pill-primary">All</button>
-            <button type="button" data-filter="Later" class="park-filter-btn chip-sm pill-neutral">Later</button>
-            <button type="button" data-filter="Hand Off" class="park-filter-btn chip-sm pill-neutral">Hand Off</button>
-            <button type="button" data-filter="1:1" class="park-filter-btn chip-sm pill-neutral">Discuss</button>
-          </div>
-          <button id="clear-completed-park" type="button" class="chip-sm park-clear hidden">Clear done</button>
-        </div>
-
-        <div id="park-list" class="stack-sm"></div>
+        <div id="park-filters" class="chips" role="group" aria-label="Show"></div>
+        <div id="park-ask"></div>
+        <div id="park-list" class="park-list"></div>
+        <div class="park-end"><button id="park-more" type="button" class="tk-moreb hidden"></button><button id="clear-completed-park" type="button" class="chip-sm park-clear hidden">Clear done</button></div>
 
         <!-- Serene Rabbit Peeking Out of Moonlit Burrow Empty State -->
         <div id="park-empty" class="card empty-state hidden">
@@ -5351,7 +5495,7 @@
 
       <!-- TAB 4: FEELINGS -->
       <section id="tab-feelings" class="tab-panel" aria-labelledby="feelings-heading">
-        <button type="button" class="back-wins" data-back-wins>‹ Wins</button>
+        <button type="button" class="back-wins" data-back-wins>‹ Me</button>
         <div class="section-head">
           <div>
             <h2 id="feelings-heading" class="section-title">How are you?</h2>
@@ -5471,6 +5615,7 @@
         </div>
 
         <div id="feelings-list" class="stack-sm"></div>
+        <button type="button" class="tk-moreb" data-show-all>Show older check-ins</button>
 
         <div id="feelings-empty" class="card hidden" style="color: var(--text-secondary); font-size: 0.88rem;">
           No check-ins logged yet. Naming how you feel takes 10 seconds and makes steering easier.
@@ -5527,28 +5672,12 @@
             <p class="section-sub">How you're feeling, sleeping and doing.</p>
           </div>
         </div>
-        <div class="me-list">
-          <button type="button" class="me-row" data-go="feelings">
-            <span class="me-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 14.5q3.5 3 7 0"></path><path d="M9 10h.01M15 10h.01" stroke-width="2.6"></path></svg></span>
-            <span class="me-text"><b>Mood</b><span>Check in. It takes 10 seconds</span></span><span class="chev-r" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="me-row" data-go="sleep">
-            <span class="me-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span>
-            <span class="me-text"><b>Sleep</b><span>Log last night's sleep</span></span><span class="chev-r" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="me-row" data-go="pulse">
-            <span class="me-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M17 6h2a2 2 0 0 1 0 4h-2M7 6H5a2 2 0 0 0 0 4h2"></path></svg></span>
-            <span class="me-text"><b>Wins</b><span>See what you got done</span></span><span class="chev-r" aria-hidden="true">›</span>
-          </button>
-          <button id="me-breaks" type="button" class="me-row">
-            <span class="me-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"></path><path d="M8 3v3M12 3v3"></path></svg></span>
-            <span class="me-text"><b>Breaks</b><span id="me-breaks-sub"></span></span><span class="chev-r" aria-hidden="true">›</span>
-          </button>
-        </div>
+        <div id="me-cards" class="me-cards"></div>
+        <button id="me-breaks" type="button" class="me-card me-tap"><span class="me-h"><b>Breaks</b><em id="me-breaks-n"></em></span><small id="me-breaks-sub"></small></button>
       </section>
 
       <section id="tab-sleep" class="tab-panel" aria-labelledby="sleep-heading">
-        <button type="button" class="back-wins" data-back-wins>‹ Wins</button>
+        <button type="button" class="back-wins" data-back-wins>‹ Me</button>
         <div class="section-head">
           <div>
             <h2 id="sleep-heading" class="section-title">Sleep</h2>
@@ -5607,11 +5736,13 @@
         <div id="sl-list-card" class="card hidden">
           <p style="font-size: 0.95rem; font-weight: 700; margin-bottom: 4px;">Recent nights</p>
           <div id="sl-list"></div>
+          <button type="button" class="tk-moreb" data-show-all>Show older nights</button>
         </div>
       </section>
 
       <!-- TAB 5: PULSE & BACKUP -->
       <section id="tab-pulse" class="tab-panel" aria-labelledby="wins-heading">
+        <button type="button" class="back-wins" data-back-wins>‹ Me</button>
         <div class="section-head">
           <div>
             <h2 id="wins-heading" class="section-title">Wins</h2>
@@ -5674,7 +5805,7 @@
       </button>
 
       <button type="button" data-tab="goals" class="nav-btn">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4"></path><path d="M4 4h12l-2 4 2 4H4"></path></svg>
+        <span class="nav-date" id="nav-date" aria-hidden="true"></span>
         <span>Plans</span>
       </button>
 
@@ -7299,7 +7430,7 @@
         styleV: 3,
         funMode: false,
         mot: { on: true, fav: [], hideDay: '' },
-        palette: 'coral',
+        palette: 'sunrise',
         paletteV: 2,
         tour: { seen: false, tips: [] },
         layout: 'simple',
@@ -7354,7 +7485,6 @@
       // UI selections
       let selectedNewRole = 'Do';
       let selectedNewIsPriority = true;
-      let selectedParkCat = 'Later';
       let activeParkFilter = 'All';
       let selectedFeelings = [];
       let selectedEnergy = '';
@@ -10067,8 +10197,11 @@
       function renderGreeting() {
         const el = document.getElementById('greeting');
         if (!el) return;
-        const h = new Date().getHours();
-        el.textContent = h < 5 ? 'Late night focus' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+        const on = (document.querySelector('.tab-panel.active') || {}).id || 'tab-priorities', h = new Date().getHours(), me = slMine();
+        const PAGE = { 'tab-tasks': 'Tasks', 'tab-shared': 'Tasks', 'tab-errands': 'Tasks', 'tab-goals': 'Plans', 'tab-park': 'Park', 'tab-timer': 'Focus' };
+        const hello = h < 5 ? 'Late night' : h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
+        el.textContent = on === 'tab-priorities' ? (me ? `${hello}, ${me.split(' ')[0]}` : h < 5 ? 'Late night focus' : `Good ${hello.toLowerCase()}`) : PAGE[on] || 'Me';
+        document.getElementById('nav-date').textContent = new Date().getDate();
       }
 
       function currentOneThing() {
@@ -10619,7 +10752,8 @@
 
 
       /* ---------- Tasks page: every open task, grouped, searchable ---------- */
-      let tkFilter = 'all', tkShowOpen = false, tkLater = false;
+      let tkFilter = 'all', tkShowOpen = false, tkMore = false;
+      const tkOpen = new Set(); // which folded groups are open
       const tkPicked = () => { try { return localStorage.getItem('du_picked') === '1'; } catch (e) { return false; } }; // knows what ↑ does
       const TK_LA = ['bill', 'appt', 'booking'];
       function tkDays(due) { return due ? Math.round((new Date(due + 'T12:00:00') - new Date(todayKey() + 'T12:00:00')) / 86400000) : null; }
@@ -10648,32 +10782,32 @@
           if (tkFilter === 'admin') return (p.tags || []).some((t) => TK_LA.includes(t));
           return true;
         });
-        const groups = [['doing', 'In progress', []], ['late', 'Overdue', []], ['today', 'Today', []], ['week', 'This week', []], ['waiting', 'Waiting on someone', []], ['later', 'Later', []]];
+        const groups = [['doing', 'In progress', []], ['today', 'Today', []], ['week', 'This week', []], ['waiting', 'Waiting on someone', []], ['later', 'Later', []]];
         const G = Object.fromEntries(groups.map((g) => [g[0], g[2]]));
         items.forEach((p) => {
           const d = tkDays(p.due);
           if (tkDoing(p)) G.doing.push(p);
-          else if (d !== null && d < 0) G.late.push(p);
           else if (tkWaiting(p)) G.waiting.push(p);
-          else if (d === null || d === 0) G.today.push(p);
+          else if (d === null || d <= 0) G.today.push(p); // carried-over ones sit in Today with a small "From Sat", not a shouty heading
           else if (d <= 7) G.week.push(p);
           else G.later.push(p);
         });
-        Object.values(G).forEach((arr) => arr.sort((a, b) => (b.isPriority - a.isPriority) || (a.due || '9999').localeCompare(b.due || '9999')));
+        Object.values(G).forEach((arr) => arr.sort((a, b) => ((one && b.id === one.id) - (one && a.id === one.id)) || (b.isPriority - a.isPriority) || (a.due || '9999').localeCompare(b.due || '9999')));
         // One quiet line under each task: when, then what it belongs to. Only late things and replies get a coloured label
         const meta = (p, g) => {
           const d = tkDays(p.due), late = d !== null && d < 0, tags = p.tags || [];
           const pj = p.projectId && pjGet(p.projectId), goal = !pj && p.goalId && (state.goals || []).find((x) => x.id === p.goalId);
           const when = late ? (isEvt(p) ? `Was ${laShort(p.due)}` : '') : d === null ? '' : d === 0 ? (g === 'today' && !p.dueTime ? '' : 'Today') : d === 1 ? 'Tomorrow' : laShort(p.due);
-          const words = [one && one.id === p.id ? 'Your one thing' : '', [when, p.dueTime ? laTime(p.dueTime) : ''].filter(Boolean).join(', '),
+          const words = [isEvt(p) ? [when, p.dueTime ? laTime(p.dueTime) : ''].filter(Boolean).join(', ') : '',
             tags.includes('bill') ? 'Bill' : isEvt(p) && !wide ? '' : tags.includes('appt') ? 'Appointment' : tags.includes('booking') ? 'Booking' : '', tags.includes('urgent') ? 'Urgent' : '', tags.includes('quick') ? 'Quick win' : '',
             p.askedBy ? `From ${p.askedBy}` : '', p.owner && p.role === 'Delegate' ? `With ${p.owner}` : g !== 'waiting' && tags.includes('waiting') ? 'Waiting on someone' : '', pj ? `${pj.emoji || ''} ${pj.name}`.trim() : goal ? goal.text : ''].filter(Boolean).join(' · ');
           const r = p.lastReply && p.lastReply.status !== 'update' ? `<span class="tag-pill rp-${p.lastReply.status}">${escapeHtml(p.lastReply.by || '')}: ${STATUS_WORD[p.lastReply.status]}</span>` : '';
-          return (words ? `<small>${escapeHtml(words)}</small>` : '') + (late && !isEvt(p) ? `<small><span class="tag-pill tag-late">Was due ${escapeHtml(slDueText(p.due))}</span></small>` : '') + (r || listChip(p) ? `<span class="tk-tags">${listChip(p)}${r}</span>` : '');
+          return (words ? `<small>${escapeHtml(words)}</small>` : '') + (r || listChip(p) ? `<span class="tk-tags">${listChip(p)}${r}</span>` : '');
         };
         const row = (g) => (p) => `<div class="tk-row ${one && one.id === p.id ? 'is-one' : ''}">
             <button type="button" class="un-tick" data-tk-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
             <button type="button" class="tk-text" data-tk-open="${p.id}"><span>${escapeHtml(p.text)}</span>${meta(p, g)}</button>
+ ${isEvt(p) ? '' : one && one.id === p.id ? '<span class="when-l one">One thing</span>' : whenLabel(p)}
             ${(one && one.id === p.id) || isEvt(p) ? '' : `<button type="button" class="un-up" data-tk-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>`}
           </div>`;
         const sharedOn = tkFilter === 'all' ? shDoing().filter((x) => !q || x.i.text.toLowerCase().includes(q)) : [];
@@ -10683,9 +10817,12 @@
         const near = evts.filter((p) => tkDays(p.due) <= 1), far = evts.filter((p) => tkDays(p.due) > 1);
         const size = (g) => g[2].length + (g[0] === 'doing' ? sharedOn.length : 0);
         const sect = (k, name, rows) => `<section class="tk-group g-${k}"><h3 class="tk-gh">${k === 'doing' ? '<i class="doing-ico" aria-hidden="true"></i>' : ''}${name}</h3><div class="tk-card">${rows}</div></section>`;
-        const fold = tkFilter === 'all' && !q, now = groups.filter((g) => size(g) && !(fold && g[0] === 'later')), later = fold ? G.later : [];
-        const html = (near.length ? sect('appt', near.length === 1 ? 'Appointment' : 'Appointments', near.map(row('appt')).join('')) : '') + now.map((g) => sect(g[0], g[1], g[2].map(row(g[0])).join('') + (g[0] === 'doing' ? sharedOn.map(shRowOn).join('') : ''))).join('');
-        const more = (later.length ? `<button type="button" class="tk-fold" data-tk-later aria-expanded="${tkLater}"><span>Later · ${later.length}</span><span aria-hidden="true">${tkLater ? '▴' : '▾'}</span></button>${tkLater ? `<div class="tk-card">${later.map(row('later')).join('')}</div>` : ''}` : '')
+        const fold = tkFilter === 'all' && !q, now = groups.filter((g) => size(g) && !(fold && ['week', 'waiting', 'later'].includes(g[0]))), later = fold ? G.later : [];
+        // Five is enough to look at. The rest of today is one tap away, and every other day is one quiet line
+        const rowsFor = (g) => { const all = g[2], cut = fold && g[0] === 'today' && !tkMore && all.length > 6 ? all.slice(0, 5) : all; return cut.map(row(g[0])).join('') + (cut.length < all.length ? `<button type="button" class="tk-moreb" data-tk-more>Show ${all.length - cut.length} more</button>` : ''); };
+        const foldRow = (k, name, list) => `<button type="button" class="tk-fold" data-tk-fold="${k}" aria-expanded="${tkOpen.has(k)}"><span>${name}</span><span>${list.length} <i aria-hidden="true">${tkOpen.has(k) ? '▴' : '▾'}</i></span></button>${tkOpen.has(k) ? `<div class="tk-card">${list.map(row(k)).join('')}</div>` : ''}`;
+        const html = (near.length ? sect('appt', near.length === 1 ? 'Appointment' : 'Appointments', near.map(row('appt')).join('')) : '') + now.map((g) => sect(g[0], g[1], rowsFor(g) + (g[0] === 'doing' ? sharedOn.map(shRowOn).join('') : ''))).join('');
+        const more = (fold ? [['week', 'This week', G.week], ['waiting', 'Waiting on someone', G.waiting], ['later', 'Later', G.later]].filter((x) => x[2].length).map((x) => foldRow(...x)).join('') : '')
           + (far.length ? `<button type="button" class="tk-next" data-tk-admin><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span><small>${near.length ? 'Then' : 'Next appointment'}</small><b>${escapeHtml(far[0].text)}</b><small>${escapeHtml([laShort(far[0].due), laTime(far[0].dueTime)].filter(Boolean).join(', '))}</small></span><em>${far.length > 1 ? `All ${evts.length}` : ''} ›</em></button>` : '');
         const doneToday = state.priorities.filter((p) => p.done).length;
         list.innerHTML = (html || `${!q && tkFilter === 'all' ? `<div class="bun-mid">${bunny()}</div>` : ''}<p class="tk-empty">${q ? `Nothing matches “${escapeHtml(q)}”. Tap Add to make it a task.` : tkFilter === 'all' ? (later.length ? 'Nothing you need to do right now.' : 'No open tasks. Enjoy the space.') : 'Nothing here right now.'}</p>`) + more + (doneToday ? `<p class="tk-done">${doneToday} done today ✔</p>` : '');
@@ -10715,7 +10852,9 @@
             showToast('Ticked off for both of you'); return;
           }
           if (dgo) { shGo(dgo.dataset.dgOpen); return; }
-          if (e.target.closest('[data-tk-later]')) { tkLater = !tkLater; renderTasksPage(); const f = document.querySelector('[data-tk-later]'); if (f) f.focus({ preventScroll: true }); return; }
+          if (e.target.closest('[data-tk-more]')) { tkMore = true; renderTasksPage(); return; }
+          const fold = e.target.closest('[data-tk-fold]');
+          if (fold) { const k = fold.dataset.tkFold; if (tkOpen.has(k)) tkOpen.delete(k); else tkOpen.add(k); renderTasksPage(); const f = document.querySelector(`[data-tk-fold="${k}"]`); if (f) f.focus({ preventScroll: true }); return; }
           if (e.target.closest('[data-tk-admin]')) { state.plansView = 'admin'; switchTab('goals'); renderPlans(); window.scrollTo({ top: 0 }); return; }
           const done = e.target.closest('[data-tk-done]'), pick = e.target.closest('[data-tk-pick]'), open = e.target.closest('[data-tk-open]');
           if (done) {
@@ -10746,6 +10885,7 @@
       let earsFor = '';
       let earsAt = 0; // redraws part-way through carry on the same pop, not a new one
       const EARS = '<svg class="ears CLS" width="96" height="65" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-g"><use href="#maxi-sym" x="6" y="13" width="62" height="54"/><use href="#maxi-paws" x="15" y="38" width="32" height="13"/></g></svg>'.replace('ears CLS', 'earsCLS');
+      let duckAt = 0; // when this focus block started, so Maxi ducks out of sight once
       function renderNowCard() {
         const el = document.getElementById('now-card');
         if (!el) return;
@@ -10785,7 +10925,7 @@
         const proj = item.projectId && pjGet(item.projectId);
         el.classList.toggle('nc-hero', !running && !paused);
         if (!running && !paused) {
-          const meta = [item.due ? dueLabelFor(item.due) : '', (item.comments || []).length ? `${item.comments.length} note${item.comments.length === 1 ? '' : 's'}` : '', proj ? `${proj.emoji || ''} ${proj.name}`.trim() : ''].filter(Boolean).join(' · ');
+          const meta = [!item.due ? '' : tkDays(item.due) < 0 ? `Carried over from ${tkDays(item.due) > -7 ? new Date(item.due + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long' }) : laShort(item.due)}` : dueLabelFor(item.due), (item.comments || []).length ? `${item.comments.length} note${item.comments.length === 1 ? '' : 's'}` : '', proj ? `${proj.emoji || ''} ${proj.name}`.trim() : ''].filter(Boolean).join(' · ');
           if (earsFor !== item.id) earsAt = Date.now(); // the rabbit pops up for a new one thing, or when you come back from focus
           earsFor = item.id;
           el.innerHTML = `${Date.now() - earsAt < 900 ? EARS.replace('CLS"', ` pop" style="--d: ${earsAt - Date.now()}ms"`) : EARS.replace('CLS', '')}
@@ -10801,7 +10941,8 @@
           renderUpNext(item);
           return;
         }
-        el.innerHTML = `
+        if (!running) duckAt = 0; else if (!duckAt) duckAt = Date.now();
+        el.innerHTML = `${running && Date.now() - duckAt < 700 ? EARS.replace('CLS', ' duck') : ''}
           <div class="fx-card">
             <span class="eyebrow">${running ? 'Focusing now' : 'Paused'}</span>
             <p class="now-title"><button type="button" class="now-title-btn" data-now="details" aria-label="Open details: ${escapeHtml(item.text)}">${escapeHtml(item.text)}</button></p>
@@ -11732,6 +11873,12 @@
         showToast(`Focus blocks are now ${m} minutes`);
       }
 
+      // One small label on the right of a task: its time, its day, or the day it came from. Never "late"
+      function whenLabel(p) {
+        const d = tkDays(p.due), day = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short' });
+        const t = d === null ? ((p.tags || []).includes('urgent') ? 'Urgent' : '') : d < -6 ? `From ${laShort(p.due).replace(/^\w+ /, '')}` : d < 0 ? `From ${day(p.due)}` : d === 0 ? (p.dueTime ? laTime(p.dueTime) : 'Today') : d === 1 ? 'Tomorrow' : d < 7 ? day(p.due) : laShort(p.due).replace(/^\w+ /, '');
+        return t ? `<span class="when-l">${escapeHtml(t)}</span>` : '';
+      }
       function renderUpNext(item) {
         const list = document.getElementById('un-list');
         const all = document.getElementById('un-all');
@@ -11743,11 +11890,11 @@
           <div class="un-row">
             <button type="button" class="un-tick" data-un-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
             <button type="button" class="un-pick" data-un-pick="${p.id}" title="Make this my one thing">${escapeHtml(p.text)}</button>
-            <button type="button" class="un-up" data-un-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>
-            ${tagPills(p) || projectTagHtml(p) ? `<span class="un-tags">${tagPills(p) || projectTagHtml(p)}</span>` : ''}
+            ${whenLabel(p)}
           </div>`).join('') : '<p class="un-none">Nothing else yet. Add one below, or brain dump.</p>';
         const openCount = state.priorities.filter((p) => !p.done && isTask(p)).length;
-        all.textContent = `All ${openCount || (tourDemo ? 1 : 0)} ›`;
+        const doneN = state.priorities.filter((p) => p.done).length;
+        all.textContent = `${doneN ? `${doneN} done · ` : ''}All ${openCount || (tourDemo ? 1 : 0)} ›`;
         all.removeAttribute('aria-expanded');
         renderTasksBadge();
       }
@@ -11760,7 +11907,7 @@
         const t = statsFor(todayKey());
         const streak = getStreak();
         const pct = total ? Math.round((done / total) * 100) : 0;
-        el.innerHTML = `<span class="ts-text"><b>${done} of ${total} done</b> · ${formatMinutes(t.focusMin)} focused${streak > 1 ? ` · ${streak}-day streak` : ''}</span><span class="ts-ring" style="--p: ${pct}%" aria-hidden="true"><b>${done}/${total}</b></span>`;
+        el.innerHTML = `<span class="ts-text"><b>${done} of ${total} done</b> · ${formatMinutes(t.focusMin)} focused</span><span class="ts-ring" style="--p: ${pct}%" aria-hidden="true"><b>${done}/${total}</b></span>`;
         if (false) el.innerHTML = `<span class="tsl-bar" aria-hidden="true"><i style="width: ${pct}%"></i></span><span class="tsl-text"><b>${done} of ${total} tasks</b> done today · ${formatMinutes(t.focusMin)} focused${streak > 1 ? ` · ${streak}-day streak` : ''}</span>`;
         el.setAttribute('aria-label', `${done} of today's ${total} tasks done, ${formatMinutes(t.focusMin)} focused${streak > 1 ? `, ${streak} day streak` : ''}. Open Wins`);
       }
@@ -13492,7 +13639,7 @@
          FIRST-TIME WALKTHROUGH: add one real thing, choose AI or not, then a look around
          ---------------------------------------------------------------------- */
       const TOUR_BUN = '<img class="tour-bun" src="icons/maxi.svg" alt="" width="190" height="166" />';
-      const TOUR_NAV = [['tasks', 'Tasks', 'your full list, and shared lists'], ['goals', 'Plans', 'projects, goals and habits'], ['park', 'Park', 'ideas for later'], ['me', 'Me', 'mood, sleep and wins']];
+      const TOUR_NAV = [['tasks', 'Tasks', 'your full list, and shared lists'], ['goals', 'Plans', 'dates, bills, invites and projects'], ['park', 'Park', 'ideas for later'], ['me', 'Me', 'mood, sleep and wins']];
       const TOUR_STOPS = [
         { at: '#now-card', title: 'Your one thing', text: () => tourDemo ? 'Here’s an example. You only see one thing, so it’s easier to start. Tap <b>Begin</b> for a focus timer, or <b>I’m stuck</b> for tiny first steps.' : currentOneThing() ? 'You only see one thing here, so it’s easier to start. Tap <b>Begin</b> for a focus timer, or <b>I’m stuck</b> for tiny first steps.' : 'Add a task and it shows up here, one at a time, so it’s easier to start.' },
         { at: '[data-pill="dump"], #dump-open, .et-card', title: 'Head full?', text: () => 'Use <b>Brain dump</b>. Type it, say it or snap a photo of your notes. It turns the mess into tasks.' },
@@ -13887,13 +14034,10 @@
         let html;
         if (done || state.ciDone === t) {
           const bits = [mood ? `Feeling ${String((mood.feelings || [])[0] || 'checked in').toLowerCase()}` : '', sl ? (sl.feel ? `Slept ${CI_SLF[sl.feel].toLowerCase()}` : 'Sleep logged') : ''].filter(Boolean).join(' · ');
-          html = `<button type="button" class="ci-done" data-ci="wins"><span style="flex:1"><b>${escapeHtml(bits || 'Checked in')}</b><small>Your week of mood and sleep is in Wins</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+          html = `<button type="button" class="ci-done" data-ci="wins"><span style="flex:1"><b>${escapeHtml(bits || 'Checked in')}</b><small>Your week is in Me</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
         } else {
-          const m = ciPick.mood || (mood && (mood.feelings || [])[0]) || '', z = ciPick.sleep || (sl && sl.feel) || '';
-          html = `<div class="ci-today" style="margin-top: 0"><section class="ci-box" aria-label="Quick check-in"><h3>Quick check-in <small>10 seconds</small></h3>
-            <div><p class="ci-q">How are you feeling?</p><div class="ci-opts" style="grid-template-columns: repeat(auto-fit, minmax(92px, 1fr))">${CI_MOODS.map((x) => `<button type="button" data-ci-mood="${x}" aria-pressed="${m === x}">${x === 'Overwhelmed' ? 'Swamped' : x}</button>`).join('')}</div></div>
-            <div><p class="ci-q">How did you sleep?</p><div class="ci-opts" style="grid-template-columns: repeat(3, minmax(0, 1fr))">${CI_SLEEP.map(([k, l]) => `<button type="button" data-ci-sleep="${k}" aria-pressed="${z === k}">${l}</button>`).join('')}</div></div>
-            <div class="ci-acts"><button type="button" class="btn-primary" data-ci="save">Done</button><button type="button" class="link-btn" data-ci="skip">Skip today</button></div></section></div>`;
+          html = `<section class="ci-box ci-one" aria-label="How are you going?"><h3>How are you going? <button type="button" class="link-btn" data-ci="skip">Skip</button></h3>
+            <div class="ci-faces">${CI_MOODS.map((x) => `<button type="button" data-ci-mood="${x}">${faceSvg(x, 38)}<span>${x === 'Overwhelmed' ? 'Swamped' : x}</span></button>`).join('')}</div></section>`;
         }
         if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
       }
@@ -13923,12 +14067,12 @@
           <button type="button" class="wx-row" data-wx="sleep"><span><b>Sleep</b><small>${lastSl ? escapeHtml(`Last: ${[lastSl.feel ? CI_SLF[lastSl.feel] : '', lastSl.score != null ? lastSl.score : '', lastSl.hours ? lastSl.hours + 'h' : ''].filter(Boolean).join(' · ') || 'logged'}`) : 'Log it from Today'} · ${slDays.filter(Boolean).length} of 7 nights</small></span><span class="wx-dots" aria-hidden="true">${slDays.map((x) => `<i class="${x ? 'on' : ''}"></i>`).join('')}</span></button>`;
       }
       document.addEventListener('click', (e) => {
-        const m = e.target.closest('[data-ci-mood]'); if (m) { ciPick.mood = ciPick.mood === m.dataset.ciMood ? '' : m.dataset.ciMood; document.querySelectorAll('[data-ci-mood]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ciMood === ciPick.mood))); return; }
+        const m = e.target.closest('[data-ci-mood]'); if (m) { ciPick = { mood: m.dataset.ciMood, sleep: '' }; saveCheckin(); return; }
         const z = e.target.closest('[data-ci-sleep]'); if (z) { ciPick.sleep = ciPick.sleep === z.dataset.ciSleep ? '' : z.dataset.ciSleep; document.querySelectorAll('[data-ci-sleep]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ciSleep === ciPick.sleep))); return; }
         const c = e.target.closest('[data-ci]');
-        if (c) { const a = c.dataset.ci; if (a === 'save') saveCheckin(); else if (a === 'skip') { state.ciSkip = todayKey(); saveState(); renderCheckinToday(); } else if (a === 'wins') switchTab('pulse'); return; }
+        if (c) { const a = c.dataset.ci; if (a === 'save') saveCheckin(); else if (a === 'skip') { state.ciSkip = todayKey(); saveState(); renderCheckinToday(); } else if (a === 'wins') switchTab('me'); return; }
         const w = e.target.closest('[data-wx]'); if (w) { switchTab(w.dataset.wx); return; }
-        if (e.target.closest('[data-back-wins]')) switchTab('pulse');
+        if (e.target.closest('[data-back-wins]')) switchTab('me');
       });
       function renderHomeNudge() {
         const box = document.getElementById('home-card'); if (!box) return;
@@ -14031,9 +14175,9 @@
       /* One line of help the first time each page is opened */
       const FIRST_TIPS = {
         tasks: 'This is your full list. Today only shows one at a time. Tap a task to change it.',
-        goals: 'Bigger things live here, like projects, goals and habits. Start with just one.',
+        goals: 'Everything with a date lives here, plus your projects and goals. Type it below and I’ll work out what it is.',
         park: 'Had an idea at the wrong time? Park it here and get back to what you were doing.',
-        me: 'Your mood, sleep and wins. Use what helps and leave the rest.'
+        me: 'Your mood, sleep, wins and breaks. Use what helps and leave the rest.'
       };
       function showFirstTip(tab) {
         document.querySelectorAll('.first-tip:not(#sh-moved)').forEach((e) => e.remove());
@@ -14389,6 +14533,10 @@
           return '';
         } catch (e) { return 'Couldn’t turn it on. Check your connection and try again.'; }
       }
+      document.getElementById('sh-new').addEventListener('submit', (e) => {
+        e.preventDefault(); const inp = document.getElementById('sh-new-in'), v = inp.value.trim(); inp.value = ''; inp.blur();
+        slMode = 'new'; slDraft = null; renderShared(); const f = document.getElementById('sl-f-name'); if (f && v) f.value = v; window.scrollTo({ top: 0 });
+      });
       function openShared() { slOpenTok = ''; slMode = ''; switchTab('shared'); }
       function renderSharedPage() {
         alSay = ''; alLoad(); wmRefresh(); wmWithLoad();
@@ -14445,10 +14593,14 @@
       }
       let tkFresh = 0, tkAdded = 0;
       const TK_PALS = `<svg class="tk-pals" viewBox="0 0 100 60" aria-hidden="true"><g><use href="#maxi-sym" x="2" y="22" width="46" height="40"/></g><g><g transform="translate(100 0) scale(-1 1)"><use href="#maxi-sym" x="2" y="22" width="46" height="40"/></g></g></svg>`;
+      const TK_SOLO = '<svg class="tk-pals solo" viewBox="0 0 50 34" aria-hidden="true"><use href="#maxi-sym" x="2" y="0" width="46" height="40"/><use href="#maxi-paws" x="9" y="19.500" width="24" height="10"/></svg>';
+      const shMineCount = () => (shHave() ? [...slLists.map((l) => l.items), ...pjList().filter((p) => p.share).map((p) => p.tasks)] : []).reduce((n, items) => n + (items || []).filter((i) => !i.done && i.who === 'me').length, 0) + (wmWith.lists || []).reduce((n, l) => n + (l.kind === 'person' ? Number(l.open) || 0 : Number(l.mine) || 0), 0);
       function renderTkSwitch(fresh) {
         if (fresh !== undefined) tkFresh = fresh;
         const mine = openLate(state.priorities.filter(isTask)), sh = shLoad(), have = shHave(), on = shOnPage();
-        const side = (go, name, n, pressed, extra = '') => `<button type="button" class="tk-side ${n ? '' : 'bare'}" data-tk-go="${go}" aria-pressed="${pressed}">${go === 'shared' ? TK_PALS : ''}<b>${name}</b>${n ? `<span class="num"><span>${n.open}</span> <small>to do</small></span>${n.late ? `<span class="late-pill">${n.late} late</span>` : ''}` : '<span class="sl-card-sub">Make a list, or open one shared with you</span>'}${extra}</button>`;
+        const mineToday = state.priorities.filter((p) => !p.done && isTask(p) && !tkWaiting(p) && (tkDays(p.due) === null || tkDays(p.due) <= 0)).length, doneN = state.priorities.filter((p) => p.done).length, forMe = shMineCount();
+        const say = { tasks: [mineToday ? `${mineToday} today` : '', doneN ? `${doneN} done` : ''].filter(Boolean).join(', ') || 'Nothing waiting', shared: sh.open ? (forMe ? `${forMe} ${forMe === 1 ? 'is' : 'are'} yours` : 'None are yours') : 'All done' };
+        const side = (go, name, n, pressed, extra = '') => `<button type="button" class="tk-side ${n ? '' : 'bare'}" data-tk-go="${go}" aria-pressed="${pressed}">${go === 'shared' ? TK_PALS : TK_SOLO}<b>${name}</b>${n ? `<span class="num"><span>${n.open}</span> <small>to do</small></span><span class="tk-say">${say[go]}</span>` : '<span class="sl-card-sub">Make a list, or open one shared with you</span>'}${extra}</button>`;
         const html = side('tasks', 'My tasks', mine, !on) + side('shared', 'Shared', have || wmGroups.length || (wmWith.lists || []).length || (wmWith.invites || []).length ? sh : null, on, tkFresh ? `<span class="news">${tkAdded ? `${tkAdded} new` : 'New'}</span>` : '');
         document.querySelectorAll('.tk-switch').forEach((e) => { if (e.innerHTML !== html) { const f = document.activeElement && e.contains(document.activeElement) && document.activeElement.dataset.tkGo; e.innerHTML = html; if (f) e.querySelector(`[data-tk-go="${f}"]`).focus({ preventScroll: true }); } });
         renderTasksBadge();
@@ -14456,23 +14608,71 @@
       function renderTasksBadge() {
         const nc = document.getElementById('nav-tasks-count'); if (!nc) return;
         const n = openLate(state.priorities.filter(isTask)).open + shLoad().open;
-        nc.textContent = n > 99 ? '99+' : String(n); nc.classList.toggle('hidden', !n);
+        nc.textContent = n > 99 ? '99+' : String(n); nc.classList.add('hidden'); // the count lives on the Tasks page. Following people around with it isn't calm
       }
-      // One card per shared list or project: how much is left, what's late, and what's next
+      /* ---------- High paw ----------
+         Someone you share with finished something: one tap says thanks. It goes to that person as a message on the same
+         list, so it uses their own alert settings. Nothing is counted or shown to anyone else. */
+      const PAW = 'High paw! ';
+      const PAW_ICO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4.300"/><ellipse cx="5.500" cy="10.500" rx="2" ry="2.600"/><ellipse cx="9.700" cy="6.500" rx="2" ry="2.700"/><ellipse cx="14.300" cy="6.500" rx="2" ry="2.700"/><ellipse cx="18.500" cy="10.500" rx="2" ry="2.600"/></svg>';
+      const pawText = (t) => (String(t || '').startsWith(PAW) ? `<span class="paw-t">${PAW_ICO}High paw!</span> ${escapeHtml(t.slice(PAW.length))}` : escapeHtml(t));
+      const pawDone = () => readJSON('du_paws', []);
+      function pawDue() {
+        const had = pawDone(), from = new Date(Date.now() - 3 * 864e5).toISOString();
+        return shAll().filter((x) => x.row && x.items.length).flatMap((x) => (x.row.log || []).filter((e) => e.by !== 'me' && e.at > from && /^ticked /.test(e.text) && !had.includes(x.tok + e.at)).map((e) => ({ tok: x.tok, pid: x.pid, at: e.at, who: slWho(e.by, x.them), what: e.text.slice(7)}))).sort((a, b) => (a.at < b.at ? 1 : -1));
+      }
+      function pawRowHtml() {
+        const d = pawDue()[0]; if (!d) return '';
+        return `<div class="paw-row"><span><b>${escapeHtml(d.who)}</b> finished ${escapeHtml(d.what)}</span><button type="button" class="paw-go" data-paw="${escapeHtml(d.tok)}|${escapeHtml(d.at)}">${PAW_ICO}High paw</button><button type="button" class="paw-x" data-paw-x="${escapeHtml(d.tok)}|${escapeHtml(d.at)}" aria-label="Hide this">×</button></div>`;
+      }
+      const pawKeep = (tok, at) => { try { localStorage.setItem('du_paws', JSON.stringify([...pawDone(), tok + at].slice(-200))); } catch (e) {} };
+      document.addEventListener('click', async (e) => {
+        const b = e.target.closest && e.target.closest('[data-paw], [data-paw-x]'); if (!b) return;
+        const [tok, at] = (b.dataset.paw || b.dataset.pawX).split('|'), d = pawDue().find((x) => x.tok === tok && x.at === at);
+        if (!d) return;
+        if (b.dataset.pawX) { pawKeep(tok, at); renderShared(); return; }
+        b.disabled = true;
+        try {
+          const r = await callLists({ action: 'list_op', token: tok, op: { type: 'note', text: PAW + d.what } });
+          if (r.list) { if (d.pid) pjRows[tok] = r.list; else slPut(r.list); }
+          pawKeep(tok, at); buzz(14); confettiFrom(b, { count: 24, power: 0.5 }); maxiHop(); renderShared(); showToast(`High paw sent to ${d.who}`);
+        } catch (er) { b.disabled = false; showToast('That didn’t send. Try again'); }
+      });
+      // One came in for you: Maxi pops up once, says who and what for, then goes
+      function pawCheck() {
+        const seen = localStorage.getItem('du_paw_seen');
+        const got = shAll().flatMap((x) => ((x.row && x.row.notes) || []).filter((n) => n.by !== 'me' && String(n.text || '').startsWith(PAW)).map((n) => ({ at: n.at, who: slWho(n.by, x.them), what: n.text.slice(PAW.length) }))).sort((a, b) => (a.at < b.at ? 1 : -1));
+        if (!got.length) { if (seen === null && shHave()) localStorage.setItem('du_paw_seen', new Date().toISOString()); return; }
+        if (seen !== null && got[0].at <= seen) return;
+        localStorage.setItem('du_paw_seen', got[0].at);
+        if (seen === null || document.visibilityState !== 'visible') return; // the first look on this phone: nothing old counts as new
+        const el = document.createElement('div'); el.className = 'paw-pop'; el.setAttribute('role', 'status');
+        el.innerHTML = `${EARS.replace('CLS', ' pop')}<p><b>${escapeHtml(got[0].who)} sent you a high paw</b><span>${escapeHtml(got[0].what)}</span></p><button type="button" aria-label="Close">×</button>`;
+        document.querySelectorAll('.paw-pop').forEach((x) => x.remove()); document.body.append(el);
+        el.querySelector('button').addEventListener('click', () => el.remove()); setTimeout(() => el.remove(), 9000);
+      }
+      // Maxi hops when something gets finished
+      function maxiHop() {
+        setTimeout(() => document.querySelectorAll('.tab-panel.active :is(.ears, .tk-pals)').forEach((x) => { x.classList.remove('hop'); void x.getBoundingClientRect(); x.classList.add('hop'); setTimeout(() => x.classList.remove('hop'), 700); }), 90);
+      }
+
+      // One card per shared list or project: how much is left, whose it is, and what's next
       function shCard(attr, name, faces, items, note, talk, them, fresh = []) {
         const c = openLate(items), all = (items || []).length;
         const on = (items || []).filter((i) => !i.done && i.doing).sort((a, b) => (b.doing === 'me' ? 1 : 0) - (a.doing === 'me' ? 1 : 0));
+        const mineIs = (i) => !i.done && i.who === 'me', forMe = (items || []).filter(mineIs).length, forThem = (items || []).filter((i) => !i.done && i.who === 'them').length;
         const next = on.length ? null : (items || []).filter((i) => !i.done).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'))[0];
         return `<button type="button" class="sl-card" ${attr}><span class="sl-card-top"><b>${escapeHtml(name)}</b><span class="sl-faces">${faces}</span></span>
-          <span class="shc-big">${c.open ? `<span>${c.open}</span> <small>to do</small>` : `<small style="margin: 0">${all ? 'All done' : 'Nothing on it yet'}</small>`}${c.late ? ` <span class="late-pill">${c.late} late</span>` : ''}${fresh.length ? ` <span class="new-pill">${fresh.length} new</span>` : ''}</span>
+          ${all ? `<span class="sl-bar"><i style="width: ${Math.round(((all - c.open) / all) * 100)}%"></i></span>` : ''}
+          <span class="shc-line">${c.open ? `${forMe ? `<b>${forMe} for you</b> · ` : ''}${forThem ? `${forThem} for ${escapeHtml(them || 'them')} · ` : ''}${!forMe && !forThem ? `${c.open} to do · ` : c.open - forMe - forThem ? `${c.open - forMe - forThem} for anyone · ` : ''}${next ? `Next: ${escapeHtml(next.text)}${next.due ? `, ${escapeHtml(slDueText(next.due))}` : ''}` : 'In progress'}` : all ? 'All done' : 'Nothing on it yet'}${fresh.length ? ` <span class="new-pill">${fresh.length} new</span>` : ''}</span>
           ${fresh.length ? `<span class="shc-next">New: <b>${escapeHtml(fresh[fresh.length - 1].text)}</b>${fresh.length > 1 ? ` and ${fresh.length - 1} more` : ''}</span>` : ''}
           ${on.slice(0, 2).map((i) => `<span class="shc-next"><i class="doing-ico" style="display: inline-block; vertical-align: -2px; margin-right: 7px" aria-hidden="true"></i>In progress: <b>${escapeHtml(i.text)}</b> · ${i.doing === 'me' ? 'You' : escapeHtml(slWho(i.doing, them || 'Them'))}</span>`).join('')}
-          ${next ? `<span class="shc-next">Next: <b>${escapeHtml(next.text)}</b>${next.due ? ` · ${slDueText(next.due)}` : ''}</span>` : ''}
           ${note || talk ? `<span class="sl-card-sub">${escapeHtml(note)}${note ? talk : talk.replace(/^ · /, '')}</span>` : ''}
-          ${all ? `<span class="sl-bar"><i style="width: ${Math.round(((all - c.open) / all) * 100)}%"></i></span>` : ''}</button>`;
+          </button>`;
       }
       function renderShStrip() {
         const el = document.getElementById('sh-strip'), have = shHave();
+        try { pawCheck(); } catch (e) {}
         const fresh = have ? shNews() : [], news = fresh.filter((x) => x.n), talk = have ? shTalk(false) : [];
         document.getElementById('nav-tasks-dot').classList.toggle('hidden', !fresh.length);
         tkAdded = have ? shAll().reduce((n, x) => n + shAdded(x.row, shSeen()[x.tok]).length, 0) : 0;
@@ -14743,7 +14943,9 @@
       function renderShared() {
         const pane = document.getElementById('shared-pane');
         if (!pane) return;
-        document.getElementById('tab-shared').classList.toggle('inside', !!(slOpenTok && (slByTok(slOpenTok) || slGet(slOpenTok))));
+        const inside = !!(slOpenTok && (slByTok(slOpenTok) || slGet(slOpenTok)));
+        document.getElementById('tab-shared').classList.toggle('inside', inside);
+        document.getElementById('sh-new').classList.toggle('hidden', inside || slMode === 'new' || !signedIn() || isGuest() || !planAllows('all'));
         if (!signedIn()) { pane.innerHTML = wmHtml() + '<div class="sl-empty"><p>Share a list with a partner, housemate or friend. You need an account, so it knows who’s who. It’s free for them.</p><button type="button" class="btn-primary" data-sl="account">Create an account</button><button type="button" class="link-btn" data-sl="signin">I have one</button></div>'; return; }
         if (isGuest()) { pane.innerHTML = guestHomeHtml() + wmHtml(); return; }
         if (!planAllows('all')) { pane.innerHTML = withMeHtml() + wmHtml() + '<div class="sl-empty"><p><b>Shared lists are on the Everything plan.</b> The person you share with joins free.</p><button type="button" class="btn-primary" data-sl="plans">See plans</button></div>'; return; }
@@ -14755,8 +14957,8 @@
           const talk = shTalk(true), prj = pjList().filter((p) => p.share);
           const names = [...new Set([...slLists.filter((x) => x.guest_email).map(slThem), ...prj.map((p) => p.share.guest), ...slPeople.map((p) => p.guest_name)])];
           pane.innerHTML = (slMode === 'new' ? slFormHtml(null) : `
+            ${pawRowHtml()}
             ${withMeHtml()}
-            ${names.length ? alertsHtml('top', names.length === 1 ? names[0] : '') : ''}
             ${talk.length ? `<h3 class="sl-h">To discuss</h3><div class="gh-card sh-talk">${talk.map((x) => shRow(x, SL_CHAT, x.item.text, `${x.item.talk === 'me' ? 'You' : x.them} · ${x.name}`)).join('')}</div>` : ''}
             ${prj.length && slLists.length ? '<h3 class="sl-h">Lists</h3>' : ''}
             ${slLists.length ? slLists.map((x) => {
@@ -14764,7 +14966,7 @@
             }).join('') : prj.length ? '' : (slLoaded ? '<div class="sl-empty"><p>Make a list you and someone else can both add to and tick off. Shopping, the house, a trip.</p></div>' : '<p class="sl-help">Loading…</p>')}
             ${prj.length ? '<h3 class="sl-h">Projects</h3>' + prj.map((p) => { const r = pjRows[p.share.tok]; return shCard(`data-sh-go="${escapeHtml(p.share.tok)}"`, `${p.emoji || ''} ${p.name}`.trim(), `${SL_FACE((r && r.from_name) || slMine() || 'Me')}${SL_FACE(p.share.guest, true)}`, p.tasks, '', slTalks(p.tasks), '', shAdded(r, shSeen()[p.share.tok])); }).join('') : ''}
             ${slPeople.length ? '<h3 class="sl-h">People with single tasks</h3><div class="gh-card sh-talk">' + slPeople.map((p) => { const n = slTasksOf(p.pid).filter((x) => !x.item.done).length, a = slAsks(p).length; return shRow({ tok: p.token }, SL_FACE(p.guest_name, true), p.guest_name, `${n} to do${a ? ` · ${a} request${a === 1 ? '' : 's'}` : ''}`); }).join('') + '</div>' : ''}
-            <button type="button" class="sl-new" data-sl="new">+ New shared list</button>
+            ${names.length ? alertsHtml('top', names.length === 1 ? names[0] : '') : ''}
             ${prj.length ? '' : '<p class="sl-help">To share a project, open it in Plans and tap Share.</p>'}
             ${wmHtml()}
             <p class="sl-help">Only what’s here is shared. Your own tasks, mood, sleep and Park stay private.</p>`);
@@ -14810,7 +15012,7 @@
           <ul class="sl-items">${shown.length ? shown.map((i, n) => dayHead(n) + rowHtml(i, byDay && days[n + 1] !== days[n])).join('') : `<li class="sl-help">${!items.length ? 'Nothing on it yet. Add the first thing above.' : fin.length ? 'All done. Nice work.' : 'Nothing here.'}</li>`}
             ${fin.length ? `<li class="sl-day fin"><button type="button" data-sl="done-open" aria-expanded="${slDoneOpen}">Done<span><b>${fin.length}</b><i aria-hidden="true" style="font-style: normal">${slDoneOpen ? '▴' : '▾'}</i></span></button></li>${slDoneOpen ? fin.map((i) => rowHtml(i)).join('') + (slFilter === 'all' ? `<li class="sl-row sl-clr"><button type="button" class="link-btn sl-clear" data-sl="clear">Clear finished things</button></li>` : '') : ''}` : ''}</ul>
           <section class="sl-notes"><h3 class="rep-h3">Messages<button type="button" class="rep-mini" data-report="list">Report a problem</button></h3>
-            ${notes.length ? notes.map((n) => { const it = n.item_id && items.find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : escapeHtml(them)}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${escapeHtml(them)} show here.</p>`}
+            ${notes.length ? notes.map((n) => { const it = n.item_id && items.find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : escapeHtml(them)}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${pawText(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${escapeHtml(them)} show here.</p>`}
             <form class="cl-new" data-sl-note><input id="sl-note" type="text" maxlength="600" autocomplete="off" placeholder="Message ${escapeHtml(them)}" aria-label="Message ${escapeHtml(them)}"><button type="submit" class="btn-secondary">Send</button></form>
             ${l.guest_email ? alertsHtml('list', them) : ''}
           </section>`;
@@ -16816,24 +17018,59 @@ How to reply:
         laTasks().filter((p) => !p.done && laValidDate(p.due)).forEach((p) => items.push({ k: 'admin', id: p.id, date: p.due, title: p.text, sub: [LA_TAGS[laKindOf(p)], laTime(p.dueTime)].filter(Boolean).join(' · ') }));
         pjActive().filter((p) => laValidDate(p.due)).forEach((p) => items.push({ k: 'project', id: p.id, date: p.due, title: p.name, sub: 'Project due' }));
         bdSorted().filter((b) => plDiff(b.next) <= 30).forEach((b) => items.push({ k: 'birthday', id: b.id, date: b.next, title: bdTitle(b), sub: bdTurns(b) }));
+        (state.calDates || []).filter((c) => calOk(c.date) && plDiff(c.end || c.date) >= 0 && plDiff(c.date) <= 60).forEach((c) => items.push({ k: 'date', id: c.id, date: plDiff(c.date) < 0 ? todayKey() : c.date, title: c.title, sub: [c.end && c.end > c.date ? `Until ${laShort(c.end)}` : '', c.group].filter(Boolean).join(' · '), cal: c }));
+        items.forEach((x) => { x.g = plGroup(x); });
         return items.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
       }
+      const PL_G = { bill: ['Bill', 'Bills'], appt: ['Appointment', 'Appointments'], event: ['Event', 'Events'], birthday: ['Birthday', 'Birthdays'], project: ['Project', 'Projects'], date: ['Date', 'Dates'] };
+      const plGroup = (x) => (x.k === 'event' || x.k === 'invite' ? 'event' : x.k === 'admin' ? (laKindOf(state.priorities.find((p) => p.id === x.id) || {}) === 'bill' ? 'bill' : 'appt') : x.k);
+      const plLabel = (x) => (x.k === 'event' ? 'Hosting' : x.k === 'invite' ? 'Invite' : x.k === 'admin' ? LA_TAGS[laKindOf(state.priorities.find((p) => p.id === x.id) || {})] || 'Bill' : x.k === 'date' ? CAL_KINDS[x.cal.kind] || 'Date' : PL_G[x.g][0]);
+      let plShow = 'all', plRest = false, plMore = false; const plBills = new Set();
       function plRow(x) {
-        const tag = x.k === 'event' ? 'Event' : x.k === 'invite' ? 'Invite' : x.k === 'project' ? 'Project' : x.k === 'birthday' ? 'Birthday' : '';
-        return `<button type="button" class="pl-row" data-pl-item="${x.k}:${escapeHtml(x.id)}">${plDayBox(x.date, x.k === 'event')}<span class="pl-rt"><b>${escapeHtml(x.title)}</b><small>${escapeHtml([plDiff(x.date) <= 1 ? plWhen(x.date) : '', x.sub].filter(Boolean).join(' · '))}</small></span>${plDiff(x.date) < 0 ? '<span class="pl-tag">Overdue</span>' : tag ? `<span class="pl-tag">${tag}</span>` : ''}</button>`;
+        const sub = x.k === 'admin' ? [plDiff(x.date) <= 1 ? plWhen(x.date) : '', x.sub.replace(/^(Bill|Appointment|Booking)( · )?/, '')] : [plDiff(x.date) <= 1 ? plWhen(x.date) : '', x.sub];
+        const say = sub.filter(Boolean).join(' · ');
+        return `<button type="button" class="pl-row g-${x.g}" data-pl-item="${x.k}:${escapeHtml(x.id)}">${plDayBox(x.date, x.k === 'event')}<span class="pl-rt"><b>${escapeHtml(x.title)}</b>${say ? `<small>${escapeHtml(say)}</small>` : ''}</span><span class="pl-tag t-${x.k === 'event' ? 'host' : x.g}">${escapeHtml(plLabel(x))}</span></button>`;
+      }
+      // Two or more bills on the same day share one row, so bill week doesn't bury everything else
+      function plRowsHtml(list) {
+        const out = []; const seen = new Set();
+        list.forEach((x) => {
+          if (x.g !== 'bill' || plShow === 'bill') { out.push(plRow(x)); return; }
+          if (seen.has(x.date)) return; seen.add(x.date);
+          const same = list.filter((y) => y.g === 'bill' && y.date === x.date);
+          if (same.length < 2) { out.push(plRow(x)); return; }
+          const on = plBills.has(x.date);
+          out.push(`<button type="button" class="pl-row g-bill" data-pl-bills="${x.date}" aria-expanded="${on}">${plDayBox(x.date)}<span class="pl-rt"><b>${same.length} bills due</b><small>${escapeHtml(same.map((y) => y.title.replace(/^pay (the )?/i, '')).join(', '))}</small></span><span class="pl-tag t-bill">Bills ${on ? '▴' : '▾'}</span></button>${on ? `<div class="pl-in">${same.map(plRow).join('')}</div>` : ''}`);
+        });
+        return out.join('');
+      }
+      const plNewInvite = () => wmWith.invites.filter((x) => x.status === 'invited' && plDiff(x.date) >= 0).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))[0] || null;
+      function plInviteHtml(x) {
+        return `<div class="pl-inv" data-pl-inv="${escapeHtml(x.t)}"><p>${escapeHtml(x.from ? `${x.from} invited you` : 'You’re invited')}</p><button type="button" class="pl-inv-t" data-pl-item="invite:${escapeHtml(x.t)}">${escapeHtml(x.name)}</button><p>${escapeHtml([[laShort(x.date), x.time].filter(Boolean).join(', '), x.place].filter(Boolean).join(' at '))}</p>
+          <div class="pl-inv-b"><button type="button" class="yes" data-pl-rsvp="going">Yes</button><button type="button" data-pl-rsvp="maybe">Maybe</button><button type="button" data-pl-rsvp="no">Can’t</button></div></div>`;
+      }
+      async function plRsvp(tok, status) {
+        const x = wmWith.invites.find((i) => i.t === tok), me = slMine(); if (!x) return;
+        if (!x.g || !me) { openGuestView('invite', tok); return; } // no name yet: the invite page asks for one
+        const was = x.status; x.status = status; renderPlans();
+        try { await callEvents({ action: 'ev_guest_op', token: tok, gid: x.g, op: { type: 'reply', status, name: me } }); if (status === 'going') maxiHop(); showToast(status === 'going' ? `You’re going. ${x.from || 'They'} will know` : status === 'maybe' ? 'Saved as maybe' : `${x.from || 'They'} will know you can’t make it`); wmWith.at = 0; wmWithLoad(); }
+        catch (e) { x.status = was; renderPlans(); showToast('That didn’t send. Try again'); }
       }
       function renderPlansHome() {
-        const el = document.getElementById('pl-home');
-        const mode = state.plansHome === 'working' ? 'working' : 'coming';
-        const head = `<form class="pl-add" id="pl-add-form" autocomplete="off"><input id="pl-add-in" maxlength="120" placeholder="Add a plan, e.g. BBQ at Sally’s Sat 1pm" enterkeyhint="go" aria-label="Add a plan"><button type="submit" aria-label="Add"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></form>
-          <div class="pl-seg" role="tablist" aria-label="Plans"><button type="button" role="tab" data-pl-mode="coming" class="${mode === 'coming' ? 'on' : ''}" aria-selected="${mode === 'coming'}">Coming up</button><button type="button" role="tab" data-pl-mode="working" class="${mode === 'working' ? 'on' : ''}" aria-selected="${mode === 'working'}">Working on</button></div>`;
-        const keep = document.activeElement && document.activeElement.id === 'pl-add-in' ? document.getElementById('pl-add-in').value : null;
-        el.innerHTML = head + (mode === 'coming' ? plComingHtml() : plWorkingHtml());
-        if (keep !== null) { const i = document.getElementById('pl-add-in'); i.value = keep; i.focus(); }
+        renderCalPane();
+        const inv = plNewInvite(), coming = plComingItems().filter((x) => !(inv && x.k === 'invite' && x.id === inv.t));
+        document.getElementById('pl-home').innerHTML = (inv ? plInviteHtml(inv) : '') + plComingHtml(coming) + plWorkingHtml() + plMoreHtml(coming);
       }
-      function plComingHtml() {
-        const items = plComingItems();
-        if (!items.length) return `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Coming up</span><h3>Nothing booked in yet</h3><p>Add an event, a bill or an appointment above. Try “Dinner at Mum’s Sunday 6pm” or “Mum’s birthday 14 March”.</p></div><div class="pl-h"><span>Also in Plans</span></div>${plTiles()}`;
+      // Ways in to every kind of plan. What you use shows as links. The rest waits behind one quiet line
+      function plMoreHtml(coming) {
+        const used = { projects: (state.projects || []).length > 0, goals: (state.goals || []).length > 0 || (state.habits || []).length > 0, admin: laTasks().length > 0, threads: (state.threads || []).length + (state.localThreads || []).length > 0, birthdays: bdSorted().length > 0 };
+        const all = [['projects', 'Projects', 'Big things in small steps'], ['goals', 'Goals and habits', 'One small goal a week'], ['admin', 'Bills and bookings', 'Due dates and repeats'], ['threads', 'Threads', 'Calls, claims and follow-ups'], ['birthdays', 'Birthdays', 'Add once, see them every year']];
+        const on = all.filter((x) => used[x[0]]), off = all.filter((x) => !used[x[0]]);
+        return `${on.length ? `<div class="pl-h"><span>See everything in</span></div><div class="chips pl-all">${on.map(([k, l]) => `<button type="button" class="chip-f" data-pl-view="${k}">${l}</button>`).join('')}</div>` : ''}
+          ${off.length ? `<button type="button" class="tk-fold pl-morebtn" data-pl-more aria-expanded="${plMore}"><span>${on.length ? 'More you can plan here' : 'What you can plan here'}</span><i aria-hidden="true">${plMore ? '▴' : '▾'}</i></button>${plMore ? `<div class="pl-rows">${off.map(([k, l, d]) => `<button type="button" class="pl-row" data-pl-view="${k}"><span class="pl-rt"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>` : ''}` : ''}`;
+      }
+      function plComingHtml(items) {
+        if (!items.length) return `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Coming up</span><h3>Nothing booked in yet</h3><p>Try “Dentist Tuesday 9:30am”, “Pay rates Friday” or “Mum’s birthday 14 March”.</p></div>`;
         const n = items[0];
         let btns = `<button type="button" data-pl-item="${n.k}:${escapeHtml(n.id)}">Open</button>`;
         let sub = [plWhen(n.date) || 'No date yet', n.sub].filter(Boolean).join(' · ');
@@ -16841,27 +17078,16 @@ How to reply:
           const c = n.ev.counts || {};
           sub = [evWhenLine(n.ev), `${c.going || 0} going`, c.waiting ? `${c.waiting} waiting for you` : '', c.open ? `${c.open} still to bring` : ''].filter(Boolean).join(' · ');
           btns += `<button type="button" class="ghost" data-pl-nudge="${escapeHtml(n.id)}">Nudge</button>`;
-        } else if (n.k === 'admin') btns += `<button type="button" class="ghost" data-pl-done="${escapeHtml(n.id)}">Done</button>`;
+        } else if (n.k === 'admin') { sub = [plWhen(n.date), n.sub.replace(/^(Bill|Appointment|Booking)( · )?/, '')].filter(Boolean).join(', '); btns += n.g === 'bill' ? `<button type="button" class="ghost" data-pl-done="${escapeHtml(n.id)}">Paid</button>` : `<button type="button" class="ghost" data-pl-remind="${escapeHtml(n.id)}">Remind me</button>`; }
         const rest = items.slice(1);
-        const wk = rest.filter((x) => plDiff(x.date) <= 6), later = rest.filter((x) => plDiff(x.date) > 6);
-        return `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Next up</span><h3>${escapeHtml(n.title)}</h3><p>${escapeHtml(sub)}</p><div class="pl-next-btns">${btns}</div></div>
-          ${wk.length ? `<div class="pl-h"><span>This week</span></div><div class="pl-rows">${wk.map(plRow).join('')}</div>` : ''}
-          ${later.length ? `<div class="pl-h"><span>Later</span></div><div class="pl-rows">${later.slice(0, 12).map(plRow).join('')}</div>` : ''}
-          <div class="pl-h"><span>Also in Plans</span></div>${plTiles()}`;
-      }
-      function plTiles() {
-        const la = laTasks().filter((p) => !p.done), th = (state.threads || []).length + (state.localThreads || []).length;
-        const goals = (state.goals || []).filter((g) => g.status === 'active' && !g.done).length, habits = (state.habits || []).filter((h) => !h.paused).length;
-        const pj = pjActive().length;
-        return `<div class="pl-tiles">
-          <button type="button" class="pl-tile" data-pl-view="projects"><b>Projects</b><small>${pj ? `${pj} on the go` : 'Big things, small steps'}</small></button>
-          <button type="button" class="pl-tile" data-pl-view="goals"><b>Goals and habits</b><small>${goals || habits ? `${goals} goals · ${habits} habits` : 'Set one small goal'}</small></button>
-          <button type="button" class="pl-tile" data-pl-view="admin"><b>Life admin</b><small>${la.length ? `${la.length} bills and bookings` : 'Bills, appointments'}</small></button>
-          <button type="button" class="pl-tile" data-pl-view="threads"><b>Threads</b><small>${th ? `${th} you’re managing` : 'Calls, claims, follow-ups'}</small></button>
-          <button type="button" class="pl-tile wide" data-pl-view="calendar"><b>Calendar</b><small>Your month at a glance. Add term dates from a photo</small></button>
-          <button type="button" class="pl-tile wide" data-ai-open><b>Use with Claude or ChatGPT</b><small>Ask your assistant to add tasks, dates and invites here</small></button>
-          <button type="button" class="pl-tile wide" data-pl-view="birthdays"><b>Birthdays</b><small>${bdSorted().length ? `Next: ${escapeHtml(bdSorted()[0].name)}, ${plWhen(bdSorted()[0].next)}` : 'Add them once, see them every year'}</small></button>
-        </div>`;
+        const kinds = Object.keys(PL_G).map((k) => [k, rest.filter((x) => x.g === k).length]).filter((x) => x[1]);
+        const chips = rest.length > 5 && kinds.length > 1; if (!chips || !kinds.some((k) => k[0] === plShow)) plShow = 'all';
+        const list = rest.filter((x) => plShow === 'all' || x.g === plShow), wk = list.filter((x) => plDiff(x.date) <= 6), nx = list.filter((x) => plDiff(x.date) > 6 && plDiff(x.date) <= 13), far = list.filter((x) => plDiff(x.date) > 13);
+        const mons = [...new Set(far.map((x) => (plDiff(x.date) === 9999 ? '' : new Date(x.date + 'T12:00:00').toLocaleDateString('en-AU', { month: 'long' }))))];
+        const open = plRest || (!wk.length && !nx.length);
+        const part = (t, r) => (r.length ? `<div class="pl-sm">${t}</div><div class="pl-rows">${plRowsHtml(r)}</div>` : '');
+        return `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Next up · ${escapeHtml(plLabel(n))}</span><h3>${escapeHtml(n.title)}</h3><p>${escapeHtml(sub)}</p><div class="pl-next-btns">${btns}</div></div>
+          ${rest.length ? `<div class="pl-h"><span>Coming up</span></div>${chips ? `<div class="chips">${[['all', rest.length], ...kinds].map(([k, c]) => `<button type="button" class="chip-f" data-pl-show="${k}" aria-pressed="${plShow === k}">${k === 'all' ? 'All' : `${PL_G[k][c === 1 ? 0 : 1]} ${c}`}</button>`).join('')}</div>` : ''}${part('This week', wk)}${part('Next week', nx)}${far.length ? (open ? part('Later', far) : `<button type="button" class="tk-moreb" data-pl-rest>${far.length} more${mons.length === 1 && mons[0] ? ` in ${mons[0]}` : ' later'}</button>`) : ''}` : ''}`;
       }
       /* ---------- Calendar: everything with a date, in one place ----------
          Tasks with a due date, bills and appointments, events, birthdays and project due dates come from where they live.
@@ -16870,7 +17096,7 @@ How to reply:
       const calYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const calAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return calYmd(d); };
       const calOk = (s) => /^20\d{2}-\d{2}-\d{2}$/.test(String(s || '')) && !isNaN(new Date(s + 'T12:00:00'));
-      let calMonth = '', calSel = '', calOpen = '';
+      let calMonth = '', calSel = '', calOpen = '', calMode = ''; // calMode: '' (just the week), 'day' (one day open) or 'month'
       function calEntries(yearFrom, yearTo) {
         const out = [];
         (state.priorities || []).forEach((p) => { if (!p.done && calOk(p.due)) out.push({ date: p.due, time: p.dueTime || '', title: p.text, kind: laKindOf(p) || 'task', src: 'task:' + p.id }); });
@@ -16893,6 +17119,21 @@ How to reply:
         const acts = open && e.src.startsWith('cal:') ? `<div class="cal-acts"><button type="button" data-cal-act="invite">Make an invite</button><button type="button" data-cal-act="task">Add as a task</button><button type="button" class="plain" data-cal-act="del">Remove</button></div>` : '';
         return `<div class="cal-row k-${e.kind}${open ? ' open' : ''}"><button type="button" class="cal-rb" data-cal-open="${escapeHtml(e.src)}"><i aria-hidden="true"></i><span><b>${escapeHtml(e.title)}</b><small>${escapeHtml([showDate ? calWhen(e) : (e.end ? calWhen(e) : e.time ? calWhen(e).split(' · ').pop() : ''), CAL_KINDS[e.kind] || (e.kind === 'feed' ? '' : ''), e.sub || ''].filter(Boolean).join(' · '))}</small></span></button>${acts}</div>`;
       }
+      // The next seven days across the top, and the month one tap away
+      function renderPlTop(all) {
+        const el = document.getElementById('pl-top'); if (!el) return;
+        const today = todayKey(), mon = new Date((calMode === 'month' ? calMonth + '-01' : today) + 'T12:00:00').toLocaleDateString('en-AU', { month: 'long' });
+        const week = [0, 1, 2, 3, 4, 5, 6].map((n) => calAdd(today, n));
+        el.innerHTML = `<div class="pl-topbar"><button type="button" class="pl-mon" data-pl-month aria-expanded="${calMode === 'month'}">${calMode === 'month' ? 'Back to this week' : mon} <i aria-hidden="true">${calMode === 'month' ? '▴' : '▾'}</i></button>${calMode === 'month' ? '' : '<button type="button" class="pl-mon quiet" data-pl-photo>Add dates from a photo</button>'}</div>
+          ${calMode === 'month' ? '' : `<div class="pl-week">${week.map((d) => { const here = all.filter((e) => calOn(e, d)), dt = new Date(d + 'T12:00:00'), on = calMode === 'day' && calSel === d; return `<button type="button" class="${d === today ? 'now' : ''} ${on ? 'on' : ''}" data-pl-day="${d}" aria-pressed="${on}" aria-label="${dt.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}${here.length ? `, ${here.length} on` : ''}"><small>${dt.toLocaleDateString('en-AU', { weekday: 'short' })}</small><b>${dt.getDate()}</b><i class="${here.length ? '' : 'no'}"></i></button>`; }).join('')}</div>`}`;
+      }
+      document.getElementById('pl-top').addEventListener('click', (e) => {
+        const t = e.target, flip = (m) => { calMode = m; calOpen = ''; document.getElementById('tab-goals').classList.toggle('show-cal', !!m); renderCalPane(); };
+        if (t.closest('[data-pl-month]')) { calMonth = todayKey().slice(0, 7); calSel = todayKey(); flip(calMode === 'month' ? '' : 'month'); if (calMode) calFeedsFresh(); document.querySelector('[data-pl-month]').focus({ preventScroll: true }); return; }
+        if (t.closest('[data-pl-photo]')) { openCalAdd(); return; }
+        const d = t.closest('[data-pl-day]');
+        if (d) { const k = d.dataset.plDay, same = calMode === 'day' && calSel === k; calSel = k; flip(same ? '' : 'day'); const f = document.querySelector(`[data-pl-day="${k}"]`); if (f) f.focus({ preventScroll: true }); }
+      });
       function renderCalPane() {
         const el = document.getElementById('cal-pane'); if (!el) return;
         const today = todayKey();
@@ -16910,18 +17151,18 @@ How to reply:
           cells.push(`<button type="button" class="cal-c${day === today ? ' now' : ''}${day === calSel ? ' sel' : ''}${shade}" data-cal-day="${day}" aria-label="${new Date(day + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}${here.length ? `, ${here.length} on` : ''}"><b>${d}</b><span class="cal-dots">${dots}</span></button>`);
         }
         const dayList = all.filter((e) => calOn(e, calSel));
-        const soon = all.filter((e) => (e.end || e.date) >= today && e.date <= calAdd(today, 60)).slice(0, 12);
         const sets = {}; (state.calDates || []).forEach((c) => { const g = c.group || 'Added dates'; sets[g] = (sets[g] || 0) + 1; });
         const feeds = state.calFeeds || [];
+        const dayHtml = `<div class="pl-h"><span>${calSel === today ? 'Today' : new Date(calSel + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
+          <div class="cal-list">${dayList.map((e) => calRow(e, false)).join('') || '<p class="pl-sub">Nothing on.</p>'}</div>`;
+        renderPlTop(all);
+        if (calMode !== 'month') { el.innerHTML = calMode === 'day' ? dayHtml : ''; return; }
         el.innerHTML = `<div class="cal-top"><button type="button" class="cal-nav" data-cal-nav="-1" aria-label="Last month">‹</button><h3>${first.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })}</h3><button type="button" class="cal-nav" data-cal-nav="1" aria-label="Next month">›</button></div>
           ${calMonth !== today.slice(0, 7) || calSel !== today ? '<button type="button" class="cal-today" data-cal-nav="0">Back to today</button>' : ''}
           <div class="cal-grid" role="grid">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<span class="cal-h">${x}</span>`).join('')}${cells.join('')}</div>
           <div class="cal-key">${['task', 'appt', 'bill', 'event', 'birthday', 'school', 'holiday'].map((k) => `<span><i class="k-${k}"></i>${CAL_KINDS[k]}</span>`).join('')}${feeds.length ? '<span><i class="k-feed"></i>Linked</span>' : ''}</div>
           <div class="cal-btns"><button type="button" data-cal="add">${CAM_ICO}<span>Add dates from a photo or text</span></button><button type="button" class="ghost" data-cal="link"><span>Link Google or iCloud</span></button></div>
-          <div class="pl-h"><span>${calSel === today ? 'Today' : new Date(calSel + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
-          <div class="cal-list">${dayList.map((e) => calRow(e, false)).join('') || '<p class="pl-sub">Nothing on.</p>'}</div>
-          <div class="pl-h"><span>Coming up</span></div>
-          <div class="cal-list">${soon.map((e) => calRow(e, true)).join('') || '<p class="pl-sub">Nothing in the next two months.</p>'}</div>
+          ${dayHtml}
           ${Object.keys(sets).length ? `<div class="pl-h"><span>Dates you added</span></div><div class="cal-list">${Object.entries(sets).map(([g, n]) => `<div class="cal-set"><span><b>${escapeHtml(g)}</b><small>${n} date${n === 1 ? '' : 's'}</small></span><button type="button" class="plain" data-cal-unset="${escapeHtml(g)}">Remove</button></div>`).join('')}</div>` : ''}`;
       }
       function calOpenSrc(src) {
@@ -17178,6 +17419,14 @@ How to reply:
         }
       }
 
+      function plPjRows(pjs, onToday) {
+        if (!pjs.length) return '';
+        return `<div class="pl-rows">${pjs.slice(0, 5).map((p) => {
+          const n = pjNext(p), g = pjProgress(p), mine = n && !pjTheirs(p, n);
+          const btn = mine ? `<button type="button" class="pl-plus ${onToday.has(n.id) ? 'on' : ''}" data-pl-today="${escapeHtml(p.id)}">${onToday.has(n.id) ? 'On Today' : 'To Today'}</button>` : '';
+          return `<div class="pl-row pl-prj"><button type="button" class="pl-rt" data-pl-item="project:${escapeHtml(p.id)}"><b>${escapeHtml(`${p.emoji || ''} ${p.name}`.trim())}</b><span class="sl-bar"><i style="width: ${g.n ? Math.round((g.d / g.n) * 100) : 0}%"></i></span><small>${escapeHtml(n ? `Next: ${n.text}` : g.n ? 'All steps done' : 'No steps yet')}${g.n ? ` · ${g.d} of ${g.n}` : ''}</small></button><span class="pl-side"><span class="pl-tag t-project">Project</span>${btn}</span></div>`;
+        }).join('')}</div>`;
+      }
       function plWorkingHtml() {
         const today = todayKey();
         const habits = (state.habits || []).filter((h) => !h.paused);
@@ -17185,21 +17434,17 @@ How to reply:
         const pjs = pjActive();
         const onToday = new Set(state.priorities.filter((x) => !x.done && x.projTaskId).map((x) => x.projTaskId));
         let h = '';
-        if (habits.length) h += `<div class="pl-h"><span>Today’s habits · ${habits.filter((x) => x.log && x.log[today]).length} of ${habits.length}</span><button type="button" data-pl-view="goals">All</button></div><div class="pl-habits">${habits.map((x) => { const on = !!(x.log && x.log[today]); return `<button type="button" class="pl-habit ${on ? 'on' : ''}" data-pl-habit="${escapeHtml(x.id)}" aria-pressed="${on}"><i>${on ? PL_TICK : ''}</i>${escapeHtml(x.text)}</button>`; }).join('')}</div>`;
-        if (goals.length) h += `<div class="pl-h"><span>Goals</span><button type="button" data-pl-view="goals">All</button></div><div class="pl-rows">${goals.map((g) => {
+        if (habits.length) h += `<div class="pl-sm"><span>Today’s habits · ${habits.filter((x) => x.log && x.log[today]).length} of ${habits.length}</span></div><div class="pl-habits">${habits.map((x) => { const on = !!(x.log && x.log[today]); return `<button type="button" class="pl-habit ${on ? 'on' : ''}" data-pl-habit="${escapeHtml(x.id)}" aria-pressed="${on}"><i>${on ? PL_TICK : ''}</i>${escapeHtml(x.text)}</button>`; }).join('')}</div>`;
+        const pjHtml = plPjRows(pjs, onToday); h = pjHtml + h;
+        if (goals.length) h += `<div class="pl-rows">${goals.map((g) => {
           const p = g.done ? 1 : g.target ? g.progress / g.target : 0;
           const sub = [g.period === 'week' ? 'This week' : 'This month', g.target ? `${g.progress} of ${g.target}` : g.done ? 'Done' : ''].filter(Boolean).join(' · ');
           const btn = g.done ? `<span class="pl-tag">Done</span>` : g.target ? `<button type="button" class="pl-plus" data-pl-goal="${escapeHtml(g.id)}" aria-label="Add one to ${escapeHtml(g.text)}">+1</button>` : `<button type="button" class="pl-plus" data-pl-goal="${escapeHtml(g.id)}" aria-label="Mark ${escapeHtml(g.text)} done">${PL_TICK}</button>`;
           return `<div class="pl-row pl-goal">${goalIcon(p)}<span class="pl-rt"><b>${escapeHtml(g.text)}</b><small>${escapeHtml(sub)}</small></span>${btn}</div>`;
         }).join('')}</div>`;
-        if (pjs.length) h += `<div class="pl-h"><span>Projects</span><button type="button" data-pl-view="projects">All</button></div><div class="pl-rows">${pjs.slice(0, 6).map((p) => {
-          const n = pjNext(p), g = pjProgress(p);
-          const mine = n && !pjTheirs(p, n);
-          const btn = mine ? `<button type="button" class="pl-plus ${onToday.has(n.id) ? 'on' : ''}" data-pl-today="${escapeHtml(p.id)}">${onToday.has(n.id) ? 'On Today' : 'To Today'}</button>` : '';
-          return `<div class="pl-row"><button type="button" class="pl-pj" data-pl-item="project:${escapeHtml(p.id)}" aria-label="Open ${escapeHtml(p.name)}">${escapeHtml(p.emoji || '✨')}</button><button type="button" class="pl-rt" style="background:none;text-align:left;color:inherit;padding:0" data-pl-item="project:${escapeHtml(p.id)}"><b>${escapeHtml(p.name)}</b><small>${escapeHtml(n ? `Next: ${n.text}` : g.n ? 'All steps done' : 'No steps yet')} · ${g.d}/${g.n}</small></button>${btn}</div>`;
-        }).join('')}</div>`;
-        if (!h) h = `<div class="pl-next">${EARS.replace('CLS', '')}<span class="eyebrow">Working on</span><h3>Nothing on the go yet</h3><p>Type a project, goal or habit above. Try “Walk 3 times this week”.</p></div>`;
-        return h + `<div class="pl-h"><span>Also in Plans</span></div>${plTiles()}`;
+        const th = [...(state.threads || []), ...(state.localThreads || [])].filter((t) => t && !t.closed && t.status !== 'done').length;
+        if (th) h += `<div class="pl-rows"><button type="button" class="pl-row" data-pl-view="threads"><span class="pl-rt"><b>${th} thread${th === 1 ? '' : 's'} you’re managing</b><small>Calls, claims and follow-ups</small></span><span class="pl-tag t-project">Threads</span></button></div>`;
+        return h ? `<div class="pl-h"><span>On the go</span></div><div class="pl-go">${h}</div>` : '';
       }
 
       /* Photos on events and projects. Event photos go to the event so guests see them; project photos are yours */
@@ -17285,7 +17530,8 @@ How to reply:
       function openPlQuick(text, as = '') {
         const f = plParse(text);
         const bd = bdParse(text);
-        const kind = as || (bd.is ? 'birthday' : '') || (f.date || f.time || f.place ? 'event' : /\b(\d+|once|twice)\s*(x|times?)\b|\b(every|each)\s?(day|morning|night|week)\b|\bdaily\b/i.test(text) ? 'habit' : 'project');
+        const la = laParse(text).kind; // a bill or a booking, going by the words
+        const kind = as || (bd.is ? 'birthday' : '') || (la === 'bill' ? 'bill' : la ? 'appt' : '') || (f.date || f.time || f.place ? 'event' : /\b(\d+|once|twice)\s*(x|times?)\b|\b(every|each)\s?(day|morning|night|week)\b|\bdaily\b/i.test(text) ? 'habit' : 'project');
         plQ = { text, kind, ...f, name: f.name || text.trim(), bd };
         showPlQuick();
       }
@@ -17298,7 +17544,7 @@ How to reply:
       const closePlQuick = () => { const el = document.getElementById('pl-quick'); if (el) el.classList.add('hidden'); };
       function renderPlQuick() {
         const el = document.getElementById('pl-quick'); const q = plQ; if (!el || !q) return;
-        const kinds = [['event', 'Event'], ['project', 'Project'], ['goal', 'Goal'], ['habit', 'Habit'], ['birthday', 'Birthday']];
+        const kinds = [...(q.from ? [] : [['bill', 'Bill'], ['appt', 'Appointment']]), ['event', 'Event'], ['project', 'Project'], ['goal', 'Goal'], ['habit', 'Habit'], ['birthday', 'Birthday']];
         let body = '';
         if (q.kind === 'event') body = `<p class="pl-read">We read it as</p><div class="pl-grid">
             <label class="full">Name<input id="plq-name" value="${escapeHtml(q.name)}" maxlength="80"></label>
@@ -17306,6 +17552,7 @@ How to reply:
             <label>Time<input id="plq-time" value="${escapeHtml(q.time)}" placeholder="1pm" maxlength="20"></label>
             <label class="full">Where<input id="plq-place" value="${escapeHtml(q.place)}" placeholder="Optional" maxlength="120"></label></div>
             <div class="pl-qbtns"><button type="button" data-plq="invite">Create and invite people</button><button type="button" class="ghost" data-plq="make">Just create it</button><button type="button" class="plain" data-plq="close">Not now</button></div>`;
+        else if (q.kind === 'bill' || q.kind === 'appt') { const r = laSmart(q.text || ''); const dt = q.date || r.date || '', tm = q.kind === 'appt' ? laTime(r.time || '') || q.time || '' : ''; body = `<div class="pl-grid"><label class="full">${q.kind === 'bill' ? 'What’s the bill?' : 'What’s it for?'}<input id="plq-name" value="${escapeHtml(q.name)}" maxlength="120"></label><label>${q.kind === 'bill' ? 'Due' : 'Day'}<input id="plq-date" type="date" value="${escapeHtml(dt)}"></label>${q.kind === 'appt' ? `<label>Time<input id="plq-time" value="${escapeHtml(tm)}" placeholder="9:30am" maxlength="20"></label>` : ''}</div><div class="pl-qbtns"><button type="button" data-plq="make">Add ${q.kind === 'bill' ? 'bill' : 'appointment'}</button><button type="button" class="plain" data-plq="close">Not now</button></div>`; }
         else if (q.kind === 'birthday') body = `<div class="pl-grid"><label class="full">Whose birthday?<input id="bdq-name" value="${escapeHtml(q.bd.name)}" maxlength="60" placeholder="e.g. Mum" autocomplete="off"></label>
             <div class="three"><label>Day<select id="bdq-day"><option value="">Day</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${q.bd.day === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
             <label>Month<select id="bdq-mon"><option value="">Month</option>${BD_MONTHS.map((m, i) => `<option value="${i + 1}" ${q.bd.mon === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
@@ -17335,6 +17582,11 @@ How to reply:
           if (plQ.kind === 'birthday') { if (bdSave(plQ.bd)) { closePlQuick(); const i = document.getElementById('pl-add-in'); if (i) i.value = ''; } return; }
           const name = (plQ.name || '').trim();
           if (!name) { showToast('Give it a name first'); return; }
+          if (plQ.kind === 'bill' || plQ.kind === 'appt') {
+            const tm = plQ.kind === 'appt' && plQ.time ? laSmart(`x ${plQ.time}`).time || '' : '';
+            const p = laAddTask(name, plQ.kind, plQ.date || '', tm); closePlQuick(); document.getElementById('pl-add-in').value = ''; renderPlans(); maxiHop();
+            showUndo(`Added${laValidDate(p.due) ? ` · ${laShort(p.due)}${p.dueTime ? ' ' + laTime(p.dueTime) : ''}` : ''}`, () => { state.priorities = state.priorities.filter((q) => q.id !== p.id); saveState(); renderPriorities(); renderNowCard(); renderPlans(); }); return;
+          }
           if (plQ.kind === 'event') { evCreate({ ...plQ, name }, a.dataset.plq === 'invite'); return; }
           closePlQuick();
           if (plQ.kind === 'project') {
@@ -17373,7 +17625,12 @@ How to reply:
           const t = e.target;
           if (t.closest('[data-bd-new]')) { openPlQuick('', 'birthday'); return; }
           if (t.closest('[data-pl-home]')) { state.plansView = 'home'; evEditing = false; pjOpenId = ''; saveState(); renderPlans(); window.scrollTo({ top: 0 }); return; }
-          const md = t.closest('[data-pl-mode]'); if (md) { state.plansHome = md.dataset.plMode; saveState(); renderPlans(); return; }
+          const rv = t.closest('[data-pl-rsvp]'); if (rv) { plRsvp(rv.closest('[data-pl-inv]').dataset.plInv, rv.dataset.plRsvp); return; }
+          const sw = t.closest('[data-pl-show]'); if (sw) { plShow = sw.dataset.plShow; plRest = false; renderPlansHome(); const f = tab.querySelector(`[data-pl-show="${plShow}"]`); if (f) f.focus({ preventScroll: true }); return; }
+          const bl = t.closest('[data-pl-bills]'); if (bl) { const k = bl.dataset.plBills; if (plBills.has(k)) plBills.delete(k); else plBills.add(k); renderPlansHome(); const f = tab.querySelector(`[data-pl-bills="${k}"]`); if (f) f.focus({ preventScroll: true }); return; }
+          if (t.closest('[data-pl-rest]')) { plRest = true; renderPlansHome(); return; }
+          if (t.closest('[data-pl-more]')) { plMore = !plMore; renderPlansHome(); const f = tab.querySelector('[data-pl-more]'); if (f) f.focus({ preventScroll: true }); return; }
+          const rmd = t.closest('[data-pl-remind]'); if (rmd) { const p = state.priorities.find((x) => x.id === rmd.dataset.plRemind); if (p) openCal(p.text, '', p.due, p.dueTime || ''); return; }
           const vw = t.closest('[data-pl-view]'); if (vw) { state.plansView = vw.dataset.plView; pjOpenId = ''; saveState(); renderPlans(); window.scrollTo({ top: 0 }); return; }
           const it = t.closest('[data-pl-item]');
           if (it) {
@@ -17382,7 +17639,8 @@ How to reply:
             else if (k === 'invite') { openGuestView('invite', id); return; }
             else if (k === 'project') { state.plansView = 'projects'; saveState(); openProject(id); }
             else if (k === 'birthday') { openBdSheet(id); return; }
-            else { state.plansView = 'admin'; saveState(); renderPlans(); }
+            else if (k === 'date') { const c = (state.calDates || []).find((x) => x.id === id); if (c) { calMode = 'day'; calSel = c.date; calOpen = 'cal:' + id; renderPlans(); } }
+            else { openTaskSheet(id); return; }
             window.scrollTo({ top: 0 }); return;
           }
           const nd = t.closest('[data-pl-nudge]'); if (nd) { const ev = evGet(nd.dataset.plNudge); if (ev) evShare(ev, true); return; }
@@ -17474,18 +17732,18 @@ How to reply:
         if (!tab) return;
         let view = ['goals', 'projects', 'threads', 'admin', 'event', 'birthdays', 'calendar'].includes(state.plansView) ? state.plansView : 'home';
         if (view === 'event' && !evGet(evOpenTok)) view = 'home';
+        if (view === 'calendar') { view = 'home'; state.plansView = 'home'; calMode = 'month'; calFeedsFresh(); } // the month opens on the Plans page itself
         const laOn = true;
         tab.classList.toggle('show-home', view === 'home');
         tab.classList.toggle('show-event', view === 'event');
         tab.classList.toggle('show-bd', view === 'birthdays');
-        tab.classList.toggle('show-cal', view === 'calendar');
+        tab.classList.toggle('show-cal', view === 'home' && !!calMode);
         document.getElementById('pl-back').classList.toggle('hidden', view === 'home' || (view === 'projects' && !!(pjOpenId && pjGet(pjOpenId))));
         clearInterval(evTimer); evTimer = 0;
         if (view === 'home' || view === 'event' || view === 'birthdays' || view === 'calendar') {
           tab.classList.remove('show-threads', 'show-admin', 'show-goals');
           renderShStrip();
           if (view === 'birthdays') { renderBdPane(); return; }
-          if (view === 'calendar') { renderCalPane(); evLoad(); calFeedsFresh(); return; }
           if (view === 'home') renderPlansHome(); else { renderEventPane(); evTimer = setInterval(() => { if (document.visibilityState === 'visible' && tab.classList.contains('active')) { evLoadedAt = 0; evLoad(); } }, 30000); }
           evLoad();
           return;
@@ -18856,8 +19114,7 @@ How to reply:
       function switchTab(tabName) {
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
         const meTabs = ['me', 'feelings', 'sleep', 'pulse'];
-        const simple = document.documentElement.getAttribute('data-layout') === 'simple';
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName || (b.dataset.tab === 'tasks' && (tabName === 'shared' || tabName === 'errands')) || (simple && b.dataset.tab === 'me' && meTabs.includes(tabName)) || (!simple && b.dataset.tab === 'pulse' && (tabName === 'feelings' || tabName === 'sleep'))));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName || (b.dataset.tab === 'tasks' && (tabName === 'shared' || tabName === 'errands')) || (b.dataset.tab === 'me' && meTabs.includes(tabName))));
         if (tabName === 'timer') {
           renderTimerAnchorOptions();
           renderCheckinCount();
@@ -18869,6 +19126,9 @@ How to reply:
         if (tabName === 'tasks') { renderShStrip(); renderTasksPage(); }
         if (tabName === 'shared') { renderShStrip(); renderSharedPage(); }
         if (tabName === 'errands') renderErrands();
+        if (tabName === 'park') renderParkList();
+        if (tabName === 'me') renderMe();
+        renderGreeting();
         showFirstTip(tabName);
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (tabName === 'timer') {
@@ -19113,6 +19373,7 @@ How to reply:
           buzz(14);
           addWin({ type: 'task', text: item.text, taskId: item.id, top: !!item.isPriority });
           sfx('task');
+          maxiHop();
           if (fromEl) confettiFrom(fromEl, { count: item.isPriority ? 60 : 35, power: 0.7 });
           else confetti({ count: item.isPriority ? 70 : 45 });
           const nx = item.projTaskId ? null : spawnRepeat(item);
@@ -19854,57 +20115,49 @@ How to reply:
          ---------------------------------------------------------------------- */
       const getParkCatClass = (cat) => cat === 'Later' ? 'pill-do' : cat === 'Hand Off' ? 'pill-delegate' : 'pill-coach';
 
-      function renderNewParkCatButtons() {
-        document.querySelectorAll('.new-park-cat').forEach((btn) => {
-          const cat = btn.dataset.parkCat;
-          btn.className = `new-park-cat chip-btn ${cat === selectedParkCat ? getParkCatClass(cat) : 'pill-neutral'}`;
-        });
+      const PARK_CATS = [['Later', 'Later'], ['Hand Off', 'Hand off'], ['1:1', 'Discuss']];
+      let parkOpen = '', parkAll = false;
+      const parkAt = (i) => Number(i.createdAt) || Number(String(i.id || '').replace(/\D/g, '')) || Date.now();
+      function parkWhen(i) {
+        const a = new Date(parkAt(i)); a.setHours(12, 0, 0, 0); const t = new Date(todayKey() + 'T12:00:00'), n = Math.round((t - a) / 864e5);
+        return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 7 ? a.toLocaleDateString('en-AU', { weekday: 'long' }) : n < 14 ? 'Last week' : a.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' });
       }
-
+      // One old idea a day comes back for a look, so parked things don't just pile up. The longest unseen goes first
+      function parkRemember() {
+        if (state.parkAsked === todayKey()) return null;
+        const old = Date.now() - 5 * 864e5, seen = (i) => Math.max(parkAt(i), Number(i.keptAt) || 0);
+        return state.parkItems.filter((i) => !i.done && parkAt(i) < old && (Number(i.keptAt) || 0) < Date.now() - 21 * 864e5).sort((a, b) => seen(a) - seen(b))[0] || null;
+      }
       function renderParkFilters() {
-        document.querySelectorAll('.park-filter-btn').forEach((btn) => {
-          btn.className = `park-filter-btn chip-sm ${btn.dataset.filter === activeParkFilter ? 'pill-primary' : 'pill-neutral'}`;
-        });
+        const open = state.parkItems.filter((i) => !i.done), box = document.getElementById('park-filters');
+        if (!open.some((i) => i.category === activeParkFilter)) activeParkFilter = 'All';
+        box.classList.toggle('hidden', open.length < 6);
+        box.innerHTML = [['All', 'All'], ...PARK_CATS].map(([k, l]) => [k, l, k === 'All' ? open.length : open.filter((i) => i.category === k).length]).filter((x) => x[2]).map(([k, l, n]) => `<button type="button" class="chip-f" data-park-filter="${k}" aria-pressed="${activeParkFilter === k}">${l} ${n}</button>`).join('');
       }
-
       function renderParkList() {
-        const listEl = document.getElementById('park-list');
-        const emptyEl = document.getElementById('park-empty');
-        const doneCount = state.parkItems.filter((i) => i.done).length;
-        const clearBtn = document.getElementById('clear-completed-park');
-        clearBtn.classList.toggle('hidden', !doneCount);
-        clearBtn.textContent = `Clear ${doneCount} done`;
-
-        const filtered = activeParkFilter === 'All' ? state.parkItems : state.parkItems.filter((i) => i.category === activeParkFilter);
-        if (filtered.length === 0) {
-          listEl.innerHTML = '';
-          emptyEl.classList.remove('hidden');
-          return;
-        }
-        emptyEl.classList.add('hidden');
-        listEl.innerHTML = filtered.map((item) => `
-          <div class="card stack-sm" data-park-id="${item.id}">
-            <div class="item-row">
-              <button type="button" class="toggle-park-done check-btn" aria-label="${item.done ? 'Mark active' : 'Mark done'}">
-                <span class="check-box ${item.done ? 'checked' : ''}">
-                  ${item.done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
-                </span>
-              </button>
-              <div style="flex: 1; display: flex; align-items: flex-start; gap: 8px; padding-top: 4px; min-width: 0;">
-                <span style="color: var(--do-text); margin-top: 2px; flex-shrink: 0;">${MINI_ICONS.rabbit}</span>
-                <p class="item-text ${item.done ? 'done' : ''}" style="padding-top: 0;">${escapeHtml(item.text)}</p>
-              </div>
-              <button type="button" class="delete-park-item del-btn" aria-label="Delete parked item">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-              </button>
-            </div>
-            <div class="row-wrap" style="padding-left: 38px;">
-              ${['Later', 'Hand Off', '1:1'].map((c) => `
-                <button type="button" data-change-cat="${c}" class="change-park-cat chip-sm ${item.category === c ? getParkCatClass(c) : 'pill-neutral'}">${MINI_ICONS[c]}<span>${c === '1:1' ? 'Discuss' : c}</span></button>
-              `).join('')}
-            </div>
-          </div>
-        `).join('');
+        const listEl = document.getElementById('park-list'), emptyEl = document.getElementById('park-empty');
+        const doneCount = state.parkItems.filter((i) => i.done).length, clearBtn = document.getElementById('clear-completed-park');
+        clearBtn.classList.toggle('hidden', !doneCount); clearBtn.textContent = `Clear ${doneCount} done`;
+        renderParkFilters();
+        const old = parkRemember();
+        document.getElementById('park-ask').innerHTML = old ? `<div class="pl-next park-old" data-park-old="${escapeHtml(old.id)}">${EARS.replace('CLS', '')}<span class="eyebrow">Remember this one?</span><h3>${escapeHtml(old.text)}</h3><div class="pl-next-btns"><button type="button" data-park-do="do">Do it</button><button type="button" class="ghost" data-park-do="keep">Keep</button><button type="button" class="ghost" data-park-do="drop">Let it go</button></div></div>` : '';
+        const all = state.parkItems.filter((i) => (activeParkFilter === 'All' || i.category === activeParkFilter) && !(old && i.id === old.id)).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || parkAt(b) - parkAt(a));
+        emptyEl.classList.toggle('hidden', state.parkItems.length > 0);
+        const shown = parkAll || all.length <= 9 ? all : all.slice(0, 7), more = document.getElementById('park-more');
+        more.classList.toggle('hidden', shown.length === all.length); more.textContent = `Show ${all.length - shown.length} more`;
+        listEl.innerHTML = shown.map((item) => {
+          const open = parkOpen === item.id;
+          return `<div class="park-row ${open ? 'open' : ''}" data-park-id="${escapeHtml(item.id)}"><button type="button" class="park-line" aria-expanded="${open}"><span class="item-text ${item.done ? 'done' : ''}">${escapeHtml(item.text)}</span><small>${item.category !== 'Later' && !open ? `${item.category === '1:1' ? 'Discuss' : 'Hand off'} · ` : ''}${parkWhen(item)}</small></button>
+            ${open ? `<div class="park-sort"><div class="chips" role="group" aria-label="What is it for?">${PARK_CATS.map(([k, l]) => `<button type="button" class="change-park-cat chip-f" data-change-cat="${k}" aria-pressed="${item.category === k}">${l}</button>`).join('')}</div>
+              <div class="park-acts">${item.done ? '' : '<button type="button" class="park-todo">Make it a task</button>'}<button type="button" class="toggle-park-done">${item.done ? 'Not done' : 'Done'}</button><button type="button" class="delete-park-item">Delete</button></div></div>` : ''}</div>`;
+        }).join('');
+      }
+      // Moves an idea to Tasks, with a way back
+      function parkToTask(item) {
+        const at = state.parkItems.indexOf(item), t = { id: 'p_' + Date.now(), text: item.text, role: 'Do', isPriority: false, done: false, date: todayKey() };
+        state.parkItems = state.parkItems.filter((k) => k !== item); state.priorities.push(t);
+        saveState(); renderParkList(); renderPriorities(); renderNowCard();
+        showUndo('It’s in your tasks', () => { state.priorities = state.priorities.filter((x) => x.id !== t.id); state.parkItems.splice(Math.min(at, state.parkItems.length), 0, item); saveState(); renderParkList(); renderPriorities(); renderNowCard(); });
       }
 
       /* ----------------------------------------------------------------------
@@ -21560,31 +21813,28 @@ Reply with JSON only, no other text:
         });
 
         // Park
-        document.querySelectorAll('.new-park-cat').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            selectedParkCat = btn.dataset.parkCat;
-            renderNewParkCatButtons();
-          });
-        });
-
         document.getElementById('park-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const input = document.getElementById('park-input');
           const text = input.value.trim();
           if (!text) return;
-          state.parkItems.unshift({ id: 'k_' + Date.now(), text, category: selectedParkCat, done: false, createdAt: Date.now() });
+          state.parkItems.unshift({ id: 'k_' + Date.now(), text, category: 'Later', done: false, createdAt: Date.now() });
           input.value = '';
           saveState();
           renderParkList();
           showToast('Tucked safely in the burrow', MINI_ICONS.rabbit);
         });
 
-        document.querySelectorAll('.park-filter-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            activeParkFilter = btn.dataset.filter;
-            renderParkFilters();
-            renderParkList();
-          });
+        document.getElementById('park-filters').addEventListener('click', (e) => { const b = e.target.closest('[data-park-filter]'); if (!b) return; activeParkFilter = b.dataset.parkFilter; parkAll = false; renderParkList(); const f = document.querySelector(`[data-park-filter="${activeParkFilter}"]`); if (f) f.focus({ preventScroll: true }); });
+        document.getElementById('park-more').addEventListener('click', () => { parkAll = true; renderParkList(); });
+        document.getElementById('park-ask').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-park-do]'), box = e.target.closest('[data-park-old]'); if (!b) return;
+          const item = state.parkItems.find((k) => k.id === box.dataset.parkOld); if (!item) return;
+          state.parkAsked = todayKey();
+          if (b.dataset.parkDo === 'do') { parkToTask(item); return; }
+          if (b.dataset.parkDo === 'keep') { item.keptAt = Date.now(); saveState(); renderParkList(); showToast('Kept safe'); return; }
+          const at = state.parkItems.indexOf(item); state.parkItems = state.parkItems.filter((k) => k !== item); saveState(); renderParkList();
+          showUndo('Let go', () => { state.parkItems.splice(Math.min(at, state.parkItems.length), 0, item); saveState(); renderParkList(); });
         });
 
         document.getElementById('clear-completed-park').addEventListener('click', () => {
@@ -21603,8 +21853,10 @@ Reply with JSON only, no other text:
           const item = state.parkItems.find((k) => k.id === id);
           if (!item) return;
 
+          if (e.target.closest('.park-line')) { parkOpen = parkOpen === id ? '' : id; renderParkList(); const f = document.querySelector(`[data-park-id="${CSS.escape(id)}"] .park-line`); if (f) f.focus({ preventScroll: true }); return; }
+          if (e.target.closest('.park-todo')) { parkToTask(item); return; }
           if (e.target.closest('.toggle-park-done')) {
-            item.done = !item.done;
+            item.done = !item.done; parkOpen = ''; if (item.done) maxiHop();
             saveState();
             renderParkList();
           } else if (e.target.closest('.delete-park-item')) {
@@ -22506,13 +22758,31 @@ Reply with JSON only, no other text:
         renderBreakCounts();
         return mins;
       }
+      function renderMe() {
+        const el = document.getElementById('me-cards'); if (!el) return;
+        const days = [-6, -5, -4, -3, -2, -1, 0].map((o) => dayKeyOffset(o)), dl = (k) => new Date(k + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'narrow' });
+        const mood = days.map((k) => { const l = (state.feelingsLogs || []).find((x) => x.date === k); return { k, f: l ? (l.feelings || [])[0] : '' }; });
+        const feelH = { rough: 45, okay: 68, good: 88 }, nights = days.map((k) => { const l = slFor(k); return { k, l, h: !l ? 0 : l.hours ? Math.max(16, Math.min(100, (l.hours / 9) * 100)) : l.score != null ? l.score : feelH[l.feel] || 20 }; });
+        const hrs = nights.filter((x) => x.l && x.l.hours).map((x) => Number(x.l.hours)), av = hrs.length ? Math.round((hrs.reduce((a, b) => a + b, 0) / hrs.length) * 2) / 2 : 0;
+        const feels = nights.filter((x) => x.l && x.l.feel).map((x) => x.l.feel), top = ['good', 'okay', 'rough'].map((k) => [k, feels.filter((f) => f === k).length]).sort((a, b) => b[1] - a[1])[0];
+        const sleepSay = hrs.length > 1 ? `About ${av % 1 ? `${Math.floor(av)} and a half` : av} hours most nights` : feels.length ? `Mostly ${CI_SLF[top[0]].toLowerCase()} this week` : 'Add a night to see your week';
+        const wins = (state.wins || []).filter((w) => w && w.date >= days[0] && w.type !== 'escape'), last = wins[wins.length - 1] && [...wins].sort((a, b) => (`${a.date} ${a.id}` < `${b.date} ${b.id}` ? 1 : -1))[0];
+        el.innerHTML = `<section class="me-card"><div class="me-h"><button type="button" class="me-t" data-me="feelings"><b>Mood</b></button><button type="button" class="me-b" data-me="feelings">Check in</button></div>
+            <div class="me-week">${mood.map((d) => `<span title="${escapeHtml(d.f || 'No check-in')}">${d.f ? faceSvg(d.f, 34) : '<i class="me-none"></i>'}<small>${dl(d.k)}</small></span>`).join('')}</div></section>
+          <section class="me-card"><div class="me-h"><button type="button" class="me-t" data-me="sleep"><b>Sleep</b></button><button type="button" class="me-b" data-me="sleep">${slFor(todayKey()) ? 'See all' : 'Add last night'}</button></div>
+            <div class="me-week bars">${nights.map((d) => `<span><i style="height: ${d.l ? Math.round(d.h * 0.62) : 4}px" class="${d.l ? '' : 'no'}"></i><small>${dl(d.k)}</small></span>`).join('')}</div><p>${sleepSay}</p></section>
+          <button type="button" class="me-card me-tap me-wins" data-me="pulse">${EARS.replace('CLS', '')}<span class="me-h"><b>Wins</b><em>${wins.length} this week ›</em></span><small>${last && last.text ? `Latest: ${escapeHtml(last.text)}` : 'Everything you finish shows up here'}</small></button>`;
+      }
+      document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-me]'); if (b) { switchTab(b.dataset.me); window.scrollTo({ top: 0 }); } });
+      document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-show-all]'); if (b) b.previousElementSibling.classList.add('all'); });
       const breaksOn = (d) => (state.breaks || []).filter((x) => x && x.date === d);
       function renderBreakCounts() {
         const n = breaksOn(todayKey()).length;
         const p = breakPrefs();
         const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
         set('timer-breaks-n', String(n));
-        set('me-breaks-sub', `${n} today · ${p.on ? `reminder after ${p.after} min` : 'reminder off'}`);
+        set('me-breaks-n', `${n} today ›`);
+        set('me-breaks-sub', p.on ? `Next nudge after ${p.after} minutes of focus` : 'Reminders are off');
         set('wins-breaks', n ? `${n} break${n === 1 ? '' : 's'} taken today. Rest counts too.` : '');
       }
       function openBreaks() {
@@ -22780,7 +23050,6 @@ Reply with JSON only, no other text:
         renderTimerAnchorOptions();
         updateTimerDisplay();
         renderCheckinCount();
-        renderNewParkCatButtons();
         renderParkFilters();
         renderParkList();
         renderFeelingsControls();
