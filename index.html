@@ -4650,6 +4650,7 @@
     #tk-form .tk-add { margin: 0; }
 
     /* Today */
+    html[data-calm] :is(#ci-today, #today-pills, #idea-card, #home-card, #bd-strip) { display: none !important; }
     #now-card.nc-hero .hero-acts { gap: 8px; }
     .when-l { flex: none; align-self: center; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--bg-card); color: var(--text-secondary); white-space: nowrap; }
     .tk-card .when-l:last-child { margin-right: 8px; }
@@ -4782,6 +4783,8 @@
 
     #now-card { position: relative; } .ears.duck .ears-g { transform: translateY(60px); }
     @media (prefers-reduced-motion: no-preference) { .ears.duck .ears-g { animation: maxiDuck 0.6s ease-in both; } }
+    .tour-sub { margin: 18px 0 2px; font-size: 1.15rem; font-weight: 700; } .tour-btn.quiet { border-color: transparent !important; text-decoration: underline; }
+    .nudge-row #nudge-mail-at.hidden { display: none; }
     @keyframes maxiDuck { 0% { transform: none; } 25% { transform: translateY(-5px); } 100% { transform: translateY(60px); } }
     @keyframes maxiHop { 0%, 100% { transform: none; } 30% { transform: translateY(5px); } 60% { transform: translateY(-9px); } 82% { transform: translateY(2px); } }
     @media (prefers-reduced-motion: no-preference) { .ears.hop, .tk-pals.hop { overflow: visible; clip-path: inset(-20px 0 0 0); } .ears.hop .ears-g, .tk-pals.hop > * { animation: maxiHop 0.6s ease-out; } }
@@ -6142,7 +6145,7 @@
           <label for="auth-email" class="field-label">Email</label>
           <input id="auth-email" type="email" class="input-field" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required />
         </div>
-        <div>
+        <div id="auth-pw-block">
           <label for="auth-password" class="field-label">Password</label>
           <div style="display: flex; gap: 8px;">
             <input id="auth-password" type="password" class="input-field" autocomplete="current-password" minlength="8" required style="flex: 1;" />
@@ -6152,6 +6155,7 @@
         </div>
         <p id="auth-error" class="error-line hidden" role="alert"></p>
         <button id="auth-submit" type="submit" class="btn-primary" style="width: 100%;">Sign in</button>
+ <button id="auth-way" type="button" class="link-btn hidden"></button>
         <div class="row-between">
           <button id="auth-switch" type="button" class="link-btn">New here? Create an account</button>
           <button id="auth-forgot" type="button" class="link-btn">Forgot password?</button>
@@ -6174,6 +6178,7 @@
         </div>
         <p id="reset-error" class="error-line hidden" role="alert"></p>
         <button id="reset-submit" type="submit" class="btn-primary" style="width: 100%;">Email me a code</button>
+        <button id="reset-again" type="button" class="btn-secondary hidden" style="width: 100%; margin-top: 8px;">Send a new code</button>
         <button id="reset-linked" type="button" class="btn-secondary hidden" style="width: 100%; margin-top: 8px;">I tapped the link in the email</button>
         <button id="reset-back" type="button" class="link-btn">Back to sign in</button>
       </form>
@@ -6810,6 +6815,12 @@
           </button>
         </div>
         </div>
+      </div>
+      <div id="nudge-mail" class="nudge-row hidden">
+        <button id="nudge-mail-on" type="button" class="set-row nudge-toggle" role="switch" aria-checked="false">
+          <span class="set-text"><b>Morning email</b><span>One short email a day. It stops by itself if you’re away</span></span><span class="switch" aria-hidden="true"></span>
+        </button>
+        <input id="nudge-mail-at" type="time" class="input-field nudge-time" value="08:30" aria-label="Morning email time" />
       </div>
       <div id="nudge-options" class="hidden">
         <div class="nudge-row">
@@ -8034,6 +8045,7 @@
       function addWin(win) {
         state.wins.push({ id: 'w_' + Date.now() + Math.random().toString(36).slice(2, 6), date: todayKey(), time: nowTime(), ...win });
         if (state.wins.length > 1500) state.wins = state.wins.slice(-1500);
+        countStep('win'); if (stepAge() >= 7 && stepAge() < 14) countStep('week2');
         if (win && win.type === 'task') setTimeout(flyStarToWins, 60);
       }
 
@@ -9137,6 +9149,7 @@
       const CLOUD = {
         url: 'https://rhozzzyfucjcswpienpb.supabase.co', // Diverse Universe project (Sydney)
         anonKey: 'sb_publishable_7dUKGv8MFs8Tc0PHEzz3YA_MGIvw10K', // publishable key (safe to ship; security comes from row-level security)
+        codeSignIn: true, // sign in with a code from an email. Needs the code in Supabase's "Magic link" and "Confirm signup" emails
         emailCodes: true // password reset codes, sent from hello@diverseuniverse.org
       };
       const cloudReady = () => !!(CLOUD.url && CLOUD.anonKey);
@@ -9326,6 +9339,7 @@
           const o = oldHabits.get(h.id);
           return o && o !== h ? { ...h, log: { ...(o.log || {}), ...(h.log || {}) } } : h;
         });
+        out.lastDay = [older.lastDay || '', newer.lastDay || ''].sort()[1]; // the latest day the app was opened, on any device
         out.milestones = { ...(older.milestones || {}) };
         Object.entries(newer.milestones || {}).forEach(([d, ids]) => { out.milestones[d] = [...new Set([...(out.milestones[d] || []), ...ids])]; });
         out.feelingsLogs.sort((x, y) => idTime(y.id) - idTime(x.id));
@@ -9542,12 +9556,27 @@
       // so signing out still hides everything behind the sign-in screen.
       const GUEST_KEY = 'du_guest_v1';
       const canTry = () => cloudReady() && !signedIn() && !syncMeta.userId;
+      /* ---------- How far new people get ----------
+         One tick on a shared total for each step ("made a first win"), with the day this device started. Nothing says who,
+         and no words from the app are sent. Off for people already here, in the store app, and when the browser asks not to be tracked */
+      const STEP_KEY = 'du_steps';
+      const stepOk = () => !NATIVE && !isFileProtocol && cloudReady() && navigator.doNotTrack !== '1' && navigator.globalPrivacyControl !== true;
+      const stepAge = () => { const k = readJSON(STEP_KEY, null); return k && k.from ? Math.round((new Date(todayKey() + 'T12:00:00') - new Date(k.from + 'T12:00:00')) / 864e5) : -1; };
+      function countStep(step) {
+        const k = readJSON(STEP_KEY, null); if (!k || !k.from || k.done.includes(step) || !stepOk()) return;
+        k.done.push(step); writeJSON(STEP_KEY, k);
+        fetch(`${CLOUD.url}/rest/v1/rpc/count_step`, { method: 'POST', keepalive: true, headers: { apikey: CLOUD.anonKey, 'content-type': 'application/json' }, body: JSON.stringify({ p_step: step, p_started: k.from }) }).catch(() => {});
+      }
+      function stepsOpen() {
+        if (readJSON(STEP_KEY, null) === null) writeJSON(STEP_KEY, { from: !signedIn() && !hasMeaningfulData(state) && !readJSON(GUEST_KEY, false) ? todayKey() : '', done: [] });
+        countStep('open'); if (stepAge() === 1) countStep('day2');
+      }
       const guesting = () => canTry() && readJSON(GUEST_KEY, false) === true;
       const gateActive = () => cloudReady() && !signedIn() && !guesting();
       let guestJoining = false; // true while a person who was trying the app signs in
       function startGuest() {
         if (!canTry()) return;
-        writeJSON(GUEST_KEY, true);
+        writeJSON(GUEST_KEY, true); countStep('start');
         // The free trial starts the first time they really use the app, not when they first saw the welcome screen
         try {
           if (!localStorage.getItem('du_guest_since')) {
@@ -9681,6 +9710,11 @@
           document.getElementById('auth-password').setAttribute('autocomplete', creating ? 'new-password' : 'current-password');
           document.getElementById('auth-pw-help').classList.toggle('hidden', !creating);
           document.getElementById('auth-forgot').classList.toggle('hidden', creating);
+          const code = byCode();
+          document.getElementById('auth-pw-block').classList.toggle('hidden', code);
+          document.getElementById('auth-way').classList.toggle('hidden', !CLOUD.codeSignIn);
+          document.getElementById('auth-way').textContent = code ? 'Use a password instead' : 'Email me a code instead';
+          if (code) { document.getElementById('auth-submit').textContent = 'Email me a code'; document.getElementById('auth-forgot').classList.add('hidden'); }
           const google = !!providers.google && !inAppName;
           document.getElementById('google-btn').classList.toggle('hidden', !google);
           document.getElementById('auth-or').classList.toggle('hidden', !google);
@@ -9694,6 +9728,29 @@
         }
       }
 
+      // No password to make up or remember: they type their email, then the code we send. A password is one tap away
+      let authWay = 'code';
+      const byCode = () => !!CLOUD.codeSignIn && authWay === 'code';
+      async function sendCode(email) {
+        await cloudFetch('/auth/v1/otp', { method: 'POST', body: { email, create_user: true } });
+        authMode = 'reset'; resetStage = 'otp';
+        document.getElementById('reset-error').classList.add('hidden');
+        document.getElementById('reset-code').value = '';
+        document.getElementById('reset-intro').textContent = `We emailed a code to ${email}. Type it here. Can’t see it? Check your spam folder.`;
+        document.getElementById('reset-linked').classList.add('hidden');
+        document.getElementById('reset-again').classList.remove('hidden');
+        document.getElementById('reset-step-code').classList.remove('hidden');
+        document.getElementById('reset-new-pw').closest('div').classList.add('hidden');
+        document.getElementById('reset-submit').textContent = 'Go';
+        renderAccount();
+        setTimeout(() => document.getElementById('reset-code').focus({ preventScroll: true }), 60);
+      }
+      document.getElementById('auth-way').addEventListener('click', () => { authWay = byCode() ? 'password' : 'code'; document.getElementById('auth-error').classList.add('hidden'); renderAccount(); });
+      document.getElementById('reset-again').addEventListener('click', async (e) => {
+        const b = e.currentTarget; b.disabled = true;
+        try { await sendCode(document.getElementById('auth-email').value.trim().toLowerCase()); showToast('A new code is on its way'); } catch (er) { showAuthError('reset-error', friendlyAuthError(er.message, er.status)); }
+        finally { setTimeout(() => { b.disabled = false; }, 20000); }
+      });
       function openAccount(mode) {
         refreshProviders();
         if (mode) authMode = mode;
@@ -9731,6 +9788,7 @@
         renderWelcome();
         closeAccount();
         sfx('badge');
+        if (isNew) countStep('account');
         showToast(isNew ? 'Account created. Your data is now backed up' : 'Signed in. Syncing your data');
         await syncNow('signin');
         if (await gjFinish()) { guestJoining = false; renderAccount(); return; }
@@ -9739,7 +9797,8 @@
         renderAccount();
         loadPlusStatus();
         // They skipped the AI question while trying the app, because AI needs an account
-        if (joined && tourState().seen && state.workSafeMode && !anyModalOpen()) { tourJoin = true; tourEl('tour').classList.remove('hidden'); tourCard('ai'); }
+        if (signedIn() && tourState().saving && tourState().wantAt && !anyModalOpen()) offerLook();
+        else if (joined && tourState().seen && state.workSafeMode && !anyModalOpen()) { tourJoin = true; tourEl('tour').classList.remove('hidden'); tourCard('ai'); }
         else if (signedIn() && tourState().saving && !anyModalOpen()) offerLook();
         else maybeOfferSetup();
       }
@@ -9749,12 +9808,13 @@
         const password = document.getElementById('auth-password').value;
         document.getElementById('auth-error').classList.add('hidden');
         if (!/^\S+@\S+\.\S+$/.test(email)) { showAuthError('auth-error', 'Please enter a valid email address.'); return; }
-        if (password.length < 8) { showAuthError('auth-error', 'Passwords need at least 8 characters.'); return; }
+        if (!byCode() && password.length < 8) { showAuthError('auth-error', 'Passwords need at least 8 characters.'); return; }
         const btn = document.getElementById('auth-submit');
         const label = btn.textContent;
         btn.disabled = true;
-        btn.textContent = authMode === 'signup' ? 'Creating…' : 'Signing in…';
+        btn.textContent = byCode() ? 'Sending…' : authMode === 'signup' ? 'Creating…' : 'Signing in…';
         try {
+          if (byCode()) { await sendCode(email); return; }
           if (authMode === 'signup') {
             const data = await cloudFetch('/auth/v1/signup', { method: 'POST', body: { email, password } });
             if (data && data.access_token) { setSession(data); await afterSignIn(true); }
@@ -9774,7 +9834,7 @@
           } else showAuthError('auth-error', e.offline ? "You're offline. Connect to the internet to sign in." : friendlyAuthError(e.message, e.status));
         } finally {
           btn.disabled = false;
-          if (btn.textContent !== 'Create account' && btn.textContent !== 'Sign in') btn.textContent = label;
+          if (btn.textContent !== 'Create account' && btn.textContent !== 'Sign in') { btn.textContent = label; if (!signedIn()) renderAccount(); }
         }
       }
 
@@ -9785,6 +9845,7 @@
         document.getElementById('reset-error').classList.add('hidden');
         document.getElementById('reset-code').value = '';
         document.getElementById('reset-intro').textContent = `Nearly there. We emailed ${email}. Type the code from the email, or tap the link in it. Can't see it? Check your spam folder.`;
+        document.getElementById('reset-again').classList.add('hidden');
         document.getElementById('reset-linked').classList.toggle('hidden', !(pendingSignup && pendingSignup.email === email));
         document.getElementById('reset-step-code').classList.remove('hidden');
         document.getElementById('reset-new-pw').closest('div').classList.add('hidden');
@@ -9818,7 +9879,12 @@
         document.getElementById('reset-error').classList.add('hidden');
         btn.disabled = true;
         try {
-          if (resetStage === 'confirm') {
+          if (resetStage === 'otp') {
+            const data = await cloudFetch('/auth/v1/verify', { method: 'POST', body: { type: 'email', email, token: document.getElementById('reset-code').value.replace(/\s/g, '') } });
+            const fresh = !!(data.user && data.user.created_at && Date.now() - new Date(data.user.created_at).getTime() < 3600000);
+            setSession(data); resetStage = 'email'; authMode = 'signin';
+            await afterSignIn(fresh);
+          } else if (resetStage === 'confirm') {
             const data = await cloudFetch('/auth/v1/verify', { method: 'POST', body: { type: 'signup', email, token: document.getElementById('reset-code').value.trim() } });
             setSession(data);
             resetStage = 'email';
@@ -10147,7 +10213,7 @@
         document.getElementById('auth-forgot').addEventListener('click', () => {
           if (CLOUD.emailCodes) {
             authMode = 'reset';
-            resetStage = 'email';
+            resetStage = 'email'; document.getElementById('reset-again').classList.add('hidden');
             document.getElementById('reset-step-code').classList.add('hidden');
             document.getElementById('reset-new-pw').closest('div').classList.remove('hidden');
             document.getElementById('reset-submit').textContent = 'Email me a code';
@@ -10782,11 +10848,12 @@
           if (tkFilter === 'admin') return (p.tags || []).some((t) => TK_LA.includes(t));
           return true;
         });
-        const groups = [['doing', 'In progress', []], ['today', 'Today', []], ['week', 'This week', []], ['waiting', 'Waiting on someone', []], ['later', 'Later', []]];
+        const groups = [['doing', 'In progress', []], ['today', 'Today', []], ['week', 'This week', []], ['waiting', 'Waiting on someone', []], ['later', 'Later', []], ['tucked', 'Tucked away', []]];
         const G = Object.fromEntries(groups.map((g) => [g[0], g[2]]));
         items.forEach((p) => {
           const d = tkDays(p.due);
-          if (tkDoing(p)) G.doing.push(p);
+          if (p.tucked && !tkDoing(p)) G.tucked.push(p);
+          else if (tkDoing(p)) G.doing.push(p);
           else if (tkWaiting(p)) G.waiting.push(p);
           else if (d === null || d <= 0) G.today.push(p); // carried-over ones sit in Today with a small "From Sat", not a shouty heading
           else if (d <= 7) G.week.push(p);
@@ -10817,12 +10884,12 @@
         const near = evts.filter((p) => tkDays(p.due) <= 1), far = evts.filter((p) => tkDays(p.due) > 1);
         const size = (g) => g[2].length + (g[0] === 'doing' ? sharedOn.length : 0);
         const sect = (k, name, rows) => `<section class="tk-group g-${k}"><h3 class="tk-gh">${k === 'doing' ? '<i class="doing-ico" aria-hidden="true"></i>' : ''}${name}</h3><div class="tk-card">${rows}</div></section>`;
-        const fold = tkFilter === 'all' && !q, now = groups.filter((g) => size(g) && !(fold && ['week', 'waiting', 'later'].includes(g[0]))), later = fold ? G.later : [];
+        const fold = tkFilter === 'all' && !q, now = groups.filter((g) => size(g) && !(fold && ['week', 'waiting', 'later', 'tucked'].includes(g[0]))), later = fold ? G.later : [];
         // Five is enough to look at. The rest of today is one tap away, and every other day is one quiet line
         const rowsFor = (g) => { const all = g[2], cut = fold && g[0] === 'today' && !tkMore && all.length > 6 ? all.slice(0, 5) : all; return cut.map(row(g[0])).join('') + (cut.length < all.length ? `<button type="button" class="tk-moreb" data-tk-more>Show ${all.length - cut.length} more</button>` : ''); };
-        const foldRow = (k, name, list) => `<button type="button" class="tk-fold" data-tk-fold="${k}" aria-expanded="${tkOpen.has(k)}"><span>${name}</span><span>${list.length} <i aria-hidden="true">${tkOpen.has(k) ? '▴' : '▾'}</i></span></button>${tkOpen.has(k) ? `<div class="tk-card">${list.map(row(k)).join('')}</div>` : ''}`;
+        const foldRow = (k, name, list) => `<button type="button" class="tk-fold" data-tk-fold="${k}" aria-expanded="${tkOpen.has(k)}"><span>${name}</span><span>${list.length} <i aria-hidden="true">${tkOpen.has(k) ? '▴' : '▾'}</i></span></button>${tkOpen.has(k) ? `<div class="tk-card">${list.map(row(k)).join('')}${k === 'tucked' ? '<button type="button" class="tk-moreb" data-tk-untuck>Bring them all back</button>' : ''}</div>` : ''}`;
         const html = (near.length ? sect('appt', near.length === 1 ? 'Appointment' : 'Appointments', near.map(row('appt')).join('')) : '') + now.map((g) => sect(g[0], g[1], rowsFor(g) + (g[0] === 'doing' ? sharedOn.map(shRowOn).join('') : ''))).join('');
-        const more = (fold ? [['week', 'This week', G.week], ['waiting', 'Waiting on someone', G.waiting], ['later', 'Later', G.later]].filter((x) => x[2].length).map((x) => foldRow(...x)).join('') : '')
+        const more = (fold ? [['week', 'This week', G.week], ['waiting', 'Waiting on someone', G.waiting], ['later', 'Later', G.later], ['tucked', 'Tucked away', G.tucked]].filter((x) => x[2].length).map((x) => foldRow(...x)).join('') : '')
           + (far.length ? `<button type="button" class="tk-next" data-tk-admin><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span><small>${near.length ? 'Then' : 'Next appointment'}</small><b>${escapeHtml(far[0].text)}</b><small>${escapeHtml([laShort(far[0].due), laTime(far[0].dueTime)].filter(Boolean).join(', '))}</small></span><em>${far.length > 1 ? `All ${evts.length}` : ''} ›</em></button>` : '');
         const doneToday = state.priorities.filter((p) => p.done).length;
         list.innerHTML = (html || `${!q && tkFilter === 'all' ? `<div class="bun-mid">${bunny()}</div>` : ''}<p class="tk-empty">${q ? `Nothing matches “${escapeHtml(q)}”. Tap Add to make it a task.` : tkFilter === 'all' ? (later.length ? 'Nothing you need to do right now.' : 'No open tasks. Enjoy the space.') : 'Nothing here right now.'}</p>`) + more + (doneToday ? `<p class="tk-done">${doneToday} done today ✔</p>` : '');
@@ -10852,6 +10919,7 @@
             showToast('Ticked off for both of you'); return;
           }
           if (dgo) { shGo(dgo.dataset.dgOpen); return; }
+          if (e.target.closest('[data-tk-untuck]')) { state.priorities.forEach((p) => { delete p.tucked; }); saveState(); renderPriorities(); renderNowCard(); renderTasksPage(); showToast('They’re back on your list'); return; }
           if (e.target.closest('[data-tk-more]')) { tkMore = true; renderTasksPage(); return; }
           const fold = e.target.closest('[data-tk-fold]');
           if (fold) { const k = fold.dataset.tkFold; if (tkOpen.has(k)) tkOpen.delete(k); else tkOpen.add(k); renderTasksPage(); const f = document.querySelector(`[data-tk-fold="${k}"]`); if (f) f.focus({ preventScroll: true }); return; }
@@ -10864,6 +10932,7 @@
           } else if (pick) {
             try { localStorage.setItem('du_picked', '1'); } catch (err) {}
             anchoredPriorityId = pick.dataset.tkPick;
+            state.priorities.forEach((p) => { if (p.id === pick.dataset.tkPick) delete p.tucked; });
             state.nowId = pick.dataset.tkPick; saveState();
             renderTimerAnchorOptions(); renderNowCard();
             switchTab('priorities');
@@ -10885,8 +10954,12 @@
       let earsFor = '';
       let earsAt = 0; // redraws part-way through carry on the same pop, not a new one
       const EARS = '<svg class="ears CLS" width="96" height="65" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-g"><use href="#maxi-sym" x="6" y="13" width="62" height="54"/><use href="#maxi-paws" x="15" y="38" width="32" height="13"/></g></svg>'.replace('ears CLS', 'earsCLS');
+      // The first day shows the one thing and a way to add more. Mood, the rabbit hole and ideas turn up from day two
+      const calmDay = () => !!(state.tour && state.tour.day1 && state.tour.day1 === todayKey());
       let duckAt = 0; // when this focus block started, so Maxi ducks out of sight once
       function renderNowCard() {
+        if (state.priorities.length) countStep('task');
+        document.documentElement.toggleAttribute('data-calm', calmDay());
         const el = document.getElementById('now-card');
         if (!el) return;
         const item = currentOneThing() || (tourDemo ? TOUR_DEMO : null);
@@ -10937,7 +11010,7 @@
             <button type="button" class="hero-stuck" data-now="stuck">I'm stuck</button>
           </div>
           ${nextStepHtml(item)}
-          <p class="hero-links"><button type="button" data-now="done">Done</button><span aria-hidden="true">·</span><button type="button" data-now="next">Next task</button><span aria-hidden="true">·</span><button type="button" data-now="details">Edit task</button><span aria-hidden="true">·</span><button type="button" data-now="mins" aria-label="Focus length ${mins} minutes. Change it">${mins} min</button></p>`;
+          <p class="hero-links"><button type="button" data-now="done">Done</button>${calmDay() ? '' : '<span aria-hidden="true">·</span><button type="button" data-now="next">Next task</button>'}<span aria-hidden="true">·</span><button type="button" data-now="details">Edit task</button>${calmDay() ? '' : `<span aria-hidden="true">·</span><button type="button" data-now="mins" aria-label="Focus length ${mins} minutes. Change it">${mins} min</button>`}</p>`;
           renderUpNext(item);
           return;
         }
@@ -11892,7 +11965,7 @@
             <button type="button" class="un-pick" data-un-pick="${p.id}" title="Make this my one thing">${escapeHtml(p.text)}</button>
             ${whenPill(p)}
           </div>`).join('') : '<p class="un-none">Nothing else yet. Add one below, or brain dump.</p>';
-        const openCount = state.priorities.filter((p) => !p.done && isTask(p)).length;
+        const openCount = state.priorities.filter((p) => !p.done && !p.tucked && isTask(p)).length;
         const doneN = state.priorities.filter((p) => p.done).length;
         all.textContent = `${doneN ? `${doneN} done · ` : ''}All ${openCount || (tourDemo ? 1 : 0)} ›`;
         all.removeAttribute('aria-expanded');
@@ -13202,6 +13275,44 @@
         renderNudgeSettingsRow();
       }
 
+      let morningMail = null; // { on, at_time }
+      async function loadMorningMail() {
+        try { const r = await nudgeApi(`/rest/v1/morning_mail?user_id=eq.${session.user.id}&select=on,at_time`); morningMail = Array.isArray(r) && r[0] ? { on: r[0].on, at_time: hhmm(r[0].at_time) } : { on: false, at_time: '08:30' }; } catch (e) { morningMail = null; }
+        renderMorningMail();
+      }
+      async function saveMorningMail(on, at) {
+        const row = { on: !!on, at_time: at, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Australia/Melbourne' };
+        await nudgeApi('/rest/v1/morning_mail?on_conflict=user_id', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { user_id: session.user.id, ...row } });
+        morningMail = { on: row.on, at_time: at };
+      }
+      function renderMorningMail() {
+        const box = document.getElementById('nudge-mail'); box.classList.toggle('hidden', !morningMail || !signedIn()); if (!morningMail) return;
+        const b = document.getElementById('nudge-mail-on'); b.setAttribute('aria-checked', String(morningMail.on)); b.querySelector('.switch').classList.toggle('on', morningMail.on);
+        const at = document.getElementById('nudge-mail-at'); at.value = morningMail.at_time; at.classList.toggle('hidden', !morningMail.on);
+      }
+      async function changeMorningMail(on, at) {
+        const was = { ...morningMail };
+        try { await saveMorningMail(on, at); if (on !== was.on) showToast(on ? 'Morning email is on, from tomorrow' : 'Morning email is off'); } catch (e) { morningMail = was; showToast('That didn’t save. Check your connection'); }
+        renderMorningMail();
+      }
+      document.getElementById('nudge-mail-on').addEventListener('click', () => changeMorningMail(!morningMail.on, morningMail.at_time));
+      document.getElementById('nudge-mail-at').addEventListener('change', (e) => { if (/^\d{2}:\d{2}$/.test(e.target.value)) changeMorningMail(true, e.target.value); });
+      // The stop link in the email. It asks first, because some mail programs open links by themselves to check them
+      function stopMailLink() {
+        const key = new URLSearchParams(location.search).get('stopmail'); if (!key) return false;
+        history.replaceState(null, '', location.pathname);
+        if (!/^[0-9a-f-]{36}$/i.test(key)) return false;
+        const el = document.createElement('div'); el.className = 'modal-backdrop stopmail'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'stopmail-t');
+        el.innerHTML = '<div class="card card-lg modal-card stack-md"><h2 id="stopmail-t" tabindex="-1">Stop the morning email?</h2><p>You can turn it back on in Settings.</p><div class="grid-2"><button type="button" class="btn-secondary" data-no>Keep it</button><button type="button" class="btn-primary" data-yes>Stop it</button></div><p role="status"></p></div>';
+        document.body.append(el); el.querySelector('h2').focus();
+        el.addEventListener('click', async (e) => {
+          if (e.target.closest('[data-no]')) { el.remove(); return; }
+          const b = e.target.closest('[data-yes]'); if (!b) return; b.disabled = true;
+          try { const r = await fetch(`${CLOUD.url}/rest/v1/rpc/stop_morning_mail`, { method: 'POST', headers: { apikey: CLOUD.anonKey, 'content-type': 'application/json' }, body: JSON.stringify({ p_key: key }) }); if (!r.ok) throw 0; el.remove(); showToast('Stopped. No more morning emails'); }
+          catch (er) { b.disabled = false; el.querySelector('[role=status]').textContent = 'That didn’t work. Check your connection and try again.'; }
+        });
+        return true;
+      }
       function renderNudgeSettingsRow() {
         const sub = document.getElementById('set-nudges-sub');
         if (!sub) return;
@@ -13214,6 +13325,7 @@
         nudgeNote('');
         document.getElementById('nudge-modal').classList.remove('hidden');
         if (!signedIn()) { nudgeNote('Sign in to get nudges. They come from the Diverse Universe server, so they need your account.'); renderNudgeSheet(); return; }
+        loadMorningMail();
         if (!pushSupported()) {
           nudgeNote(NATIVE ? 'In this app, turn on Task reminders in Settings, Reminders.' : isIOS() ? 'On iPhone, nudges work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer. Open it from the home-screen icon, then come back here.' : 'This browser can’t show notifications. Try Chrome on Android, or install the app.');
           renderNudgeSheet();
@@ -13700,7 +13812,8 @@
         if (typeof closeSettings === 'function') closeSettings();
         switchTab('priorities');
         tourBack = document.activeElement;
-        tourState().begun = true; saveState();
+        const t0 = tourState(); if (!t0.seen && !t0.day1 && !state.wins.length) t0.day1 = todayKey();
+        t0.begun = true; saveState(); renderNowCard();
         tourEl('tour').classList.remove('hidden');
         tourCard('hello');
       }
@@ -13732,20 +13845,27 @@
           tourClock();
         } else if (name === 'win' || name === 'later') {
           const won = name === 'win';
-          const head = `${won ? TOUR_BUN : ''}<h2 id="tour-title" tabindex="-1">${won ? 'That’s your first win.' : 'No rush. It’s on your list.'}</h2>`;
-          const canAsk = signedIn() && !(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn);
-          if (guesting()) {
-            box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : 'It’ll be waiting on Today when you’re ready.'}</p><p>Right now your list is only on this device. Make an account to keep it safe and use it anywhere.</p>${inStoreApp() ? '' : '<p class="tour-note">14 days free, then from A$2.49 a month if you want to keep going. No card needed.</p>'}
-              <div class="tour-acts"><button type="button" class="tour-btn" data-tour="save">Save my list</button><button type="button" class="tour-btn alt" data-tour="look">Not now</button></div>`;
-          } else if (canAsk && pushSupported() && Notification.permission !== 'denied') {
-            box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : ''} Want a gentle reminder tomorrow morning? One message, once a day.</p>
-              <div class="tour-ideas" role="group" aria-label="What time">${[['07:30', '7:30 am'], ['08:30', '8:30 am'], ['09:30', '9:30 am']].map(([v, l]) => `<button type="button" data-at="${v}" aria-pressed="${v === tourAt}">${l}</button>`).join('')}</div>
-              <p id="tour-note" class="tour-note" role="status"></p>
-              <div class="tour-acts"><button type="button" class="tour-btn" data-tour="remind">Yes, remind me</button><button type="button" class="tour-btn alt" data-tour="no-remind">No thanks</button></div>`;
+          const head = `${won ? TOUR_BUN : ''}<h2 id="tour-title" tabindex="-1">${won ? (tourState().seen ? 'That’s a win.' : 'That’s your first win.') : 'No rush. It’s on your list.'}</h2>`;
+          const canAsk = !(tourState().remind === 'yes') && !(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn) && !NATIVE;
+          const after = won ? 'Starting is the hard bit, and you just did it.' : 'It’ll be waiting on Today when you’re ready.';
+          if (canAsk) {
+            box.innerHTML = `${head}<p>${after}</p><h3 class="tour-sub">When should I check in tomorrow?</h3><p>One short message a day. Stop it any time.</p>
+              <div class="tour-ideas" role="group" aria-label="What time">${[['07:30', '7:30 am'], ['08:30', '8:30 am'], ['09:30', '9:30 am'], ['12:30', '12:30 pm']].map(([v, l]) => `<button type="button" data-at="${v}" aria-pressed="${v === tourAt}">${l}</button>`).join('')}</div>
+              <div class="tour-acts"><button type="button" class="tour-btn" data-tour="checkin">Yes, check in</button><button type="button" class="tour-btn alt" data-tour="no-remind">No thanks</button></div>`;
           } else {
-            box.innerHTML = `${head}<p>${won ? 'Starting is the hard bit, and you just did it.' : 'It’ll be waiting on Today when you’re ready.'}</p>${canAsk && isIosWeb() ? '<p>Want reminders? On iPhone and iPad they work once the app is on your home screen. You’ll find how in Settings.</p>' : ''}
-              <div class="tour-acts"><button type="button" class="tour-btn" data-tour="look">Next</button></div>`;
+            box.innerHTML = `${head}<p>${after}</p>
+              <div class="tour-acts"><button type="button" class="tour-btn" data-tour="after">Next</button></div>`;
           }
+        } else if (name === 'how') {
+          const phone = pushSupported() && Notification.permission !== 'denied';
+          box.innerHTML = `<h2 id="tour-title" tabindex="-1">Where should I send it?</h2><p>Tomorrow at ${tourAtSay()}. Nothing from your list is in the message.</p><p id="tour-note" class="tour-note" role="status"></p>
+            <div class="tour-acts">${phone ? '<button type="button" class="tour-btn" data-tour="remind">On this phone or computer</button>' : ''}<button type="button" class="tour-btn ${phone ? 'alt' : ''}" data-tour="mail">By email</button><button type="button" class="tour-btn alt quiet" data-tour="no-remind">Not now</button></div>`;
+        } else if (name === 'save') {
+          box.innerHTML = `<h2 id="tour-title" tabindex="-1">${tourState().wantAt ? `See you tomorrow at ${tourAtSay()}` : 'Keep your list safe'}</h2><p>${tourState().wantAt ? 'Tell me where to reach you. An account does that, and keeps your list safe if you change phones.' : 'Right now it’s only on this device. An account keeps it safe and lets you use it anywhere.'}</p>
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="save">${tourState().wantAt ? 'Next' : 'Save my list'}</button><button type="button" class="tour-btn alt" data-tour="look">Not now</button></div>`;
+        } else if (name === 'back') {
+          box.innerHTML = `${TOUR_BUN}<h2 id="tour-title" tabindex="-1">Good to see you.</h2><p>There’s nothing to catch up on. Want a fresh start? I’ll tuck the old list away, and you can bring anything back later.</p>
+            <div class="tour-acts"><button type="button" class="tour-btn" data-tour="fresh">Yes, fresh start</button><button type="button" class="tour-btn alt" data-tour="keep">Keep my list as it is</button></div>`;
         } else if (name === 'look') {
           box.innerHTML = `<h2 id="tour-title" tabindex="-1">Want a quick look around?</h2><p>It takes about 30 seconds. You can always find it later in Settings, under Help.</p>
             <div class="tour-acts"><button type="button" class="tour-btn" data-tour="around">Show me</button><button type="button" class="tour-btn alt" data-tour="start">Start my day</button></div>`;
@@ -13765,7 +13885,7 @@
         delete tourState().saving; saveState();
         switchTab('priorities');
         tourEl('tour').classList.remove('hidden');
-        tourCard('look');
+        tourCard(tourState().wantAt && signedIn() ? 'how' : 'look');
       }
       function tourAfterTask() {
         if (state.workSafeMode && signedIn() && !tourState().aiAsked) tourCard('ai'); else startStops();
@@ -13775,6 +13895,7 @@
         if (!t) { const f = tourEl('tour-task'); f.placeholder = 'Type one thing, or tap an idea'; f.focus(); return; }
         tourItem = 'p_' + Date.now();
         state.priorities.push({ id: tourItem, text: t.charAt(0).toUpperCase() + t.slice(1), role: 'Do', isPriority: true, done: false, date: todayKey() });
+        state.nowId = tourItem; if (!timerRunning) anchoredPriorityId = tourItem;
         if (document.activeElement) document.activeElement.blur();
         saveState();
         renderPriorities();
@@ -13805,23 +13926,32 @@
         tourState().first = 'done'; saveState();
         tourCard('win');
       }
+      const tourAtSay = () => laTime(tourState().wantAt || tourAt).replace(/([ap]m)$/, ' $1');
+      // Someone who has seen it all before goes straight back to Today
+      function tourLook() { if (tourState().seen && signedIn() && state.workSafeMode && !tourState().aiAsked) { tourJoin = true; tourCard('ai'); } else if (tourState().seen) endTour(false); else tourCard('look'); }
+      async function tourMail(btn) {
+        btn.disabled = true;
+        try { await saveMorningMail(true, tourState().wantAt || tourAt); countStep('remind_email'); delete tourState().wantAt; tourDone('yes'); showToast('Done. I’ll email you tomorrow'); tourLook(); }
+        catch (e) { const n = tourEl('tour-note'); if (n) n.textContent = 'That didn’t work. Check your connection and try again.'; }
+        finally { btn.disabled = false; }
+      }
       // One message each morning and nothing else, apart from tasks they give a time or date themselves
       async function tourRemind(btn) {
-        const note = (m) => { const n = tourEl('tour-note'); if (n) n.textContent = m; };
+        const note = (m) => { const n = tourEl('tour-note'); if (n) n.textContent = m; }, at = tourState().wantAt || tourAt;
         btn.disabled = true;
         try {
           const perm = await Notification.requestPermission();
-          if (perm !== 'granted') { note(perm === 'denied' ? 'Your phone is blocking them. You can allow them in its settings, then turn reminders on in Settings here.' : 'No problem. You can turn it on later in Settings.'); tourDone('no'); btn.textContent = 'Next'; btn.dataset.tour = 'look'; const alt = btn.nextElementSibling; if (alt) alt.remove(); return; }
+          if (perm !== 'granted') { note(perm === 'denied' ? 'Your phone is blocking them. Email works too.' : 'No problem. Email works too.'); btn.remove(); return; }
           note('Setting it up…');
           await loadNudgePrefs();
           await subscribeThisDevice();
           nudgeDeviceOn = true;
-          Object.assign(nudgePrefs, { enabled: true, morning: true, morning_at: tourAt, midday: false, evening: false, comeback: false, weekly: false, goals_habits: false });
+          Object.assign(nudgePrefs, { enabled: true, morning: true, morning_at: at, midday: false, evening: false, comeback: false, weekly: false, goals_habits: false });
           await saveNudgePrefs();
           renderNudgeSettingsRow();
-          tourDone('yes');
-          showToast(`Done. See you at ${tourAt.replace(/^0/, '')} am`);
-          tourCard('look');
+          countStep('remind_phone'); delete tourState().wantAt; tourDone('yes');
+          showToast(`Done. See you at ${laTime(at)}`);
+          tourLook();
         } catch (e) { note('That didn’t work. Check your connection and try again, or turn it on later in Settings.'); }
         finally { btn.disabled = false; }
       }
@@ -13896,9 +14026,26 @@
         tip.style.transform = side || wide ? 'none' : '';
         tip.style.top = `${side ? Math.max(24, (H - th) / 3) : below + th < H - 10 ? below : above > 10 ? above : (b.top + b.bottom) / 2 > H / 2 ? 8 : Math.max(8, H - th - 8)}px`; // no room either side: use the end furthest from it
       }
+      // Three or more quiet days: a warm hello and the choice of a clean page. Asked once, and only when there's a pile to clear
+      const tuckable = () => state.priorities.filter((p) => !p.done && !p.tucked && isTask(p) && !tkDoing(p) && !tkWaiting(p) && !laKindOf(p) && !(p.due && p.due >= todayKey()));
+      function awayCheck() {
+        const today = todayKey(), last = state.lastDay || '';
+        if (last === today || gateActive()) return;
+        const gap = laValidDate(last) ? -laDiff(last) : 0;
+        state.lastDay = today; saveState();
+        if (gap < 3 || !tourState().seen || tuckable().length < 2 || anyModalOpen() || tourOpen() || document.querySelector('.stopmail')) return;
+        if (state.carryNote) { state.carryNote.seen = true; renderCarryOverBanner(); }
+        switchTab('priorities'); tourBack = document.activeElement;
+        tourEl('tour').classList.remove('hidden'); tourCard('back');
+      }
+      function tuckAway() {
+        const list = tuckable(), was = state.nowId; list.forEach((p) => { p.tucked = todayKey(); });
+        state.nowId = ''; anchoredPriorityId = ''; saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); countStep('fresh');
+        showUndo('Tucked away in Tasks', () => { list.forEach((p) => { delete p.tucked; }); state.nowId = was; saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); });
+      }
       function endTour(skipped) {
         tourStopClock();
-        const t = tourState();
+        const t = tourState(), first = !t.seen;
         t.seen = true;
         if (!t.start) t.start = todayKey();
         suState().seen = true;
@@ -13907,7 +14054,7 @@
         tourShowExample(false);
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (tourBack && tourBack.isConnected && tourBack.focus) tourBack.focus({ preventScroll: true });
-        if (skipped) showToast('No problem. Find it in Settings, under Help');
+        if (skipped && first) showToast('No problem. Find it in Settings, under Help');
         else sfx('badge');
       }
       function bindTour() {
@@ -13928,9 +14075,14 @@
           else if (go === 'step') tourSetStep(tourEl('tour-step').value);
           else if (go === 'did') tourDid();
           else if (go === 'later') { tourState().first = 'later'; saveState(); tourCard('later'); }
+          else if (go === 'checkin') { tourState().wantAt = tourAt; saveState(); if (guesting()) tourCard('save'); else tourCard('how'); }
           else if (go === 'remind') tourRemind(b);
-          else if (go === 'no-remind') { tourDone('no'); tourCard('look'); }
-          else if (go === 'look') tourCard('look');
+          else if (go === 'mail') tourMail(b);
+          else if (go === 'no-remind') { delete tourState().wantAt; tourDone('no'); if (guesting()) tourCard('save'); else tourLook(); }
+          else if (go === 'after') { if (guesting()) tourCard('save'); else tourLook(); }
+          else if (go === 'fresh') { tuckAway(); tourCard('task'); }
+          else if (go === 'keep') endTour(false);
+          else if (go === 'look') tourLook();
           else if (go === 'save') { tourState().saving = true; endTour(false); openAccount('signup'); }
           else if (go === 'around') tourAfterTask();
           else if (go === 'start') endTour(false);
@@ -14597,8 +14749,8 @@
       const shMineCount = () => (shHave() ? [...slLists.map((l) => l.items), ...pjList().filter((p) => p.share).map((p) => p.tasks)] : []).reduce((n, items) => n + (items || []).filter((i) => !i.done && i.who === 'me').length, 0) + (wmWith.lists || []).reduce((n, l) => n + (l.kind === 'person' ? Number(l.open) || 0 : Number(l.mine) || 0), 0);
       function renderTkSwitch(fresh) {
         if (fresh !== undefined) tkFresh = fresh;
-        const mine = openLate(state.priorities.filter(isTask)), sh = shLoad(), have = shHave(), on = shOnPage();
-        const doingN = state.priorities.filter((p) => isTask(p) && tkDoing(p)).length, mineToday = state.priorities.filter((p) => !p.done && isTask(p) && !tkDoing(p) && !tkWaiting(p) && (tkDays(p.due) === null || tkDays(p.due) <= 0)).length, doneN = state.priorities.filter((p) => p.done).length, forMe = shMineCount();
+        const mine = openLate(state.priorities.filter((p) => isTask(p) && !p.tucked)), sh = shLoad(), have = shHave(), on = shOnPage();
+        const doingN = state.priorities.filter((p) => isTask(p) && tkDoing(p)).length, mineToday = state.priorities.filter((p) => !p.done && isTask(p) && !p.tucked && !tkDoing(p) && !tkWaiting(p) && (tkDays(p.due) === null || tkDays(p.due) <= 0)).length, doneN = state.priorities.filter((p) => p.done).length, forMe = shMineCount();
         const say = { tasks: [doingN ? `${doingN} on the go` : '', mineToday ? `${mineToday} today` : '', doneN ? `${doneN} done` : ''].filter(Boolean).slice(0, 2).join(', ') || 'None for today', shared: sh.open ? (forMe ? `${forMe} ${forMe === 1 ? 'is' : 'are'} yours` : 'None are yours') : 'All done' };
         const side = (go, name, n, pressed, extra = '') => `<button type="button" class="tk-side ${n ? '' : 'bare'}" data-tk-go="${go}" aria-pressed="${pressed}">${go === 'shared' ? TK_PALS : TK_SOLO}<b>${name}</b>${n ? `<span class="num"><span>${n.open}</span> <small>to do</small></span><span class="tk-say">${say[go]}</span>` : '<span class="sl-card-sub">Make a list, or open one shared with you</span>'}${extra}</button>`;
         const html = side('tasks', 'My tasks', mine, !on) + side('shared', 'Shared', have || wmGroups.length || (wmWith.lists || []).length || (wmWith.invites || []).length ? sh : null, on, tkFresh ? `<span class="news">${tkAdded ? `${tkAdded} new` : 'New'}</span>` : '');
@@ -14607,7 +14759,7 @@
       }
       function renderTasksBadge() {
         const nc = document.getElementById('nav-tasks-count'); if (!nc) return;
-        const n = openLate(state.priorities.filter(isTask)).open + shLoad().open;
+        const n = openLate(state.priorities.filter((p) => isTask(p) && !p.tucked)).open + shLoad().open;
         nc.textContent = n > 99 ? '99+' : String(n); nc.classList.add('hidden'); // the count lives on the Tasks page. Following people around with it isn't calm
       }
       /* ---------- High paw ----------
@@ -19344,7 +19496,7 @@ How to reply:
       // Somewhere to be, on a day. Not a task: it isn't counted, and it never becomes your one thing by itself
       function isEvt(p) { return !!(p && laValidDate(p.due) && (p.tags || []).some((t) => t === 'appt' || t === 'booking')); }
       const isTask = (p) => !isEvt(p);
-      const notYet = (p) => (isEvt(p) && tkDays(p.due) > 1) || !!(p.repeatOf && p.due && p.due > todayKey()); // the next one waits off Today until its day
+      const notYet = (p) => !!p.tucked || (isEvt(p) && tkDays(p.due) > 1) || !!(p.repeatOf && p.due && p.due > todayKey()); // the next one waits off Today until its day
       function spawnRepeat(item) {
         if (!item.repeat || item.repeatNext) return null;
         const due = nextRepeatDate(item.due, item.repeat);
@@ -23111,7 +23263,8 @@ Reply with JSON only, no other text:
         if (state.approvedDive) startDiveTicker();
         renderAccountPill();
         renderWelcome();
-        handleOAuthReturn().then((handled) => { if (!handled && signedIn()) syncNow('open').then(pullVoice, pullVoice); });
+        stepsOpen(); stopMailLink();
+        handleOAuthReturn().then((handled) => { if (!handled && signedIn()) syncNow('open').then(pullVoice, pullVoice).then(awayCheck, awayCheck); else if (!handled) setTimeout(awayCheck, 900); });
         refreshProviders();
 
         // App shortcuts from the installed icon (long-press / right-click)
@@ -23162,7 +23315,7 @@ Reply with JSON only, no other text:
           if (document.visibilityState !== 'visible') return;
           if (state.approvedDive) tickDive();
           renderGoals();
-          syncNow('focus').then(pullVoice, pullVoice);
+          stepsOpen(); syncNow('focus').then(pullVoice, pullVoice).then(awayCheck, awayCheck);
           pullReplies();
           document.getElementById('header-date').textContent = formatFriendlyDate();
           renderCarryOverBanner();
