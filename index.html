@@ -4244,6 +4244,7 @@
     .tk-text small.late { color: #B4463C; font-weight: 600; }
     .tk-tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .tk-tags .tag-pill, .tk-tags .pj-tag { margin: 0; }
+    .sh-tag { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 26px; padding: 2px 10px; border-radius: 99px; background: #FFC8B4; color: #33211E; font-size: 0.8rem; font-weight: 700; line-height: 1.3; } .sh-tag svg { flex: none; }
     .tk-empty { padding: 24px 8px; text-align: center; color: var(--text-secondary); }
     .tk-done { margin: 16px 0 0; text-align: center; font-size: 0.86rem; color: var(--text-muted); }
     .et-emoji { font-size: 22px; background: var(--hero) !important; box-shadow: 0 0 0 2px #F3A54A; }
@@ -10477,6 +10478,8 @@
       const tkDoing = (p) => { if (!p || p.done) return false; const it = slItemOf(p); return it ? it.doing === 'me' : !!p.doing; };
       // Shared things you're on that aren't already on your own list
       const shDoing = () => !shHave() ? [] : slLists.flatMap((l) => (l.items || []).filter((i) => !i.done && i.doing === 'me' && !state.priorities.some((p) => !p.done && p.slTok === l.token && p.slItem === i.id)).map((i) => ({ l, i })));
+      // Says a task in your own list is shared, and who with
+      const shTag = (l) => (l && l.guest_email ? `<span class="sh-tag"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"></circle><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.500a6.500 6.500 0 0 1 3 5.500"></path></svg><span>Shared${l.guest_name ? ` with ${escapeHtml(l.guest_name)}` : ''}</span></span>` : '');
       function doingNote(on) {
         const n = state.priorities.filter(tkDoing).length + shDoing().length;
         showToast(!on ? 'Paused. It’s still on your list' : n > 3 ? `That’s ${n} on the go. Finishing one first might feel lighter` : 'In progress. It’s at the top of Tasks');
@@ -11062,7 +11065,7 @@
             tags.includes('bill') ? 'Bill' : isEvt(p) && !wide ? '' : tags.includes('appt') ? 'Appointment' : tags.includes('booking') ? 'Booking' : '', tags.includes('urgent') ? 'Urgent' : '', tags.includes('quick') ? 'Quick win' : '',
             p.askedBy ? `From ${p.askedBy}` : '', p.owner && p.role === 'Delegate' ? `With ${p.owner}` : g !== 'waiting' && tags.includes('waiting') ? 'Waiting on someone' : '', pj ? `${pj.emoji || ''} ${pj.name}`.trim() : goal ? goal.text : ''].filter(Boolean).join(' · ');
           const r = p.lastReply && p.lastReply.status !== 'update' ? `<span class="tag-pill rp-${p.lastReply.status}">${escapeHtml(p.lastReply.by || '')}: ${STATUS_WORD[p.lastReply.status]}</span>` : '';
-          return (words ? `<small>${escapeHtml(words)}</small>` : '') + (r || listChip(p) ? `<span class="tk-tags">${listChip(p)}${r}</span>` : '');
+          return (words ? `<small>${escapeHtml(words)}</small>` : '') + (r || listChip(p) || slItemOf(p) ? `<span class="tk-tags">${slItemOf(p) ? shTag(slGet(p.slTok)) : ''}${listChip(p)}${r}</span>` : '');
         };
         const row = (g) => (p) => `<div class="tk-row ${one && one.id === p.id ? 'is-one' : ''}">
             <button type="button" class="un-tick" data-tk-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
@@ -11071,7 +11074,7 @@
             ${(one && one.id === p.id) || isEvt(p) ? '' : `<button type="button" class="un-up" data-tk-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>`}
           </div>`;
         const sharedOn = tkFilter === 'all' ? shDoing().filter((x) => !q || x.i.text.toLowerCase().includes(q)) : [];
-        const shRowOn = ({ l, i }) => `<div class="tk-row"><button type="button" class="un-tick" data-dg-done="${escapeHtml(i.id)}" data-dg-list="${escapeHtml(l.token)}" aria-label="Mark done: ${escapeHtml(i.text)}"></button><button type="button" class="tk-text" data-dg-open="${escapeHtml(l.token)}"><span>${escapeHtml(i.text)}</span><small>${escapeHtml([l.name, i.due ? `${i.due < todayKey() ? 'was due' : 'due'} ${slDueText(i.due)}` : ''].filter(Boolean).join(' · '))}</small></button></div>`;
+        const shRowOn = ({ l, i }) => `<div class="tk-row"><button type="button" class="un-tick" data-dg-done="${escapeHtml(i.id)}" data-dg-list="${escapeHtml(l.token)}" aria-label="Mark done: ${escapeHtml(i.text)}"></button><button type="button" class="tk-text" data-dg-open="${escapeHtml(l.token)}"><span>${escapeHtml(i.text)}</span><small>${escapeHtml([l.name, i.due ? `${i.due < todayKey() ? 'was due' : 'due'} ${slDueText(i.due)}` : ''].filter(Boolean).join(' · '))}</small>${l.guest_email ? `<span class="tk-tags">${shTag(l)}</span>` : ''}</button></div>`;
         // Appointments: today's and tomorrow's come first, because the time matters. The rest is one line that opens Life admin
         const evts = wide || tkFilter !== 'all' ? [] : everything.filter(isEvt).sort((a, b) => a.due.localeCompare(b.due) || (a.dueTime || '').localeCompare(b.dueTime || ''));
         const near = evts.filter((p) => tkDays(p.due) <= 1), far = evts.filter((p) => tkDays(p.due) > 1);
