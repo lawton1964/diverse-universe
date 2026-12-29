@@ -4781,6 +4781,12 @@
     #pl-home .pl-tag.t-appt { background: color-mix(in srgb, #4FA9A0 24%, var(--bg-card)); } #pl-home .pl-tag.t-birthday { background: color-mix(in srgb, #E58FB5 30%, var(--bg-card)); }
     .pl-prj button.pl-rt { background: none; border: 0; padding: 0; font: inherit; text-align: left; color: inherit; cursor: pointer; gap: 3px; } .pl-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
     #pl-home .pl-rt b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .pl-prj .sl-bar { background: var(--softbtn); } html[data-palette="sunrise"] .pl-prj .sl-bar { background: rgba(255, 255, 255, 0.7); } #pl-home .pl-plus:not(.on) { background: var(--quiet-card); color: var(--text-primary); }
+    /* On the go sits on one solid card, so its bars, labels and buttons stand out whatever is behind it */
+    .pl-go { padding: 4px 16px; border-radius: 22px; border: 1px solid var(--cardline); background: var(--bg-card); }
+    #pl-home .pl-go .pl-row { padding: 12px 0; } #pl-home .pl-go > :last-child > .pl-row:last-child { border-bottom: 0; }
+    #pl-home .pl-go .pl-tag, #pl-home .pl-go .pl-plus:not(.on) { background: var(--softbtn); }
+    #pl-home .pl-go .pl-prj .sl-bar { background: var(--softbtn); }
+    .pl-all .chip-f { background: var(--bg-card); }
     .pl-go .pl-habits { margin-bottom: 8px; } .pl-morebtn { margin-top: 16px !important; } .pl-morebtn i { font-style: normal; } .pl-all { margin-bottom: 0; }
 
     /* Park */
