@@ -13421,7 +13421,7 @@
         document.getElementById('nudge-evening-at').value = p.evening_at;
         document.getElementById('nudge-quiet-from').value = p.quiet_from;
         document.getElementById('nudge-quiet-to').value = p.quiet_to;
-        document.getElementById('nudge-share').classList.toggle('hidden', !signedIn() || !pushSupported() || !planAllows('all'));
+        document.getElementById('nudge-share').classList.toggle('hidden', !signedIn() || !pushSupported() || !(planAllows('all') || shHave()));
         document.getElementById('nudge-share-more').classList.toggle('hidden', !alOn());
         [['nudge-share-msgs', alOn()], ['nudge-share-changes', !!p.share_changes], ['nudge-share-show', !!p.share_show]].forEach(([id, v]) => { const b = document.getElementById(id); b.querySelector('.switch').classList.toggle('on', v); b.setAttribute('aria-checked', String(v)); });
         renderNudgeSettingsRow();
@@ -14847,7 +14847,7 @@
         renderShared(); renderTkSwitch();
         if (!slLoaded || Date.now() - (renderSharedPage.at || 0) > 10000) { renderSharedPage.at = Date.now(); slRefresh(true); }
       }
-      const shHave = () => signedIn() && planAllows('all') && (slLists.length > 0 || slPeople.length > 0 || pjList().some((p) => p.share));
+      const shHave = () => signedIn() && (slLists.length > 0 || slPeople.length > 0 || pjList().some((p) => p.share));
       const shLastAt = (r) => ((r.log || []).slice(-1)[0] || {}).at || '0';
       // Everything shared, lists and projects alike
       function shAll() {
@@ -15019,7 +15019,7 @@
         setInterval(look, 60000);
         document.addEventListener('visibilitychange', look);
         // Once on opening, in case something was shared from another device
-        setTimeout(() => { if (signedIn() && planAllows('all') && navigator.onLine) slRefresh(true); }, 2500);
+        setTimeout(() => { if (signedIn() && !isGuest() && navigator.onLine) slRefresh(true); }, 2500);
         renderShStrip();
       }
       const slTalks = (items) => { const n = (items || []).filter((i) => i.talk && !i.done).length; return n ? ` · ${n} to discuss` : ''; };
@@ -15263,7 +15263,8 @@
         document.getElementById('sh-new').classList.toggle('hidden', inside || slMode === 'new' || !signedIn() || isGuest() || !planAllows('all'));
         if (!signedIn()) { pane.innerHTML = wmHtml() + '<div class="sl-empty"><p>Share a list with a partner, housemate or friend. You need an account, so it knows who’s who. It’s free for them.</p><button type="button" class="btn-primary" data-sl="account">Create an account</button><button type="button" class="link-btn" data-sl="signin">I have one</button></div>'; return; }
         if (isGuest()) { pane.innerHTML = guestHomeHtml() + wmHtml(); return; }
-        if (!planAllows('all')) { pane.innerHTML = withMeHtml() + wmHtml() + '<div class="sl-empty"><p><b>Shared lists are on the Everything plan.</b> The person you share with joins free.</p><button type="button" class="btn-primary" data-sl="plans">See plans</button></div>'; return; }
+        // Lists they already share keep working without a plan. Only making new ones needs one
+        if (!planAllows('all') && !shHave()) { pane.innerHTML = withMeHtml() + wmHtml() + '<div class="sl-empty"><p><b>Shared lists are on the Everything plan.</b> The person you share with joins free.</p><button type="button" class="btn-primary" data-sl="plans">See plans</button></div>'; return; }
         const person = slOpenTok && slByTok(slOpenTok);
         if (person) { shMark(person.token, person); pane.innerHTML = slPersonHtml(person); return; }
         const l = slOpenTok && slGet(slOpenTok);
@@ -15284,6 +15285,7 @@
             ${names.length ? alertsHtml('top', names.length === 1 ? names[0] : '') : ''}
             ${prj.length ? '' : '<p class="sl-help">To share a project, open it in Plans and tap Share.</p>'}
             ${wmHtml()}
+            ${planAllows('all') ? '' : '<div class="sl-empty"><p>These lists keep working. Making new ones is on the Everything plan.</p><button type="button" class="btn-secondary" data-sl="plans">See plans</button></div>'}
             <p class="sl-help">Only what’s here is shared. Your own tasks, mood, sleep and Park stay private.</p>`);
           if (slMode === 'new') setTimeout(() => { const f = document.getElementById('sl-f-name'); if (f) f.focus(); }, 30);
           return;
@@ -16041,7 +16043,7 @@
         return false;
       }
       // One place decides what each plan can add. Seeing, ticking off, exporting and what others share with you are never on this list.
-      const PLAN_FORMS = [['#quick-add, #priority-form, #tk-form, #park-form', 'base'], ['#pj-create, #pj-add, #la-add, .goal-add-form, #habit-form, [data-sl-form], [data-sl-add]', 'all']];
+      const PLAN_FORMS = [['#quick-add, #priority-form, #tk-form, #park-form', 'base'], ['#pj-create, #pj-add, #la-add, .goal-add-form, #habit-form, [data-sl-form="new"]', 'all']];
       const PLAN_TAPS = [['#dump-add, [data-mic="quick-add-input"]', 'base'], ['[data-sl="new"], #pj-new, #pj-import, #la-snap, #la-mic, [data-mic="pj-add-input"]', 'all']];
       const planStop = (list) => (e) => {
         if (!e.target || !e.target.closest) return;
