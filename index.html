@@ -1399,6 +1399,14 @@
     html[data-theme="dark"] .sl-text .sl-doing { background: #FFC0A8; color: #2B1F27; }
     .tk-group.g-doing { --tone: #33211E; }
     html[data-soft] body .tk-group.g-doing { background: var(--bg-card); box-shadow: inset 0 0 0 2.5px var(--accent-primary); }
+    .un-tick[aria-pressed="true"]::before { background: var(--accent-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 14px no-repeat; border-color: var(--accent-primary) !important; }
+    html[data-theme="dark"] .un-tick[aria-pressed="true"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E1424' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E"); }
+    #sl-list .tk-row.done .tk-text > span:first-child { text-decoration: line-through; opacity: 0.7; }
+    #sl-list .tk-text > span:first-child { overflow-wrap: anywhere; } #sl-list .tk-text .sl-flag { vertical-align: -2px; margin-right: 5px; }
+    #sl-list .tk-row { gap: 10px; } #sl-list .sl-who { margin-right: 8px; } #sl-list .tk-card .when-l:last-child { margin-right: 0; }
+    #sl-list .sl-tog { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+    .sc-np { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .sc-talk { margin-top: 10px; }
     .g-doing .tk-gh .doing-ico { width: 18px; height: 18px; min-width: 0; padding: 0; background: linear-gradient(90deg, currentColor 50%, transparent 50%) !important; color: inherit !important; border-radius: 50%; }
     html[data-soft] body .g-doing .tk-row:not(.is-one) { background: var(--bg-input); }
     #nav-tasks-dot { left: 17%; }
@@ -1502,7 +1510,7 @@
     .sl-live i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2E7D5B; }
     .sl-filters { display: flex; gap: 6px; flex-wrap: wrap; }
     .sl-filters button { min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
-    .sl-filters button[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-primary, #fff); }
+    .sl-filters button[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-base, #fff); }
     .sl-items { list-style: none; margin: 0; padding: 4px 12px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
     .sl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border-bottom: 1px solid var(--border-subtle); }
     .sl-row:last-child, .sl-row.last { border-bottom: 0; }
@@ -1619,9 +1627,9 @@
     .cl-btn { min-height: 46px; border-radius: 12px; background: #33211E; color: #fff; font-weight: 800; display: grid; place-items: center; text-decoration: none; font-size: 0.92rem; }
     .cl-btn.ghost { background: var(--bg-card); color: var(--text-primary); border: 1.5px solid #33211E; }
     .cl-lnk { background: none; padding: 0; color: var(--text-secondary); font-weight: 700; text-decoration: underline; font-size: inherit; }
-    .cl-row { display: flex; gap: 8px; }
-    .cl-row input { flex: 1; min-width: 0; min-height: 46px; border-radius: 12px; border: 1px solid var(--border-subtle); padding: 0 12px; font: inherit; background: var(--bg-card); color: var(--text-primary); }
-    .cl-row button { min-height: 46px; padding: 0 16px; border-radius: 12px; background: #33211E; color: #fff; font-weight: 800; }
+    div.cl-row { display: flex; gap: 8px; } /* the box with a link to copy. Steps in a task are li.cl-row, further down */
+    div.cl-row input { flex: 1; min-width: 0; min-height: 46px; border-radius: 12px; border: 1px solid var(--border-subtle); padding: 0 12px; font: inherit; background: var(--bg-card); color: var(--text-primary); }
+    div.cl-row button { min-height: 46px; padding: 0 16px; border-radius: 12px; background: #33211E; color: #fff; font-weight: 800; }
     .cl-steps { margin: 0; padding-left: 20px; font-size: 0.86rem; display: flex; flex-direction: column; gap: 4px; }
     #ai-conn .pl-qbox { max-height: 88vh; overflow-y: auto; }
     .ai-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-subtle, #f3ece6); border-radius: 12px; padding: 4px; }
@@ -1830,7 +1838,7 @@
     .sl-notes { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
     .sl-notes h3 { margin: 0; font-size: 1rem; }
     .sl-note { max-width: 88%; padding: 8px 12px; border-radius: 14px; background: var(--accent-primary-soft); }
-    .sl-note.mine { align-self: flex-end; background: var(--text-primary); color: var(--bg-primary, #fff); }
+    .sl-note.mine { align-self: flex-end; background: var(--text-primary); color: var(--bg-base, #fff); }
     .sl-note b { display: block; font-size: 0.76rem; opacity: 0.8; }
     .sl-note p { margin: 0; white-space: pre-wrap; }
     .sl-form { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: var(--bg-card); border: 2px solid var(--hero, #FFA898); }
@@ -4282,18 +4290,18 @@
     .tk-group .un-up { border: 0; background: color-mix(in srgb, var(--tone) 20%, var(--bg-card)); color: var(--text-primary); }
 
     /* Calm: a plain heading, one card, a thin line between rows. Colour is kept for your one thing and for what's late */
-    html[data-soft] body #tk-list .tk-group, #tk-list .tk-group { margin-top: 22px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-    #tk-list .tk-gh, #tk-list .tk-gh.late { margin: 0 4px 8px; font-size: 1rem; font-weight: 700; }
+    html[data-soft] body :is(#tk-list, #sl-list) .tk-group, :is(#tk-list, #sl-list) .tk-group { margin-top: 22px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    :is(#tk-list, #sl-list) .tk-gh, :is(#tk-list, #sl-list) .tk-gh.late { margin: 0 4px 8px; font-size: 1rem; font-weight: 700; }
     .tk-card { border-radius: 20px; background: var(--bg-card); overflow: hidden; }
     html[data-palette="coral"] .tk-card, html[data-palette="sherbet"] .tk-card, html[data-palette="peachdawn"] .tk-card, html[data-palette="cocoa"] .tk-card { box-shadow: inset 0 0 0 1.5px var(--border-subtle); }
-    html[data-soft] body #tk-list .tk-row, #tk-list .tk-row { margin: 0; padding: 10px 6px 10px 16px; border-radius: 0; background: none; border-top: 1px solid var(--border-subtle); }
-    #tk-list .tk-card > .tk-row:first-child { border-top-color: transparent; }
-    html[data-soft] body #tk-list .tk-row.is-one { background: var(--one); }
-    #tk-list .tk-text { min-height: 44px; justify-content: center; }
-    #tk-list .tk-text small { font-size: 0.9rem; color: var(--text-secondary); }
-    html[data-soft] body #tk-list .is-one .tk-text small { color: var(--one-meta); }
-    #tk-list .tk-text small .tag-pill { margin: 2px 0; }
-    html[data-soft] body #tk-list .un-up { width: 44px; height: 44px; background: none; color: var(--text-muted); }
+    html[data-soft] body :is(#tk-list, #sl-list) .tk-row, :is(#tk-list, #sl-list) .tk-row { margin: 0; padding: 10px 6px 10px 16px; border-radius: 0; background: none; border-top: 1px solid var(--border-subtle); }
+    :is(#tk-list, #sl-list) .tk-card > .tk-row:first-child { border-top-color: transparent; }
+    html[data-soft] body :is(#tk-list, #sl-list) .tk-row.is-one { background: var(--one); }
+    :is(#tk-list, #sl-list) .tk-text { min-height: 44px; justify-content: center; }
+    :is(#tk-list, #sl-list) .tk-text small { font-size: 0.9rem; color: var(--text-secondary); }
+    html[data-soft] body :is(#tk-list, #sl-list) .is-one .tk-text small { color: var(--one-meta); }
+    :is(#tk-list, #sl-list) .tk-text small .tag-pill { margin: 2px 0; }
+    html[data-soft] body :is(#tk-list, #sl-list) .un-up { width: 44px; height: 44px; background: none; color: var(--text-muted); }
     .tk-fold { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding: 0 18px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--bg-card) 60%, transparent); color: var(--text-primary); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
     .tk-fold + .tk-card { margin-top: 8px; }
     .tk-next { width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 14px 16px; border: 0; border-radius: 20px; background: var(--tkb, #FFD3BD); color: #1E1A24; font: inherit; text-align: left; cursor: pointer; }
@@ -4471,7 +4479,7 @@
     .pal-sw:not(.soft) { height: 74px; }
 
     .bun { display: block; flex-shrink: 0; overflow: visible; }
-    #tk-list .bun-mid { margin-top: 26px; }
+    :is(#tk-list, #sl-list) .bun-mid { margin-top: 26px; }
     /* The task you're focusing on, on its own card */
     #now-card .fx-card { width: 100%; box-sizing: border-box; text-align: left; padding: 16px 18px 12px; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: 0 10px 26px rgba(60, 35, 40, 0.08); }
     #now-card .fx-card .eyebrow { text-align: left; margin: 0; }
@@ -4711,9 +4719,9 @@
     #now-card.nc-hero { margin-top: 44px; }
     .tk-moreb { display: block; width: 100%; min-height: 46px; background: none; border: 0; font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--text-primary); cursor: pointer; }
     .tk-moreb.hidden { display: none; }
-    #tk-list .tk-fold, .pl-morebtn { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 50px; margin: 0 0 8px; padding: 0 16px; border: 1px solid var(--cardline); border-radius: 18px; background: var(--quiet-card); color: var(--text-primary); font: inherit; font-size: 0.96rem; font-weight: 700; cursor: pointer; }
-    .tk-fold i { font-style: normal; } #tk-list .tk-fold + .tk-card { margin: 0 0 12px; }
-    #tk-list .tk-group { margin-bottom: 12px; }
+    :is(#tk-list, #sl-list) .tk-fold, .pl-morebtn { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 50px; margin: 0 0 8px; padding: 0 16px; border: 1px solid var(--cardline); border-radius: 18px; background: var(--quiet-card); color: var(--text-primary); font: inherit; font-size: 0.96rem; font-weight: 700; cursor: pointer; }
+    .tk-fold i { font-style: normal; } :is(#tk-list, #sl-list) .tk-fold + .tk-card { margin: 0 0 12px; }
+    :is(#tk-list, #sl-list) .tk-group { margin-bottom: 12px; }
 
     /* Shared cards */
     .sl-card, .sl-card:first-child, html[data-soft] body .sl-card:first-child { background: var(--bg-card); color: var(--text-primary); border-color: var(--cardline); padding: 14px 16px; }
@@ -14579,8 +14587,6 @@
         if (!g) return '';
         return `${slWho(g.by, slThem(l))} ${g.text} · ${slAgo(g.at)}`;
       }
-      let slRowOpen = '';
-      let slDraft = null; // what you're changing on the open row, kept if the list redraws
       /* ---------- Finished things ----------
          They live in a Done row that stays shut. One you've just ticked keeps its place, crossed out, until you've stopped
          ticking for five seconds, so nothing moves under your thumb and a wrong tap is easy to undo. */
@@ -14669,7 +14675,7 @@
         clearTimeout(slLagT);
         slLagT = setTimeout(() => {
           if (!slLag.size) return;
-          if (shOnPage() && (slRowOpen || document.querySelector('#shared-pane input:focus'))) { slTidySoon(2000); return; }
+          if (shOnPage() && (slCard || document.querySelector('#shared-pane input:focus'))) { slTidySoon(2000); return; }
           slLag.clear();
           if (shOnPage()) slHoldStill(renderShared);
         }, ms);
@@ -14701,7 +14707,6 @@
       const SL_FLAG = '<svg class="sl-flag" width="16" height="16" viewBox="0 0 24 24" fill="#FF8552" stroke="currentColor" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Priority"><path d="M5 21V4h13l-3 4.5 3 4.5H5"></path></svg>';
       const SL_CHAT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>';
       const slTalk = (by, them) => `<small class="sl-talk">${SL_CHAT}To discuss${by !== 'me' ? ` · ${escapeHtml(slWho(by, them))}` : ''}</small>`;
-      const slOnIt = (by, them) => `<small class="sl-doing"><i class="doing-ico" aria-hidden="true"></i>In progress · ${by === 'me' ? 'You' : escapeHtml(slWho(by, them))}</small>`;
       const slDay = (n) => { const d = new Date(todayKey() + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
       const slDueText = (due) => due === slDay(0) ? 'today' : due === slDay(1) ? 'tomorrow' : due === slDay(-1) ? 'yesterday' : laShort(due);
       // Ticked things last. By date: soonest day first, no date after, with things to discuss and priority at the top of each day
@@ -14710,65 +14715,6 @@
       const slDayOf = (i) => i.done ? 'Done' : i.doing ? 'In progress' : !i.due ? 'No date' : i.due < slDay(0) ? 'Overdue' : i.due === slDay(0) ? 'Today' : i.due === slDay(1) ? 'Tomorrow' : new Date(i.due + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short', ...(i.due.slice(0, 4) !== slDay(0).slice(0, 4) && i.due > slDay(180) ? { year: 'numeric' } : {}) }).replace(',', '');
       const slOrder = (a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.done ? 0 : (b.doing ? 1 : 0) - (a.doing ? 1 : 0)) || (slSort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0) || slMarks(a, b);
       const slItemNotes = (l, id) => (l.notes || []).filter((n) => n.item_id === id);
-      function slNoteChip(l, i) {
-        const ns = slItemNotes(l, i.id); if (!ns.length) return '';
-        const last = ns[ns.length - 1];
-        return `<button type="button" class="sl-nbtn" data-sl-more="${escapeHtml(i.id)}" aria-label="${ns.length} ${ns.length === 1 ? 'note' : 'notes'} on ${escapeHtml(i.text)}. Open">${SL_CHAT}<b style="white-space: nowrap">${ns.length} ${ns.length === 1 ? 'note' : 'notes'}</b><span>· ${escapeHtml(last.text)}</span></button>`;
-      }
-      function slNotesHtml(l, i) {
-        const them = slThem(l), ns = slItemNotes(l, i.id);
-        return `<p class="sl-lab">Notes</p><div class="sl-inotes">${ns.length ? ns.map((n) => `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : escapeHtml(slWho(n.by, them))} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`).join('') : `<p class="sl-help">No notes yet. Add a detail, a question or an update${l.guest_email ? ` for ${escapeHtml(them)}` : ''}.</p>`}</div>
-          <div class="sl-inote-f"><input type="text" id="sl-e-note" maxlength="600" autocomplete="off" placeholder="Add a note" aria-label="Add a note to ${escapeHtml(i.text)}"><button type="button" class="btn-secondary" data-sl-nadd="${escapeHtml(i.id)}">Add</button></div>`;
-      }
-      function slEditHtml(i, l) {
-        const d = slDraft && slDraft.id === i.id ? slDraft : (slDraft = { id: i.id, text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk, who: i.who || '', np: { name: '', email: '' }, was: { who: i.who || '', text: i.text, due: i.due || '', flag: !!i.flag, talk: !!i.talk } });
-        const chip = (v, t) => `<button type="button" data-sl-due="${v}" aria-pressed="${d.due === v}">${t}</button>`;
-        return `<div class="sl-edit">
-          ${i.done ? '' : `${i.doing && i.doing !== 'me' ? `<p class="sl-help">${escapeHtml(slWho(i.doing, slThem(l)))} is working on this.</p>` : ''}<button type="button" class="doing-btn" data-sl-doing="${escapeHtml(i.id)}" aria-pressed="${i.doing === 'me'}"><i class="doing-ico" aria-hidden="true"></i>${i.doing === 'me' ? 'In progress. Tap to pause' : i.doing ? 'I’m on it now' : 'Mark in progress'}</button>`}
-          ${slNotesHtml(l, i)}
-          <label>Task<input type="text" id="sl-e-text" maxlength="160" autocomplete="off" value="${escapeHtml(d.text)}"></label>
-          <label>Due date<input type="date" id="sl-e-due" value="${escapeHtml(d.due)}"></label>
-          <div class="sl-filters" role="group" aria-label="Quick dates">${chip(slDay(0), 'Today')}${chip(slDay(1), 'Tomorrow')}${chip('', 'No date')}</div>
-          <div class="sl-marks"><button type="button" class="sl-prio" data-sl-prio aria-pressed="${d.flag}">${SL_FLAG.replace('role="img" aria-label="Priority"', 'aria-hidden="true"')}Priority</button><button type="button" class="sl-prio" data-sl-talk aria-pressed="${d.talk}">${SL_CHAT}To discuss</button></div>
-          <p class="sl-lab">Who’s doing it</p>
-          <div class="sl-filters" role="group" aria-label="Who’s doing it">${[['me', 'Me'], ...(l.guest_email ? [['them', slThem(l)]] : []), ['', 'Anyone'], ...slPeople.filter((p) => p.guest_email !== l.guest_email).map((p) => [p.pid, p.guest_name]), ['new', '+ Someone else']].map(([v, t]) => `<button type="button" data-sl-dw="${escapeHtml(v)}" aria-pressed="${d.who === v}">${escapeHtml(t)}</button>`).join('')}</div>
-          ${d.who === 'new' ? `<div class="sl-np"><label>Their name<input type="text" id="sl-np-name" maxlength="40" autocomplete="off" value="${escapeHtml(d.np.name)}"></label><label>Their email<input type="email" id="sl-np-email" maxlength="254" inputmode="email" autocomplete="off" placeholder="name@example.com" value="${escapeHtml(d.np.email)}"></label><p class="sl-help">${SL_NP_HELP}</p></div>` : ''}
-          <div class="sl-edit-acts"><button type="button" class="btn-primary wide" data-sl-save="${escapeHtml(i.id)}">Save</button>
-            <button type="button" class="btn-secondary" data-sl-steps="${escapeHtml(i.id)}">${(i.steps || []).length ? 'See steps' : '+ Add steps'}</button>${i.done ? '' : `<button type="button" class="btn-secondary" data-sl-focus="${escapeHtml(i.id)}">Focus on this</button><button type="button" class="btn-secondary wide" data-sl-mine="${escapeHtml(i.id)}">To my tasks</button>`}<button type="button" class="sg-skip wide" data-sl-del="${escapeHtml(i.id)}">Remove</button></div>
-        </div>`;
-      }
-      let slStepsOpen = '';
-      let slStepText = '';
-      function slStepsHtml(i) {
-        const st = i.steps || [], open = slStepsOpen === i.id;
-        if (!st.length && !open) return '';
-        const id = escapeHtml(i.id);
-        return `<div class="sl-steps"><button type="button" class="sl-steps-t" data-sl-steps="${id}" aria-expanded="${open}">${st.length ? `Steps ${st.filter((s) => s.done).length} of ${st.length}` : 'Steps'} <span aria-hidden="true">${open ? '▴' : '▾'}</span></button>
-          ${open ? `<ul class="cl-list">${st.map((s) => `<li class="cl-row ${s.done ? 'done' : ''}"><button type="button" class="cl-tick" data-sl-step-tick="${escapeHtml(s.id)}" data-of="${id}" aria-pressed="${!!s.done}"><span class="cl-box">${s.done ? LIST_TICK : ''}</span><span class="cl-text">${escapeHtml(s.text)}</span></button><button type="button" class="cl-del" data-sl-step-del="${escapeHtml(s.id)}" data-of="${id}" aria-label="Remove ${escapeHtml(s.text)}">×</button></li>`).join('')}</ul>
-          <form class="cl-new cl-slim" data-sl-step-add="${id}"><span class="cl-ghost" aria-hidden="true"></span><input id="sl-step-in" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add a step" aria-label="Add a step to ${escapeHtml(i.text)}" value="${escapeHtml(slStepText)}"><button type="submit" class="cl-addbtn">Add</button></form>` : ''}</div>`;
-      }
-      const slFocusStep = () => { const n = document.getElementById('sl-step-in'); if (n) n.focus({ preventScroll: true }); };
-      function slSaveEdit(l, id) {
-        const it = l.items.find((x) => x.id === id), d = slDraft;
-        if (!it || !d) return;
-        const text = d.text.trim();
-        if (!text) { showToast('Give the task a name'); document.getElementById('sl-e-text').focus(); return; }
-        if (d.who === 'new') {
-          if (d.busy) return; d.busy = true;
-          slAddPerson(d.np.name, d.np.email, l.guest_email).then((who) => { d.busy = false; if (!who) return; d.who = who; if (slDraft === d) slSaveEdit(slGet(l.token) || l, id); });
-          return;
-        }
-        // Send only what changed, so it never undoes something the other person just did
-        const op = { type: 'edit', id };
-        if (d.who !== d.was.who) op.who = d.who;
-        if (text !== d.was.text) op.text = text;
-        if (d.due !== d.was.due) op.due = d.due;
-        if (d.flag !== d.was.flag) op.flag = d.flag;
-        if (d.talk !== d.was.talk) op.talk = d.talk;
-        slRowOpen = ''; slDraft = null;
-        if (Object.keys(op).length > 2) { Object.assign(it, op.text !== undefined && { text }, op.due !== undefined && { due: d.due }, op.flag !== undefined && { flag: d.flag }, op.talk !== undefined && { talk: d.talk ? 'me' : '' }, op.who !== undefined && { who: d.who }); slOp(l.token, op).then((ok) => { if (ok) showToast('Saved'); }); }
-        renderShared();
-      }
       function slFormHtml(l) {
         const isNew = !l;
         return `<form class="sl-form" id="sl-form" data-sl-form="${isNew ? 'new' : escapeHtml(l.token)}">
@@ -14833,7 +14779,7 @@
       }
       document.getElementById('sh-new').addEventListener('submit', (e) => {
         e.preventDefault(); const inp = document.getElementById('sh-new-in'), v = inp.value.trim(); inp.value = ''; inp.blur();
-        slMode = 'new'; slDraft = null; renderShared(); const f = document.getElementById('sl-f-name'); if (f && v) f.value = v; window.scrollTo({ top: 0 });
+        slMode = 'new'; renderShared(); const f = document.getElementById('sl-f-name'); if (f && v) f.value = v; window.scrollTo({ top: 0 });
       });
       function openShared() { slOpenTok = ''; slMode = ''; switchTab('shared'); }
       function renderSharedPage() {
@@ -14986,7 +14932,7 @@
         const p = pjList().find((x) => x.share && x.share.tok === tok);
         shOpen = false;
         if (p) { state.plansView = 'projects'; switchTab('goals'); openProject(p.id); return; }
-        slOpenTok = tok || ''; slMode = ''; slFilter = 'all'; slRowOpen = ''; slDraft = null;
+        slOpenTok = tok || ''; slMode = ''; slFilter = 'all'; slCard = null;
         switchTab('shared');
       }
       function bindShStrip() {
@@ -15132,7 +15078,7 @@
         saveState(); renderPriorities(); renderTimerAnchorOptions();
         const resuming = slPaused();
         startTimer(); sfx(resuming ? 'resume' : 'start');
-        renderNowCard(); slRowOpen = ''; slDraft = null; renderShared();
+        renderNowCard(); renderShared();
         if (fresh) showToast('Focus started. It’s on Today too');
       }
       // Ticked in the list: finish its copy on Today as well, and end its focus block
@@ -15252,6 +15198,7 @@
       function renderShared() {
         const pane = document.getElementById('shared-pane');
         if (!pane) return;
+        if (slCard) renderSlCard();
         const inside = !!(slOpenTok && (slByTok(slOpenTok) || slGet(slOpenTok)));
         document.getElementById('tab-shared').classList.toggle('inside', inside);
         document.getElementById('sh-new').classList.toggle('hidden', inside || slMode === 'new' || !signedIn() || isGuest() || !planAllows('all'));
@@ -15300,14 +15247,21 @@
         // Day headings, unless everything would sit under the same one
         const days = slSort === 'date' || anyNew ? shown.map((i) => (slFresh(l, i) ? 'New' : slSort === 'date' ? slDayOf(i) : 'Everything else')) : [];
         const byDay = new Set(days).size > 1 || (days[0] && days[0] !== 'No date');
-        const dayHead = (n) => !byDay || days[n] === days[n - 1] ? '' : `<li class="sl-day ${days[n] === 'Overdue' ? 'late' : days[n] === 'New' ? 'fresh' : ''}" role="heading" aria-level="4">${escapeHtml(days[n])}<span>${days.filter((d) => d === days[n]).length}</span></li>`;
         const whoChip = (i) => i.who === 'me' ? '<span>Me</span>' : i.who ? `<span>${escapeHtml(slWho(i.who, them))}</span>` : '<span>Anyone</span>';
-        const rowHtml = (i, last) => `<li class="sl-row ${ticked(i) ? 'done' : ''} ${last ? 'last' : ''}">
-              <button type="button" class="sl-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${ticked(i)}" aria-label="${ticked(i) ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"><span class="cl-box">${ticked(i) ? LIST_TICK : ''}</span><span class="sl-text">${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}${i.due && !i.done && (!byDay || slSort !== 'date' || slFresh(l, i) || i.done || i.doing || i.due < slDay(0)) ? `<small class="sl-due ${!i.done && i.due < slDay(0) ? 'late' : ''}">${!i.done && i.due < slDay(0) ? 'Was due' : 'Due'} ${escapeHtml(!i.done && i.due < slDay(0) ? slDueText(i.due).replace(/^\w{3} /, '') : slDueText(i.due))}</small>` : ''}${i.doing && !i.done ? slOnIt(i.doing, them) : ''}${i.talk && !i.done ? slTalk(i.talk, them) : ''}${i.done && i.doneBy ? `<small>Ticked by ${i.doneBy === 'me' ? 'you' : escapeHtml(slWho(i.doneBy, them))}</small>` : i.by === 'them' ? `<small>Added by ${escapeHtml(them)}</small>` : ''}</span></button>${i.done ? '' : `
-              <button type="button" class="sl-who ${isPid(i.who) ? 'pid' : i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who ? escapeHtml(slWho(i.who, them)) : 'Anyone'}. Tap to change">${whoChip(i)}</button>`}
-              <button type="button" class="cl-del sl-more" data-sl-more="${escapeHtml(i.id)}" aria-expanded="${slRowOpen === i.id}" aria-label="Edit ${escapeHtml(i.text)}">⋯</button>
-              ${slRowOpen === i.id ? '' : slNoteChip(l, i)}${slStepsHtml(i)}${slRowOpen === i.id ? slEditHtml(i, l) : ''}
-            </li>`;
+        // The same row as My tasks: tick, name, one quiet line, when, and who
+        const rowHtml = (i, head) => {
+          const late = i.due && !i.done && i.due < slDay(0), ns = slItemNotes(l, i.id).length, st = i.steps || [];
+          const words = [i.doing && !i.done ? `${i.doing === 'me' ? 'You’re' : `${slWho(i.doing, them)} is`} on it` : '', i.talk && !i.done ? `To discuss${i.talk !== 'me' ? ` · ${slWho(i.talk, them)}` : ''}` : '',
+            i.done && i.doneBy ? `Ticked by ${i.doneBy === 'me' ? 'you' : slWho(i.doneBy, them)}` : i.by === 'them' ? `Added by ${them}` : ''].filter(Boolean).join(' · ');
+          const chips = (st.length ? listChip({ steps: st, listMode: true }) : '') + (ns ? `<span class="cl-chip">${SL_CHAT}${ns}</span>` : '');
+          return `<div class="tk-row ${ticked(i) ? 'done' : ''}">
+            <button type="button" class="un-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${ticked(i)}" aria-label="${ticked(i) ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"></button>
+            <button type="button" class="tk-text" data-sl-more="${escapeHtml(i.id)}"><span>${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}</span>${words ? `<small>${escapeHtml(words)}</small>` : ''}${chips ? `<span class="tk-tags">${chips}</span>` : ''}</button>
+            ${i.due && !i.done && (late || !['Today', 'Tomorrow'].includes(head)) ? whenPill({ due: i.due }) : ''}
+            <button type="button" class="sl-who ${isPid(i.who) ? 'pid' : i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who ? escapeHtml(slWho(i.who, them)) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
+          </div>`;
+        };
+        const heads = [...new Set(days)], group = (name, list, k = '') => `<section class="tk-group ${name === 'In progress' ? 'g-doing' : ''} ${k}"><h3 class="tk-gh">${name === 'In progress' ? '<i class="doing-ico" aria-hidden="true"></i>' : ''}${escapeHtml(name)}</h3><div class="tk-card">${list.map((i) => rowHtml(i, name)).join('')}</div></section>`;
         const notes = (l.notes || []).slice(-6);
         pane.innerHTML = `
           <button type="button" class="link-btn sl-back" data-sl="back">‹ Shared</button>
@@ -15320,8 +15274,8 @@
               <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
           <form class="cl-new sl-adder" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}" data-tok="${escapeHtml(l.token)}"><button type="button" class="la-mic" data-mic="sl-add" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>
           <div class="sl-filters" role="group" aria-label="Show">${[['all', `To do ${left.length}`], ['mine', `Mine ${left.filter(isMine).length}`], ['them', `${escapeHtml(them)} ${left.filter(isTheirs).length}`]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
-          <ul class="sl-items">${shown.length ? shown.map((i, n) => dayHead(n) + rowHtml(i, byDay && days[n + 1] !== days[n])).join('') : `<li class="sl-help">${!items.length ? 'Nothing on it yet. Add the first thing above.' : fin.length ? 'All done. Nice work.' : 'Nothing here.'}</li>`}
-            ${fin.length ? `<li class="sl-day fin"><button type="button" data-sl="done-open" aria-expanded="${slDoneOpen}">Done<span><b>${fin.length}</b><i aria-hidden="true" style="font-style: normal">${slDoneOpen ? '▴' : '▾'}</i></span></button></li>${slDoneOpen ? fin.map((i) => rowHtml(i)).join('') + (slFilter === 'all' ? `<li class="sl-row sl-clr"><button type="button" class="link-btn sl-clear" data-sl="clear">Clear finished things</button></li>` : '') : ''}` : ''}</ul>
+          <div id="sl-list">${shown.length ? (byDay ? heads.map((d) => group(d, shown.filter((i, n) => days[n] === d))).join('') : group('To do', shown)) : `<p class="tk-empty">${!items.length ? 'Nothing on it yet. Add the first thing above.' : fin.length ? 'All done. Nice work.' : 'Nothing here.'}</p>`}
+            ${fin.length ? `<button type="button" class="tk-fold" data-sl="done-open" aria-expanded="${slDoneOpen}"><span>Done</span><span>${fin.length} <i aria-hidden="true">${slDoneOpen ? '▴' : '▾'}</i></span></button>${slDoneOpen ? `<div class="tk-card">${fin.map((i) => rowHtml(i, 'Done')).join('')}${slFilter === 'all' ? '<button type="button" class="tk-moreb" data-sl="clear">Clear finished things</button>' : ''}</div>` : ''}` : ''}</div>
           <section class="sl-notes"><h3 class="rep-h3">Messages<button type="button" class="rep-mini" data-report="list">Report a problem</button></h3>
             ${notes.length ? notes.map((n) => { const it = n.item_id && items.find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : escapeHtml(them)}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${pawText(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${escapeHtml(them)} show here.</p>`}
             <form class="cl-new" data-sl-note><input id="sl-note" type="text" maxlength="600" autocomplete="off" placeholder="Message ${escapeHtml(them)}" aria-label="Message ${escapeHtml(them)}"><button type="submit" class="btn-secondary">Send</button></form>
@@ -15366,20 +15320,10 @@
           }
           const inp = f.querySelector('input'); const t = inp.value.trim(); if (!t) return;
           inp.value = '';
-          if (f.dataset.slStepAdd) { slStepText = ''; slOp(slOpenTok, { type: 'step_add', id: f.dataset.slStepAdd, text: t }).then(slFocusStep); return; }
           if (f.matches('[data-sl-add]')) slOp(slOpenTok, { type: 'add', text: t, who: '' }).then((ok) => { const n = document.getElementById('sl-add'); if (n) { if (!ok && !n.value) n.value = t; n.focus({ preventScroll: true }); } if (ok) showToast(`Added: ${slShort(t)}`); });
           else if (f.matches('[data-sl-note]')) slOp(slOpenTok, { type: 'note', text: t }).then((ok) => { const n = document.getElementById('sl-note'); if (!ok && n && !n.value) n.value = t; });
         });
         pane.addEventListener('change', (e) => { if (e.target.dataset.askTo) slAskTo[e.target.dataset.askTo] = e.target.value; });
-        pane.addEventListener('input', (e) => {
-          if (e.target.id === 'sl-step-in') { slStepText = e.target.value; return; }
-          if (!slDraft) return;
-          if (e.target.id === 'sl-np-name') slDraft.np.name = e.target.value;
-          else if (e.target.id === 'sl-np-email') slDraft.np.email = e.target.value;
-          else if (e.target.id === 'sl-e-text') slDraft.text = e.target.value;
-          else if (e.target.id === 'sl-e-due') { slDraft.due = e.target.value; pane.querySelectorAll('[data-sl-due]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.slDue === slDraft.due))); }
-        });
-        pane.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'sl-e-note') { e.preventDefault(); const b = pane.querySelector('[data-sl-nadd]'); if (b) b.click(); return; } if (e.key === 'Enter' && ['sl-e-text', 'sl-np-name', 'sl-np-email'].includes(e.target.id)) { e.preventDefault(); const l = slGet(slOpenTok); if (l) slSaveEdit(l, slRowOpen); } });
         pane.addEventListener('click', async (e) => {
           const b = e.target.closest('button'); if (!b) return;
           if (b.dataset.wmOpen) { wmOpen(b.dataset.wmOpen); return; }
@@ -15391,11 +15335,10 @@
           if (b.dataset.slOpen) { slOpenTok = b.dataset.slOpen; slMode = ''; slFilter = 'all'; slForgetLag(); renderShared(); window.scrollTo({ top: 0 }); return; }
           if (b.dataset.slF) { slFilter = b.dataset.slF; renderShared(); return; }
           if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) slSetDone(l.token, it.id, !it.done); return; }
-          if (b.dataset.slDoing && l) { const it = l.items.find((x) => x.id === b.dataset.slDoing); if (it) { const id = it.id, on = it.doing !== 'me'; if (slDraft) slSaveEdit(l, id); const now = slGet(l.token).items.find((x) => x.id === id) || it; slRowOpen = ''; slSetDoing(slGet(l.token), now, on); } return; }
           if (b.dataset.slFocus && l) { slFocus(l, b.dataset.slFocus); return; }
           if (b.dataset.slFnext !== undefined && l) { const m = slMayFocus(l), at = m.findIndex((i) => i.id === slPick[l.token]); slPick[l.token] = (m[(Math.max(at, 0) + 1) % m.length] || {}).id; slDrawWheels(); const n = document.querySelector('[data-sl-fnext]'); if (n) n.focus({ preventScroll: true }); return; }
           if (b.dataset.slFdone !== undefined && l) { const on = slFocusing(l), t = on && pane.querySelector(`[data-sl-tick="${CSS.escape(on.id)}"]`); if (on && !t) { slFilter = 'all'; renderShared(); } const tk = on && pane.querySelector(`[data-sl-tick="${CSS.escape(on.id)}"]`); if (tk) tk.click(); return; }
-          if (b.dataset.slWho && l) { const it = l.items.find((x) => x.id === b.dataset.slWho); if (it && isPid(it.who)) { slDraft = null; slRowOpen = slRowOpen === it.id ? '' : it.id; renderShared(); return; } if (it) {
+          if (b.dataset.slWho && l) { const it = l.items.find((x) => x.id === b.dataset.slWho); if (it && isPid(it.who)) { openSlCard(l.token, it.id); return; } if (it) {
               const bar = document.getElementById('undo-bar').classList.contains('on');
               if (!bar || !slWhoWas || slWhoWas.id !== it.id) slWhoWas = { id: it.id, who: it.who };
               const was = slWhoWas, put = (who) => { const m = slGet(l.token), x = m && m.items.find((y) => y.id === was.id); if (!x) return; x.who = who; renderShared(); return slOp(l.token, { type: 'assign', id: was.id, who }); };
@@ -15404,50 +15347,7 @@
               if (now === was.who) { document.getElementById('undo-bar').classList.remove('on'); slWhoWas = null; }
               else showUndo(`${slShort(it.text)}: ${now === 'me' ? 'you' : now ? slWho(now, slThem(l)) : 'anyone'}`, () => { slWhoWas = null; sent.then(() => put(was.who)); });
             } return; }
-          if (b.dataset.slSteps) {
-            const id = b.dataset.slSteps, fromEdit = !!b.closest('.sl-edit');
-            if (fromEdit && l) slSaveEdit(l, id); // keep anything already changed
-            slStepsOpen = !fromEdit && slStepsOpen === id ? '' : id; slStepText = '';
-            renderShared(); if (fromEdit) slFocusStep();
-            return;
-          }
-          if ((b.dataset.slStepTick || b.dataset.slStepDel) && l) {
-            const it = l.items.find((x) => x.id === b.dataset.of); if (!it) return;
-            const sid = b.dataset.slStepTick || b.dataset.slStepDel, s = (it.steps || []).find((x) => x.id === sid); if (!s) return;
-            if (b.dataset.slStepDel) { it.steps = it.steps.filter((x) => x !== s); renderShared(); slOp(l.token, { type: 'step_remove', id: it.id, step: sid }); return; }
-            s.done = !s.done; if (s.done) { sfx('task'); buzz(8); }
-            renderShared(); slOp(l.token, { type: 'step_tick', id: it.id, step: sid, done: s.done });
-            return;
-          }
-          if (b.dataset.slSave && l) { slSaveEdit(l, b.dataset.slSave); return; }
-          if (b.dataset.slDue !== undefined && slDraft) { slDraft.due = b.dataset.slDue; renderShared(); return; }
-          if (b.dataset.slDw !== undefined && slDraft) { slDraft.who = b.dataset.slDw; renderShared(); if (slDraft.who === 'new') document.getElementById('sl-np-name').focus(); return; }
-          if (b.dataset.slTalk !== undefined && slDraft) { slDraft.talk = !slDraft.talk; renderShared(); return; }
-          if (b.dataset.slPrio !== undefined && slDraft) { slDraft.flag = !slDraft.flag; renderShared(); return; }
-          if (b.dataset.slNadd && l) {
-            const box = document.getElementById('sl-e-note'), t = (box && box.value || '').trim();
-            if (!t) { if (box) box.focus(); return; }
-            const tmp = { id: 'tmp' + Date.now(), item_id: b.dataset.slNadd, text: t, by: 'me', at: new Date().toISOString() };
-            l.notes = [...(l.notes || []), tmp]; renderShared();
-            slOp(l.token, { type: 'note', item_id: b.dataset.slNadd, text: t }).then((ok) => { if (!ok) { const n = document.getElementById('sl-e-note'); if (n && !n.value) n.value = t; } else { const n = document.getElementById('sl-e-note'); if (n) n.focus({ preventScroll: true }); } });
-            return;
-          }
-          if (b.dataset.slMore) { slDraft = null; slRowOpen = slRowOpen === b.dataset.slMore ? '' : b.dataset.slMore; renderShared(); return; }
-          if (b.dataset.slMine && l) {
-            const it = l.items.find((x) => x.id === b.dataset.slMine); if (!it) return;
-            const np = { id: 'p_' + Date.now(), text: it.text, role: it.who === 'them' ? 'Delegate' : 'Do', owner: it.who === 'them' ? slThem(l) : '', isPriority: !!it.flag || !state.priorities.some((p) => !p.done), done: false, date: todayKey(), ...(it.due ? { due: it.due } : {}), ...((it.steps || []).length ? { steps: it.steps.map((s) => ({ ...s })), listMode: true } : {}) };
-            const ok = await slOp(l.token, { type: 'remove', id: it.id });
-            if (!ok) return;
-            slRowOpen = '';
-            const had = slLinked(l.token, it.id); // already on Today from a focus block
-            if (had) { delete had.slTok; delete had.slItem; delete had.slDone; saveState(); renderShared(); showToast('Moved to your tasks'); return; }
-            state.priorities.push(np); saveState(); renderPriorities(); renderTimerAnchorOptions(); renderShared();
-            showUndo('Moved to your tasks', () => { state.priorities = state.priorities.filter((p) => p.id !== np.id); saveState(); renderPriorities(); renderTimerAnchorOptions(); slOp(l.token, { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), who: it.who, due: it.due || '', flag: !!it.flag, steps: it.steps || [] }); });
-            return;
-          }
-          if (b.dataset.slDel && l) { slRowOpen = ''; const it = l.items.find((x) => x.id === b.dataset.slDel); if (it) { l.items = l.items.filter((x) => x !== it); renderShared(); const sent = slOp(l.token, { type: 'remove', id: it.id });
-              const op = (it.steps || []).length ? { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), steps: it.steps } : { type: 'add', id: it.id, text: it.text, done: !!it.done, talk: !!it.talk };
-              showUndo(`Removed: ${slShort(it.text)}`, () => sent.then(() => slOp(l.token, { ...op, who: it.who, due: it.due || '', flag: !!it.flag }))); } return; }
+          if (b.dataset.slMore && l) { openSlCard(l.token, b.dataset.slMore); return; }
           const act = b.dataset.sl; if (!act) return;
           if (act === 'alerts-on') { b.disabled = true; alSay = await turnOnAlerts(); renderShared(); if (!alSay) showToast('Done. You’ll hear when there’s a message'); }
           else if (act === 'alerts-no') { try { localStorage.setItem('du_alerts_no', '1'); } catch (err) {} renderShared(); }
@@ -15479,6 +15379,166 @@
         setInterval(() => { if (shOnPage() && document.visibilityState === 'visible') { slRefresh(true); wmRefresh(); } }, 15000);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && shOnPage()) slRefresh(true); });
       }
+
+      /* ---------- A shared task's card ----------
+         The same card as My tasks: steps, paste or a photo into steps, when, who and notes. Every change saves by itself
+         and goes to the other person. Only what changed is sent, so it never undoes something they just did */
+      let slCard = null; // { tok, id, np: adding someone new }
+      let slCardDraw = false;
+      const slCardList = () => slCard && slGet(slCard.tok);
+      const slCardItem = () => { const l = slCardList(); return l && (l.items || []).find((x) => x.id === slCard.id); };
+      function openSlCard(tok, id) {
+        sheetTaskId = ''; slCard = { tok, id }; clBulk = { id: '', text: '', busy: false, photo: '' };
+        document.getElementById('task-sheet-title').textContent = 'Shared task';
+        renderSlCard();
+        document.getElementById('task-sheet').classList.remove('hidden'); document.querySelector('.task-sheet-card').scrollTop = 0;
+        setTimeout(() => document.getElementById('task-sheet-close').focus({ preventScroll: true }), 50);
+      }
+      function renderSlCard() {
+        if (!slCard) return;
+        const l = slCardList(), i = slCardItem(), body = document.getElementById('task-sheet-body');
+        if (!i) { closeTaskSheet(); showToast('That task isn’t on the list any more'); return; }
+        const at = document.activeElement, id = at && body.contains(at) ? at.id : '';
+        if (at && at.type === 'date' && id) return; // the date picker is open
+        // Someone else's change can redraw the card. Keep whatever is half typed
+        const kept = ['cl-input', 'cm-input', 'cl-bulk-in', 'sc-np-name', 'sc-np-email', ...(id === 'sc-title' ? ['sc-title'] : [])].map((k) => { const n = document.getElementById(k); return n && n.value ? [k, n.value] : null; }).filter(Boolean);
+        const sel = id && at.selectionStart !== undefined ? [at.selectionStart, at.selectionEnd] : null;
+        slCardDraw = true; body.innerHTML = slCardHtml(l, i); slCardDraw = false;
+        kept.forEach(([k, v]) => { const n = document.getElementById(k); if (n) n.value = v; });
+        const n = id && document.getElementById(id); if (n) { n.focus({ preventScroll: true }); try { if (sel) n.setSelectionRange(...sel); } catch (e) {} }
+      }
+      function slCardHtml(l, i) {
+        const them = slThem(l), shared = !!l.guest_email, ns = slItemNotes(l, i.id);
+        const when = !i.due ? 'No date yet' : `${i.due < slDay(0) && !i.done ? 'Was due' : 'Due'} ${slDueText(i.due)}`, who = i.who === 'me' ? 'yours' : i.who ? slWho(i.who, them) : 'anyone can do it';
+        const chip = (k, v, t, on) => `<button type="button" class="chip-sm due-chip" data-sc-${k}="${escapeHtml(v)}" aria-pressed="${on}">${escapeHtml(t)}</button>`;
+        const people = [['me', 'Me'], ...(shared ? [['them', them]] : []), ['', 'Anyone'], ...slPeople.filter((p) => p.guest_email !== l.guest_email).map((p) => [p.pid, p.guest_name])];
+        return `<div class="tsx">
+          <div class="tsx-head">
+            <div class="tsx-top">
+              <textarea id="sc-title" class="tsx-title tsx-title-in ${i.done ? 'done' : ''}" rows="1" maxlength="160" enterkeyhint="done" aria-label="Task name. Tap to change it">${escapeHtml(i.text)}</textarea>
+              <button type="button" class="tsx-star" data-sc="flag" aria-pressed="${!!i.flag}" aria-label="${i.flag ? 'Priority. Tap to remove' : 'Make it a priority'}"><svg viewBox="0 0 24 24" fill="${i.flag ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1 6.4 20.2l1.2-6.3L3 9.6l6.3-.8z"></path></svg></button>
+            </div>
+            <p class="tsx-sub">${escapeHtml([l.name, when, who].join(' · '))}</p>
+            <div class="tsx-acts">
+              ${i.done ? '' : `<button type="button" class="btn-go" data-sc="focus">${ICON_PLAY}Focus</button>`}
+              <button type="button" class="tsx-done" data-sc="done">${i.done ? 'Mark as not done' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Mark complete'}</button>
+            </div>
+            ${i.done ? '' : `<button type="button" class="doing-btn" data-sc="doing" aria-pressed="${i.doing === 'me'}"><i class="doing-ico" aria-hidden="true"></i>${i.doing === 'me' ? 'In progress. Tap to pause' : i.doing ? `${escapeHtml(slWho(i.doing, them))} is on it. Tap to take over` : 'Mark in progress'}</button>`}
+            <p class="tsx-saves">Changes save as you go${shared ? `, and ${escapeHtml(them)} sees them` : ''}.</p>
+          </div>
+          ${checklistHtml({ id: i.id, steps: i.steps || [] })}
+          <section class="tsx-sec"><h3>When</h3>
+            <div class="row-wrap">${[['Today', dayKeyOffset(0)], ['Tomorrow', dayKeyOffset(1)], ['Next week', dayKeyOffset(7)]].map(([t, d]) => chip('due', d, t, i.due === d)).join('')}${i.due ? chip('due', '', 'No date', false) : ''}</div>
+            <div class="tsx-two"><input type="date" id="sc-date" class="cm-due" value="${escapeHtml(i.due || '')}" aria-label="Due date"></div>
+          </section>
+          <section class="tsx-sec"><h3>Who's doing it</h3>
+            <div class="row-wrap">${people.map(([v, t]) => chip('who', v, t, (i.who || '') === v)).join('')}${slCard.np ? '' : '<button type="button" class="chip-sm due-chip who-new" data-sc="new-person">+ Someone else</button>'}</div>
+            ${slCard.np ? `<div class="sc-np"><input type="text" id="sc-np-name" class="input-field" maxlength="40" autocomplete="off" placeholder="Their name" aria-label="Their name"><input type="email" id="sc-np-email" class="input-field" maxlength="254" inputmode="email" autocomplete="off" placeholder="Their email" aria-label="Their email"><p class="cm-remind">${SL_NP_HELP}</p><div class="tsx-two"><button type="button" class="btn-primary" data-sc="add-person">Add them</button><button type="button" class="btn-secondary" data-sc="no-person">Cancel</button></div></div>` : ''}
+          </section>
+          <section class="tsx-sec"><section class="cm-thread" aria-label="Notes">
+            <h3>Notes${ns.length ? ` (${ns.length})` : ''}</h3>
+            ${ns.length ? `<ol class="cm-list">${ns.map((n) => `<li class="cm-item ${n.by === 'me' ? 'mine' : 'theirs'}"><div class="cm-meta"><b>${n.by === 'me' ? 'You' : escapeHtml(slWho(n.by, them))}</b><span>${escapeHtml(whenAgo(n.at))}</span></div><p>${escapeHtml(n.text)}</p></li>`).join('')}</ol>` : `<p class="cm-empty">A detail, a question or an update${shared ? ` for ${escapeHtml(them)}` : ''}.</p>`}
+            <div class="cm-new"><textarea id="cm-input" rows="2" maxlength="600" placeholder="Add a note" aria-label="Add a note"></textarea><button type="button" class="btn-primary" data-sc="note">Add</button></div>
+            ${i.done ? '' : `<button type="button" class="chip-sm due-chip sc-talk" data-sc="talk" aria-pressed="${!!i.talk}">${i.talk ? 'To discuss. Tap when it’s sorted' : 'Mark to discuss'}</button>`}
+          </section></section>
+          <div class="tsx-foot">
+            <div class="tsx-two"><button type="button" class="btn-secondary" data-sc="mine">Move to my tasks</button></div>
+            <button type="button" class="tsx-del" data-sc="remove">Remove from the list</button>
+          </div>
+        </div>`;
+      }
+      // Show it straight away, then send it
+      function slCardSave(change, op) {
+        const l = slCardList(), i = slCardItem(); if (!i) return Promise.resolve(false);
+        change(i); renderShared();
+        return slOp(l.token, { id: i.id, ...op });
+      }
+      const slCardEdit = (f) => slCardSave((i) => Object.assign(i, f, f.talk === undefined ? {} : { talk: f.talk ? 'me' : '' }), { type: 'edit', ...f });
+      function slCardTitle(el) {
+        const i = slCardItem(); if (!i || slCardDraw) return;
+        const v = el.value.replace(/\s+/g, ' ').trim().slice(0, 160);
+        if (!v) { el.value = i.text; showToast('A task needs a name'); return; }
+        if (v !== i.text) slCardEdit({ text: v }).then((ok) => { if (ok) showToast('Name changed'); });
+      }
+      // Up to 30 steps on a shared task. Returns how many went on
+      async function slCardSteps(card, texts) {
+        const l = slGet(card.tok), i = l && l.items.find((x) => x.id === card.id); if (!i) return 0;
+        const had = new Set((i.steps || []).map((s) => s.id)), add = texts.map((t) => (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 120)).slice(0, Math.max(0, 30 - had.size));
+        if (!add.length) { showToast('That’s 30 steps, which is the most a shared task can hold'); return 0; }
+        i.steps = [...(i.steps || []), ...add.map((t, n) => ({ id: `tmp${n}`, text: t, done: false }))]; renderShared();
+        const ok = await slOp(card.tok, { type: 'step_add', id: card.id, texts: add, text: add.map((t) => t.replace(/\s*[,;]\s*/g, ' + ')).join('\n') }) /* text is for a server that can't take texts yet: it would split at each comma */; if (!ok) return 0;
+        const now = slGet(card.tok).items.find((x) => x.id === card.id), fresh = now ? now.steps.filter((s) => !had.has(s.id)).map((s) => s.id) : [];
+        slCardSteps.undo = async () => { for (const s of fresh) await slOp(card.tok, { type: 'step_remove', id: card.id, step: s }); };
+        return add.length;
+      }
+      // Ticks, adds and removes in the steps list. Returns true when it was one of those
+      function slCardStepTap(e) {
+        const b = e.target.closest && e.target.closest('[data-cl-tick], [data-cl-add], [data-cl-del], [data-cl-clear]'); if (!b || !b.closest('#task-sheet-body')) return false;
+        e.stopPropagation();
+        const i = slCardItem(); if (!i) return true;
+        const card = slCard, st = i.steps || [], s = st[Number(b.dataset.clTick !== undefined ? b.dataset.clTick : b.dataset.clDel)];
+        if (b.dataset.clTick !== undefined) {
+          if (!s) return true; if (!s.done) { sfx('task'); buzz(8); }
+          slCardSave(() => { s.done = !s.done; }, { type: 'step_tick', step: s.id, done: !s.done });
+          if (st.every((x) => x.done)) showToast('All ticked. Mark the task done when you’re ready');
+        } else if (b.dataset.clDel !== undefined) {
+          if (!s) return true;
+          const sent = slCardSave((x) => { x.steps = st.filter((y) => y !== s); }, { type: 'step_remove', step: s.id });
+          showUndo('Step removed', () => sent.then(() => slCardSteps(card, [s.text])));
+        } else if (b.dataset.clClear !== undefined) {
+          const gone = st.filter((x) => x.done), l = slCardList(); if (!confirm(`Remove ${gone.length === 1 ? 'the ticked step' : `the ${gone.length} ticked steps`}${l.guest_email ? ` for you and ${slThem(l)}` : ''}?`)) return true;
+          i.steps = st.filter((x) => !x.done); renderShared();
+          (async () => { for (const x of gone) await slOp(card.tok, { type: 'step_remove', id: card.id, step: x.id }); })();
+        } else {
+          const f = document.getElementById('cl-input'), bits = f.value.split(/,|\n|;/).map((t) => t.trim()).filter(Boolean); if (!bits.length) { f.focus(); return true; }
+          f.value = ''; slCardSteps(card, bits).then((n) => { const y = document.getElementById('cl-input'); if (!n && y && !y.value) y.value = bits.join(', '); });
+          f.focus({ preventScroll: true }); const y = document.getElementById('cl-input'); if (y) y.focus({ preventScroll: true });
+        }
+        return true;
+      }
+      function slRemove(l, id) {
+        const it = l.items.find((x) => x.id === id); if (!it) return;
+        l.items = l.items.filter((x) => x !== it); renderShared(); const sent = slOp(l.token, { type: 'remove', id: it.id });
+        const op = (it.steps || []).length ? { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), steps: it.steps } : { type: 'add', id: it.id, text: it.text, done: !!it.done, talk: !!it.talk };
+        showUndo(`Removed: ${slShort(it.text)}`, () => sent.then(() => slOp(l.token, { ...op, who: it.who, due: it.due || '', flag: !!it.flag })));
+      }
+      async function slToMine(l, id) {
+        const it = l.items.find((x) => x.id === id); if (!it) return;
+        const np = { id: 'p_' + Date.now(), text: it.text, role: it.who === 'them' ? 'Delegate' : 'Do', owner: it.who === 'them' ? slThem(l) : '', isPriority: !!it.flag || !state.priorities.some((p) => !p.done), done: false, date: todayKey(), ...(it.due ? { due: it.due } : {}), ...((it.steps || []).length ? { steps: it.steps.map((s) => ({ ...s })), listMode: true } : {}) };
+        const ok = await slOp(l.token, { type: 'remove', id: it.id });
+        if (!ok) return;
+        const had = slLinked(l.token, it.id); // already on Today from a focus block
+        if (had) { delete had.slTok; delete had.slItem; delete had.slDone; saveState(); renderShared(); showToast('Moved to your tasks'); return; }
+        state.priorities.push(np); saveState(); renderPriorities(); renderTimerAnchorOptions(); renderShared();
+        showUndo('Moved to your tasks', () => { state.priorities = state.priorities.filter((p) => p.id !== np.id); saveState(); renderPriorities(); renderTimerAnchorOptions(); slOp(l.token, { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), who: it.who, due: it.due || '', flag: !!it.flag, steps: it.steps || [] }); });
+      }
+      document.getElementById('task-sheet-body').addEventListener('click', (e) => {
+        if (!slCard || e.target.closest('.cl-bulk, [data-cl-bulk-open]')) return;
+        e.stopImmediatePropagation();
+        const b = e.target.closest('button'), l = slCardList(), i = slCardItem(); if (!b || !i) return;
+        const redo = (sel) => { const n = document.querySelector(`#task-sheet-body ${sel}`); if (n) n.focus({ preventScroll: true }); };
+        if (b.dataset.scDue !== undefined) { slCardEdit({ due: b.dataset.scDue }); redo(`[data-sc-due="${b.dataset.scDue}"]`); return; }
+        if (b.dataset.scWho !== undefined) { slCard.np = false; slCardEdit({ who: b.dataset.scWho }); redo(`[data-sc-who="${b.dataset.scWho}"]`); return; }
+        const act = b.dataset.sc;
+        if (act === 'flag') { slCardEdit({ flag: !i.flag }); redo('[data-sc=flag]'); }
+        else if (act === 'talk') { slCardEdit({ talk: !i.talk }); redo('[data-sc=talk]'); }
+        else if (act === 'doing') { slSetDoing(l, i, i.doing !== 'me'); renderShared(); redo('[data-sc=doing]'); }
+        else if (act === 'done') { const on = !i.done; if (on) closeTaskSheet(); slSetDone(l.token, i.id, on); }
+        else if (act === 'focus') { closeTaskSheet(); slFocus(l, i.id); }
+        else if (act === 'remove') { closeTaskSheet(); slRemove(l, i.id); }
+        else if (act === 'mine') { closeTaskSheet(); slToMine(l, i.id); }
+        else if (act === 'new-person' || act === 'no-person') { slCard.np = act === 'new-person'; renderSlCard(); if (slCard.np) document.getElementById('sc-np-name').focus(); }
+        else if (act === 'add-person') {
+          const card = slCard; b.disabled = true;
+          slAddPerson(document.getElementById('sc-np-name').value, document.getElementById('sc-np-email').value, l.guest_email).then((who) => { b.disabled = false; if (!who || slCard !== card) return; card.np = false; slCardEdit({ who }); });
+        } else if (act === 'note') {
+          const box = document.getElementById('cm-input'), t = box.value.trim(); if (!t) { box.focus(); return; }
+          box.value = ''; l.notes = [...(l.notes || []), { id: 'tmp' + Date.now(), item_id: i.id, text: t, by: 'me', at: new Date().toISOString() }]; renderShared();
+          slOp(l.token, { type: 'note', item_id: i.id, text: t }).then((ok) => { const n = document.getElementById('cm-input'); if (!ok && n && !n.value) n.value = t; });
+        }
+      }, true);
+      document.getElementById('task-sheet-body').addEventListener('change', (e) => { if (slCard && e.target.id === 'sc-date') { e.target.blur(); slCardEdit({ due: e.target.value }); } });
+      document.getElementById('task-sheet-body').addEventListener('focusout', (e) => { if (slCard && e.target.id === 'sc-title') slCardTitle(e.target); });
 
       /* ----------------------------------------------------------------------
          SHARED PROJECTS: the project stays in your app. A copy of its steps lives on the server for the
@@ -19781,6 +19841,7 @@ How to reply:
       /* ---------- Task details sheet (opened from the one-thing card on Today) ---------- */
       let sheetTaskId = '';
       function openTaskSheet(id) {
+        slCard = null; document.getElementById('task-sheet-title').textContent = 'Task';
         sheetTaskId = id;
         openCardId = id;
         renderTaskSheet();
@@ -19788,12 +19849,14 @@ How to reply:
         setTimeout(() => document.getElementById('task-sheet-close').focus({ preventScroll: true }), 50);
       }
       function closeTaskSheet() {
-        sheetTaskId = '';
+        const t = document.getElementById('sc-title'); if (slCard && t && document.activeElement === t) slCardTitle(t);
+        sheetTaskId = ''; slCard = null;
         document.getElementById('task-sheet').classList.add('hidden');
         document.getElementById('task-sheet-body').innerHTML = '';
         if (typeof renderNowCard === 'function') renderNowCard();
       }
       function renderTaskSheet() {
+        if (slCard) { renderSlCard(); return; }
         if (!sheetTaskId) return;
         const item = state.priorities.find((p) => p.id === sheetTaskId);
         if (!item) { closeTaskSheet(); return; }
@@ -19879,7 +19942,7 @@ How to reply:
         return String(text).split(/\n|;|•|·/).map((t) => t.replace(/^\s*(?:[-*–—]|\d+[.)]|\[ ?\]|☐|□)\s*/, '').trim()).filter((t) => t && t.length > 1).slice(0, 30);
       }
       async function clBulkGo(id) {
-        const it = state.priorities.find((p) => p.id === id);
+        const card = slCard, it = card ? slCardItem() : state.priorities.find((p) => p.id === id);
         const box = document.getElementById('cl-bulk-in');
         const text = (box ? box.value : clBulk.text).trim();
         const photo = clBulk.photo;
@@ -19908,6 +19971,11 @@ How to reply:
         if (!usedAi && photo) { renderTaskSheet(); return; }
         if (!usedAi) steps = clSplitPlain(text);
         if (!steps.length) { renderTaskSheet(); showToast(note || 'Couldn’t find any steps in that'); return; }
+        if (card) {
+          clBulk = { id: '', text: '', busy: false, photo: '' }; renderTaskSheet();
+          const n = await slCardSteps(card, steps); if (n) showUndo(`Added ${n} step${n === 1 ? '' : 's'}${n < steps.length ? '. A shared task holds 30' : usedAi ? '' : planAllows('all') ? ', one per line' : '. AI sorting is on Everything'}`, slCardSteps.undo);
+          return;
+        }
         const before = (it.steps || []).slice(), wasList = it.listMode;
         it.steps = [...before, ...steps.map((t) => ({ id: 's_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 120), done: false }))].slice(0, 60);
         it.listMode = true;
@@ -19926,21 +19994,22 @@ How to reply:
       });
       async function clBulkAddPic(file) {
         if (!file || !/^image\//.test(file.type)) return;
-        try { const box = document.getElementById('cl-bulk-in'); if (box) clBulk.text = box.value; clBulkOpen(sheetTaskId, clBulk.text, await shrinkPhoto(file)); }
+        try { const box = document.getElementById('cl-bulk-in'); if (box) clBulk.text = box.value; clBulkOpen(slCard ? slCard.id : sheetTaskId, clBulk.text, await shrinkPhoto(file)); }
         catch (err) { showToast('That picture couldn’t be opened. Try a screenshot or another photo'); }
       }
       document.addEventListener('change', (e) => { if (e.target.id === 'cl-bulk-file') { clBulkAddPic(e.target.files && e.target.files[0]); e.target.value = ''; } });
       document.addEventListener('input', (e) => { if (e.target.id === 'cl-bulk-in') clBulk.text = e.target.value; });
       // Pasting a big block into "Add a step" opens the paste box with it, instead of one giant step
       document.addEventListener('paste', (e) => {
-        if ((e.target.id !== 'cl-input' && e.target.id !== 'cl-bulk-in') || !sheetTaskId) return;
+        if ((e.target.id !== 'cl-input' && e.target.id !== 'cl-bulk-in') || !(sheetTaskId || slCard)) return;
         const pic = e.clipboardData && [...(e.clipboardData.files || [])].find((f) => /^image\//.test(f.type));
         if (pic) { e.preventDefault(); if (e.target.id === 'cl-input' && e.target.value) clBulk.text = e.target.value; clBulkAddPic(pic); return; }
         if (e.target.id !== 'cl-input') return;
         const t = (e.clipboardData && e.clipboardData.getData('text')) || '';
-        if (t.includes('\n') || t.length > 140) { e.preventDefault(); clBulkOpen(sheetTaskId, (e.target.value ? e.target.value + '\n' : '') + t); }
+        if (t.includes('\n') || t.length > 140) { e.preventDefault(); clBulkOpen(slCard ? slCard.id : sheetTaskId, (e.target.value ? e.target.value + '\n' : '') + t); }
       });
       document.addEventListener('click', (e) => {
+        if (slCard && slCardStepTap(e)) return;
         const tick = e.target.closest('[data-cl-tick]');
         if (tick) {
           e.stopPropagation();
