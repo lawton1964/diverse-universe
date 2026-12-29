@@ -1401,10 +1401,10 @@
     html[data-soft] body .tk-group.g-doing { background: var(--bg-card); box-shadow: inset 0 0 0 2.5px var(--accent-primary); }
     .un-tick[aria-pressed="true"]::before { background: var(--accent-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 14px no-repeat; border-color: var(--accent-primary) !important; }
     html[data-theme="dark"] .un-tick[aria-pressed="true"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E1424' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E"); }
-    #sl-list .tk-row.done .tk-text > span:first-child { text-decoration: line-through; opacity: 0.7; }
-    #sl-list .tk-text > span:first-child { overflow-wrap: anywhere; } #sl-list .tk-text .sl-flag { vertical-align: -2px; margin-right: 5px; }
-    #sl-list .tk-row { gap: 10px; } #sl-list .sl-who { margin-right: 8px; } #sl-list .tk-card .when-l:last-child { margin-right: 0; }
-    #sl-list .sl-tog { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+    #sh-list .tk-row.done .tk-text > span:first-child { text-decoration: line-through; opacity: 0.7; }
+    #sh-list .tk-text > span:first-child { overflow-wrap: anywhere; } #sh-list .tk-text .sl-flag { vertical-align: -2px; margin-right: 5px; }
+    #sh-list .tk-row { gap: 10px; } #sh-list .sl-who { margin-right: 8px; } #sh-list .tk-card .when-l:last-child { margin-right: 0; }
+    #sh-list .sl-tog { width: 100%; display: flex; justify-content: space-between; align-items: center; }
     .sc-np { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .sc-talk { margin-top: 10px; }
     .g-doing .tk-gh .doing-ico { width: 18px; height: 18px; min-width: 0; padding: 0; background: linear-gradient(90deg, currentColor 50%, transparent 50%) !important; color: inherit !important; border-radius: 50%; }
@@ -4309,18 +4309,18 @@
     .tk-group .un-up { border: 0; background: color-mix(in srgb, var(--tone) 20%, var(--bg-card)); color: var(--text-primary); }
 
     /* Calm: a plain heading, one card, a thin line between rows. Colour is kept for your one thing and for what's late */
-    html[data-soft] body :is(#tk-list, #sl-list) .tk-group, :is(#tk-list, #sl-list) .tk-group { margin-top: 22px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-    :is(#tk-list, #sl-list) .tk-gh, :is(#tk-list, #sl-list) .tk-gh.late { margin: 0 4px 8px; font-size: 1rem; font-weight: 700; }
+    html[data-soft] body :is(#tk-list, #sh-list) .tk-group, :is(#tk-list, #sh-list) .tk-group { margin-top: 22px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    :is(#tk-list, #sh-list) .tk-gh, :is(#tk-list, #sh-list) .tk-gh.late { margin: 0 4px 8px; font-size: 1rem; font-weight: 700; }
     .tk-card { border-radius: 20px; background: var(--bg-card); overflow: hidden; }
     html[data-palette="coral"] .tk-card, html[data-palette="sherbet"] .tk-card, html[data-palette="peachdawn"] .tk-card, html[data-palette="cocoa"] .tk-card { box-shadow: inset 0 0 0 1.5px var(--border-subtle); }
-    html[data-soft] body :is(#tk-list, #sl-list) .tk-row, :is(#tk-list, #sl-list) .tk-row { margin: 0; padding: 10px 6px 10px 16px; border-radius: 0; background: none; border-top: 1px solid var(--border-subtle); }
-    :is(#tk-list, #sl-list) .tk-card > .tk-row:first-child { border-top-color: transparent; }
-    html[data-soft] body :is(#tk-list, #sl-list) .tk-row.is-one { background: var(--one); }
-    :is(#tk-list, #sl-list) .tk-text { min-height: 44px; justify-content: center; }
-    :is(#tk-list, #sl-list) .tk-text small { font-size: 0.9rem; color: var(--text-secondary); }
-    html[data-soft] body :is(#tk-list, #sl-list) .is-one .tk-text small { color: var(--one-meta); }
-    :is(#tk-list, #sl-list) .tk-text small .tag-pill { margin: 2px 0; }
-    html[data-soft] body :is(#tk-list, #sl-list) .un-up { width: 44px; height: 44px; background: none; color: var(--text-muted); }
+    html[data-soft] body :is(#tk-list, #sh-list) .tk-row, :is(#tk-list, #sh-list) .tk-row { margin: 0; padding: 10px 6px 10px 16px; border-radius: 0; background: none; border-top: 1px solid var(--border-subtle); }
+    :is(#tk-list, #sh-list) .tk-card > .tk-row:first-child { border-top-color: transparent; }
+    html[data-soft] body :is(#tk-list, #sh-list) .tk-row.is-one { background: var(--one); }
+    :is(#tk-list, #sh-list) .tk-text { min-height: 44px; justify-content: center; }
+    :is(#tk-list, #sh-list) .tk-text small { font-size: 0.9rem; color: var(--text-secondary); }
+    html[data-soft] body :is(#tk-list, #sh-list) .is-one .tk-text small { color: var(--one-meta); }
+    :is(#tk-list, #sh-list) .tk-text small .tag-pill { margin: 2px 0; }
+    html[data-soft] body :is(#tk-list, #sh-list) .un-up { width: 44px; height: 44px; background: none; color: var(--text-muted); }
     .tk-fold { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding: 0 18px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--bg-card) 60%, transparent); color: var(--text-primary); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
     .tk-fold + .tk-card { margin-top: 8px; }
     .tk-next { width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 14px 16px; border: 0; border-radius: 20px; background: var(--tkb, #FFD3BD); color: #1E1A24; font: inherit; text-align: left; cursor: pointer; }
@@ -4346,6 +4346,7 @@
     .tsx-star svg { width: 22px; height: 22px; }
     .tsx-acts { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 10px; margin-top: 16px; }
     .tsx-acts .tsx-done { padding: 0 10px; white-space: nowrap; }
+    @media (max-width: 359px) { .tsx-acts { grid-template-columns: minmax(0, 1fr); } #sh-list .tk-row { flex-wrap: wrap; row-gap: 0; } #sh-list .tk-text { flex: 1 1 calc(100% - 130px); } #sh-list .tk-card .when-l { order: 3; margin: 0 0 4px 40px; } #sh-list .when-l + .sl-who { margin-right: 4px; } }
     .rep-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 12px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--border-color, rgba(0,0,0,.14)); background: var(--bg-card); color: var(--text-primary); font: inherit; cursor: pointer; }
     .rep-toggle span { color: var(--text-secondary); font-weight: 600; }
     .rep-toggle b { flex: 1; text-align: left; }
@@ -4498,7 +4499,7 @@
     .pal-sw:not(.soft) { height: 74px; }
 
     .bun { display: block; flex-shrink: 0; overflow: visible; }
-    :is(#tk-list, #sl-list) .bun-mid { margin-top: 26px; }
+    :is(#tk-list, #sh-list) .bun-mid { margin-top: 26px; }
     /* The task you're focusing on, on its own card */
     #now-card .fx-card { width: 100%; box-sizing: border-box; text-align: left; padding: 16px 18px 12px; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: 0 10px 26px rgba(60, 35, 40, 0.08); }
     #now-card .fx-card .eyebrow { text-align: left; margin: 0; }
@@ -4738,9 +4739,9 @@
     #now-card.nc-hero { margin-top: 44px; }
     .tk-moreb { display: block; width: 100%; min-height: 46px; background: none; border: 0; font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--text-primary); cursor: pointer; }
     .tk-moreb.hidden { display: none; }
-    :is(#tk-list, #sl-list) .tk-fold, .pl-morebtn { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 50px; margin: 0 0 8px; padding: 0 16px; border: 1px solid var(--cardline); border-radius: 18px; background: var(--quiet-card); color: var(--text-primary); font: inherit; font-size: 0.96rem; font-weight: 700; cursor: pointer; }
-    .tk-fold i { font-style: normal; } :is(#tk-list, #sl-list) .tk-fold + .tk-card { margin: 0 0 12px; }
-    :is(#tk-list, #sl-list) .tk-group { margin-bottom: 12px; }
+    :is(#tk-list, #sh-list) .tk-fold, .pl-morebtn { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 50px; margin: 0 0 8px; padding: 0 16px; border: 1px solid var(--cardline); border-radius: 18px; background: var(--quiet-card); color: var(--text-primary); font: inherit; font-size: 0.96rem; font-weight: 700; cursor: pointer; }
+    .tk-fold i { font-style: normal; } :is(#tk-list, #sh-list) .tk-fold + .tk-card { margin: 0 0 12px; }
+    :is(#tk-list, #sh-list) .tk-group { margin-bottom: 12px; }
 
     /* Shared cards */
     .sl-card, .sl-card:first-child, html[data-soft] body .sl-card:first-child { background: var(--bg-card); color: var(--text-primary); border-color: var(--cardline); padding: 14px 16px; }
@@ -11015,6 +11016,10 @@
 
       /* ---------- Tasks page: every open task, grouped, searchable ---------- */
       let tkFilter = 'all', tkShowOpen = false, tkMore = false;
+      // A long group shows its first six. The rest is one tap away, and stays open once you've asked for it
+      const moreOpen = new Set();
+      const capRows = (key, rows, n = 6, of = '') => (moreOpen.has(key) || rows.length < n + 3 ? rows.join('') : `${rows.slice(0, n).join('')}<button type="button" class="tk-moreb" data-more-key="${escapeHtml(key)}">Show ${rows.length - n} more${of ? ` ${of}` : ''}</button>`);
+      document.addEventListener('click', (e) => { const b = e.target.closest('[data-more-key]'); if (!b) return; moreOpen.add(b.dataset.moreKey); if (shOnPage()) renderShared(); else renderTasksPage(); });
       const tkOpen = new Set(); // which folded groups are open
       const tkPicked = () => { try { return localStorage.getItem('du_picked') === '1'; } catch (e) { return false; } }; // knows what ↑ does
       const TK_LA = ['bill', 'appt', 'booking'];
@@ -11083,8 +11088,8 @@
         const fold = tkFilter === 'all' && !q, now = groups.filter((g) => size(g) && !(fold && ['week', 'waiting', 'later', 'tucked'].includes(g[0]))), later = fold ? G.later : [];
         // Five is enough to look at. The rest of today is one tap away, and every other day is one quiet line
         const rowsFor = (g) => { const all = g[2], cut = fold && g[0] === 'today' && !tkMore && all.length > 6 ? all.slice(0, 5) : all; return cut.map(row(g[0])).join('') + (cut.length < all.length ? `<button type="button" class="tk-moreb" data-tk-more>Show ${all.length - cut.length} more</button>` : ''); };
-        const foldRow = (k, name, list) => `<button type="button" class="tk-fold" data-tk-fold="${k}" aria-expanded="${tkOpen.has(k)}"><span>${name}</span><span>${list.length} <i aria-hidden="true">${tkOpen.has(k) ? '▴' : '▾'}</i></span></button>${tkOpen.has(k) ? `<div class="tk-card">${list.map(row(k)).join('')}${k === 'tucked' ? '<button type="button" class="tk-moreb" data-tk-untuck>Bring them all back</button>' : ''}</div>` : ''}`;
-        const html = (near.length ? sect('appt', near.length === 1 ? 'Appointment' : 'Appointments', near.map(row('appt')).join('')) : '') + now.map((g) => sect(g[0], g[1], rowsFor(g) + (g[0] === 'doing' ? sharedOn.map(shRowOn).join('') : ''))).join('');
+        const foldRow = (k, name, list) => `<button type="button" class="tk-fold" data-tk-fold="${k}" aria-expanded="${tkOpen.has(k)}"><span>${name}</span><span>${list.length} <i aria-hidden="true">${tkOpen.has(k) ? '▴' : '▾'}</i></span></button>${tkOpen.has(k) ? `<div class="tk-card">${capRows(k, list.map(row(k)), 12)}${k === 'tucked' ? '<button type="button" class="tk-moreb" data-tk-untuck>Bring them all back</button>' : ''}</div>` : ''}`;
+        const html = (near.length ? sect('appt', near.length === 1 ? 'Appointment' : 'Appointments', near.map(row('appt')).join('')) : '') + now.map((g) => sect(g[0], g[1], g[0] === 'doing' ? capRows('doing', [...g[2].map(row('doing')), ...sharedOn.map(shRowOn)]) : rowsFor(g))).join('');
         const more = (fold ? [['week', 'This week', G.week], ['waiting', 'Waiting on someone', G.waiting], ['later', 'Later', G.later], ['tucked', 'Tucked away', G.tucked]].filter((x) => x[2].length).map((x) => foldRow(...x)).join('') : '')
           + (far.length ? `<button type="button" class="tk-next" data-tk-admin><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span><small>${near.length ? 'Then' : 'Next appointment'}</small><b>${escapeHtml(far[0].text)}</b><small>${escapeHtml([laShort(far[0].due), laTime(far[0].dueTime)].filter(Boolean).join(', '))}</small></span><em>${far.length > 1 ? `All ${evts.length}` : ''} ›</em></button>` : '');
         const doneToday = state.priorities.filter((p) => p.done).length;
@@ -15123,7 +15128,7 @@
           ${chRowHtml(p.token)}
           ${asks.length ? `<h3 class="sl-h">${nm} is asking for</h3><div class="gh-card sh-talk">${asks.map((a) => `<div class="sh-ask"><p>${escapeHtml(a.text)}</p>${places.length ? `<label>Add it to<select data-ask-to="${escapeHtml(a.id)}">${places.map(([t, n]) => `<option value="${escapeHtml(t)}" ${slAskTo[a.id] === t ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}</select></label>` : '<span class="sl-help">Make a shared list first, then you can add this to it.</span>'}<div>${places.length ? `<button type="button" class="btn-primary" data-ask-yes="${escapeHtml(a.id)}">Yes, add it</button>` : ''}<button type="button" class="btn-secondary" data-ask-no="${escapeHtml(a.id)}">Not this time</button></div></div>`).join('')}</div>` : ''}
           <h3 class="sl-h">${nm}’s tasks</h3>
-          ${ts.length ? `<div class="gh-card sh-talk">${ts.map((x) => shRow(x, x.item.done ? SH_TICK : SH_PEN, x.item.text, [x.item.done ? 'Done' : x.item.due ? (x.item.due < slDay(0) ? 'Was due ' : 'Due ') + slDueText(x.item.due) : 'No date', x.name].join(' · '))).join('')}</div>` : `<p class="sl-help">Nothing yet. Open a task on a shared list or project and choose ${nm} under Who’s doing it.</p>`}
+          ${ts.length ? `<div class="gh-card sh-talk">${capRows(p.token, ts.map((x) => shRow(x, x.item.done ? SH_TICK : SH_PEN, x.item.text, [x.item.done ? 'Done' : x.item.due ? (x.item.due < slDay(0) ? 'Was due ' : 'Due ') + slDueText(x.item.due) : 'No date', x.name].join(' · '))), 12)}</div>` : `<p class="sl-help">Nothing yet. Open a task on a shared list or project and choose ${nm} under Who’s doing it.</p>`}
           <p class="sl-help">${escapeHtml(p.guest_email)}. To share a whole list or project, use the same email and it shows on the same page.</p>
           <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-p-act="email">Email ${nm} the link</button><button type="button" class="sg-skip" data-p-act="remove">Remove ${nm}</button></div>`;
       }
@@ -15359,7 +15364,7 @@
           pane.innerHTML = (slMode === 'new' ? slFormHtml(null) : `
             ${pawRowHtml()}
             ${withMeHtml()}
-            ${talk.length ? `<h3 class="sl-h">To discuss</h3><div class="gh-card sh-talk">${talk.map((x) => shRow(x, SL_CHAT, x.item.text, `${x.item.talk === 'me' ? 'You' : x.them} · ${x.name}`)).join('')}</div>` : ''}
+            ${talk.length ? `<h3 class="sl-h">To discuss</h3><div class="gh-card sh-talk">${capRows('talk', talk.map((x) => shRow(x, SL_CHAT, x.item.text, `${x.item.talk === 'me' ? 'You' : x.them} · ${x.name}`)), 3)}</div>` : ''}
             ${prj.length && slLists.length ? '<h3 class="sl-h">Lists</h3>' : ''}
             ${slLists.length ? slLists.map((x) => {
               return shCard(`data-sl-open="${escapeHtml(x.token)}"`, x.name, `${SL_FACE(x.from_name || slMine() || 'Me')}${x.guest_email ? SL_FACE(slThem(x), true) : ''}`, x.items, x.guest_email ? '' : 'Not shared yet', slTalks(x.items), slThem(x), shAdded(x, shSeen()[x.token]));
@@ -15404,7 +15409,7 @@
             <button type="button" class="sl-who ${isPid(i.who) ? 'pid' : i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who ? escapeHtml(slWho(i.who, them)) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
           </div>`;
         };
-        const heads = [...new Set(days)], group = (name, list, k = '') => `<section class="tk-group ${name === 'In progress' ? 'g-doing' : ''} ${k}"><h3 class="tk-gh">${name === 'In progress' ? '<i class="doing-ico" aria-hidden="true"></i>' : ''}${escapeHtml(name)}</h3><div class="tk-card">${list.map((i) => rowHtml(i, name)).join('')}</div></section>`;
+        const heads = [...new Set(days)], group = (name, list, k = '') => `<section class="tk-group ${name === 'In progress' ? 'g-doing' : ''} ${k}"><h3 class="tk-gh">${name === 'In progress' ? '<i class="doing-ico" aria-hidden="true"></i>' : ''}${escapeHtml(name)}</h3><div class="tk-card">${capRows(l.token + slFilter + name, list.map((i) => rowHtml(i, name)))}</div></section>`;
         pane.innerHTML = `
           <button type="button" class="link-btn sl-back" data-sl="back">‹ Shared</button>
           <div class="sl-hero">${EARS.replace('CLS', '')}
@@ -15417,8 +15422,8 @@
               <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
           <form class="cl-new sl-adder" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}" data-tok="${escapeHtml(l.token)}"><button type="button" class="la-mic" data-mic="sl-add" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>
           <div class="sl-filters" role="group" aria-label="Show">${[['all', `To do ${left.length}`], ['mine', `Mine ${left.filter(isMine).length}`], ['them', `${escapeHtml(them)} ${left.filter(isTheirs).length}`]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
-          <div id="sl-list">${shown.length ? (byDay ? heads.map((d) => group(d, shown.filter((i, n) => days[n] === d))).join('') : group('To do', shown)) : `<p class="tk-empty">${!items.length ? 'Nothing on it yet. Add the first thing above.' : fin.length ? 'All done. Nice work.' : 'Nothing here.'}</p>`}
-            ${fin.length ? `<button type="button" class="tk-fold" data-sl="done-open" aria-expanded="${slDoneOpen}"><span>Done</span><span>${fin.length} <i aria-hidden="true">${slDoneOpen ? '▴' : '▾'}</i></span></button>${slDoneOpen ? `<div class="tk-card">${fin.map((i) => rowHtml(i, 'Done')).join('')}${slFilter === 'all' ? '<button type="button" class="tk-moreb" data-sl="clear">Clear finished things</button>' : ''}</div>` : ''}` : ''}</div>
+          <div id="sh-list">${shown.length ? (byDay ? capRows(`${l.token}${slFilter}/days`, heads.map((d) => group(d, shown.filter((i, n) => days[n] === d))), 7, 'days') : group('To do', shown)) : `<p class="tk-empty">${!items.length ? 'Nothing on it yet. Add the first thing above.' : fin.length ? 'All done. Nice work.' : 'Nothing here.'}</p>`}
+            ${fin.length ? `<button type="button" class="tk-fold" data-sl="done-open" aria-expanded="${slDoneOpen}"><span>Done</span><span>${fin.length} <i aria-hidden="true">${slDoneOpen ? '▴' : '▾'}</i></span></button>${slDoneOpen ? `<div class="tk-card">${capRows(l.token + slFilter + 'Done', fin.map((i) => rowHtml(i, 'Done')), 12)}${slFilter === 'all' ? '<button type="button" class="tk-moreb" data-sl="clear">Clear finished things</button>' : ''}</div>` : ''}` : ''}</div>
 ${l.guest_email ? alertsHtml('list', them) : ''}`;
         if (keepAdd) document.getElementById('sl-add').value = keepAdd;
         paintTaskMic();
@@ -15469,7 +15474,7 @@ ${l.guest_email ? alertsHtml('list', them) : ''}`;
           if (b.dataset.slTick && l) { const it = l.items.find((x) => x.id === b.dataset.slTick); if (it) slSetDone(l.token, it.id, !it.done); return; }
           if (b.dataset.slFocus && l) { slFocus(l, b.dataset.slFocus); return; }
           if (b.dataset.slFnext !== undefined && l) { const m = slMayFocus(l), at = m.findIndex((i) => i.id === slPick[l.token]); slPick[l.token] = (m[(Math.max(at, 0) + 1) % m.length] || {}).id; slDrawWheels(); const n = document.querySelector('[data-sl-fnext]'); if (n) n.focus({ preventScroll: true }); return; }
-          if (b.dataset.slFdone !== undefined && l) { const on = slFocusing(l), t = on && pane.querySelector(`[data-sl-tick="${CSS.escape(on.id)}"]`); if (on && !t) { slFilter = 'all'; renderShared(); } const tk = on && pane.querySelector(`[data-sl-tick="${CSS.escape(on.id)}"]`); if (tk) tk.click(); return; }
+          if (b.dataset.slFdone !== undefined && l) { const on = slFocusing(l), t = on && pane.querySelector(`[data-sl-tick="${CSS.escape(on.id)}"]`); if (on && !t) { slFilter = 'all'; renderShared(); } const tk = on && pane.querySelector(`[data-sl-tick="${CSS.escape(on.id)}"]`); if (tk) tk.click(); else if (on) slSetDone(l.token, on.id, true); return; }
           if (b.dataset.slWho && l) { const it = l.items.find((x) => x.id === b.dataset.slWho); if (it && isPid(it.who)) { openSlCard(l.token, it.id); return; } if (it) {
               const bar = document.getElementById('undo-bar').classList.contains('on');
               if (!bar || !slWhoWas || slWhoWas.id !== it.id) slWhoWas = { id: it.id, who: it.who };
