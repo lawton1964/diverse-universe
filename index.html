@@ -1822,10 +1822,6 @@
     .sl-edit .sl-filters button { min-height: 44px; }
     .sl-nbtn { flex-basis: 100%; display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-height: 36px; margin: -4px 0 10px 40px; padding: 4px 12px; border: 0; border-radius: 99px; background: #F3F0F6; color: #33211E; font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: left; }
     .sl-nbtn span { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
-    .sl-inotes { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 6px; }
-    .sl-inotes .sl-note { max-width: 100%; }
-    .sl-inote-f { display: flex; gap: 8px; }
-    .sl-inote-f input { flex: 1; min-width: 0; }
     .sl-talk { display: inline-flex !important; align-items: center; gap: 5px; width: fit-content; margin-top: 3px; padding: 2px 9px; border-radius: 99px; background: #FFDAD3; color: #33211E; font-weight: 700; opacity: 1 !important; }
     .sl-marks { display: flex; flex-wrap: wrap; gap: 8px; }
     .sl-marks svg { margin-right: 6px; }
@@ -1835,12 +1831,34 @@
     .sl-edit-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .sl-edit-acts > button { min-height: 48px; padding: 0 8px; }
     .sl-edit-acts > .wide { grid-column: 1 / -1; }
+    /* Messages: one slim row on the page, a full chat when you tap it */
+    .ch-row { width: 100%; min-height: 62px; display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 14px; border: 0; border-radius: 20px; background: var(--bg-card); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+    .ch-row:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
+    .ch-ico { flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: #FFC8B4; color: #33211E; } .ch-ico svg { width: 21px; height: 21px; }
+    .ch-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ch-mid b { font-size: 1rem; line-height: 1.3; } .ch-mid small { font-size: 0.88rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ch-row.new .ch-mid small { color: var(--text-primary); font-weight: 700; } .ch-n { flex: none; padding: 3px 10px; border-radius: 99px; background: #FF8552; color: #33211E; font-size: 0.82rem; font-weight: 800; font-style: normal; } .ch-t { flex: none; font-size: 0.82rem; color: var(--text-secondary); } .ch-row > svg { flex: none; color: var(--text-secondary); }
+    #pj-notes .ch-row { margin-top: 10px; }
+    .modal-backdrop.ch-full { z-index: 45; padding: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; background: linear-gradient(180deg, var(--bg-card) 0, var(--bg-base) 180px); background-color: var(--bg-base); overflow: hidden; }
+    .ch-full > * { width: 100%; max-width: 600px; margin: 0 auto; }
+    .ch-top { flex: none; display: flex; align-items: center; gap: 10px; padding: max(8px, env(safe-area-inset-top)) 12px 8px 4px; } .ch-top > div { flex: 1; min-width: 0; } .ch-top h2 { margin: 0; font-size: 1.08rem; line-height: 1.25; } .ch-top p { margin: 0; font-size: 0.86rem; color: var(--text-secondary); } .ch-top :is(h2, p) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ch-top .sl-face { flex: none; width: 40px; height: 40px; margin: 0; font-size: 1.05rem; } .ch-back { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; } .ch-top .rep-mini { min-height: 36px; padding: 2px 12px; border-radius: 99px; }
+    .ch-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 8px 16px 14px; display: flex; flex-direction: column; } .ch-log::before { content: ''; margin-top: auto; } .ch-log:focus { outline: none; }
+    .ch-day { align-self: center; margin: 16px 0 8px; padding: 3px 12px; border-radius: 99px; background: var(--bg-card-elevated); color: var(--text-secondary); font-size: 0.8rem; font-weight: 700; } .ch-new { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; font-size: 0.82rem; font-weight: 800; } .ch-new::before, .ch-new::after { content: ''; flex: 1; height: 2px; border-radius: 2px; background: #FF8552; }
+    .ch-m { align-self: flex-start; max-width: 82%; margin-top: 3px; display: flex; flex-direction: column; align-items: flex-start; } .ch-m.st { margin-top: 12px; } .ch-m.me { align-self: flex-end; align-items: flex-end; }
+    .ch-m > p { margin: 0; padding: 9px 14px; border-radius: 20px; background: var(--bg-card); color: var(--text-primary); box-shadow: 0 1px 2px rgba(60, 35, 40, 0.08); font-size: 1rem; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere; } .ch-m.me > p, .cm-item.mine { background: #FFC8B4; color: #33211E; box-shadow: none; } .cm-item.mine :is(p, .cm-meta, .cm-meta b, .cm-del) { color: #33211E; }
+    html[data-theme="dark"] .ch-m.me > p { background: #FFC0A8; } html[data-theme="dark"] .ch-m > p { background: var(--bg-card-elevated); }
+    .ch-m.en > p { border-bottom-left-radius: 6px; } .ch-m.me.en > p { border-bottom-left-radius: 20px; border-bottom-right-radius: 6px; } .ch-m > small { margin: 3px 6px 0; font-size: 0.78rem; color: var(--text-secondary); } .ch-m > b { margin: 0 6px 2px; font-size: 0.82rem; }
+    .ch-tag { max-width: 100%; min-height: 32px; margin-bottom: 3px; padding: 3px 12px; display: inline-flex; align-items: center; border: 1.5px solid var(--border-strong); border-radius: 99px; background: none; color: var(--text-primary); font: inherit; font-size: 0.84rem; font-weight: 700; } .ch-tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } button.ch-tag { cursor: pointer; }
+    .ch-fail { min-height: 40px; padding: 0 6px; border: 0; background: none; color: var(--danger, #B4463C); font: inherit; font-size: 0.86rem; font-weight: 700; text-decoration: underline; cursor: pointer; } .ch-m.wait > p { opacity: 0.7; }
+    .ch-more { align-self: center; min-height: 44px; margin: 4px 0; padding: 0 18px; border: 0; border-radius: 99px; background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; } .ch-none { margin: auto; padding: 20px; text-align: center; color: var(--text-secondary); } .ch-none svg { width: 96px; height: 65px; margin-bottom: 2px; }
+    .ch-dock { flex: none; position: relative; padding: 8px 12px max(12px, env(safe-area-inset-bottom)); } .ch-dock form { display: flex; align-items: flex-end; gap: 6px; padding: 6px; border-radius: 26px; background: var(--bg-card); box-shadow: 0 6px 24px rgba(60, 35, 40, 0.14); }
+    .ch-dock textarea { flex: 1; min-width: 0; height: 44px; max-height: 132px; padding: 10px 6px 10px 14px; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 1rem; line-height: 24px; resize: none; } .ch-dock textarea:focus { outline: none; } .ch-dock form:focus-within { outline: 2px solid var(--text-primary); }
+    .ch-send { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--text-primary); color: var(--bg-card); cursor: pointer; }
+    .ch-down { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); min-height: 42px; padding: 0 18px; border: 0; border-radius: 99px; background: #FF8552; color: #33211E; font: inherit; font-size: 0.92rem; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 14px rgba(60, 35, 40, 0.2); cursor: pointer; }
+    html[data-palette="sunrise"][data-soft] .modal-backdrop.ch-full { background: linear-gradient(180deg, #E9E2F2 0%, #FBDDDD 55%, #FFE7CC 100%); } html[data-palette="sunrise"][data-soft] .ch-day { background: rgba(255, 255, 255, 0.6); }
+    html.keyboard-open .modal-backdrop.ch-full { align-items: stretch; } html.keyboard-open .ch-dock { padding-bottom: 8px; }
+    .cm-list.cut > li:nth-last-child(n + 4) { display: none; } .cm-all { align-self: flex-start; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--bg-card-elevated); color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
     .sl-notes { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
-    .sl-notes h3 { margin: 0; font-size: 1rem; }
-    .sl-note { max-width: 88%; padding: 8px 12px; border-radius: 14px; background: var(--accent-primary-soft); }
-    .sl-note.mine { align-self: flex-end; background: var(--text-primary); color: var(--bg-base, #fff); }
-    .sl-note b { display: block; font-size: 0.76rem; opacity: 0.8; }
-    .sl-note p { margin: 0; white-space: pre-wrap; }
     .sl-form { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: var(--bg-card); border: 2px solid var(--hero, #FFA898); }
     .sl-form h3 { margin: 0; font-size: 1.15rem; }
     .sl-form label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; font-weight: 700; }
@@ -3972,7 +3990,7 @@
     .cm-thread h3 { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
     .cm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
     .cm-item { padding: 10px 12px; border-radius: 14px; background: var(--bg-card-elevated); max-width: 92%; }
-    .cm-item.mine { align-self: flex-end; background: var(--accent-primary-soft); border: 1px solid var(--accent-primary-border); }
+    .cm-item.mine { align-self: flex-end; }
     .cm-item.theirs { align-self: flex-start; }
     .cm-meta { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; color: var(--text-muted); margin-bottom: 2px; }
     .cm-meta b { color: var(--text-secondary); }
@@ -5874,6 +5892,21 @@
   <!-- ========================================================================
        COACH OVERLAY (Works 100% Offline in Work-Safe Mode OR Online AI)
        ======================================================================== -->
+  <!-- Messages with someone you share with -->
+  <div id="sl-chat" class="modal-backdrop ch-full hidden" role="dialog" aria-modal="true" aria-labelledby="ch-title">
+    <div class="ch-top">
+      <button type="button" class="ch-back" id="ch-back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+      <span id="ch-face" style="display: contents"></span>
+      <div><h2 id="ch-title"></h2><p id="ch-sub"></p></div>
+      <button type="button" class="rep-mini" id="ch-rep" data-report="list" aria-label="Report a problem">Report</button>
+    </div>
+    <div class="ch-log" id="ch-log" role="log" tabindex="0" aria-label="Messages"></div>
+    <div class="ch-dock">
+      <button type="button" class="ch-down hidden" id="ch-down">New message ↓</button>
+      <form id="ch-form"><textarea id="ch-input" rows="1" maxlength="600" enterkeyhint="send" aria-label="Message"></textarea><button type="submit" class="ch-send" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button></form>
+    </div>
+  </div>
+
   <div id="coach-overlay" class="coach-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="coach-title">
     <div class="coach-inner coach-header">
       <button id="close-coach-btn" type="button" aria-label="Back" class="chip-sm" style="color: var(--text-secondary);">
@@ -9287,6 +9320,7 @@
           // Wait for the keyboard to finish opening, then bring the box into view
           setTimeout(() => {
             update();
+            if (e.target.id === 'ch-input') { const g = document.getElementById('ch-log'); g.scrollTop = g.scrollHeight; return; }
             e.target.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
             if (e.target.id === 'coach-text-input') {
               const msgs = document.getElementById('coach-messages');
@@ -14542,7 +14576,7 @@
       const slWho = (v, them) => v === 'me' ? 'You' : v === 'them' ? them : isPid(v) ? slPName(v) : '';
       function slTakeRows(rows) {
         slLists = rows.filter((x) => !x.kind || x.kind === 'list');
-        slPeople = rows.filter((x) => x.kind === 'person');
+        slPeople = rows.filter((x) => x.kind === 'person'); chKnow(rows);
         try { localStorage.setItem('du_shared_people', JSON.stringify(slPeople)); } catch (e) {}
       }
       function slPutPerson(p) {
@@ -14578,6 +14612,7 @@
         slBusy = false;
         if (slWant && slLoaded) { const t = slWant; slWant = ''; if (shOnPage() && !slOpenTok && !slMode && (slGet(t) || slByTok(t))) openSharedList(t); }
         renderShStrip();
+        renderChat(); chRows();
         if (erOnPage()) renderErrands();
         if (shOnPage() && !document.querySelector('#shared-pane input:focus')) renderShared();
       }
@@ -14747,7 +14782,7 @@
       // From a notification: straight to the list the message is on, or as soon as the lists have loaded
       let slWant = '';
       function openSharedList(tok) {
-        if (tok && (slGet(tok) || slByTok(tok))) { slOpenTok = tok; slMode = ''; slFilter = 'all'; slWant = ''; slForgetLag(); switchTab('shared'); setTimeout(() => { const n = document.querySelector('#shared-pane .sl-notes'); if (n) n.scrollIntoView({ block: 'center' }); }, 60); } else { openShared(); slWant = slLoaded ? '' : tok || ''; }
+        if (tok && (slGet(tok) || slByTok(tok))) { slOpenTok = tok; slMode = ''; slFilter = 'all'; slWant = ''; slForgetLag(); switchTab('shared'); { const s = chSrc(tok); if (s && chNew(tok, s.row)) setTimeout(() => openChat(tok), 60); } } else { openShared(); slWant = slLoaded ? '' : tok || ''; }
       }
       /* ---------- Message alerts: a notification when someone you share with sends a message ---------- */
       let alLoaded = false, alSay = '';
@@ -14975,18 +15010,117 @@
         ...pjList().filter((p) => p.share).flatMap((p) => (p.tasks || []).filter((t) => pjPid(t) === pid).map((t) => ({ tok: p.share.tok, name: p.name, item: t })))
       ];
       const slAsks = (p) => (p.items || []).filter((x) => x.st !== 'no');
+      /* ---------- Messages with someone you share with ----------
+         One row on the list, person or project. Tapping it opens the whole conversation, with the box to type in always in reach.
+         `ch.about` keeps it to one task's notes. New messages wait in chPend until the server has them, so nothing typed is lost */
+      const CH_SEEN = 'du_chat_seen', CH_STEP = 40, CH_GO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>';
+      let ch = null, chPend = [], chLine = Promise.resolve(), chTimer = 0;
+      const chDraft = {};
+      const chSeen = () => { try { return JSON.parse(localStorage.getItem(CH_SEEN) || '{}') || {}; } catch (e) { return {}; } };
+      const chSee = (more) => { try { localStorage.setItem(CH_SEEN, JSON.stringify({ ...chSeen(), ...more })); } catch (e) {} };
+      const chLast = (row) => ((row.notes || []).slice(-1)[0] || {}).at || '0';
+      // The first time a list turns up on this device, what's already there doesn't count as new
+      function chKnow(rows) { const s = chSeen(), add = {}; rows.forEach((r) => { if (r.token && s[r.token] === undefined) add[r.token] = chLast(r); }); if (Object.keys(add).length) chSee(add); }
+      function chSrc(tok) {
+        const p = slByTok(tok); if (p) return { row: p, them: p.guest_name, name: '', items: [] };
+        const l = slGet(tok); if (l) return { row: l, them: slThem(l), name: l.name, items: l.items || [], list: true };
+        const j = pjList().find((x) => x.share && x.share.tok === tok); return j ? { row: pjRows[tok] || {}, them: j.share.guest, name: j.name, items: j.tasks || [] } : null;
+      }
+      const chNotes = (tok, row) => [...(row.notes || []), ...chPend.filter((m) => m.tok === tok)];
+      const chNew = (tok, row) => { const at = chSeen()[tok]; return at === undefined ? 0 : (row.notes || []).filter((n) => n.by !== 'me' && n.at > at).length; };
+      const chWho = (n, them) => n.by === 'me' ? 'You' : slWho(n.by, them) || them;
+      function chRowHtml(tok) {
+        const s = chSrc(tok); if (!s) return '';
+        const last = chNotes(tok, s.row).slice(-1)[0], n = chNew(tok, s.row);
+        return `<button type="button" class="ch-row ${n ? 'new' : ''}" data-chat="${escapeHtml(tok)}"><span class="ch-ico">${SL_CHAT}</span><span class="ch-mid"><b>Messages</b><small>${last ? `${escapeHtml(chWho(last, s.them))}: ${escapeHtml(last.text)}` : `Write to ${escapeHtml(s.them)}`}</small></span>${n ? `<i class="ch-n">${n} new</i>` : last ? `<span class="ch-t">${escapeHtml(slAgo(last.at))}</span>` : ''}${CH_GO}</button>`;
+      }
+      const chRows = () => document.querySelectorAll('[data-chat]').forEach((b) => { const had = document.activeElement === b, html = chRowHtml(b.dataset.chat); if (!html) return; const x = document.createElement('div'); x.innerHTML = html; b.replaceWith(x.firstChild); if (had) document.querySelector(`[data-chat="${CSS.escape(b.dataset.chat)}"]`).focus({ preventScroll: true }); });
+      const chClock = (iso) => new Date(iso).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' });
+      function chDay(iso) {
+        const d = new Date(iso), now = new Date(), days = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+        return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : d.toLocaleDateString('en-AU', { weekday: days < 7 ? 'long' : 'short', ...(days < 7 ? {} : { day: 'numeric', month: 'short' }), ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
+      }
+      function chLogHtml(s) {
+        const all = chNotes(ch.tok, s.row).filter((n) => !ch.about || n.item_id === ch.about), some = all.slice(-ch.show);
+        if (!all.length) return `<div class="ch-none">${EARS.replace('CLS', '')}<p>${ch.about ? 'No notes on this one yet.' : `Just between you and ${escapeHtml(s.them)}. Say hello.`}</p></div>`;
+        const near = (a, b) => a && b && a.by === b.by && (a.item_id || '') === (b.item_id || '') && (a.about || '') === (b.about || '') && Math.abs(new Date(b.at) - new Date(a.at)) < 3e5 && chDay(a.at) === chDay(b.at);
+        let drawn = false;
+        return (all.length > some.length ? '<button type="button" class="ch-more" data-ch="more">Show earlier messages</button>' : '') + some.map((n, k) => {
+          const a = some[k - 1], b = some[k + 1], me = n.by === 'me', isNew = !drawn && !me && n.at > ch.from; if (isNew) drawn = true;
+          const st = isNew || !near(a, n), en = !near(n, b), it = n.item_id && s.items.find((x) => x.id === n.item_id), about = ch.about || !st ? '' : it ? it.text : n.about || '';
+          return `${!a || chDay(a.at) !== chDay(n.at) ? `<div class="ch-day">${chDay(n.at)}</div>` : ''}${isNew ? '<div class="ch-new">New</div>' : ''}<div class="ch-m ${me ? 'me' : ''} ${st ? 'st' : ''} ${en ? 'en' : ''} ${n.st || ''}">${st && !me && isPid(n.by) ? `<b>${escapeHtml(chWho(n, s.them))}</b>` : ''}${about ? (it && s.list ? `<button type="button" class="ch-tag" data-ch-task="${escapeHtml(it.id)}" aria-label="Open ${escapeHtml(about)}"><span>${escapeHtml(about)}</span></button>` : `<span class="ch-tag"><span>${escapeHtml(about)}</span></span>`) : ''}<span class="sr-only">${escapeHtml(chWho(n, s.them))}:</span><p>${pawText(n.text)}</p>${n.st === 'fail' ? `<button type="button" class="ch-fail" data-ch-again="${escapeHtml(n.id)}">Not sent. Tap to try again</button>` : n.st ? '<small>Sending</small>' : en ? `<small>${chClock(n.at)}</small>` : ''}</div>`;
+        }).join('');
+      }
+      function renderChat(end) {
+        if (!ch) return;
+        const s = chSrc(ch.tok); if (!s) { closeChat(); return; }
+        const log = document.getElementById('ch-log'), low = log.scrollHeight - log.scrollTop - log.clientHeight < 80, html = chLogHtml(s), at = chLast(s.row);
+        const more = ch.at && at > ch.at && (s.row.notes.slice(-1)[0] || {}).by !== 'me'; ch.at = at;
+        if (html !== ch.html) { const y = log.scrollTop; ch.html = html; log.innerHTML = html; log.scrollTop = end || low ? log.scrollHeight : y; }
+        else if (end) log.scrollTop = log.scrollHeight;
+        if (more && !end && !low) document.getElementById('ch-down').classList.remove('hidden');
+        if (document.visibilityState === 'visible' && !ch.about && chSeen()[ch.tok] !== at) { chSee({ [ch.tok]: at }); chRows(); }
+      }
+      function chFit() { const f = document.getElementById('ch-input'); f.style.height = '44px'; f.style.height = `${Math.min(132, f.scrollHeight)}px`; }
+      function openChat(tok, about) {
+        const s = chSrc(tok); if (!s) return;
+        const it = about && s.items.find((x) => x.id === about), f = document.getElementById('ch-input');
+        ch = { tok, about: about || '', show: Math.max(CH_STEP, chNew(tok, s.row) + 10), from: about ? '9' : chSeen()[tok] || '9', html: '', at: '' };
+        document.getElementById('ch-face').innerHTML = SL_FACE(s.them, true);
+        document.getElementById('ch-title').textContent = it ? it.text : s.them;
+        document.getElementById('ch-sub').textContent = it ? `Notes with ${s.them}` : s.name || 'Just the two of you';
+        document.getElementById('ch-rep').dataset.repRef = tok;
+        f.placeholder = it ? 'Add a note' : `Message ${s.them}`; f.value = chDraft[tok + ch.about] || '';
+        document.getElementById('ch-down').classList.add('hidden');
+        document.getElementById('sl-chat').classList.remove('hidden'); chFit(); renderChat(true);
+        const log = document.getElementById('ch-log'), line = log.querySelector('.ch-new'); if (line && log.scrollHeight - line.offsetTop > log.clientHeight) log.scrollTop = line.offsetTop - log.offsetTop - 12;
+        document.getElementById('ch-back').focus({ preventScroll: true });
+        clearInterval(chTimer); chTimer = setInterval(() => { if (document.visibilityState === 'visible') slRefresh(true); }, 8000); slRefresh(true);
+      }
+      function closeChat() {
+        if (!ch) return; const was = ch; ch = null; clearInterval(chTimer);
+        document.getElementById('sl-chat').classList.add('hidden'); document.getElementById('ch-input').blur(); chRows();
+        const l = slGet(was.tok); if (was.about && l && l.items.some((x) => x.id === was.about)) { openSlCard(was.tok, was.about); return; }
+        const b = document.querySelector(`[data-chat="${CSS.escape(was.tok)}"]`); if (b) b.focus({ preventScroll: true });
+      }
+      // One at a time, in the order they were written
+      function chPost(m) {
+        m.st = 'wait'; if (!chPend.includes(m)) chPend.push(m); renderChat(true); chRows();
+        chLine = chLine.then(() => callLists({ action: 'list_op', token: m.tok, op: { type: 'note', text: m.text, ...(m.item_id ? { item_id: m.item_id } : {}) } })).then((d) => {
+          chPend = chPend.filter((x) => x !== m);
+          if (slByTok(m.tok)) slPutPerson(d.list); else if (slGet(m.tok)) slPut(d.list); else pjRows[m.tok] = d.list;
+        }).catch(() => { m.st = 'fail'; if (!ch) showToast('A message didn’t send. Open Messages to try again'); }).then(() => { renderChat(); chRows(); });
+      }
+      (() => {
+        const box = document.getElementById('sl-chat'), f = document.getElementById('ch-input'), log = document.getElementById('ch-log');
+        const send = () => { const text = f.value.trim(); if (!text || !ch) { f.focus(); return; } f.value = ''; delete chDraft[ch.tok + ch.about]; chFit(); chPost({ id: `tmp${Date.now()}${Math.random()}`, tok: ch.tok, item_id: ch.about, text, by: 'me', at: new Date().toISOString() }); f.focus({ preventScroll: true }); };
+        document.getElementById('ch-form').addEventListener('submit', (e) => { e.preventDefault(); send(); });
+        f.addEventListener('input', () => { if (ch) chDraft[ch.tok + ch.about] = f.value; chFit(); });
+        f.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+        log.addEventListener('scroll', () => { if (log.scrollHeight - log.scrollTop - log.clientHeight < 80) document.getElementById('ch-down').classList.add('hidden'); });
+        window.addEventListener('resize', () => { if (ch && document.activeElement === f) log.scrollTop = log.scrollHeight; });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ch && !document.querySelector('.modal-backdrop:not(.hidden):not(.ch-full)')) { e.stopPropagation(); closeChat(); } }, true);
+        box.addEventListener('click', (e) => {
+          const b = e.target.closest('button'); if (!b || !ch) return;
+          if (b.id === 'ch-back') closeChat();
+          else if (b.id === 'ch-down') { log.scrollTop = log.scrollHeight; b.classList.add('hidden'); }
+          else if (b.dataset.ch === 'more') { const h = log.scrollHeight, y = log.scrollTop; ch.show += CH_STEP; renderChat(); log.scrollTop = y + log.scrollHeight - h; log.focus({ preventScroll: true }); }
+          else if (b.dataset.chAgain) { const m = chPend.find((x) => x.id === b.dataset.chAgain); if (m) chPost(m); }
+          else if (b.dataset.chTask) { const tok = ch.tok, id = b.dataset.chTask; closeChat(); openSlCard(tok, id); }
+        });
+        document.addEventListener('click', (e) => { const b = e.target.closest('[data-chat], [data-cm-all]'); if (!b) return; if (b.dataset.chat) openChat(b.dataset.chat); else { b.previousElementSibling.classList.remove('cut'); b.remove(); } });
+      })();
       function slPersonHtml(p) {
         const nm = escapeHtml(p.guest_name), asks = slAsks(p), ts = slTasksOf(p.pid).sort((a, b) => (a.item.done ? 1 : 0) - (b.item.done ? 1 : 0) || (a.item.due || '9999').localeCompare(b.item.due || '9999'));
         const places = [...slLists.map((l) => [l.token, l.name]), ...pjList().filter((x) => x.share).map((x) => [x.share.tok, x.name])];
-        const old = document.getElementById('sl-pnote'), keep = old && old.dataset.tok === p.token ? old.value : '', ns = (p.notes || []).slice(-8);
+        
         const open = ts.filter((x) => !x.item.done).length;
         return `<button type="button" class="link-btn sl-back" data-sl="back">‹ Shared</button>
           <div class="sl-hero">${EARS.replace('CLS', '')}<div class="sl-head"><h3>${nm}</h3></div><p class="sl-live"><i aria-hidden="true"></i>${open} to do. Only sees these tasks</p></div>
+          ${chRowHtml(p.token)}
           ${asks.length ? `<h3 class="sl-h">${nm} is asking for</h3><div class="gh-card sh-talk">${asks.map((a) => `<div class="sh-ask"><p>${escapeHtml(a.text)}</p>${places.length ? `<label>Add it to<select data-ask-to="${escapeHtml(a.id)}">${places.map(([t, n]) => `<option value="${escapeHtml(t)}" ${slAskTo[a.id] === t ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}</select></label>` : '<span class="sl-help">Make a shared list first, then you can add this to it.</span>'}<div>${places.length ? `<button type="button" class="btn-primary" data-ask-yes="${escapeHtml(a.id)}">Yes, add it</button>` : ''}<button type="button" class="btn-secondary" data-ask-no="${escapeHtml(a.id)}">Not this time</button></div></div>`).join('')}</div>` : ''}
           <h3 class="sl-h">${nm}’s tasks</h3>
           ${ts.length ? `<div class="gh-card sh-talk">${ts.map((x) => shRow(x, x.item.done ? SH_TICK : SH_PEN, x.item.text, [x.item.done ? 'Done' : x.item.due ? (x.item.due < slDay(0) ? 'Was due ' : 'Due ') + slDueText(x.item.due) : 'No date', x.name].join(' · '))).join('')}</div>` : `<p class="sl-help">Nothing yet. Open a task on a shared list or project and choose ${nm} under Who’s doing it.</p>`}
-          <section class="sl-notes"><h3 class="rep-h3">Messages<button type="button" class="rep-mini" data-report="list">Report a problem</button></h3>${ns.length ? ns.map((n) => `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : nm}${n.about ? ` · ${escapeHtml(n.about)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`).join('') : `<p class="sl-help">Just between you and ${nm}.</p>`}
-            <form class="cl-new" data-p-note><input id="sl-pnote" data-tok="${escapeHtml(p.token)}" type="text" maxlength="600" autocomplete="off" placeholder="Message ${nm}" aria-label="Message ${nm}" value="${escapeHtml(keep)}"><button type="submit" class="btn-secondary">Send</button></form></section>
           <p class="sl-help">${escapeHtml(p.guest_email)}. To share a whole list or project, use the same email and it shows on the same page.</p>
           <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-p-act="email">Email ${nm} the link</button><button type="button" class="sg-skip" data-p-act="remove">Remove ${nm}</button></div>`;
       }
@@ -15268,7 +15402,6 @@
           </div>`;
         };
         const heads = [...new Set(days)], group = (name, list, k = '') => `<section class="tk-group ${name === 'In progress' ? 'g-doing' : ''} ${k}"><h3 class="tk-gh">${name === 'In progress' ? '<i class="doing-ico" aria-hidden="true"></i>' : ''}${escapeHtml(name)}</h3><div class="tk-card">${list.map((i) => rowHtml(i, name)).join('')}</div></section>`;
-        const notes = (l.notes || []).slice(-6);
         pane.innerHTML = `
           <button type="button" class="link-btn sl-back" data-sl="back">‹ Shared</button>
           <div class="sl-hero">${EARS.replace('CLS', '')}
@@ -15276,17 +15409,14 @@
             <button type="button" class="sl-people" data-sl="share" aria-label="${l.guest_email ? `Shared with ${escapeHtml(them)}. Manage` : 'Share this list'}">${SL_FACE(l.from_name || slMine() || 'Me')}${l.guest_email ? SL_FACE(them, true) : '<span class="sl-plus">+ Share</span>'}</button></div>
           ${slLastLine(l) ? `<p class="sl-live"><i aria-hidden="true"></i>${escapeHtml(slLastLine(l))}</p>` : ''}
           ${items.length ? `<div class="sl-wheels" id="sl-wheels">${slWheelsHtml(l)}</div>` : ''}</div>
+          ${l.guest_email || (l.notes || []).length ? chRowHtml(l.token) : ''}
           ${slMode === 'share' ? (l.guest_email ? `<div class="sl-form"><h3>Shared with ${escapeHtml(them)}</h3><p class="sl-help">${escapeHtml(l.guest_email)}. Only they can open it, with a code sent to that email.</p>
               <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
           <form class="cl-new sl-adder" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}" data-tok="${escapeHtml(l.token)}"><button type="button" class="la-mic" data-mic="sl-add" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>
           <div class="sl-filters" role="group" aria-label="Show">${[['all', `To do ${left.length}`], ['mine', `Mine ${left.filter(isMine).length}`], ['them', `${escapeHtml(them)} ${left.filter(isTheirs).length}`]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
           <div id="sl-list">${shown.length ? (byDay ? heads.map((d) => group(d, shown.filter((i, n) => days[n] === d))).join('') : group('To do', shown)) : `<p class="tk-empty">${!items.length ? 'Nothing on it yet. Add the first thing above.' : fin.length ? 'All done. Nice work.' : 'Nothing here.'}</p>`}
             ${fin.length ? `<button type="button" class="tk-fold" data-sl="done-open" aria-expanded="${slDoneOpen}"><span>Done</span><span>${fin.length} <i aria-hidden="true">${slDoneOpen ? '▴' : '▾'}</i></span></button>${slDoneOpen ? `<div class="tk-card">${fin.map((i) => rowHtml(i, 'Done')).join('')}${slFilter === 'all' ? '<button type="button" class="tk-moreb" data-sl="clear">Clear finished things</button>' : ''}</div>` : ''}` : ''}</div>
-          <section class="sl-notes"><h3 class="rep-h3">Messages<button type="button" class="rep-mini" data-report="list">Report a problem</button></h3>
-            ${notes.length ? notes.map((n) => { const it = n.item_id && items.find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : escapeHtml(them)}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${pawText(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${escapeHtml(them)} show here.</p>`}
-            <form class="cl-new" data-sl-note><input id="sl-note" type="text" maxlength="600" autocomplete="off" placeholder="Message ${escapeHtml(them)}" aria-label="Message ${escapeHtml(them)}"><button type="submit" class="btn-secondary">Send</button></form>
-            ${l.guest_email ? alertsHtml('list', them) : ''}
-          </section>`;
+${l.guest_email ? alertsHtml('list', them) : ''}`;
         if (keepAdd) document.getElementById('sl-add').value = keepAdd;
         paintTaskMic();
       }
@@ -15318,16 +15448,9 @@
           const f = e.target;
           if (f.matches('[data-wm-form]')) { wmSubmit(); return; }
           if (f.matches('[data-sl-form]')) { slSubmitForm(f); return; }
-          if (f.matches('[data-p-note]')) {
-            const box = f.querySelector('input'), text = box.value.trim(), tok = slOpenTok; if (!text) return;
-            box.value = '';
-            callLists({ action: 'list_op', token: tok, op: { type: 'note', text } }).then((d) => { slPutPerson(d.list); box.blur(); renderShared(); }).catch(() => { box.value = text; showToast('That didn’t send. Try again'); });
-            return;
-          }
           const inp = f.querySelector('input'); const t = inp.value.trim(); if (!t) return;
           inp.value = '';
           if (f.matches('[data-sl-add]')) slOp(slOpenTok, { type: 'add', text: t, who: '' }).then((ok) => { const n = document.getElementById('sl-add'); if (n) { if (!ok && !n.value) n.value = t; n.focus({ preventScroll: true }); } if (ok) showToast(`Added: ${slShort(t)}`); });
-          else if (f.matches('[data-sl-note]')) slOp(slOpenTok, { type: 'note', text: t }).then((ok) => { const n = document.getElementById('sl-note'); if (!ok && n && !n.value) n.value = t; });
         });
         pane.addEventListener('change', (e) => { if (e.target.dataset.askTo) slAskTo[e.target.dataset.askTo] = e.target.value; });
         pane.addEventListener('click', async (e) => {
@@ -15443,7 +15566,7 @@
           </section>
           <section class="tsx-sec"><section class="cm-thread" aria-label="Notes">
             <h3>Notes${ns.length ? ` (${ns.length})` : ''}</h3>
-            ${ns.length ? `<ol class="cm-list">${ns.map((n) => `<li class="cm-item ${n.by === 'me' ? 'mine' : 'theirs'}"><div class="cm-meta"><b>${n.by === 'me' ? 'You' : escapeHtml(slWho(n.by, them))}</b><span>${escapeHtml(whenAgo(n.at))}</span></div><p>${escapeHtml(n.text)}</p></li>`).join('')}</ol>` : `<p class="cm-empty">A detail, a question or an update${shared ? ` for ${escapeHtml(them)}` : ''}.</p>`}
+            ${ns.length ? `<ol class="cm-list cut">${ns.map((n) => `<li class="cm-item ${n.by === 'me' ? 'mine' : 'theirs'}"><div class="cm-meta"><b>${n.by === 'me' ? 'You' : escapeHtml(slWho(n.by, them))}</b><span>${escapeHtml(whenAgo(n.at))}</span></div><p>${pawText(n.text)}</p></li>`).join('')}</ol>${ns.length > 3 ? `<button type="button" class="cm-all" data-sc="notes">See all ${ns.length} notes</button>` : ''}` : `<p class="cm-empty">A detail, a question or an update${shared ? ` for ${escapeHtml(them)}` : ''}.</p>`}
             <div class="cm-new"><textarea id="cm-input" rows="2" maxlength="600" placeholder="Add a note" aria-label="Add a note"></textarea><button type="button" class="btn-primary" data-sc="note">Add</button></div>
             ${i.done ? '' : `<button type="button" class="chip-sm due-chip sc-talk" data-sc="talk" aria-pressed="${!!i.talk}">${i.talk ? 'To discuss. Tap when it’s sorted' : 'Mark to discuss'}</button>`}
           </section></section>
@@ -15537,7 +15660,8 @@
         else if (act === 'add-person') {
           const card = slCard; b.disabled = true;
           slAddPerson(document.getElementById('sc-np-name').value, document.getElementById('sc-np-email').value, l.guest_email).then((who) => { b.disabled = false; if (!who || slCard !== card) return; card.np = false; slCardEdit({ who }); });
-        } else if (act === 'note') {
+        } else if (act === 'notes') { const c = slCard; closeTaskSheet(); openChat(c.tok, c.id); }
+        else if (act === 'note') {
           const box = document.getElementById('cm-input'), t = box.value.trim(); if (!t) { box.focus(); return; }
           box.value = ''; l.notes = [...(l.notes || []), { id: 'tmp' + Date.now(), item_id: i.id, text: t, by: 'me', at: new Date().toISOString() }]; renderShared();
           slOp(l.token, { type: 'note', item_id: i.id, text: t }).then((ok) => { const n = document.getElementById('cm-input'); if (!ok && n && !n.value) n.value = t; });
@@ -15728,10 +15852,7 @@
           ${last ? `<p class="sl-live"><i aria-hidden="true"></i>${escapeHtml(last)}</p>` : ''}
           ${pjShMode === 'manage' ? `<div class="sl-form"><p class="sl-help">${escapeHtml(p.share.email)}. Only they can open it. ${them} can tick, edit, add steps and choose who does them.</p>
             <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-pj-sh="resend">Send the invite again</button><button type="button" class="btn-secondary" data-pj-sh="stop">Stop sharing</button><button type="button" class="sg-skip" data-pj-sh="cancel">Close</button></div></div>` : ''}`;
-        const half = document.getElementById('pj-note-in'), keep = half && half.dataset.tok === p.share.tok ? half.value : '';
-        const ns = row ? (row.notes || []).slice(-6) : [];
-        notes.innerHTML = `<section class="sl-notes"><h3 class="rep-h3">Messages<button type="button" class="rep-mini" data-report="list">Report a problem</button></h3>${ns.length ? ns.map((n) => { const it = n.item_id && (p.tasks || []).find((x) => x.id === n.item_id); return `<div class="sl-note ${n.by === 'me' ? 'mine' : ''}"><b>${n.by === 'me' ? 'You' : them}${it ? ` · ${escapeHtml(it.text)}` : ''} · ${escapeHtml(slAgo(n.at))}</b><p>${escapeHtml(n.text)}</p></div>`; }).join('') : `<p class="sl-help">Messages between you and ${them} show here.</p>`}
-          <form class="cl-new" id="pj-note"><input id="pj-note-in" data-tok="${escapeHtml(p.share.tok)}" type="text" maxlength="600" autocomplete="off" placeholder="Message ${them}" aria-label="Message ${them}" value="${escapeHtml(keep)}"><button type="submit" class="btn-secondary">Send</button></form></section>`;
+        notes.innerHTML = chRowHtml(p.share.tok);
       }
       async function pjShareWith(p, name, email, me, btn) {
         if (!planGuard('all')) return;
@@ -15782,13 +15903,6 @@
             state.shareDrop = [...(state.shareDrop || []), p.share.tok];
             delete p.share; pjShMode = ''; saveState(); renderPlans(); pjShSync(false); showToast('Stopped sharing');
           }
-        });
-        document.getElementById('pj-notes').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const p = pjGet(pjOpenId), inp = document.getElementById('pj-note-in'), text = inp.value.trim(); if (!p || !p.share || !text) return;
-          inp.value = '';
-          try { const d = await callLists({ action: 'list_op', token: p.share.tok, op: { type: 'note', text } }); pjRows[p.share.tok] = d.list; inp.blur(); renderPjShare(p); }
-          catch (err) { inp.value = text; showToast('That didn’t send. Try again'); }
         });
         const look = () => { if (document.visibilityState === 'visible' && document.getElementById('tab-goals').classList.contains('active') && (state.plansView || 'projects') === 'projects') pjShSync(true); };
         setInterval(look, 15000);
@@ -20088,10 +20202,10 @@ How to reply:
         const list = (item.comments || []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at)));
         return `<section class="cm-thread" aria-label="Notes">
           <h3>Notes${list.length ? ` (${list.length})` : ''}</h3>
-          ${list.length ? `<ol class="cm-list">${list.map((c) => `<li class="cm-item ${c.by ? 'theirs' : 'mine'}">
+          ${list.length ? `<ol class="cm-list cut">${list.map((c) => `<li class="cm-item ${c.by ? 'theirs' : 'mine'}">
               <div class="cm-meta"><b>${escapeHtml(c.by || 'You')}</b><span>${escapeHtml(whenAgo(c.at))}</span>${c.by ? '' : `<button type="button" class="cm-del" data-cm-del="${escapeHtml(c.id)}" aria-label="Delete note">×</button>`}</div>
               <p>${escapeHtml(c.text)}</p>
-            </li>`).join('')}</ol>` : `<p class="cm-empty">${item.done ? 'Add a note about how it went.' : 'Notes, updates, anything worth remembering.'}</p>`}
+            </li>`).join('')}</ol>${list.length > 3 ? `<button type="button" class="cm-all" data-cm-all>See all ${list.length} notes</button>` : ''}` : `<p class="cm-empty">${item.done ? 'Add a note about how it went.' : 'Notes, updates, anything worth remembering.'}</p>`}
           <div class="cm-new">
             <textarea id="cm-input" rows="2" maxlength="1000" placeholder="Add a note" aria-label="Add a note"></textarea>
             <button type="button" class="btn-primary" data-cm-post="${escapeHtml(item.id)}">Add</button>
