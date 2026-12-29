@@ -175,10 +175,10 @@
     [data-theme="dark"] {
       --bg-base: #0E1424;
       --bg-card: #151D31;
-      --bg-card-elevated: #2A1915;
+      --bg-card-elevated: #1E2943;
       --bg-input: #111829;
-      --border-subtle: #3A2622;
-      --border-strong: #4E3833;
+      --border-subtle: #29344F;
+      --border-strong: #4B5A7C;
       --text-primary: #E8EDF6;
       --text-secondary: #B3BED2;
       --text-muted: #8995AD;
@@ -210,7 +210,7 @@
       --orb-3: rgba(127, 168, 216, 0.04);
       --orb-edge: rgba(127, 168, 216, 0.28);
       --mist-glow: rgba(127, 168, 216, 0.14);
-      --scene-a: #2A1915; --scene-b: #0E1424; --scene-ground: #151D31; --scene-line: #2B3854; --scene-hole: #05080F; --scene-star: #9ED3DB; --scene-fill: #151D31;
+      --scene-a: #1E2943; --scene-b: #0E1424; --scene-ground: #151D31; --scene-line: #2B3854; --scene-hole: #05080F; --scene-star: #9ED3DB; --scene-fill: #151D31;
       --neon-a: #B5E0E6; --neon-b: #7FA8D8;
       color-scheme: dark;
     }
@@ -4237,7 +4237,7 @@
       --t-bill: #C9731F; --t-appt: #2F7F7A; --t-booking: #4F7F52; --t-quick: #8A9A2B; --t-urgent: #C9472F; }
     [data-theme="light"] { --hero: #173F48; --grad: var(--accent-primary); --glow: none; --shadow-soft: 0 2px 8px rgba(58, 38, 30, 0.07); --edge: color-mix(in srgb, var(--accent-primary) 68%, black); }
     html[data-theme="light"][data-palette] { --grad: var(--accent-primary); --glow: none; --shadow-soft: 0 2px 8px rgba(58, 38, 30, 0.07); --edge: color-mix(in srgb, var(--accent-primary) 68%, black); --hero: color-mix(in srgb, var(--accent-primary) 74%, black); }
-    [data-theme="dark"] { --hero: #3A2622; --grad: var(--accent-primary); --edge: color-mix(in srgb, var(--accent-primary) 68%, black); }
+    [data-theme="dark"] { --hero: #26375C; --hero-ink: #F3F6FC; --hero-meta: #C9D3E6; --grad: var(--accent-primary); --edge: color-mix(in srgb, var(--accent-primary) 68%, black); }
     .btn-primary, .btn-go { border-radius: 14px; box-shadow: 0 3px 0 var(--edge); }
     .btn-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 18px; background: var(--marigold); color: var(--ink); border: 0; font: inherit; font-size: 1rem; font-weight: 800; box-shadow: 0 3px 0 var(--marigold-edge); cursor: pointer; }
     .btn-primary:active, .btn-go:active, #now-card.nc-hero .hero-begin:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
@@ -4259,6 +4259,14 @@
     [data-theme="dark"] .tag-quick { background: #353B1A; color: #DCE6A8; }
     [data-theme="dark"] .tag-appt { background: #1D3D3B; color: #B4E0DC; }
     .modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+    /* Dark: the big card is a lifted navy with light words, so anything that sits on it needs to follow */
+    html[data-theme="dark"]:not([data-soft]) .pl-next-btns button { background: var(--marigold); color: #1A1206; }
+    html[data-theme="dark"]:not([data-soft]) .pl-next-btns button.ghost { background: rgba(255, 255, 255, 0.12); color: var(--hero-ink); }
+    html[data-theme="dark"]:not([data-soft]) .tk-side[aria-pressed="true"] { color: #33211E; border-color: #FFFFFF; }
+    html[data-theme="dark"]:not([data-soft]) :is(.ev-edit-btn, .ev-stats div) { background: rgba(255, 255, 255, 0.12); }
+    html[data-theme="dark"]:not([data-soft]) body .tk-group.g-doing .un-tick::before { border-color: var(--text-secondary); }
+    html[data-theme="dark"]:not([data-soft]) .ears-out { stroke: #33211E; }
 
     /* Park */
     .park-clear { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--accent-primary-border); color: var(--accent-primary); background: var(--bg-card); font-weight: 700; }
@@ -4557,6 +4565,19 @@
     .wx-dots i { width: 10px; height: 26px; border-radius: 99px; background: var(--border-subtle); display: block; }
     .wx-dots i.on { background: var(--accent-primary, #FFA898); }
     .back-wins { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 8px; padding: 8px 0; border: 0; background: none; color: var(--text-primary); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    .bw { display: block; width: 100%; height: auto; border-radius: 18px; }
+    .bw.pop .new { transform-box: fill-box; transform-origin: 50% 100%; animation: bwPop 0.6s cubic-bezier(.3, 1.6, .5, 1) 0.35s both; }
+    @keyframes bwPop { from { transform: scale(0); } }
+    @media (prefers-reduced-motion: reduce) { .bw.pop .new { animation: none; } }
+    .bw-fly { position: fixed; left: 0; top: 0; z-index: 9000; width: 64px; height: 64px; pointer-events: none; } .bw-fly svg { width: 100%; height: 100%; overflow: visible; }
+    html body #tab-priorities.tab-panel > #day-end { order: 2; }
+    .day-end { display: flex; justify-content: center; margin: -2px 0 10px; } .day-end.hidden { display: none; }
+    .day-end button { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 4px 12px; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 0.95rem; font-weight: 600; text-align: left; cursor: pointer; } .day-end svg { flex: none; }
+    .nav-btn.has-new::after { content: ''; position: absolute; top: 7px; left: calc(50% + 11px); width: 9px; height: 9px; border-radius: 50%; background: var(--marigold, #F29B3C); box-shadow: 0 0 0 2px var(--bg-card); }
+    #burrow-in.ss-sheet { padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); } #burrow-in > * + * { margin-top: 14px; } #burrow-in h2 { font-size: 1.4rem; } #burrow-in p { font-size: 1rem; line-height: 1.5; } #burrow-in .bw-now { font-size: 1.15rem; font-weight: 700; } #burrow-in .btn-primary { width: 100%; } #burrow-in .ss-x { font-size: 1.5rem; line-height: 1; }
+    html body .me-burrow { display: flex; align-items: center; gap: 14px; } .me-burrow > svg { flex: none; } .me-burrow .mb-t { flex: 1; min-width: 0; }
+    .plan-end { margin: 0 0 14px; padding: 18px; border-radius: 22px; border: 1px solid var(--cardline, var(--border-subtle)); background: var(--bg-card); }
+    .plan-end h2 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; } .plan-end p { margin-top: 8px; font-size: 1rem; line-height: 1.5; }
     .home-nudge { border-color: var(--accent-primary, #FFA898); }
     .home-nudge .hn-top { display: flex; align-items: center; gap: 12px; }
     .home-nudge .hn-top img { width: 44px; height: 44px; border-radius: 12px; flex: none; }
@@ -4628,6 +4649,7 @@
     /* ===================== Five calm pages (Dec 2026) =====================
        One main card with Maxi on it, one add bar at the bottom, short lists, and the rest folded away. */
     html { --line: color-mix(in srgb, var(--text-primary) 13%, transparent); --softbtn: color-mix(in srgb, var(--carrot, var(--marigold)) 20%, var(--bg-card)); --quiet-card: color-mix(in srgb, var(--bg-card) 62%, transparent); --cardline: var(--border-subtle); }
+    html[data-theme="dark"]:not([data-soft]) { --softbtn: #26375C; }
     html[data-palette="sunrise"] { --softbtn: #FBE4E6; --cardline: transparent; }
     #header-date { display: none; }
     html body .nh-row { align-items: center; }
@@ -4945,6 +4967,7 @@
 
         <!-- Your one thing now (ADHD: one clear next action) -->
         <div id="now-card" class="now-card" aria-live="polite"></div>
+        <div id="day-end" class="day-end hidden" aria-live="polite"></div>
 
         <!-- Today's habits and this week's goal, one tap away -->
         <div id="gh-strip" class="gh-strip hidden" role="group" aria-label="Habits and goals"></div>
@@ -4981,11 +5004,13 @@
 
         <!-- A one-off note when someone's free time has been extended. Gone for good once they tap Got it -->
         <section id="ext-card" class="ext-card hidden" aria-labelledby="ext-title">
-          <h2 id="ext-title">Holidays free trial extension until the 10th of Jan</h2>
-          <p>Thanks for trying Diverse Universe. You now have everything in the app free until the end of Sunday 10 January.</p>
-          <p>There’s nothing you need to do. No card needed, and nothing is charged when it ends.</p>
+          <h2 id="ext-title">Your free trial is longer</h2>
+          <p>Thanks for trying Diverse Universe. You have everything in the app free until <span id="ext-until">17 January</span>.</p>
+          <p>There’s nothing you need to do. Nothing is charged when it ends, and your list and focus timer stay free.</p>
           <button id="ext-ok" type="button" class="btn-primary">Got it</button>
         </section>
+
+        <section id="plan-end" class="plan-end hidden" aria-live="polite"></section>
 
         <!-- Suggested from something shared: nothing is added until you approve it -->
         <div id="suggest-card" class="suggest-card hidden" aria-live="polite"></div>
@@ -5764,7 +5789,6 @@
             <div class="stat-tile"><span id="stat-focus" class="stat-value">0m</span><span class="stat-label">Focus time</span></div>
             <div class="stat-tile"><span id="stat-blocks" class="stat-value">0</span><span class="stat-label">Blocks</span></div>
           </div>
-          <p id="wins-streak" style="font-size: 0.88rem; font-weight: 600; text-align: center; color: var(--delegate-text);"></p>
           <p id="wins-breaks" style="font-size: 0.84rem; text-align: center; color: var(--coach-text);"></p>
           <p id="wins-escapes" style="font-size: 0.84rem; text-align: center; color: var(--do-text);"></p>
         </div>
@@ -6504,6 +6528,9 @@
       <div class="card modal-card pj-sheet" id="th-sheet-body" tabindex="-1"></div>
     </div>
   </div>
+  <div id="burrow-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="burrow-title">
+    <div class="ss-wrap"><div class="card modal-card pj-sheet ss-sheet" id="burrow-in" tabindex="-1"></div></div>
+  </div>
   <div id="bd-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="bd-title">
     <div class="ss-wrap">
       <svg class="ears pop" width="96" height="65" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-g"><use href="#maxi-sym" x="6" y="13" width="62" height="54"/><use href="#maxi-paws" x="15" y="38" width="32" height="13"/></g></svg>
@@ -6564,19 +6591,23 @@
         <span id="plus-status" class="plus-status">14 days free, everything on</span>
       </div>
       <div class="plan-cards">
+        <section class="plan-card plan-free" aria-label="Free">
+          <div class="plan-top"><h3>Free</h3><p><b>A$0</b> for good</p></div>
+          <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Today and your own list, one thing at a time</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Focus timer, Park, Rabbit hole and Maxi’s burrow</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Mood, Sleep, Wins, reminders and sync</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Lists and invites people share with you</span></li></ul>
+        </section>
         <section id="plan-base" class="plan-card" data-plan="base" role="radio" tabindex="0" aria-label="Base, 2 dollars 49 a month">
           <div class="plan-top"><h3>Base</h3><p><b>A$2.49</b> a month</p></div>
-          <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Your tasks, one thing at a time</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Focus timer, Park and Rabbit hole</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Mood, Sleep and Wins</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Reminders, and sync between phone and PC</span></li></ul>
+          <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>All of Free</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Projects, with steps and dates</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Life admin: bills, appointments and birthdays</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Goals and habits</span></li></ul>
         </section>
         <section id="plan-all" class="plan-card best" data-plan="all" role="radio" tabindex="0" aria-label="Everything, 5 dollars 99 a month">
           <div class="plan-top"><h3>Everything</h3><p><b>A$5.99</b> a month</p></div>
-          <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>All of Base</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>AI help: Brain dump sorting, I&#39;m stuck, photo notes and the coach</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Projects, Life admin, goals and habits</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Shared lists and projects, free for the other person</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Send a task and get the reply back</span></li></ul>
+          <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>All of Base</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>AI help: Brain dump sorting, I&#39;m stuck, photo notes and the coach</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Shared lists and projects, free for the other person</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Send a task and get the reply back</span></li></ul>
         </section>
       </div>
       <button id="plus-buy" type="button" class="btn-primary" style="width: 100%;" disabled>Coming soon</button>
       <p id="plus-pay-note" class="plus-note hidden no-ios">Pay with a card, Google Pay or Apple Pay. It renews each month until you cancel, and you can cancel any time. <a href="https://diverseuniverse.org/terms/" target="_blank" rel="noopener" class="link-btn">Terms and refunds</a></p>
       <p id="plus-note" class="plus-note">While we get ready, everything is free.</p>
-      <p class="plus-note">Your list is always yours. Even without a plan you can see it, tick things off and export it.</p>
+      <p class="plus-note">Your list is always yours. Whatever you made on a plan is still here to see, tick off and export.</p>
     </div>
   </div>
 
@@ -7013,7 +7044,11 @@
         </section>
         <section id="set-pane-focus" class="set-pane stack-md" data-pane="focus" aria-label="Focus and sounds" hidden>
           <h3 class="set-pane-title">Focus and sounds</h3>
-          <div class="set-group"><button id="set-fun" type="button" class="set-row" role="switch">
+          <div class="set-group"><button id="set-burrow" type="button" class="set-row" role="switch">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19v-4a9 9 0 0 1 18 0v4zM8.500 19v-3a3.500 3.500 0 0 1 7 0v3"/></svg></span>
+          <span class="set-text"><b>Maxi’s burrow</b><span>One small thing for each day you finish something. Lives on Me</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-fun" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
           <span class="set-text"><b>Fun mode</b><span>The FOCUS-O-MATIC, a burst of rabbits when you start, confetti and silly sounds</span></span>
           <span class="switch" aria-hidden="true"></span>
@@ -7475,6 +7510,9 @@
         aiModels: {},
         wins: [],
         milestones: {},
+        burrow: null, // the days something was finished. Each one is a thing in Maxi's burrow
+        noBurrow: false,
+        dayEnd: '', // the day someone called it enough, or finished everything
         approvedDive: null,
         goals: [],
         habits: [],
@@ -8024,6 +8062,125 @@
         };
       }
 
+      /* ---------- Maxi's burrow ----------
+         The first thing finished each day adds one small thing, always in this order. One a day at most, nothing is ever
+         taken away, and days off are never counted. After the last one, each day adds a glow-worm */
+      const SK = 'stroke="#33211E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
+      const BURROW = [
+        ['a lantern', `<g ${SK}><path d="M180 86v14" fill="none"/><circle cx="180" cy="114" r="21" fill="#FFD98A" stroke="none" opacity=".45"/><path d="M171 104h18l3 20h-24z" fill="#F6B35E"/><path d="M174 100h12" fill="none"/><path d="M180 110c4 5 3 9 0 9s-4-4 0-9z" fill="#FFF3D6" stroke="none"/></g>`],
+        ['a rug', `<g><ellipse cx="174" cy="231" rx="78" ry="9" fill="#E0796A" stroke="#33211E" stroke-width="2.4"/><ellipse cx="174" cy="231" rx="60" ry="5" fill="none" stroke="#FFE1C4" stroke-width="2.4" stroke-dasharray="7 6"/></g>`],
+        ['a carrot patch', [34, 52, 70].map((x) => `<g ${SK}><path d="M${x} 53c-5-7-6-11-5-15M${x} 53c0-8 1-13 1-18M${x} 53c4-6 7-9 7-14" stroke="#4F7A45" fill="none"/><path d="M${x - 6} 53q6-5 12 0l-3 7h-6z" fill="#F29B3C"/></g>`).join('')],
+        ['a blanket', `<g ${SK}><path d="M179 172c15-7 33 0 42 21 5 13 4 26-1 34-12 5-27 5-38 1-6-18-10-38-3-56z" fill="#8FB8C9"/><path d="M184 186c13-3 25 0 34 8M184 206c14-2 27 0 37 5" stroke="#E9F3F5" fill="none"/></g>`],
+        ['a stack of books', `<g ${SK}><rect x="60" y="219" width="42" height="9" rx="2" fill="#7C9A6B"/><rect x="65" y="210" width="35" height="9" rx="2" fill="#F6B35E"/><rect x="61" y="201" width="37" height="9" rx="2" fill="#E0796A"/></g>`],
+        ['a cup of tea', `<g ${SK}><path d="M112 216h16l-2 12h-12z" fill="#FFF6EC"/><path d="M128 218c7-1 6 7-1 7" fill="none"/><path d="M117 211c-3-4 3-5 0-9M123 211c-3-4 3-5 0-9" fill="none" stroke-width="1.8" opacity=".6"/></g>`],
+        ['a pot plant', `<g ${SK}><path d="M308 208c-2-14-14-16-17-24 11 0 16 6 17 14 0-13 3-21 12-26 4 12-3 19-10 26 5-6 11-7 16-5-1 9-9 10-16 15" fill="#7C9A6B"/><path d="M297 208h23l-4 20h-15z" fill="#C96F4A"/></g>`],
+        ['a picture of the moon', `<g ${SK}><rect x="104" y="112" width="36" height="32" rx="3" fill="#3E4C6B"/><path d="M125 119a9 9 0 1 0 5 15 11 11 0 0 1-5-15z" fill="#FFE1A8" stroke="none"/><circle cx="133" cy="121" r="1.4" fill="#fff"  stroke="none"/></g>`],
+        ['a toadstool', `<g ${SK}><path d="M126 58c0-6-1-9-2-13h12c-1 4-2 7-2 13z" fill="#FFF0DC"/><path d="M114 46c1-20 31-20 32 0z" fill="#E0796A"/><circle cx="124" cy="39" r="2.6" fill="#FFF0DC" stroke="none"/><circle cx="135" cy="40" r="2.2" fill="#FFF0DC" stroke="none"/></g>`],
+        ['a shelf', `<g ${SK}><path d="M46 168h46M52 168v8M86 168v8" fill="none" stroke-width="3.4"/><path d="M51 158h11v10H51z" fill="#8FB8C9"/><circle cx="56.500" cy="155" r="3" fill="#C96F4A"/></g>`],
+        ['a round door', `<g ${SK}><path d="M240 228v-22a24 24 0 0 1 48 0v22z" fill="#7C9A6B"/><path d="M256 184v44M272 184v44" stroke-width="1.6" opacity=".5"/><circle cx="279" cy="209" r="2.6" fill="#F6B35E"/></g>`],
+        ['some bunting', `<g ${SK}><path d="M58 104q30 20 62-6 30-9 54-8M186 90q36 2 60 14 26 14 52 2" fill="none" stroke-width="1.8"/>${[[70, 109, '#E0796A'], [92, 111, '#F6B35E'], [114, 101, '#8FB8C9'], [142, 93, '#7C9A6B'], [208, 93, '#E0796A'], [232, 98, '#8FB8C9'], [256, 108, '#F6B35E'], [282, 110, '#7C9A6B']].map(([x, y, c]) => `<path d="M${x - 6} ${y}h12l-6 11z" fill="${c}" stroke-width="1.8"/>`).join('')}</g>`],
+        ['a basket of apples', `<g ${SK}><circle cx="37" cy="211" r="5.500" fill="#E0796A"/><circle cx="48" cy="211" r="5.500" fill="#E0796A"/><circle cx="42.500" cy="206" r="5.500" fill="#A9C46C"/><path d="M28 213h29l-4 15H32z" fill="#D9A066"/><path d="M31 219h23" fill="none" stroke-width="1.6"/></g>`],
+        ['a jar of fireflies', `<g ${SK}><circle cx="78" cy="157" r="17" fill="#FFE58A" stroke="none" opacity=".5"/><path d="M71 151h14v17H71z" fill="#FFFBEA"/><path d="M72 147h12v4H72z" fill="#8FB8C9"/><g fill="#F29B3C" stroke="none"><circle cx="75" cy="156" r="1.800"/><circle cx="81" cy="159" r="1.800"/><circle cx="76" cy="163" r="1.800"/></g></g>`],
+        ['some daisies', [160, 174, 188].map((x, i) => `<g><path d="M${x} 57v${i === 1 ? -17 : -11}" stroke="#4F7A45" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(${x} ${i === 1 ? 38 : 44})">${[0, 60, 120, 180, 240, 300].map((d) => `<ellipse cx="0" cy="-4.500" rx="2.600" ry="3.600" fill="#fff" stroke="#33211E" stroke-width="1" transform="rotate(${d})"/>`).join('')}<circle r="2.800" fill="#F6B35E"/></g></g>`).join('')],
+        ['a radio', `<g ${SK}><path d="M70 184l16-8" fill="none"/><rect x="63" y="184" width="33" height="17" rx="4" fill="#FFA898"/><circle cx="72" cy="192.500" r="4.600" fill="#FFF0DC"/><path d="M82 190h9M82 195h9" fill="none" stroke-width="1.8"/></g>`],
+        ['a pair of gumboots', `<g ${SK}><path d="M232 39h10v12c7 0 9 3 9 7h-19z" fill="#F6B35E"/><path d="M246 39h10v12c7 0 9 3 9 7h-19z" fill="#F6B35E"/></g>`],
+        ['a watering can', `<g ${SK}><path d="M84 43h17v15H84z" fill="#8FB8C9"/><path d="M101 54l9-9M107 42l6 6M87 43c0-9 11-9 11 0" fill="none"/></g>`],
+        ['a letterbox', `<g ${SK}><path d="M210 58V41" fill="none" stroke-width="3.400"/><path d="M200 41V32a7 7 0 0 1 7-7h13v16z" fill="#E0796A"/><path d="M203 33h7M220 28v-8h6" fill="none"/></g>`],
+        ['a snail', `<g ${SK}><path d="M322 58h28c5 0 5-9 2-13M352 45l-3-5M352 45l4-4" fill="#FFE1C4"/><circle cx="333" cy="48" r="9" fill="#D9A066"/><path d="M333 48c3-3 5 3 0 4s-8-6 0-8" fill="none" stroke-width="1.800"/></g>`]
+      ];
+      const GLOWS = [[18, 96], [342, 98], [12, 150], [348, 160], [16, 206], [346, 222], [30, 82], [326, 80], [100, 74], [260, 74]];
+      const burrowCounts = (w) => !!w && (['task', 'goal', 'habit'].includes(w.type) || (w.type === 'focus' && !w.partial));
+      // Days already in the wins log count too, so people who were here before don't start with an empty burrow
+      function burrowDays() {
+        if (!Array.isArray(state.burrow)) state.burrow = [...new Set(state.wins.filter((w) => burrowCounts(w) && laValidDate(w.date)).map((w) => w.date))].sort();
+        return state.burrow;
+      }
+      const burrowThing = (n) => (BURROW[n] ? BURROW[n][0] : 'a glow-worm');
+      const burrowToday = () => { const n = burrowDays().indexOf(todayKey()); return n < 0 ? '' : burrowThing(n); };
+      let burrowAt = 0; // when today's thing arrived, so it pops in once
+      function burrowGrow() {
+        const before = Array.isArray(state.burrow), days = burrowDays(), today = todayKey();
+        if (before && days.includes(today)) return;
+        // Counted from the log just now: today only had this one win if it's new
+        if (!before && state.wins.filter((w) => w.date === today && burrowCounts(w)).length > 1) return;
+        if (!days.includes(today)) { days.push(today); days.sort(); }
+        burrowAt = Date.now();
+      }
+      // Maxi asleep: the usual Maxi with the eye closed
+      const maxiNap = (x, y, w) => `<svg x="${x}" y="${y}" width="${w}" height="${Math.round(w * 0.875)}" viewBox="30 29 904 791"><use href="#maxi-sym" x="30" y="29" width="904" height="791"/><ellipse cx="327" cy="246" rx="70" ry="58" fill="#FFA898"/><path d="M276 246c26 36 76 38 104 4" fill="none" stroke="#33211E" stroke-width="17" stroke-linecap="round"/></svg>`;
+      function burrowSvg(say = true) {
+        const days = burrowDays(), n = Math.min(days.length, BURROW.length), extra = Math.min(days.length - n, GLOWS.length), fresh = days.indexOf(todayKey());
+        const put = (i) => (i < n ? `<g class="bw-it${i === fresh ? ' new' : ''}">${BURROW[i][1]}</g>` : '');
+        const label = !days.length ? 'Maxi asleep in an empty burrow' : `Maxi asleep in the burrow with ${days.length} thing${days.length === 1 ? '' : 's'}`;
+        return `<svg class="bw${Date.now() - burrowAt < 1500 ? ' pop' : ''}" viewBox="0 0 360 250" ${say ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><path d="M0 0h360v250H0z" fill="#7A4F3B"/><path d="M0 0h360v58H0z" fill="#CFE3E2"/><path d="M0 60q90-12 180-3t180 0v12H0z" fill="#8DAF72"/><path d="M288 60c-4 16-14 24-22 34l28 8c6-14 20-24 24-42z" fill="#4A2E24"/>
+          <g fill="#66402F"><circle cx="16" cy="118" r="4"/><circle cx="346" cy="130" r="5"/><circle cx="60" cy="82" r="3.500"/><circle cx="342" cy="196" r="3.500"/><circle cx="14" cy="232" r="4"/></g>
+          <path d="M26 228c-6-60 8-120 74-134 50-12 118-12 168 2 62 18 72 76 66 132z" fill="#F7DFC8" stroke="#33211E" stroke-width="3"/><path d="M26 228h308c0 8-2 12-6 14H32c-4-2-6-6-6-14z" fill="#DDB792" stroke="#33211E" stroke-width="3" stroke-linejoin="round"/>
+          ${[2, 8, 14, 16, 17, 18, 19].map(put).join('')}${[1, 7, 9, 13, 10, 11, 0, 4, 15, 6, 12].map(put).join('')}${maxiNap(130, 151, 92)}${put(3)}${put(5)}
+          ${GLOWS.slice(0, extra).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#FFE58A" opacity=".35"/><circle cx="${x}" cy="${y}" r="3.500" fill="#FFE58A"/>`).join('')}</svg>`;
+      }
+      function openBurrow() {
+        const n = burrowDays().length, today = burrowToday(), box = document.getElementById('burrow-in');
+        if (burrowNew()) burrowAt = Date.now(); // drops into place the first time you look
+        if (today) writeJSON(BW_SEEN, todayKey());
+        box.innerHTML = `<div class="ss-top"><h2 id="burrow-title">Maxi’s burrow</h2><button type="button" class="ss-x" data-burrow="close" aria-label="Close">×</button></div>${burrowSvg()}
+          <p class="bw-now">${today ? `Today: ${today}` : 'Finish one thing and Maxi finds something new'}</p>
+          <p>${n ? `${n} thing${n === 1 ? '' : 's'} so far. ` : ''}You get one for the first thing you finish each day. Nothing gets taken away, and days off don’t matter.</p>
+          <button type="button" class="btn-primary" data-burrow="close">Done</button>`;
+        renderDayEnd(); if (document.getElementById('tab-me').classList.contains('active')) renderMe();
+        openBurrow.back = document.activeElement;
+        document.getElementById('burrow-sheet').classList.remove('hidden'); box.focus({ preventScroll: true });
+      }
+      function closeBurrow() {
+        document.getElementById('burrow-sheet').classList.add('hidden');
+        if (openBurrow.back && openBurrow.back.isConnected) openBurrow.back.focus({ preventScroll: true });
+      }
+      document.addEventListener('click', (e) => {
+        if (e.target.id === 'burrow-sheet') { closeBurrow(); return; }
+        const b = e.target.closest && e.target.closest('[data-burrow]'); if (!b) return;
+        if (b.dataset.burrow === 'close') closeBurrow(); else if (b.dataset.burrow === 'end') endDay(); else { if (b.dataset.burrow === 'visit') { switchTab('me'); window.scrollTo({ top: 0 }); } openBurrow(); }
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('burrow-sheet').classList.contains('hidden')) { e.stopPropagation(); closeBurrow(); } }, true);
+
+      /* ---------- That's enough for today ----------
+         After the first finish, one small line under the card. Tap it, or finish everything, and today's thing is thrown
+         to the burrow on Me. Nothing opens by itself. Skip it and the thing is still there on Me */
+      const BW_SEEN = 'du_burrow_seen';
+      const burrowNew = () => !state.noBurrow && !!burrowToday() && state.dayEnd === todayKey() && readJSON(BW_SEEN, '') !== todayKey();
+      const dayLeft = () => state.priorities.filter((p) => !p.done && !notYet(p));
+      function renderDayEnd() {
+        const el = document.getElementById('day-end'); if (!el) return;
+        const ended = state.dayEnd === todayKey(), due = dayLeft().some((p) => p.due && p.due <= todayKey());
+        const show = !state.noBurrow && !!burrowToday() && !timerRunning && !tourDemo && (ended || !due); // never "enough" while something is due today
+        el.classList.toggle('hidden', !show);
+        const nav = document.querySelector('.nav-btn[data-tab="me"]'); if (nav) nav.classList.toggle('has-new', burrowNew());
+        if (!show) return;
+        const html = ended ? `<button type="button" data-burrow="visit">${maxiNap(0, 0, 34).replace(/ [xy]="0"/g, '')}<span><u>Maxi found ${burrowToday()}</u> ›</span></button>`
+          : `<button type="button" data-burrow="end">${maxiNap(0, 0, 34).replace(/ [xy]="0"/g, '')}<span><u>That’s enough for today</u></span></button>`;
+        if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+      }
+      function endDay() {
+        if (state.noBurrow || !burrowToday() || state.dayEnd === todayKey()) return;
+        state.dayEnd = todayKey(); saveState(); throwToBurrow(); renderDayEnd();
+      }
+      // Today's thing sails from the line on Today over to the Me button
+      function throwToBurrow() {
+        const nav = document.querySelector('.nav-btn[data-tab="me"]'), from = document.getElementById('day-end');
+        if (!nav || !nav.offsetParent || reducedMotion() || typeof nav.animate !== 'function') return;
+        const i = burrowDays().indexOf(todayKey()), art = BURROW[i] ? BURROW[i][1] : '<circle cx="0" cy="0" r="9" fill="#FFE58A" opacity=".5"/><circle cx="0" cy="0" r="4" fill="#F6B35E"/>';
+        const box = document.createElement('div'); box.className = 'bw-fly'; box.setAttribute('aria-hidden', 'true');
+        box.innerHTML = `<svg viewBox="0 0 360 250"><g>${art}</g></svg>`; document.body.appendChild(box);
+        const b = box.querySelector('g').getBBox(); box.firstChild.setAttribute('viewBox', `${b.x - 3} ${b.y - 3} ${b.width + 6} ${b.height + 6}`);
+        const f = from && from.offsetParent ? from.getBoundingClientRect() : null, t = nav.getBoundingClientRect();
+        const x0 = f && f.top > 0 && f.bottom < window.innerHeight ? f.left + 40 : window.innerWidth / 2, y0 = f && f.top > 0 && f.bottom < window.innerHeight ? f.top + f.height / 2 : window.innerHeight / 2;
+        const x1 = t.left + t.width / 2, y1 = t.top + t.height / 2, at = (x, y, s, turn) => `translate(${x - 32}px, ${y - 32}px) scale(${s}) rotate(${turn}deg)`;
+        const frames = [...Array(13)].map((_, k) => { const p = k / 12; return { transform: at(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - Math.sin(Math.PI * p) * 150, p < 0.2 ? 0.5 + p * 3.5 : 1.2 - (p - 0.2) * 1.05, p * 380), opacity: k === 12 ? 0.6 : 1 }; });
+        box.animate(frames, { duration: 1100, easing: 'cubic-bezier(.35, 0, .55, 1)', fill: 'forwards' }).onfinish = () => {
+          box.remove(); const ic = nav.querySelector('svg') || nav; sfx('task');
+          ic.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35) rotate(-8deg)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+        };
+        setTimeout(() => box.remove(), 2500);
+      }
+
       function getStreak() {
         const hasWin = (date) => state.wins.some((w) => w.date === date);
         let offset = hasWin(todayKey()) ? 0 : -1;
@@ -8046,6 +8203,7 @@
         state.wins.push({ id: 'w_' + Date.now() + Math.random().toString(36).slice(2, 6), date: todayKey(), time: nowTime(), ...win });
         if (state.wins.length > 1500) state.wins = state.wins.slice(-1500);
         countStep('win'); if (stepAge() >= 7 && stepAge() < 14) countStep('week2');
+        if (burrowCounts(win)) burrowGrow();
         if (win && win.type === 'task') setTimeout(flyStarToWins, 60);
       }
 
@@ -8144,14 +8302,12 @@
         if (typeof renderTodayStats === 'function') renderTodayStats();
         const today = todayKey();
         const t = statsFor(today);
-        const streak = getStreak();
 
         // Priorities strip
         const icon = (k) => BADGE_ICONS[k].replace('width="22" height="22"', 'width="16" height="16"');
         document.getElementById('wins-strip-items').innerHTML = `
           <span class="wins-strip-item">${icon('check')}${t.tasks} done</span>
-          <span class="wins-strip-item">${icon('clock')}${formatMinutes(t.focusMin)} focused</span>
-          <span class="wins-strip-item">${icon('flame')}${streak}-day streak</span>`;
+          <span class="wins-strip-item">${icon('clock')}${formatMinutes(t.focusMin)} focused</span>`;
 
         // Timer badge
         const tf = document.getElementById('timer-today-focus');
@@ -8162,9 +8318,7 @@
         document.getElementById('stat-tasks').textContent = String(t.tasks);
         document.getElementById('stat-focus').textContent = formatMinutes(t.focusMin);
         document.getElementById('stat-blocks').textContent = String(t.blocks);
-        document.getElementById('wins-streak').textContent = streak >= 2
-          ? `${streak}-day winning streak. Keep it rolling!`
-          : streak === 1 ? 'Day 1 of a new streak. Come back tomorrow to make it 2!' : 'Tick a task or finish a focus block to start a streak.';
+
 
         document.getElementById('wins-escapes').textContent = [
           t.escapes ? `Rabbit holes climbed out of: ${t.escapes}` : '',
@@ -9340,6 +9494,7 @@
           return o && o !== h ? { ...h, log: { ...(o.log || {}), ...(h.log || {}) } } : h;
         });
         out.lastDay = [older.lastDay || '', newer.lastDay || ''].sort()[1]; // the latest day the app was opened, on any device
+        if (older.burrow || newer.burrow) out.burrow = [...new Set([...(older.burrow || []), ...(newer.burrow || [])])].sort(); // never loses one
         out.milestones = { ...(older.milestones || {}) };
         Object.entries(newer.milestones || {}).forEach(([d, ids]) => { out.milestones[d] = [...new Set([...(out.milestones[d] || []), ...ids])]; });
         out.feelingsLogs.sort((x, y) => idTime(y.id) - idTime(x.id));
@@ -9645,7 +9800,7 @@
         tryBtn.className = tryBtn.className.replace(/btn-(primary|secondary)/, inAppName ? 'btn-secondary' : 'btn-primary');
         tryBtn.textContent = inAppName ? 'Or start here' : 'Start now';
         document.getElementById('reel-price').classList.toggle('hidden', !can);
-        document.getElementById('reel-price').textContent = inStoreApp() ? 'No account needed to start.' : 'No account or card needed. 14 days free, then from A$2.49 a month.';
+        document.getElementById('reel-price').textContent = inStoreApp() ? 'No account needed to start.' : 'No account or card needed. Your list is free for good.';
         document.getElementById('reel-signup').classList.toggle('hidden', can);
         document.getElementById('reel-offline').classList.toggle('hidden', can || navigator.onLine);
         document.getElementById('reel-google').classList.toggle('hidden', can || !providers.google || !!inAppName);
@@ -9703,7 +9858,7 @@
           const creating = authMode === 'signup';
           document.getElementById('account-title').textContent = creating ? 'Create your account' : 'Your account';
           document.getElementById('auth-intro').textContent = creating
-            ?  inStoreApp() ? 'Private to you. Your list is saved so you can use it on your phone and computer.' : '14 days free with everything on. No card needed. After that it’s from A$2.49 a month, only if you pick a plan.'
+            ?  inStoreApp() ? 'Private to you. Your list is saved so you can use it on your phone and computer.' : 'Everything is on for 14 days. No card needed. After that your list and focus timer stay free, and plans start at A$2.49 a month if you want more.'
             : 'Sign in to keep your data safe and use the app on your phone and PC.';
           document.getElementById('auth-submit').textContent = creating ? 'Create account' : 'Sign in';
           document.getElementById('auth-switch').textContent = creating ? 'Have an account? Sign in' : 'New here? Create an account';
@@ -10969,6 +11124,7 @@
         const mins = Math.round(timerTotalSeconds / 60);
         const tab = document.getElementById('tab-priorities');
         const empty = !item;
+        renderDayEnd();
         tab.classList.toggle('list-open', todayListOpen);
         tab.classList.toggle('is-empty', empty);
         document.getElementById('empty-today').classList.toggle('hidden', !empty);
@@ -11982,7 +12138,7 @@
         const pct = total ? Math.round((done / total) * 100) : 0;
         el.innerHTML = `<span class="ts-text"><b>${done} of ${total} done</b> · ${formatMinutes(t.focusMin)} focused</span><span class="ts-ring" style="--p: ${pct}%" aria-hidden="true"><b>${done}/${total}</b></span>`;
         if (false) el.innerHTML = `<span class="tsl-bar" aria-hidden="true"><i style="width: ${pct}%"></i></span><span class="tsl-text"><b>${done} of ${total} tasks</b> done today · ${formatMinutes(t.focusMin)} focused${streak > 1 ? ` · ${streak}-day streak` : ''}</span>`;
-        el.setAttribute('aria-label', `${done} of today's ${total} tasks done, ${formatMinutes(t.focusMin)} focused${streak > 1 ? `, ${streak} day streak` : ''}. Open Wins`);
+        el.setAttribute('aria-label', `${done} of today's ${total} tasks done, ${formatMinutes(t.focusMin)} focused. Open Wins`);
       }
 
       function bindToday() {
@@ -14117,13 +14273,13 @@
         { id: 'stuck', day: 1, t: 'Can’t get going?', p: 'Tap I’m stuck on any task. You’ll get a first step that takes a couple of minutes.', b: 'Try it', can: () => !!currentOneThing(), go: () => { const x = document.querySelector('#now-card [data-now="stuck"]'); if (x) x.click(); } },
         { id: 'dump', day: 2, t: 'Got a lot on your mind?', p: 'Do a brain dump. Say it or type it, messy is fine, and it gets sorted into tasks.', b: 'Brain dump', can: () => !!currentOneThing(), go: () => openDump() },
         { id: 'home', day: 3, t: 'Keep it one tap away', p: 'Put Diverse Universe on your home screen so it opens like any other app.', b: 'Show me how', can: () => isIosWeb() || (!isStandalone() && !!deferredInstallPrompt), go: () => { if (isIosWeb()) location.href = 'apple.html'; else { deferredInstallPrompt.prompt(); deferredInstallPrompt = null; } } },
-        { id: 'habit', day: 4, t: 'Want to build a habit?', p: 'Start with one small thing, like a short walk. Tick it off from Today.', b: 'Add a habit', need: 'all', used: () => (state.habits || []).length > 0, go: () => goPlans('goals') },
+        { id: 'habit', day: 4, t: 'Want to build a habit?', p: 'Start with one small thing, like a short walk. Tick it off from Today.', b: 'Add a habit', need: 'base', used: () => (state.habits || []).length > 0, go: () => goPlans('goals') },
         { id: 'share', day: 5, t: 'Need a hand with something?', p: 'Send a task to someone. They can reply without getting the app.', b: 'Send one', need: 'all', can: () => signedIn() && !!currentOneThing(), used: () => Object.keys(state.shares || {}).length > 0, go: () => openSend(currentOneThing()) },
-        { id: 'admin', day: 6, t: 'Bill or appointment coming up?', p: 'Put it in Life admin with a date, so you don’t have to keep it in your head.', b: 'Open Life admin', need: 'all', used: () => state.priorities.some((x) => (x.tags || []).some((g) => ['bill', 'appt', 'booking'].includes(g))), go: () => goPlans('admin') },
+        { id: 'admin', day: 6, t: 'Bill or appointment coming up?', p: 'Put it in Life admin with a date, so you don’t have to keep it in your head.', b: 'Open Life admin', need: 'base', used: () => state.priorities.some((x) => (x.tags || []).some((g) => ['bill', 'appt', 'booking'].includes(g))), go: () => goPlans('admin') },
         { id: 'park', day: 8, t: 'Good idea, wrong time?', p: 'Park it. It’s saved for later and you can get back to what you were doing.', b: 'Open Park', used: () => state.parkItems.length > 0, go: () => switchTab('park') },
         { id: 'mins', day: 10, t: () => `Is ${Math.round(timerTotalSeconds / 60)} minutes too long?`, p: 'Try 15. A short block is easier to start, and you can always do another.', b: 'Change it', can: () => !!currentOneThing() && timerTotalSeconds > 25 * 60, used: () => !!state.focusDefault, go: () => openMins() },
         { id: 'mood', day: 14, t: 'How was your day?', p: 'Check in with your mood. It takes about 10 seconds, and you can look back later.', b: 'Check in', used: () => state.feelingsLogs.length > 0, go: () => switchTab('feelings') },
-        { id: 'project', day: 17, t: 'Something bigger on?', p: 'Make it a project. Break it into steps and send one to Today when you’re ready.', b: 'Open Projects', need: 'all', used: () => pjList().length > 0, go: () => goPlans('projects') },
+        { id: 'project', day: 17, t: 'Something bigger on?', p: 'Make it a project. Break it into steps and send one to Today when you’re ready.', b: 'Open Projects', need: 'base', used: () => pjList().length > 0, go: () => goPlans('projects') },
         { id: 'wins', day: 20, t: 'See what you’ve done', p: 'Everything you tick off is saved in Wins. Have a look, especially after a hard week.', b: 'See my wins', can: () => state.wins.length >= 3, go: () => switchTab('pulse') },
         { id: 'look', day: 23, t: 'Make it easier on your eyes', p: 'Try another colour, bigger text or a different reading font.', b: 'Change the look', used: () => state.textSize === 'large' || state.font !== 'standard' || state.theme !== 'light' || state.palette !== 'coral', go: () => openSettings('look') },
         { id: 'thread', day: 26, t: 'Dealing with something that drags on?', p: 'Keep the calls, people and dates together in a Thread. Good for things like insurance or a move.', b: 'Open Threads', used: () => (state.threads || []).length + (state.localThreads || []).length > 0, go: () => goPlans('threads') }
@@ -14136,7 +14292,7 @@
         return t;
       }
       const daysSince = (key) => Math.round((new Date(todayKey() + 'T12:00:00') - new Date(key + 'T12:00:00')) / 86400000);
-      const ideaFits = (i) => (!i.need || planAllows(i.need)) && planAllows('base') && (!i.can || i.can()) && !(i.used && i.used());
+      const ideaFits = (i) => (!i.need || planAllows(i.need)) && (!i.can || i.can()) && !(i.used && i.used());
       function pickIdea() {
         const t = ideaState();
         if (signedIn() && navigator.onLine && !plusAsked) return null; // wait until we know the plan
@@ -14968,7 +15124,6 @@
         const it = l.items.find((x) => x.id === id && !x.done); if (!it) return;
         const on = slFocusing(l);
         if (on && on.id === id && timerRunning) { stopTimer(); sfx('pause'); renderNowCard(); slDrawWheels(); return; }
-        if (!planGuard('base')) return;
         if (!(on && on.id === id)) {
           if (timerRunning) {
             const cur = currentAnchorText();
@@ -15059,7 +15214,7 @@
         const get = isIosWeb() ? '<div class="al-card"><p><b>Keep this on your phone.</b> Add the app to your home screen once. After that, new invites and lists turn up in it by themselves.</p><div class="al-acts"><a class="btn-primary" href="apple.html" style="text-decoration:none">Show me how</a></div></div>'
           : !isStandalone() && deferredInstallPrompt ? '<div class="al-card"><p><b>Get the app on this device.</b> One tap, and new invites and lists turn up in it by themselves.</p><div class="al-acts"><button type="button" class="btn-primary" data-gv="install:1">Install the app</button></div></div>' : '';
         return `${get}${mine && !isIosWeb() ? alertsHtml('top', '') : ''}${mine || '<div class="sl-empty"><p><b>Nothing shared with you yet.</b> When someone invites you or shares a list with this email, it shows up here.</p></div>'}
-          <div class="card stack-sm" style="margin-top:22px"><h3 style="margin:0">Want your own?</h3><p class="sl-help">Make your own lists and events, plan your day and focus on one thing at a time. Free for 14 days, no card. This page stays free either way.</p><button type="button" class="btn-primary" data-gv="trial:1">Try everything free</button></div>`;
+          <div class="card stack-sm" style="margin-top:22px"><h3 style="margin:0">Want a list of your own?</h3><p class="sl-help">Put down what’s on your mind and do it one thing at a time. Your own list is free for good.</p><button type="button" class="btn-primary" data-gv="own:1">Start my own list</button><button type="button" class="link-btn" data-gv="trial:1">Or try everything free for 14 days</button></div>`;
       }
       // Opens an invite or a list inside the app, so nobody gets sent off to another page
       async function openGuestView(kind, tok, gid) {
@@ -15089,7 +15244,16 @@
         const b = e.target.closest && e.target.closest('[data-gv]'); if (!b) return;
         const [k, id] = b.dataset.gv.split(/:(.*)/s);
         if (k === 'install') { const pr = deferredInstallPrompt; deferredInstallPrompt = null; if (pr) { pr.prompt(); pr.userChoice.then(() => renderShared()).catch(() => {}); } return; }
-        if (k === 'trial') startTrial(); else openGuestView(k, id);
+        if (k === 'own') startOwn(); else if (k === 'trial') startTrial(); else openGuestView(k, id);
+      });
+      // From someone else's list to your own: straight to Today, ready to type
+      function startOwn() {
+        closeGuestView(); countStep('own'); switchTab('priorities');
+        setTimeout(() => { const f = document.getElementById('quick-add-input') || document.getElementById('priority-input'); if (f) f.focus(); }, 80);
+      }
+      window.addEventListener('message', (e) => {
+        const f = document.querySelector('#guest-view-in iframe');
+        if (f && e.source === f.contentWindow && e.origin === 'https://diverseuniverse.org' && e.data && e.data.du === 'start-own') startOwn();
       });
       async function openWithMe(kind, tok) { openShared(); wmWith.at = 0; await wmWithLoad(); if (tok) openGuestView(kind, tok); }
       function renderShared() {
@@ -15708,7 +15872,7 @@
           if (res.ok) plusStatus = await res.json();
         } catch (e) {}
         renderPlusRow();
-        renderExtNote();
+        renderExtNote(); renderPlanEnd();
         plusAsked = true;
         if (typeof renderIdea === 'function') renderIdea();
         return plusStatus;
@@ -15717,8 +15881,32 @@
       const extKey = () => 'du_ext_note_jan10_' + (session && session.user ? session.user.id : '');
       function renderExtNote() {
         const el = document.getElementById('ext-card');
+        if (plusStatus && plusStatus.trial_ends) document.getElementById('ext-until').textContent = new Date(plusStatus.trial_ends).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
         if (el) el.classList.toggle('hidden', !(signedIn() && !inStoreApp() && plusStatus && plusStatus.extended && !readJSON(extKey(), false)));
       }
+      /* ---------- The free trial ending, kindly ----------
+         A quiet heads-up in the last three days, then one note about what they finished. Each shows until they tap it away */
+      const planEndKey = (k) => `du_plan_end_${k}_${session && session.user ? session.user.id : ''}_${(plusStatus && plusStatus.trial_ends || '').slice(0, 10)}`;
+      function planEndKind() {
+        const s = plusStatus; if (!signedIn() || inStoreApp() || !s || !s.gate || s.paid || !s.trial_ends) return '';
+        const k = s.in_trial ? (plusDaysLeft() <= 3 ? 'soon' : '') : s.level === 'none' ? 'done' : '';
+        return k && !readJSON(planEndKey(k), false) ? k : '';
+      }
+      function renderPlanEnd() {
+        const el = document.getElementById('plan-end'); if (!el) return;
+        const k = planEndKind(); el.classList.toggle('hidden', !k); if (!k) return;
+        const wins = state.wins, n = wins.filter((w) => ['task', 'goal', 'habit'].includes(w.type)).length, mins = wins.filter((w) => w.type === 'focus').reduce((t, w) => t + (Number(w.minutes) || 0), 0);
+        const did = n && mins >= 10 ? `You’ve finished ${n} thing${n === 1 ? '' : 's'} and focused for ${formatMinutes(mins)}.` : n ? `You’ve finished ${n} thing${n === 1 ? '' : 's'}.` : '';
+        const ends = new Date(plusStatus.trial_ends).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+        el.innerHTML = (k === 'soon' ? `<h2>${did || 'A heads-up about your free trial'}</h2><p>Everything is on until ${ends}. After that you stay on Free: Today, your own list and the focus timer, for good. Nothing is charged.</p>`
+          : `<h2>${did || 'You’re on Free now'}</h2><p>Your 14 days of everything are up, and nothing was charged. Today, your own list and the focus timer are yours for free, for good.</p><p>Plans, AI help and making shared lists need a plan. What you already made is still here.</p>`)
+          + `<div class="idea-acts"><button type="button" class="idea-go" data-plan-end="ok">${k === 'soon' ? 'Got it' : 'Keep going for free'}</button><button type="button" data-plan-end="plans">See plans</button></div>`;
+      }
+      document.getElementById('plan-end').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-plan-end]'); if (!b) return;
+        const k = planEndKind(); if (k) writeJSON(planEndKey(k), true); renderPlanEnd();
+        if (b.dataset.planEnd === 'plans') openPlus();
+      });
       document.getElementById('ext-ok').addEventListener('click', () => { writeJSON(extKey(), true); renderExtNote(); });
       function plusDaysLeft() {
         if (!plusStatus || !plusStatus.trial_ends) return 0;
@@ -15841,21 +16029,22 @@
         if (!signedIn()) return appGate.gate && cloudReady() && deviceTrialOver() ? 'signin' : 'all';
         return plusStatus && plusStatus.gate && ['base', 'none', 'guest'].includes(plusStatus.level) ? plusStatus.level : 'all';
       };
-      function planAllows(need) { const l = planLevel(); return l === 'all' || (need === 'base' && l === 'base'); }
+      function planAllows(need) { const l = planLevel(); return need === 'free' || l === 'all' || (need === 'base' && l === 'base'); }
       const PLAN_WHY = {
-        guest: 'What people share with you stays free. To make your own, try everything free for 14 days.',
-        base: 'Your free trial has finished. Everything you made is still here to see, tick off and export. Pick a plan to add more.',
+        guest: 'Your own list and what people share with you are free. For this one, try everything free for 14 days.',
+        base: 'This one is on Base. Today, your list and the focus timer stay free, and what you already made is still here to see and tick off.',
         all: 'This one is part of Everything. What you already made is still here to see and tick off.'
       };
       function planGuard(need) {
         if (planAllows(need)) return true;
-        if (planLevel() === 'signin') { showToast('Your free trial on this phone has finished. Create an account to keep adding. You get 14 more days free.'); openAccount('signup'); return false; }
-        openPlus(planLevel() === 'guest' ? PLAN_WHY.guest : planLevel() === 'none' ? PLAN_WHY.base : PLAN_WHY.all);
+        if (planLevel() === 'signin') { showToast('Your list stays free. For this one, create an account and get 14 more days of everything.'); openAccount('signup'); return false; }
+        openPlus(planLevel() === 'guest' ? PLAN_WHY.guest : PLAN_WHY[need]);
         return false;
       }
-      // One place decides what each plan can add. Seeing, ticking off and exporting are never on this list.
-      const PLAN_FORMS = [['#quick-add, #priority-form, #tk-form, #park-form', 'base'], ['#pj-create, #pj-add, #la-add, .goal-add-form, #habit-form, [data-sl-form], [data-sl-add]', 'all']];
-      const PLAN_TAPS = [['#dump-add, [data-mic="quick-add-input"]', 'base'], ['[data-sl="new"], #pj-new, #pj-import, #la-snap, #la-mic, [data-mic="pj-add-input"]', 'all']];
+      // One place decides what each plan can add. Free for good and never on this list: Today, your own list, Park, the focus
+      // timer, seeing, ticking off and exporting. Base adds your own plans. Everything adds AI help and sharing.
+      const PLAN_FORMS = [['#pj-create, #pj-add, #la-add, .goal-add-form, #habit-form', 'base'], ['[data-sl-form], [data-sl-add]', 'all']];
+      const PLAN_TAPS = [['#pj-new, #pj-import, #la-mic, [data-mic="pj-add-input"]', 'base'], ['[data-sl="new"], #la-snap', 'all']];
       const planStop = (list) => (e) => {
         if (!e.target || !e.target.closest) return;
         const hit = list.find(([sel]) => e.target.closest(sel));
@@ -15866,13 +16055,13 @@
 
       function plusSummary() {
         if (!cloudReady()) return 'Not available on this copy';
-        if (!signedIn()) return 'Free for 14 days. No card needed';
+        if (!signedIn()) return 'Everything free for 14 days. No card needed';
         if (!plusStatus) return 'Checking…';
         if (!plusStatus.gate) return 'Everything is free while we get ready';
         if (plusStatus.paid) return plusStatus.tier === 'base' ? 'You’re on Base. Thank you' : 'You’re on Everything. Thank you';
         if (plusStatus.in_trial) { const d = plusDaysLeft(); return `Free trial · ${d} day${d === 1 ? '' : 's'} left`; }
         if (plusStatus.level === 'guest') return 'Free account. What people share with you is free';
-        return 'Your free trial has finished';
+        return 'You’re on Free';
       }
       function renderPlusRow() {
         const el = document.getElementById('set-plus-sub');
@@ -15886,7 +16075,7 @@
         document.getElementById('plan-base').classList.toggle('on', paid && plusStatus.tier === 'base');
         document.getElementById('plan-all').classList.toggle('on', paid && plusStatus.tier !== 'base');
         document.getElementById('plus-note').textContent = (plusStatus && plusStatus.gate) || (!plusStatus && appGate && appGate.gate)
-          ? 'New here? You get 14 days with everything on. No card needed.'
+          ? 'New here? You get everything for 14 days. No card needed. After that you stay on Free unless you pick a plan.'
           : !plusStatus && !(appGate && appGate.at) ? 'Connect to the internet to see your options.' : 'While we get ready, everything is free.';
       }
       /* ---------- Paying on the web (Stripe: card, Google Pay, Apple Pay) ---------- */
@@ -19004,7 +19193,7 @@ How to reply:
           el.querySelector('.switch').classList.toggle('on', !!on);
           el.setAttribute('aria-checked', String(!!on));
         };
-        sw('set-fun', state.funMode);
+        sw('set-fun', state.funMode); sw('set-burrow', !state.noBurrow);
         sw('set-dnd', state.dndPrompt !== false);
         sw('set-mot', motState().on);
         sw('set-gh', state.ghToday !== false);
@@ -19096,6 +19285,10 @@ How to reply:
           saveState();
           renderSettings();
           showToast(state.dndPrompt ? 'I\u2019ll remind you to quiet your phone' : 'No more quiet-phone reminders');
+        });
+        document.getElementById('set-burrow').addEventListener('click', () => {
+          state.noBurrow = !state.noBurrow; saveState(); document.getElementById('set-burrow').setAttribute('aria-checked', String(!state.noBurrow)); document.querySelector('#set-burrow .switch').classList.toggle('on', !state.noBurrow);
+          renderDayEnd(); renderMe(); showToast(state.noBurrow ? 'Burrow off. Everything in it is kept' : 'Burrow on. Find it on Me');
         });
         document.getElementById('set-fun').addEventListener('click', () => {
           state.funMode = !state.funMode;
@@ -19543,7 +19736,7 @@ How to reply:
         renderWins();
         renderFocusDone();
         if (typeof renderPlans === 'function') renderPlans();
-        if (item.done) { bump('stat-tasks'); checkMilestones(); }
+        if (item.done) { bump('stat-tasks'); checkMilestones(); if (!dayLeft().length) setTimeout(endDay, 700); }
       }
 
       /* After a focus block ends, offer to tick off the task it was anchored to */
@@ -19733,7 +19926,7 @@ How to reply:
         const o = e.target.closest('[data-cl-bulk-open]');
         if (o) { e.stopPropagation(); const f = document.getElementById('cl-input'); clBulkOpen(o.dataset.clBulkOpen, f ? f.value : ''); return; }
         const g = e.target.closest('[data-cl-bulk-go]');
-        if (g) { e.stopPropagation(); if (!planGuard('base')) return; clBulkGo(g.dataset.clBulkGo); return; }
+        if (g) { e.stopPropagation(); clBulkGo(g.dataset.clBulkGo); return; }
         if (e.target.closest('[data-cl-bulk-close]')) { e.stopPropagation(); clBulk = { id: '', text: '', busy: false, photo: '' }; renderTaskSheet(); }
         if (e.target.closest('[data-cl-bulk-unpic]')) { e.stopPropagation(); clBulk.photo = ''; renderTaskSheet(); }
       });
@@ -20174,7 +20367,6 @@ How to reply:
       }
 
       function startTimer() {
-        if (!planGuard('base')) return;
         if (timerRunning) return;
         focusDoneAsk = false;
         renderFocusDone();
@@ -21006,7 +21198,7 @@ Reply with JSON only, no other text:
 
       function describeAiError(err) {
         const status = err && err.status;
-        if (err && err.code === 'plus_required') { setTimeout(() => openPlus(PLAN_WHY[planLevel() === 'none' ? 'base' : 'all']), 400); return 'AI help is part of the Everything plan'; }
+        if (err && err.code === 'plus_required') { setTimeout(() => openPlus(PLAN_WHY.all), 400); return 'AI help is part of the Everything plan'; }
         if (err && err.code === 'daily_limit') return "You've used today's AI help. It resets tomorrow";
         if (err && err.code === 'ai_declined') return 'No problem. AI help stays off. Turn it on any time in Settings, AI coach and privacy';
         if (err && err.code === 'not_configured') return "The app's AI isn't switched on yet. Using the simple coach";
@@ -21412,6 +21604,7 @@ Reply with JSON only, no other text:
         });
         // From the website's Try it free button: straight in, no account. Inside Instagram and similar, offer the real browser first
         if (/[?&]try=1/.test(location.search)) {
+          if (/[?&]source=(shared|invite|reply)\b/.test(location.search)) setTimeout(() => countStep('shared'), 0); // came from someone else's list or invite
           history.replaceState(null, '', location.pathname + location.search.replace(/[?&]try=1/, '').replace(/^&/, '?') + location.hash);
           if (!inAppName) setTimeout(startGuest, 0);
         }
@@ -22919,7 +23112,9 @@ Reply with JSON only, no other text:
         const feels = nights.filter((x) => x.l && x.l.feel).map((x) => x.l.feel), top = ['good', 'okay', 'rough'].map((k) => [k, feels.filter((f) => f === k).length]).sort((a, b) => b[1] - a[1])[0];
         const sleepSay = hrs.length > 1 ? `About ${av % 1 ? `${Math.floor(av)} and a half` : av} hours most nights` : feels.length ? `Mostly ${CI_SLF[top[0]].toLowerCase()} this week` : 'Add a night to see your week';
         const wins = (state.wins || []).filter((w) => w && w.date >= days[0] && w.type !== 'escape'), last = wins[wins.length - 1] && [...wins].sort((a, b) => (`${a.date} ${a.id}` < `${b.date} ${b.id}` ? 1 : -1))[0];
-        el.innerHTML = `<section class="me-card"><div class="me-h"><button type="button" class="me-t" data-me="feelings"><b>Mood</b></button><button type="button" class="me-b" data-me="feelings">Check in</button></div>
+        const bn = burrowDays().length;
+        el.innerHTML = `${state.noBurrow ? '' : `<button type="button" class="me-card me-tap me-burrow${burrowNew() ? ' has-new' : ''}" data-burrow="open">${maxiNap(0, 0, 58).replace(/ [xy]="0"/g, '')}<span class="mb-t"><span class="me-h"><b>Maxi’s burrow</b><em>${bn} thing${bn === 1 ? '' : 's'} ›</em></span><small>${burrowToday() ? `New today: ${burrowToday()}` : 'One new thing for each day you finish something'}</small></span></button>`}
+          <section class="me-card"><div class="me-h"><button type="button" class="me-t" data-me="feelings"><b>Mood</b></button><button type="button" class="me-b" data-me="feelings">Check in</button></div>
             <div class="me-week">${mood.map((d) => `<span title="${escapeHtml(d.f || 'No check-in')}">${d.f ? faceSvg(d.f, 34) : '<i class="me-none"></i>'}<small>${dl(d.k)}</small></span>`).join('')}</div></section>
           <section class="me-card"><div class="me-h"><button type="button" class="me-t" data-me="sleep"><b>Sleep</b></button><button type="button" class="me-b" data-me="sleep">${slFor(todayKey()) ? 'See all' : 'Add last night'}</button></div>
             <div class="me-week bars">${nights.map((d) => `<span><i style="height: ${d.l ? Math.round(d.h * 0.62) : 4}px" class="${d.l ? '' : 'no'}"></i><small>${dl(d.k)}</small></span>`).join('')}</div><p>${sleepSay}</p></section>
