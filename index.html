@@ -4392,6 +4392,34 @@
     .tsx .tsx-del { width: auto; height: auto; min-height: 44px; margin: 0; align-self: center; padding: 0 14px; border: 0; background: none; color: #A5371F; font: inherit; font-size: 0.92rem; font-weight: 700; }
     [data-theme="dark"] .tsx .tsx-del { color: #F0A08D; }
 
+    /* The task card: a calm sheet. Tiles for doing, rows for details, and a row only opens when you tap it */
+    #task-sheet .task-sheet-card { background: color-mix(in srgb, var(--bg-card-elevated) 55%, var(--bg-card)); border: 0; }
+    html[data-palette="sunrise"][data-soft] #task-sheet .task-sheet-card { background: linear-gradient(180deg, #E9E2F2 0%, #FBDDDD 60%, #FFE7CC 100%) fixed, #FBDDDD; }
+    #task-sheet .task-sheet-card > .row-between { background: none; position: relative; padding: 14px 12px 0 20px; min-height: 52px; } #task-sheet .tsx-bar { font-size: 0.88rem; font-weight: 600; }
+    #task-sheet-close { background: var(--bg-card); border: 0; border-radius: 50%; width: 40px; height: 40px; }
+    @media (max-width: 640px) { #task-sheet { padding: 0; align-items: flex-end; } #task-sheet .task-sheet-card { width: 100%; max-width: none; max-height: 94%; border-radius: 30px 30px 0 0; } }
+    .tc { gap: 12px; padding: 0 16px 18px; }
+    .tc .tsx-head, html[data-soft] body .tc.late .tsx-head, html[data-soft] body .tc .tsx-head { padding: 2px 4px 2px; background: none; } html[data-soft] body .tc .tsx-head :is(.tsx-title, .tsx-star, .tsx-sub), html[data-soft] body .tc.late .tsx-head :is(.tsx-title, .tsx-star, .tsx-sub) { color: var(--text-primary); }
+    .tc .tsx-title { font-size: 1.55rem; letter-spacing: -0.02em; } .tc .tsx-sub { font-size: 0.92rem; font-weight: 500; color: var(--text-secondary); margin-top: 4px; } .tc .tsx-star { margin: -4px -8px 0 0; }
+    .tc-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+    .tc-tiles button { min-height: 72px; padding: 9px 2px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 20px; background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.84rem; font-weight: 600; line-height: 1.15; text-align: center; cursor: pointer; box-shadow: none; } .tc-tiles button:active { transform: scale(0.96); } .tc-tiles svg { width: 23px; height: 23px; }
+    .tc-tiles .go { background: #FF9E7D; color: #2B1F27; } .tc-tiles [aria-pressed="true"] { background: var(--text-primary); color: var(--bg-card); }
+    .tc-g { border-radius: 22px; background: var(--bg-card); overflow: hidden; }
+    .tc-row + .tc-row { border-top: 1px solid var(--border-subtle); }
+    .tc-h { width: 100%; min-height: 54px; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 16px; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 1rem; text-align: left; cursor: pointer; } .tc-h > svg { flex: none; color: var(--text-secondary); } .tc-h > span { flex: none; font-weight: 600; } .tc-h > b { flex: 1; min-width: 0; font-weight: 500; font-size: 0.95rem; color: var(--text-secondary); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tc-h .tc-v { transition: transform 0.15s; } .tc-h[aria-expanded="true"] .tc-v { transform: rotate(180deg); } .tc-h:focus-visible, .tc-tiles button:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: -3px; }
+    .tc-b { padding: 2px 16px 16px; display: flex; flex-direction: column; gap: 10px; } .tc-b > * { margin: 0; }
+    .tc .due-chip { min-height: 42px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--bg-card-elevated) 60%, var(--bg-card)); font-size: 0.92rem; font-weight: 600; } html[data-soft] body .tc .due-chip[aria-pressed="true"] { background: var(--text-primary); color: var(--bg-card); }
+    .tc .tsx-two input { min-height: 46px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--bg-card-elevated) 60%, var(--bg-card)); padding: 0 12px; }
+    .tc .tsx-sec { padding: 14px 16px; border-radius: 22px; background: var(--bg-card); gap: 6px; border: 0; } .tc .tsx-sec > h3, .tc .cm-thread h3 { font-size: 1rem; font-weight: 700; } .tc .cl-sec { padding-bottom: 8px; margin: 0; } .tc .cl-new.cl-slim { padding-left: 2px; }
+    #task-sheet-body .tc .cl-bulk-open { align-self: flex-start; margin: 0 0 4px; padding: 4px 2px; min-height: 40px; border: 0; font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); } .tc .cm-thread { gap: 10px; } .tc .ts-status { margin: 0; }
+    .tc .cm-new { align-items: flex-end; gap: 6px; padding: 5px; border-radius: 24px; background: color-mix(in srgb, var(--bg-card-elevated) 60%, var(--bg-card)); } .tc .cm-new:focus-within { outline: 2px solid var(--text-primary); } .tc .cm-new textarea { min-height: 44px; height: 44px; padding: 11px 4px 9px 14px; border: 0; background: none; resize: none; box-shadow: none; font-size: 1rem; line-height: 24px; }
+    .tc .cm-new .btn-primary { flex: none; width: 44px; min-height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+    .tc .tc-h > svg:first-child { width: 21px; height: 21px; } .tc-row { scroll-margin-bottom: 84px; } @media (max-width: 374px) { .tc-tiles { gap: 6px; } .tc-tiles button { font-size: 0.77rem; } }
+    .tc-shared { margin: 6px 0 0; font-size: 0.9rem; color: var(--text-secondary); } .tc-tiles + .tc-shared { margin: -4px 4px 0; } .tc .cm-group, .tc .cm-link { width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--bg-card-elevated) 60%, var(--bg-card)); color: var(--text-primary); font: inherit; }
+    .tc-del > span { color: #A5371F; } html[data-theme="dark"] .tc-del > span { color: #F0A08D; } .tc-help { min-height: 44px; background: none; border: 0; color: var(--text-primary); font: inherit; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; align-self: center; margin: -4px 0; }
+    #task-sheet .tsx-save { background: none; border: 0; padding: 8px 16px max(14px, env(safe-area-inset-bottom)); } #task-sheet .tsx-save .btn-primary { border-radius: 99px; box-shadow: 0 6px 20px rgba(60, 35, 40, 0.22); }
+
     /* Four ways in */
     .lens-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .lens-btn { --c: var(--t-today); position: relative; display: flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 64px; padding: 8px 12px; border-radius: 14px; border: 2px solid transparent; background: color-mix(in srgb, var(--c) 22%, var(--bg-card)); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
@@ -10901,7 +10929,7 @@
       }
       function erTaskHtml(item) {
         if (item.done || !erLab()) return '';
-        return `<section class="tsx-sec"><h3>Where</h3><div class="row-wrap">${(state.places || []).map((p) => `<button type="button" class="chip-sm due-chip" data-er-at="${escapeHtml(p.id)}" aria-pressed="${item.place === p.id}">${escapeHtml(p.name)}</button>`).join('')}<button type="button" class="chip-sm due-chip" data-er-newat>+ Add a place</button></div></section>`;
+        return `<div class="row-wrap">${(state.places || []).map((p) => `<button type="button" class="chip-sm due-chip" data-er-at="${escapeHtml(p.id)}" aria-pressed="${item.place === p.id}">${escapeHtml(p.name)}</button>`).join('')}<button type="button" class="chip-sm due-chip" data-er-newat>+ Add a place</button></div>`;
       }
       function bindErrands() {
         const pane = document.getElementById('errands-pane');
@@ -12363,6 +12391,7 @@
             showToast(act === 'today' ? 'Due today' : 'Due tomorrow');
           } else if (act === 'pick') {
             openTaskSheet(item.id);
+            tcOpen = 'when'; renderTaskSheet();
             setTimeout(() => { const f = document.querySelector('#task-sheet-body .cm-due'); if (f) { f.focus(); try { f.showPicker(); } catch (err) {} } }, 120);
           } else if (act === 'send') {
             openSend(item);
@@ -15530,7 +15559,7 @@ ${l.guest_email ? alertsHtml('list', them) : ''}`;
       const slCardList = () => slCard && slGet(slCard.tok);
       const slCardItem = () => { const l = slCardList(); return l && (l.items || []).find((x) => x.id === slCard.id); };
       function openSlCard(tok, id) {
-        sheetTaskId = ''; slCard = { tok, id }; clBulk = { id: '', text: '', busy: false, photo: '' };
+        sheetTaskId = ''; tcOpen = ''; slCard = { tok, id }; clBulk = { id: '', text: '', busy: false, photo: '' };
         document.getElementById('task-sheet-title').textContent = 'Shared task';
         renderSlCard();
         document.getElementById('task-sheet').classList.remove('hidden'); document.querySelector('.task-sheet-card').scrollTop = 0;
@@ -15554,38 +15583,35 @@ ${l.guest_email ? alertsHtml('list', them) : ''}`;
         const when = !i.due ? 'No date yet' : `${i.due < slDay(0) && !i.done ? 'Was due' : 'Due'} ${slDueText(i.due)}`, who = i.who === 'me' ? 'yours' : i.who ? slWho(i.who, them) : 'anyone can do it';
         const chip = (k, v, t, on) => `<button type="button" class="chip-sm due-chip" data-sc-${k}="${escapeHtml(v)}" aria-pressed="${on}">${escapeHtml(t)}</button>`;
         const people = [['me', 'Me'], ...(shared ? [['them', them]] : []), ['', 'Anyone'], ...slPeople.filter((p) => p.guest_email !== l.guest_email).map((p) => [p.pid, p.guest_name])];
-        return `<div class="tsx">
+        return `<div class="tsx tc">
           <div class="tsx-head">
             <div class="tsx-top">
               <textarea id="sc-title" class="tsx-title tsx-title-in ${i.done ? 'done' : ''}" rows="1" maxlength="160" enterkeyhint="done" aria-label="Task name. Tap to change it">${escapeHtml(i.text)}</textarea>
               <button type="button" class="tsx-star" data-sc="flag" aria-pressed="${!!i.flag}" aria-label="${i.flag ? 'Priority. Tap to remove' : 'Make it a priority'}"><svg viewBox="0 0 24 24" fill="${i.flag ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1 6.4 20.2l1.2-6.3L3 9.6l6.3-.8z"></path></svg></button>
             </div>
-            <p class="tsx-sub">${escapeHtml([l.name, when, who].join(' · '))}</p>
-            <div class="tsx-acts">
-              ${i.done ? '' : `<button type="button" class="btn-go" data-sc="focus">${ICON_PLAY}Focus</button>`}
-              <button type="button" class="tsx-done" data-sc="done">${i.done ? 'Mark as not done' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Mark complete'}</button>
-            </div>
-            ${i.done ? '' : `<button type="button" class="doing-btn" data-sc="doing" aria-pressed="${i.doing === 'me'}"><i class="doing-ico" aria-hidden="true"></i>${i.doing === 'me' ? 'In progress. Tap to pause' : i.doing ? `${escapeHtml(slWho(i.doing, them))} is on it. Tap to take over` : 'Mark in progress'}</button>`}
-            ${shared ? `<p class="tsx-saves">${escapeHtml(them)} sees your changes too.</p>` : ''}
+            <p class="tsx-sub">${escapeHtml([l.name, when].join(' · '))}</p>${shared ? `<p class="tc-shared">${shTag(l)}</p>` : ''}
           </div>
+          <div class="tc-tiles">
+            ${i.done ? '' : tcTile('play', 'Focus', 'data-sc="focus"', 'go') + tcTile('half', i.doing && i.doing !== 'me' ? 'Take over' : 'In progress', `data-sc="doing" aria-pressed="${i.doing === 'me'}"`)}
+            ${tcTile('tick', i.done ? 'Mark as not done' : 'Done', `data-sc="done" ${i.done ? '' : 'aria-label="Mark complete"'}`)}
+          </div>
+          ${i.doing && i.doing !== 'me' && !i.done ? `<p class="tc-shared">${escapeHtml(slWho(i.doing, them))} is on it.</p>` : ''}
           ${checklistHtml({ id: i.id, steps: i.steps || [] })}
-          <section class="tsx-sec"><h3>When</h3>
-            <div class="row-wrap">${[['Today', dayKeyOffset(0)], ['Tomorrow', dayKeyOffset(1)], ['Next week', dayKeyOffset(7)]].map(([t, d]) => chip('due', d, t, i.due === d)).join('')}${i.due ? chip('due', '', 'No date', false) : ''}</div>
-            <div class="tsx-two"><input type="date" id="sc-date" class="cm-due" value="${escapeHtml(i.due || '')}" aria-label="Due date"></div>
-          </section>
-          <section class="tsx-sec"><h3>Who's doing it</h3>
-            <div class="row-wrap">${people.map(([v, t]) => chip('who', v, t, (i.who || '') === v)).join('')}${slCard.np ? '' : '<button type="button" class="chip-sm due-chip who-new" data-sc="new-person">+ Someone else</button>'}</div>
-            ${slCard.np ? `<div class="sc-np"><input type="text" id="sc-np-name" class="input-field" maxlength="40" autocomplete="off" placeholder="Their name" aria-label="Their name"><input type="email" id="sc-np-email" class="input-field" maxlength="254" inputmode="email" autocomplete="off" placeholder="Their email" aria-label="Their email"><p class="cm-remind">${SL_NP_HELP}</p><div class="tsx-two"><button type="button" class="btn-primary" data-sc="add-person">Add them</button><button type="button" class="btn-secondary" data-sc="no-person">Cancel</button></div></div>` : ''}
-          </section>
-          <section class="tsx-sec"><section class="cm-thread" aria-label="Notes">
+          <div class="tc-g">
+            ${tcRow('when', 'when', 'When', i.due ? escapeHtml(slDueText(i.due).replace(/^./, (c) => c.toUpperCase())) : 'Any time', `<div class="row-wrap">${[['Today', dayKeyOffset(0)], ['Tomorrow', dayKeyOffset(1)], ['Next week', dayKeyOffset(7)]].map(([t, d]) => chip('due', d, t, i.due === d)).join('')}${i.due ? chip('due', '', 'No date', false) : ''}</div>
+              <div class="tsx-two"><input type="date" id="sc-date" class="cm-due" value="${escapeHtml(i.due || '')}" aria-label="Due date"></div>`)}
+            ${tcRow('who', 'who', 'Who', escapeHtml(i.who === 'me' ? 'Me' : i.who ? slWho(i.who, them) : 'Anyone'), `<div class="row-wrap">${people.map(([v, t]) => chip('who', v, t, (i.who || '') === v)).join('')}${slCard.np ? '' : '<button type="button" class="chip-sm due-chip who-new" data-sc="new-person">+ Someone else</button>'}</div>
+              ${slCard.np ? `<div class="sc-np"><input type="text" id="sc-np-name" class="input-field" maxlength="40" autocomplete="off" placeholder="Their name" aria-label="Their name"><input type="email" id="sc-np-email" class="input-field" maxlength="254" inputmode="email" autocomplete="off" placeholder="Their email" aria-label="Their email"><p class="cm-remind">${SL_NP_HELP}</p><div class="tsx-two"><button type="button" class="btn-primary" data-sc="add-person">Add them</button><button type="button" class="btn-secondary" data-sc="no-person">Cancel</button></div></div>` : ''}`, !!slCard.np || tcOpen === 'who')}
+            ${i.done ? '' : `<div class="tc-row"><button type="button" class="tc-h" data-sc="talk" aria-pressed="${!!i.talk}">${tcSvg(TC.talk)}<span>To discuss</span><b>${i.talk ? 'Yes. Tap when it’s sorted' : 'No'}</b></button></div>`}
+          </div>
+          <div class="tsx-sec"><section class="cm-thread" aria-label="Notes">
             <h3>Notes${ns.length ? ` (${ns.length})` : ''}</h3>
             ${ns.length ? `<ol class="cm-list cut">${ns.map((n) => `<li class="cm-item ${n.by === 'me' ? 'mine' : 'theirs'}"><div class="cm-meta"><b>${n.by === 'me' ? 'You' : escapeHtml(slWho(n.by, them))}</b><span>${escapeHtml(whenAgo(n.at))}</span></div><p>${pawText(n.text)}</p></li>`).join('')}</ol>${ns.length > 3 ? `<button type="button" class="cm-all" data-sc="notes">See all ${ns.length} notes</button>` : ''}` : `<p class="cm-empty">A detail, a question or an update${shared ? ` for ${escapeHtml(them)}` : ''}.</p>`}
-            <div class="cm-new"><textarea id="cm-input" rows="2" maxlength="600" placeholder="Add a note" aria-label="Add a note"></textarea><button type="button" class="btn-primary" data-sc="note">Add</button></div>
-            ${i.done ? '' : `<button type="button" class="chip-sm due-chip sc-talk" data-sc="talk" aria-pressed="${!!i.talk}">${i.talk ? 'To discuss. Tap when it’s sorted' : 'Mark to discuss'}</button>`}
-          </section></section>
-          <div class="tsx-foot">
-            <div class="tsx-two"><button type="button" class="btn-secondary" data-sc="mine">Move to my tasks</button></div>
-            <button type="button" class="tsx-del" data-sc="remove">Remove from the list</button>
+            ${tcNoteAdd('data-sc="note"', shared ? `Add a note for ${escapeHtml(them)}` : 'Add a note')}
+          </section></div>
+          <div class="tc-g">
+            ${tcDo('move', 'Move to my tasks', 'data-sc="mine"')}
+            ${tcDo('del', 'Remove from the list', 'data-sc="remove"', 'tc-del')}
           </div>
         </div>`;
       }
@@ -15655,7 +15681,7 @@ ${l.guest_email ? alertsHtml('list', them) : ''}`;
         showUndo('Moved to your tasks', () => { state.priorities = state.priorities.filter((p) => p.id !== np.id); saveState(); renderPriorities(); renderTimerAnchorOptions(); slOp(l.token, { type: 'add', text: it.text.replace(/[,;\n]+/g, ' '), who: it.who, due: it.due || '', flag: !!it.flag, steps: it.steps || [] }); });
       }
       document.getElementById('task-sheet-body').addEventListener('click', (e) => {
-        if (!slCard || e.target.closest('.cl-bulk, [data-cl-bulk-open]')) return;
+        if (!slCard || e.target.closest('.cl-bulk, [data-cl-bulk-open], [data-tc-open]')) return;
         e.stopImmediatePropagation();
         const b = e.target.closest('button'), l = slCardList(), i = slCardItem(); if (!b || !i) return;
         const redo = (sel) => { const n = document.querySelector(`#task-sheet-body ${sel}`); if (n) n.focus({ preventScroll: true }); };
@@ -19977,7 +20003,7 @@ How to reply:
       /* ---------- Task details sheet (opened from the one-thing card on Today) ---------- */
       let sheetTaskId = '';
       function openTaskSheet(id) {
-        slCard = null; document.getElementById('task-sheet-title').textContent = 'Task';
+        slCard = null; tcOpen = ''; document.getElementById('task-sheet-title').textContent = 'Task';
         sheetTaskId = id;
         openCardId = id;
         renderTaskSheet();
@@ -20245,10 +20271,7 @@ How to reply:
               <div class="cm-meta"><b>${escapeHtml(c.by || 'You')}</b><span>${escapeHtml(whenAgo(c.at))}</span>${c.by ? '' : `<button type="button" class="cm-del" data-cm-del="${escapeHtml(c.id)}" aria-label="Delete note">×</button>`}</div>
               <p>${escapeHtml(c.text)}</p>
             </li>`).join('')}</ol>${list.length > 3 ? `<button type="button" class="cm-all" data-cm-all>See all ${list.length} notes</button>` : ''}` : `<p class="cm-empty">${item.done ? 'Add a note about how it went.' : 'Notes, updates, anything worth remembering.'}</p>`}
-          <div class="cm-new">
-            <textarea id="cm-input" rows="2" maxlength="1000" placeholder="Add a note" aria-label="Add a note"></textarea>
-            <button type="button" class="btn-primary" data-cm-post="${escapeHtml(item.id)}">Add</button>
-          </div>
+          ${tcNoteAdd(`data-cm-post="${escapeHtml(item.id)}"`, 'Add a note')}
         </section>`;
       }
       function addComment(item, text, by, at) {
@@ -23483,22 +23506,19 @@ Reply with JSON only, no other text:
         const people = knownPeople();
         if (!isMine(item) && item.owner && !people.some((n) => n.toLowerCase() === item.owner.toLowerCase())) people.unshift(item.owner);
         const on = (n) => !isMine(item) && (item.owner || '').toLowerCase() === n.toLowerCase();
-        return `<section class="tsx-sec"><h3>Who's doing it</h3>
-          <div class="row-wrap">
+        return `<div class="row-wrap">
             <button type="button" class="chip-sm due-chip" data-who="" aria-pressed="${isMine(item)}">Me</button>
             ${people.map((n) => `<button type="button" class="chip-sm due-chip" data-who="${escapeHtml(n)}" aria-pressed="${on(n)}">${escapeHtml(n)}</button>`).join('')}
             ${whoAdding === item.id ? '' : '<button type="button" class="chip-sm due-chip who-new" data-who-new="1">+ Someone else</button>'}
           </div>
-          ${whoAdding === item.id ? `<div class="who-add"><input type="text" class="who-in" maxlength="40" placeholder="Their name" aria-label="Their name" enterkeyhint="done"><button type="button" class="btn-secondary" data-who-add="1">Add</button></div>` : ''}
-        </section>`;
+          ${whoAdding === item.id ? `<div class="who-add"><input type="text" class="who-in" maxlength="40" placeholder="Their name" aria-label="Their name" enterkeyhint="done"><button type="button" class="btn-secondary" data-who-add="1">Add</button></div>` : ''}`;
       }
       function moveSectionHtml(item) {
         if (item.done || !signedIn() || !planAllows('all')) return '';
         const lists = (typeof slLists !== 'undefined' ? slLists : []);
-        if (moveOpen !== item.id) return '<button type="button" class="btn-secondary tsx-move" data-move-open="1">Move to a shared list</button>';
-        return `<div class="tsx-movebox"><p class="cm-label">Move “${escapeHtml(item.text.slice(0, 40))}” to</p>
+        return tcRow('move', 'move', 'Move to a shared list', '', `
           ${lists.length ? `<div class="row-wrap">${lists.map((l) => `<button type="button" class="chip-sm due-chip" data-move-to="${escapeHtml(l.token)}">${escapeHtml(l.name)}${l.guest_name ? ` <small>with ${escapeHtml(l.guest_name)}</small>` : ''}</button>`).join('')}</div>` : '<p class="cm-remind">No shared lists yet. Make one in Plans, then Shared.</p>'}
-          <button type="button" class="sg-skip" data-move-open="1">Cancel</button></div>`;
+          `, moveOpen === item.id, 'data-move-open="1"');
       }
       // Your task goes onto a shared list (and off your list). Undo brings it back
       async function moveTaskToList(item, tok) {
@@ -23529,60 +23549,67 @@ Reply with JSON only, no other text:
         }
         saveState(); renderPriorities(); renderTimerAnchorOptions(); renderTaskSheet();
       }
+      /* The card's pieces. `tcOpen` is the one row that's open */
+      let tcOpen = '';
+      const tcSvg = (d, w = 21) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+      const TC = { when: '<rect x="3.500" y="5" width="17" height="15.500" rx="3"></rect><path d="M3.500 10h17M8 3v4M16 3v4"></path>', repeat: '<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"></path>', who: '<circle cx="12" cy="8" r="4"></circle><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"></path>', place: '<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"></path><circle cx="12" cy="9.500" r="2.500"></circle>', project: '<path d="M3.500 7a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"></path>', cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="3"></rect><path d="M3.500 10h17M12 12.500v5M9.500 15h5"></path>', send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"></path>', move: '<circle cx="9" cy="8" r="3.500"></circle><path d="M2.500 20a6.500 6.500 0 0 1 13 0M19 8v6M16 11h6"></path>', del: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"></path>', talk: '<path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"></path>', play: '<path d="M7.500 4.800v14.400L19 12z" fill="currentColor"></path>', half: '<circle cx="12" cy="12" r="8.500"></circle><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor" stroke="none"></path>', up: '<path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"></path>', tick: '<circle cx="12" cy="12" r="8.500"></circle><path d="M8 12.300l2.800 2.800L16 9.500"></path>', arrow: '<path d="M12 19V5M6 11l6-6 6 6"></path>' };
+      const TC_V = tcSvg('<path d="M6 9l6 6 6-6"></path>', 17).replace('<svg', '<svg class="tc-v"');
+      // attr is what the row's button does. Without one it opens and closes here
+      const tcRow = (k, ico, label, value, body, on, attr) => { const open = on === undefined ? tcOpen === k : on; return `<div class="tc-row"><button type="button" class="tc-h" ${attr || `data-tc-open="${k}"`} aria-expanded="${open}">${tcSvg(TC[ico])}<span>${label}</span><b>${value}</b>${TC_V}</button>${open ? `<div class="tc-b">${body}</div>` : ''}</div>`; };
+      const tcDo = (ico, label, attr, cls = '') => `<div class="tc-row"><button type="button" class="tc-h ${cls}" ${attr}>${tcSvg(TC[ico])}<span>${label}</span></button></div>`;
+      const tcTile = (ico, label, attr, cls = '') => `<button type="button" class="${cls}" ${attr}>${tcSvg(TC[ico], 23)}${label}</button>`;
+      const tcNoteAdd = (attr, ph) => `<div class="cm-new"><textarea id="cm-input" rows="1" maxlength="600" placeholder="${ph}" aria-label="Add a note"></textarea><button type="button" class="btn-primary" ${attr} aria-label="Add the note">${tcSvg(TC.arrow, 22)}</button></div>`;
+      document.getElementById('task-sheet-body').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-tc-open]'); if (!b) return;
+        e.stopImmediatePropagation(); if ((document.activeElement || {}).type === 'date') document.activeElement.blur(); tcOpen = tcOpen === b.dataset.tcOpen ? '' : b.dataset.tcOpen; renderTaskSheet();
+        const n = document.querySelector(`#task-sheet-body [data-tc-open="${b.dataset.tcOpen}"]`); if (n) { n.focus({ preventScroll: true }); if (tcOpen) n.parentElement.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
+      }, true);
       function taskSheetHtml(item) {
         const dues = [['Today', dayKeyOffset(0)], ['Tomorrow', dayKeyOffset(1)], ['Next week', dayKeyOffset(7)]];
         const sub = [item.due ? dueLabelFor(item.due) + (item.dueTime ? ` at ${laTime(item.dueTime)}` : '') : 'No date yet', item.repeat ? repeatLabel(item.repeat).toLowerCase() : '', item.owner && item.role === 'Delegate' ? `with ${item.owner}` : ''].filter(Boolean).join(', ');
-        const ROLE = { Do: 'Me', Delegate: 'Hand it over', Coach: 'Coach someone' };
         const sh = sharesMap()[item.id];
-        const foldOpen = !!(document.querySelector('#task-sheet-body .tsx-fold') || {}).open;
-        return `<div class="tsx ${taskTone(item)}" data-priority-id="${item.id}">
+        const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1), when = item.due ? cap(dueLabelFor(item.due).replace(/^due /i, '')) + (item.dueTime ? `, ${laTime(item.dueTime)}` : '') : 'Any time', group = item.projectId ? (pjActive().find((x) => x.id === item.projectId) || {}).name : item.goalId ? (openGoals().find((x) => x.id === item.goalId) || {}).text : '';
+        const one = !item.done && isTask(item) && (currentOneThing() || {}).id !== item.id, place = (state.places || []).find((x) => x.id === item.place);
+        return `<div class="tsx tc ${taskTone(item)}" data-priority-id="${item.id}">
           <div class="tsx-head">
             <div class="tsx-top">
               <textarea class="tsx-title tsx-title-in ${item.done ? 'done' : ''}" rows="1" maxlength="200" enterkeyhint="done" aria-label="Task name. Tap to change it" data-title-for="${escapeHtml(item.id)}">${escapeHtml(item.text)}</textarea>
               <button type="button" class="toggle-priority-flag tsx-star" aria-pressed="${!!item.isPriority}" aria-label="${item.isPriority ? 'Top priority. Tap to remove' : 'Make it a top priority'}"><svg viewBox="0 0 24 24" fill="${item.isPriority ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1 6.4 20.200l1.200-6.300L3 9.600l6.300-.8z"></path></svg></button>
             </div>
             <p class="tsx-sub">${escapeHtml(sub)}</p>
-            <div class="tsx-acts">
-              ${item.done ? '' : `<button type="button" class="btn-go start-timer-on-priority">${ICON_PLAY}Focus</button>`}
-              <button type="button" class="tsx-done toggle-priority-done">${item.done ? 'Mark as not done' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Mark complete'}</button>
-            </div>
-            ${item.done || !isTask(item) || (currentOneThing() || {}).id === item.id ? '' : '<button type="button" class="link-btn tsx-one" data-make-one>Make this my one thing</button>'}
-            ${item.done ? '' : `<button type="button" class="doing-btn" data-doing aria-pressed="${tkDoing(item)}"><i class="doing-ico" aria-hidden="true"></i>${tkDoing(item) ? 'In progress. Tap to pause' : 'Mark in progress'}</button>`}
           </div>
+          <div class="tc-tiles">
+            ${item.done ? '' : tcTile('play', 'Focus', '', 'go start-timer-on-priority') + tcTile('half', 'In progress', `data-doing aria-pressed="${tkDoing(item)}"`)}
+            ${one ? tcTile('up', 'One thing', 'data-make-one aria-label="Make this my one thing"') : ''}
+            ${tcTile('tick', item.done ? 'Mark as not done' : 'Done', item.done ? '' : 'aria-label="Mark complete"', 'toggle-priority-done')}
+          </div>
+          ${item.done ? '' : `<button type="button" class="tc-help" data-help-open="1" aria-expanded="${helpOpen === item.id}">Not sure where to start?</button>${helpOpen === item.id ? `<div class="tsx-sec"><p class="cm-remind">Pick a way in to find your first small step.</p><div class="lens-grid">${lensButtons('')}</div></div>` : ''}`}
           ${taskStatusHtml(item)}
           ${checklistHtml(item)}
-          <section class="tsx-sec"><h3>When</h3>
-            <div class="row-wrap">${dues.map(([l, d]) => `<button type="button" class="chip-sm due-chip" data-due-set="${d}" aria-pressed="${item.due === d}">${l}</button>`).join('')}${item.due ? '<button type="button" class="chip-sm due-chip" data-due-set="">No date</button>' : ''}</div>
-            <div class="tsx-two">
-              <input type="date" class="cm-due" value="${item.due || ''}" aria-label="Due date">
-              <input type="time" class="cm-due cm-time" value="${item.dueTime || ''}" aria-label="Time">
-            </div>
-            ${item.dueTime ? `<p class="cm-remind">${nudgeLeadLine()}</p>` : ''}
-            <button type="button" class="rep-toggle" data-rep-open="1" aria-expanded="${repOpen === item.id}"><span>Repeat</span><b>${item.repeat ? escapeHtml(repeatLabel(item.repeat)) : 'No'}</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-            ${repOpen === item.id ? `<div class="row-wrap rep-chips">${REPEATS.map(([k, l]) => `<button type="button" class="chip-sm due-chip" data-rep-set="${k}" aria-pressed="${(item.repeat || '') === k}">${k ? l : 'No'}</button>`).join('')}</div>` : ''}
-            ${item.repeat ? `<p class="cm-remind">When you tick it off, the next one goes on your list ${escapeHtml(whenNext(nextRepeatDate(item.due, item.repeat)))}.</p>` : ''}
-          </section>
-          ${erTaskHtml(item)}
-          ${whoSectionHtml(item)}
-          ${item.done ? '' : `<section class="tsx-sec"><button type="button" class="rep-toggle help-toggle" data-help-open="1" aria-expanded="${helpOpen === item.id}"><b>Help with this task</b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${helpOpen === item.id ? `<p class="cm-remind help-sub">Pick a way in to find your first small step.</p><div class="lens-grid">${lensButtons('')}</div>` : ''}</section>`}
-          <section class="tsx-sec">${commentsHtml(item)}</section>
-          <details class="tsx-fold" ${foldOpen ? 'open' : ''}><summary>Project and link</summary>
-            <div class="cm-fields">
-              <label class="cm-field"><span class="cm-label">Part of</span>
-                <select class="cm-owner cm-group">
+          <div class="tc-g">
+            ${tcRow('when', 'when', 'When', escapeHtml(when), `
+              <div class="row-wrap">${dues.map(([l, d]) => `<button type="button" class="chip-sm due-chip" data-due-set="${d}" aria-pressed="${item.due === d}">${l}</button>`).join('')}${item.due ? '<button type="button" class="chip-sm due-chip" data-due-set="">No date</button>' : ''}</div>
+              <div class="tsx-two"><input type="date" class="cm-due" value="${item.due || ''}" aria-label="Due date"><input type="time" class="cm-due cm-time" value="${item.dueTime || ''}" aria-label="Time"></div>
+              ${item.dueTime ? `<p class="cm-remind">${nudgeLeadLine()}</p>` : ''}`)}
+            ${tcRow('repeat', 'repeat', 'Repeat', item.repeat ? escapeHtml(repeatLabel(item.repeat)) : 'No', `
+              <div class="row-wrap rep-chips">${REPEATS.map(([k, l]) => `<button type="button" class="chip-sm due-chip" data-rep-set="${k}" aria-pressed="${(item.repeat || '') === k}">${k ? l : 'No'}</button>`).join('')}</div>
+              ${item.repeat ? `<p class="cm-remind">When you tick it off, the next one goes on your list ${escapeHtml(whenNext(nextRepeatDate(item.due, item.repeat)))}.</p>` : ''}`, repOpen === item.id, 'data-rep-open="1"')}
+            ${tcRow('who', 'who', 'Who', escapeHtml(isMine(item) ? 'Me' : item.owner || 'Me'), whoSectionHtml(item), whoAdding === item.id || tcOpen === 'who')}
+            ${item.done || !erLab() ? '' : tcRow('place', 'place', 'Where', escapeHtml(place ? place.name : 'Anywhere'), erTaskHtml(item))}
+            ${tcRow('project', 'project', 'Part of', escapeHtml(group || 'Nothing'), `<select class="cm-owner cm-group">
                   <option value="">Nothing, just a task</option>
                   ${pjActive().length ? `<optgroup label="Projects">${pjActive().map((pr) => `<option value="project:${escapeHtml(pr.id)}" ${item.projectId === pr.id ? 'selected' : ''}>${escapeHtml((pr.emoji || '') + ' ' + pr.name)}</option>`).join('')}</optgroup>` : ''}
                   ${openGoals().length ? `<optgroup label="Goals">${openGoals().map((g) => `<option value="goal:${escapeHtml(g.id)}" ${item.goalId === g.id && !item.projectId ? 'selected' : ''}>${escapeHtml(g.text)}</option>`).join('')}</optgroup>` : ''}
-                </select></label>
-              <label class="cm-field"><span class="cm-label">Link</span><input type="url" inputmode="url" class="cm-owner cm-link" maxlength="500" placeholder="https://" value="${escapeHtml(item.link || '')}"></label>
-              ${item.link ? `<span class="link-row">${linkChip(item.link)}</span>` : ''}
-              ${sh ? `<p class="share-line">On ${escapeHtml(sh.name)}'s page <button type="button" class="sg-skip" data-take-off="${item.id}">Take it off</button></p>` : ''}
-            </div>
-          </details>
-          <div class="tsx-foot">
-            <div class="tsx-two"><button type="button" class="add-to-cal btn-secondary">Add to calendar</button><button type="button" class="send-task btn-secondary">Send to someone</button></div>
+                </select>`)}
+            ${tcRow('link', 'link', 'Link', item.link ? 'Added' : 'None', `<input type="url" inputmode="url" class="cm-owner cm-link" maxlength="500" placeholder="https://" aria-label="Link" value="${escapeHtml(item.link || '')}">${item.link ? `<span class="link-row">${linkChip(item.link)}</span>` : ''}`)}
+          </div>
+          ${sh ? `<p class="share-line">On ${escapeHtml(sh.name)}'s page <button type="button" class="sg-skip" data-take-off="${item.id}">Take it off</button></p>` : ''}
+          <div class="tsx-sec">${commentsHtml(item)}</div>
+          <div class="tc-g">
+            ${tcDo('cal', 'Add to calendar', '', 'add-to-cal')}
+            ${tcDo('send', 'Send to someone', '', 'send-task')}
             ${moveSectionHtml(item)}
-            <button type="button" class="delete-priority tsx-del">Delete task</button>
+            ${tcDo('del', 'Delete task', '', 'tc-del delete-priority')}
           </div>
         </div>`;
       }
