@@ -2646,10 +2646,11 @@
     .cl-new { display: flex; gap: 8px; margin-top: 10px; }
     .ios-app .no-ios { display: none !important; }
     /* In the App Store app: no install steps, web prices or server notifications (the phone sends its own) */
-    .ios-app #open-install-btn, .ios-app #set-install, .ios-app #home-card, .ios-app #plus-modal .plan-cards, .ios-app #plus-buy, .ios-app #plus-note, .ios-app #set-coach { display: none !important; }
+    .ios-app #open-install-btn, .ios-app #set-install, .ios-app #home-card, .ios-app:not(.ios-pay) :is(#plus-modal .plan-cards, #plus-buy, #plus-note, #set-plus), .ios-app #set-coach { display: none !important; }
     html:not(.ios-app) #set-ios-remind { display: none; }
     .apple-mark { font-family: -apple-system, system-ui; font-size: 1.25rem; line-height: 1; }
     .apple-btn { background: #000; color: #fff; border-color: #000; }
+    html:not(.ios-pay) .ios-pay-only { display: none !important; }
     .ios-only { display: none; }
     .ios-app .ios-only { display: inline; }
     .ai-ok-list { margin: 10px 0 0; padding-left: 1.1em; display: grid; gap: 6px; line-height: 1.4; }
@@ -6707,17 +6708,21 @@
         <span id="plus-status" class="plus-status">14 days free, everything on</span>
       </div>
       <div class="plan-cards">
-        <section id="plan-base" class="plan-card" data-plan="base" role="radio" tabindex="0" aria-label="Base, 2 dollars 49 a month">
-          <div class="plan-top"><h3>Base</h3><p><b>A$2.49</b> a month</p></div>
+        <section id="plan-base" class="plan-card" data-plan="base" role="radio" tabindex="0" aria-label="Base">
+          <div class="plan-top"><h3>Base</h3><p><b data-price="base">A$2.49</b> a month</p></div>
           <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Your tasks, one thing at a time</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Focus timer, Park, Rabbit hole and Maxi’s burrow</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Mood, Sleep and Wins</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Reminders, and sync between phone and PC</span></li></ul>
         </section>
-        <section id="plan-all" class="plan-card best" data-plan="all" role="radio" tabindex="0" aria-label="Everything, 5 dollars 99 a month">
-          <div class="plan-top"><h3>Everything</h3><p><b>A$5.99</b> a month</p></div>
+        <section id="plan-all" class="plan-card best" data-plan="all" role="radio" tabindex="0" aria-label="Everything">
+          <div class="plan-top"><h3>Everything</h3><p><b data-price="all">A$5.99</b> a month</p></div>
           <ul><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>All of Base</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>AI help: Brain dump sorting, I&#39;m stuck, photo notes and the coach</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Projects, Life admin, goals and habits</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Shared lists and projects, free for the other person</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>Send a task and get the reply back</span></li></ul>
         </section>
       </div>
       <button id="plus-buy" type="button" class="btn-primary" style="width: 100%;" disabled>Coming soon</button>
       <p id="plus-pay-note" class="plus-note hidden no-ios">Pay with a card, Google Pay or Apple Pay. It renews each month until you cancel, and you can cancel any time. <a href="https://diverseuniverse.org/terms/" target="_blank" rel="noopener" class="link-btn">Terms and refunds</a></p>
+      <div class="ios-pay-only stack-sm">
+        <p class="plus-note">Paid through your Apple account. It renews each month at the price shown until you cancel. Cancel any time in your Apple subscriptions, at least a day before it renews.</p>
+        <p class="plus-note"><button type="button" id="plus-restore" class="link-btn">Restore my plan</button> · <a href="https://diverseuniverse.org/terms/" target="_blank" rel="noopener" class="link-btn">Terms</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener" class="link-btn">Apple’s licence</a> · <a href="https://app.diverseuniverse.org/privacy.html" target="_blank" rel="noopener" class="link-btn">Privacy</a></p>
+      </div>
       <p id="plus-note" class="plus-note">While we get ready, everything is free.</p>
       <p class="plus-note">Your list is always yours. Even without a plan you can see it, tick things off and export it. Lists and invites people share with you are free.</p>
     </div>
@@ -7075,7 +7080,7 @@
         <span class="set-text"><b id="set-account-email">Account</b><span id="set-account-status"></span></span>
         <span class="chev-r">›</span>
       </button>
-            <button id="set-plus" type="button" class="set-row set-plan-card no-ios">
+            <button id="set-plus" type="button" class="set-row set-plan-card">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.6L21 11l-6.9 2.4L12 20l-2.1-6.6L3 11l6.9-2.4z"></path></svg></span>
           <span class="set-text"><b>Your plan</b><span id="set-plus-sub">14 days free with an account</span></span>
           <span class="chev-r">›</span>
@@ -9860,7 +9865,6 @@
       function buildReel() {
         if (reelBuilt) return;
         reelBuilt = true;
-        if (inStoreApp()) document.getElementById('reel-free').textContent = 'Free'; // no charge in the Android app yet
         const slides = document.querySelectorAll('.reel-slide');
         document.getElementById('reel-dots').innerHTML = [...slides]
           .map((_, i) => `<button type="button" class="reel-dot" role="tab" aria-label="Highlight ${i + 1}" data-reel="${i}"></button>`).join('');
@@ -9914,7 +9918,8 @@
         tryBtn.className = tryBtn.className.replace(/btn-(primary|secondary)/, inAppName ? 'btn-secondary' : 'btn-primary');
         tryBtn.textContent = inAppName ? 'Or start here' : 'Start now';
         document.getElementById('reel-price').classList.toggle('hidden', !can);
-        document.getElementById('reel-price').textContent = inStoreApp() ? 'No account needed to start.' : 'No account or card needed. 14 days free, then from A$2.49 a month.';
+        document.getElementById('reel-free').textContent = freeForNow() ? 'Free' : '14 days free'; // no charge in the Android app yet
+        document.getElementById('reel-price').textContent = freeForNow() ? 'No account needed to start.' : `No account or card needed. 14 days free, then from ${planPrice('base')} a month.`;
         document.getElementById('reel-signup').classList.toggle('hidden', can);
         document.getElementById('reel-offline').classList.toggle('hidden', can || navigator.onLine);
         document.getElementById('reel-google').classList.toggle('hidden', can || !providers.google || !!inAppName);
@@ -9972,7 +9977,7 @@
           const creating = authMode === 'signup';
           document.getElementById('account-title').textContent = creating ? 'Create your account' : 'Your account';
           document.getElementById('auth-intro').textContent = creating
-            ?  inStoreApp() ? 'Private to you. Your list is saved so you can use it on your phone and computer.' : '14 days free with everything on. No card needed. After that it’s from A$2.49 a month, only if you pick a plan.'
+            ?  freeForNow() ? 'Private to you. Your list is saved so you can use it on your phone and computer.' : '14 days free with everything on. No card needed. After that it’s from A$2.49 a month, only if you pick a plan.'
             : 'Sign in to keep your data safe and use the app on your phone and PC.';
           document.getElementById('auth-submit').textContent = creating ? 'Create account' : 'Sign in';
           document.getElementById('auth-switch').textContent = creating ? 'Have an account? Sign in' : 'New here? Create an account';
@@ -10215,6 +10220,8 @@
         const btn = document.getElementById('delete-account-btn');
         if (!deleteArmed) {
           deleteArmed = true;
+          // Only the person can stop a plan bought through Apple
+          if (plusStatus && plusStatus.paid && plusStatus.source === 'apple') { showToast('Cancel your plan in your Apple subscriptions first. Deleting your account doesn’t stop Apple charging'); if (NATIVE) native('manage-plan').catch(() => {}); }
           btn.textContent = 'Tap again to permanently delete everything';
           setTimeout(() => { deleteArmed = false; btn.textContent = 'Delete my account and all cloud data'; }, 6000);
           return;
@@ -16246,13 +16253,13 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
       function renderExtNote() {
         const el = document.getElementById('ext-card');
         if (plusStatus && plusStatus.trial_ends) document.getElementById('ext-until').textContent = new Date(plusStatus.trial_ends).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
-        if (el) el.classList.toggle('hidden', !(signedIn() && !inStoreApp() && plusStatus && plusStatus.extended && !readJSON(extKey(), false)));
+        if (el) el.classList.toggle('hidden', !(signedIn() && !freeForNow() && plusStatus && plusStatus.extended && !readJSON(extKey(), false)));
       }
       /* ---------- The free trial ending, kindly ----------
          A quiet heads-up in the last three days, then one note about what they finished. Each shows until they tap it away */
       const planEndKey = (k) => `du_plan_end_${k}_${session && session.user ? session.user.id : ''}_${(plusStatus && plusStatus.trial_ends || '').slice(0, 10)}`;
       function planEndKind() {
-        const s = plusStatus; if (!signedIn() || inStoreApp() || !s || !s.gate || s.paid || !s.trial_ends) return '';
+        const s = plusStatus; if (!signedIn() || freeForNow() || !s || !s.gate || s.paid || !s.trial_ends) return '';
         const k = s.in_trial ? (plusDaysLeft() <= 3 ? 'soon' : '') : s.level === 'none' ? 'done' : '';
         return k && !readJSON(planEndKey(k), false) ? k : '';
       }
@@ -16262,8 +16269,8 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         const wins = state.wins, n = wins.filter((w) => ['task', 'goal', 'habit'].includes(w.type)).length, mins = wins.filter((w) => w.type === 'focus').reduce((t, w) => t + (Number(w.minutes) || 0), 0);
         const did = n && mins >= 10 ? `You’ve finished ${n} thing${n === 1 ? '' : 's'} and focused for ${formatMinutes(mins)}.` : n ? `You’ve finished ${n} thing${n === 1 ? '' : 's'}.` : '';
         const ends = new Date(plusStatus.trial_ends).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
-        el.innerHTML = (k === 'soon' ? `<h2>${did || 'A heads-up about your free trial'}</h2><p>Everything is on until ${ends}. After that, plans start at A$2.49 a month. Nothing is charged unless you pick one.</p>`
-          : `<h2>${did || 'Your 14 free days are up'}</h2><p>${did ? 'Your 14 free days are up, and nothing' : 'Nothing'} was charged. To keep adding tasks and using the focus timer, plans start at A$2.49 a month.</p><p>Your list is still here to see, tick off and take with you. Anything people share with you stays free.</p>`)
+        el.innerHTML = (k === 'soon' ? `<h2>${did || 'A heads-up about your free trial'}</h2><p>Everything is on until ${ends}. After that, plans start at ${planPrice('base')} a month. Nothing is charged unless you pick one.</p>`
+          : `<h2>${did || 'Your 14 free days are up'}</h2><p>${did ? 'Your 14 free days are up, and nothing' : 'Nothing'} was charged. To keep adding tasks and using the focus timer, plans start at ${planPrice('base')} a month.</p><p>Your list is still here to see, tick off and take with you. Anything people share with you stays free.</p>`)
           + `<div class="idea-acts"><button type="button" class="idea-go" data-plan-end="plans">See plans</button><button type="button" data-plan-end="ok">${k === 'soon' ? 'Got it' : 'Not now'}</button></div>`;
       }
       document.getElementById('plan-end').addEventListener('click', (e) => {
@@ -16299,6 +16306,11 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
       }
       // Either store app: payments there go through the store, so they stay free until that's added
       const inStoreApp = () => inAndroidApp() || inIOSApp();
+      // In the Apple app, plans count once Apple has them for sale. Until then everything stays free, so nobody is stopped with no way to go on
+      let applePrices = readJSON('du_apple_prices', null);
+      const applePayOn = () => !!(NATIVE && appGate.apple && applePrices);
+      const freeForNow = () => inAndroidApp() || (inIOSApp() && !applePayOn());
+      const planPrice = (p) => (NATIVE && applePrices && applePrices[p]) || (p === 'base' ? 'A$2.49' : 'A$5.99');
       const clientName = () => inIOSApp() ? 'ios' : inAndroidApp() ? 'android' : 'web';
       if (inIOSApp()) document.documentElement.classList.add('ios-app');
       /* ---------- The iPhone app (ios/) ----------
@@ -16343,6 +16355,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
             if (n) { saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); showToast(n === 1 ? 'Added to your list' : `${n} tasks added`); }
             return true;
           },
+          paid(jws) { if (!signedIn()) return false; appleClaim(jws).catch(() => {}); return true; },
           go(what) { handleLaunchParams(new URLSearchParams({ do: String(what) })); return true; }
         };
         // A saved file (backup, spreadsheet, calendar date) opens the share sheet, since an app has no Downloads folder
@@ -16389,7 +16402,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
       }
       const planLevel = () => {
         // The Android app stays fully free until Google Play payments are added (Play doesn't allow web payments there)
-        if (inStoreApp()) return 'all';
+        if (freeForNow()) return 'all';
         if (!signedIn()) return appGate.gate && cloudReady() && deviceTrialOver() ? 'signin' : 'all';
         return plusStatus && plusStatus.gate && ['base', 'none', 'guest'].includes(plusStatus.level) ? plusStatus.level : 'all';
       };
@@ -16443,7 +16456,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
       }
       /* ---------- Paying on the web (Stripe: card, Google Pay, Apple Pay) ---------- */
       let selectedPlan = 'all';
-      const PLAN_LABEL = { base: 'Base · A$2.49 a month', all: 'Everything · A$5.99 a month' };
+      const PLAN_LABEL = (p) => `${p === 'base' ? 'Base' : 'Everything'} · ${planPrice(p)} a month`;
       function renderBuy() {
         const btn = document.getElementById('plus-buy');
         const note = document.getElementById('plus-pay-note');
@@ -16454,13 +16467,18 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         document.getElementById('plan-all').classList.toggle('picked', selectedPlan === 'all');
         note.classList.add('hidden');
         btn.dataset.act = '';
-        if (inStoreApp()) { btn.disabled = true; btn.textContent = inIOSApp() ? 'Coming soon' : 'Coming soon in the Android app'; return; }
+        document.querySelectorAll('[data-price]').forEach((b) => { b.textContent = planPrice(b.dataset.price); });
+        if (freeForNow()) { btn.disabled = true; btn.textContent = inIOSApp() ? 'Coming soon' : 'Coming soon in the Android app'; return; }
         if (!on) { btn.disabled = true; btn.textContent = 'Coming soon'; return; }
         btn.disabled = false;
         if (!signedIn()) { btn.textContent = 'Create an account to start'; btn.dataset.act = 'signup'; return; }
-        if (plusStatus && plusStatus.paid && plusStatus.tier) { btn.textContent = 'Change or cancel my plan'; btn.dataset.act = 'portal'; return; }
+        if (plusStatus && plusStatus.paid && plusStatus.tier) {
+          // A plan is changed where it was bought. A plan from elsewhere still works in the Apple app, there's just nothing to change here
+          if (NATIVE ? plusStatus.source !== 'apple' : plusStatus.source === 'apple') { btn.disabled = true; btn.textContent = NATIVE ? 'Your plan is on' : 'Change this in your Apple subscriptions'; return; }
+          btn.textContent = 'Change or cancel my plan'; btn.dataset.act = 'portal'; return;
+        }
         if (isGuest()) { btn.textContent = 'Try everything free for 14 days'; btn.dataset.act = 'trial'; return; }
-        btn.textContent = `Continue with ${PLAN_LABEL[selectedPlan]}`;
+        btn.textContent = `Continue with ${PLAN_LABEL(selectedPlan)}`;
         btn.dataset.act = 'checkout';
         note.classList.remove('hidden');
       }
@@ -16480,6 +16498,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         if (act === 'signup') { closePlus(); openAccount('signup'); return; }
         if (act === 'trial') { startTrial(); return; }
         if (act !== 'checkout' && act !== 'portal') return;
+        if (NATIVE) { act === 'portal' ? native('manage-plan').catch(() => showToast('Open Settings, tap your name, then Subscriptions')).then(() => loadPlusStatus()).then(renderBuy) : applePay(btn); return; }
         const label = btn.textContent;
         btn.disabled = true; btn.textContent = 'Opening secure checkout…';
         try {
@@ -16490,6 +16509,50 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
           showToast(e.message === 'not_configured' ? "Payments aren't switched on yet." : e.status === 401 ? 'Please sign in again first.' : 'Couldn’t open checkout. Check your connection and try again.');
           btn.disabled = false; btn.textContent = label;
         }
+      }
+      /* ---------- Paying in the iPhone and iPad app (Apple) ----------
+         The phone sells the plan and gives us what Apple signed. Our server checks it, then the plan is on everywhere */
+      async function appleClaim(jws) {
+        await ensureFreshSession();
+        const res = await signedFetch(`${CLOUD.url}/functions/v1/apple`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'claim', jws }) }, 20000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const r = await res.json();
+        if (r.done && r.done.length) { await native('finish', { ids: r.done }).catch(() => {}); await loadPlusStatus(); renderBuy(); }
+        return r;
+      }
+      async function applePay(btn) {
+        const label = btn.textContent; btn.disabled = true; btn.textContent = 'Opening Apple…';
+        try {
+          const r = await native('buy', { plan: selectedPlan, account: session.user.id });
+          if (r.how === 'waiting') showToast('Waiting for approval. Your plan switches on once it’s approved');
+          if (r.how === 'bought') {
+            btn.textContent = 'Switching it on…';
+            const c = await appleClaim(r.jws).catch(() => null);
+            if (c && c.ok) { showToast(`Your ${plusStatus && plusStatus.tier === 'base' ? 'Base' : 'Everything'} plan is on. Thank you.`); renderPlusSheet(); return; }
+            showToast(c && c.other ? 'This Apple account already pays for a plan on another Diverse Universe account' : 'Apple has your payment. Your plan will switch on when you’re back online');
+          }
+        } catch (e) { showToast('That didn’t go through. Nothing was charged. Please try again'); }
+        btn.disabled = false; btn.textContent = label; renderBuy();
+      }
+      async function appleRestore(ask) {
+        if (!NATIVE || !signedIn()) { if (ask) { closePlus(); openAccount('signin'); } return; }
+        try {
+          const r = await native('owned', { ask: !!ask });
+          if (!r.jws.length) { if (ask) showToast('No plan found on this Apple account'); return; }
+          const c = await appleClaim(r.jws);
+          if (ask) { showToast(c.ok && plusStatus && plusStatus.paid ? 'Your plan is back on' : c.other ? 'That plan belongs to another Diverse Universe account. Sign in to that one to use it' : 'No plan found on this Apple account'); renderPlusSheet(); }
+        } catch (e) { if (ask && !/cancel/i.test(String((e && e.message) || e))) showToast('Couldn’t check with Apple. Try again'); }
+      }
+      // Prices come from Apple, in the person's own money. Kept, so a slow start can't change what's shown
+      async function loadApplePlans() {
+        if (!NATIVE) return;
+        try {
+          const r = await native('plans');
+          if (r.prices && r.prices.base && r.prices.all) { applePrices = r.prices; writeJSON('du_apple_prices', applePrices); }
+        } catch (e) {}
+        document.documentElement.classList.toggle('ios-pay', applePayOn());
+        renderPlusRow(); renderPlanEnd(); if (reelBuilt) renderReelExtras();
+        if (applePayOn() && signedIn()) { if (!plusStatus) await loadPlusStatus(); if (plusStatus && !plusStatus.paid) appleRestore(false); }
       }
       async function afterPayment(ok) {
         if (!ok) { showToast('No payment was made. You can pick a plan any time.'); return; }
@@ -19372,6 +19435,7 @@ How to reply:
         document.getElementById('set-plus').addEventListener('click', openPlus);
         document.getElementById('plus-close').addEventListener('click', closePlus);
         document.getElementById('plus-buy').addEventListener('click', onBuy);
+        document.getElementById('plus-restore').addEventListener('click', () => appleRestore(true));
         document.querySelectorAll('#plus-modal [data-plan]').forEach((c) => {
           const pickIt = () => { selectedPlan = c.dataset.plan; renderBuy(); };
           c.addEventListener('click', pickIt);
@@ -23872,7 +23936,7 @@ Reply with JSON only, no other text:
         if (params.has('billingtest')) { try { sessionStorage.setItem('du_billingtest', '1'); } catch (e) {} }
         if (params.get('paid') === '1' || params.get('paid') === '0') { const ok = params.get('paid') === '1'; history.replaceState(null, '', location.pathname); setTimeout(() => afterPayment(ok), 600); }
         if (params.get('plans') === '1') { history.replaceState(null, '', location.pathname); setTimeout(() => openPlus(), 400); }
-        loadAppGate();
+        loadAppGate().then(loadApplePlans);
         if (params.get('plans') === 'admin') { state.plansView = 'admin'; switchTab('goals'); renderPlans(); }
         if (params.get('signin') && !signedIn()) setTimeout(() => openAccount('signin'), 300);
         if (params.get('plans') === 'event' && /^[A-Za-z0-9_-]{20,64}$/.test(params.get('ev') || '')) { state.plansView = 'event'; evOpenTok = params.get('ev'); switchTab('goals'); renderPlans(); evLoad(true); }
