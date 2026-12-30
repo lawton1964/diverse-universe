@@ -4505,7 +4505,7 @@
     html[data-soft] body nav.bottom-nav, html[data-soft] body #tab-priorities.tab-panel > #quick-add { box-shadow: none; border: 1.5px solid var(--border-subtle); }
     html[data-soft] body .tsx-head { background: var(--one); }
     html[data-soft] body .tsx-head :is(.tsx-title, .tsx-star, .tsx-sub) { color: var(--one-ink); }
-    html[data-soft] body .tsx.late .tsx-head { background: var(--late); }
+    html[data-soft] body .tsx.late:not(.tc) .tsx-head { background: var(--late); }
     html[data-soft] body .tsx-done { color: var(--text-primary); border-color: currentColor; }
     html[data-soft] body .tsx .due-chip[aria-pressed="true"], html[data-soft] body #break-after .chip-sm[aria-pressed="true"] { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
     html[data-soft] body .tk-form .input-field { border-color: transparent; }
@@ -4895,6 +4895,25 @@
     @media (min-width: 1024px) {
       form.dock { position: static; max-width: 640px; margin: 0 0 18px; }
       :is(#tab-goals, #tab-park, #tab-me).tab-panel.active { max-width: 720px; }
+    }
+    /* ===================== iPad and other tablets: use the whole screen (upright, or side by side) ===================== */
+    @media (min-width: 700px) and (max-width: 1023px) {
+      html:not(.desktop-site-fix) body .app-shell { max-width: 860px; padding-left: 32px; padding-right: 32px; padding-bottom: 190px; }
+      html:not(.desktop-site-fix) body :is(nav.bottom-nav, form.dock, #tab-priorities.tab-panel > #quick-add, #tab-priorities > #qa-follow) { left: 32px; right: 32px; max-width: 796px; }
+      html:not(.desktop-site-fix) .bottom-nav-inner { max-width: none; }
+      /* A soft blur behind the two bars, so the list doesn't show through the gaps */
+      html:not(.desktop-site-fix) .app-shell::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 190px; z-index: 30; pointer-events: none;
+        -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); -webkit-mask-image: linear-gradient(to top, #000 78%, transparent); mask-image: linear-gradient(to top, #000 78%, transparent); }
+      /* A task's card: bigger, and always clear of the clock at the top */
+      html:not(.desktop-site-fix) #task-sheet .task-sheet-card { width: 100%; max-width: 680px; max-height: calc(var(--vvh, 100dvh) - 2 * max(40px, env(safe-area-inset-top, 0px) + 16px)); }
+      /* Welcome pages */
+      html:not(.desktop-site-fix) .reel-top { max-width: 860px; padding: 0 32px 6px; }
+      html:not(.desktop-site-fix) .reel-slide { gap: 26px; }
+      html:not(.desktop-site-fix) .reel-art { max-width: 560px; height: min(42vh, 440px); }
+      html:not(.desktop-site-fix) .reel-art > svg { width: 100%; height: 100%; max-width: none; max-height: 100%; }
+      html:not(.desktop-site-fix) .reel-slide h2 { font-size: 2.1rem; max-width: 600px; }
+      html:not(.desktop-site-fix) .reel-slide p { font-size: 1.2rem; max-width: 520px; }
+      html:not(.desktop-site-fix) .reel-bottom { max-width: 600px; }
     }
   </style>
 </head>
@@ -11336,6 +11355,13 @@
         { id: 'outlook', name: 'Outlook', hint: 'Hotmail, Outlook.com' },
         { id: 'office', name: 'Outlook for work or school', hint: 'Microsoft 365' }
       ];
+      // In the Apple app, Apple Calendar comes first. A different pick is kept on this device only, so it doesn't change the person's other phone
+      const IOS_CAL_KEY = 'du_ios_cal';
+      const calPref = () => (NATIVE ? localStorage.getItem(IOS_CAL_KEY) || 'apple' : state.calApp);
+      const setCalPref = (id) => { if (NATIVE) { try { localStorage.setItem(IOS_CAL_KEY, id || 'pick'); } catch (e) {} } else { state.calApp = id; saveState(); } };
+      const calApps = () => (NATIVE ? [{ id: 'apple', name: 'Apple Calendar', hint: 'Or any calendar set up on this device' }, ...CAL_APPS.filter((a) => a.id !== 'apple')] : CAL_APPS);
+      // Apple's own New Event screen, filled in. Says whether they tapped Add
+      const appleCal = async (ev) => { try { const r = await native('calendar', ev); return !!(r && r.saved); } catch (e) { showToast('Couldn\u2019t open your calendar. Try again'); return false; } };
       let calNote = '';
       let calYearly = false;
       const pad2 = (n) => String(n).padStart(2, '0');
@@ -11353,9 +11379,11 @@
         const focus = state.focusDefault || Math.round(timerTotalSeconds / 60) || 25;
         const lens = [...new Set([15, 30, focus, 45, 60, 90, 120])].sort((a, b) => a - b);
         document.getElementById('cal-len').innerHTML = lens.map((m) => `<option value="${m}" ${m === focus ? 'selected' : ''}>${m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} hour${m > 60 ? 's' : ''}`}</option>`).join('');
-        const pref = state.calApp;
-        const apps = pref ? [...CAL_APPS.filter((a) => a.id === pref), ...CAL_APPS.filter((a) => a.id !== pref)] : CAL_APPS;
-        document.getElementById('cal-apps').innerHTML = apps.map((a, i) => `<button type="button" class="cal-app ${pref && i === 0 ? 'primary' : ''}" data-cal-app="${a.id}"><b>${a.name}</b><small>${pref && i === 0 ? 'Your calendar' : a.hint}</small></button>`).join('');
+        const all = calApps(), pref = all.some((a) => a.id === calPref()) ? calPref() : '';
+        const apps = pref ? [...all.filter((a) => a.id === pref), ...all.filter((a) => a.id !== pref)] : all;
+        const btns = apps.map((a, i) => `<button type="button" class="cal-app ${pref && i === 0 ? 'primary' : ''}" data-cal-app="${a.id}"><b>${a.name}</b><small>${pref && i === 0 && !NATIVE ? 'Your calendar' : a.hint}</small></button>`);
+        document.getElementById('cal-apps').innerHTML = NATIVE && pref ? `${btns[0]}<button type="button" class="link-btn" data-cal-more>Use a different calendar</button>` : btns.join('');
+        if (NATIVE && pref) document.querySelector('[data-cal-more]').addEventListener('click', () => { document.getElementById('cal-apps').innerHTML = btns.join(''); });
         document.getElementById('cal-modal').classList.remove('hidden');
         setTimeout(() => document.getElementById('cal-time').focus(), 60);
       }
@@ -11388,8 +11416,12 @@
           const host = app === 'office' ? 'outlook.office.com' : 'outlook.live.com';
           url = `https://${host}/calendar/0/action/compose?subject=${encodeURIComponent(text)}&startdt=${encodeURIComponent(calIso(when.start))}&enddt=${encodeURIComponent(calIso(when.end))}&body=${encodeURIComponent(details)}&path=%2Fcalendar%2Faction%2Fcompose&rru=addevent`;
         }
-        state.calApp = app;
-        saveState();
+        setCalPref(app);
+        if (app === 'apple' && NATIVE) {
+          closeCal();
+          appleCal({ title: text, start: when.start.getTime(), end: when.end.getTime(), notes: details, yearly: !!calYearly, alert: 10 }).then((ok) => { if (ok) showToast('Added to your calendar'); });
+          return;
+        }
         if (url) {
           window.open(url, '_blank', 'noopener');
         } else {
@@ -12657,19 +12689,23 @@
         showToast('Calendar file saved. Open it to add them'); return true;
       }
       function dmCalDraw() {
-        const el = document.getElementById('dump-cal-stage'), app = CAL_APPS.find((a) => a.id === state.calApp), left = dmSend.filter((x) => !x.sent).length;
+        const el = document.getElementById('dump-cal-stage'), app = calApps().find((a) => a.id === calPref()), left = dmSend.filter((x) => !x.sent).length;
         el.innerHTML = `<p class="ai-note" role="status">${left ? `${left === dmSend.length ? 'Saved in Life admin.' : `${left} to go.`} ${left === dmSend.length ? `Want ${left === 1 ? 'it' : 'them'} in your calendar too?` : ''}` : 'All sent. Nothing left to remember.'}</p>` + (!app
-          ? `<p class="field-label" style="margin-bottom: -6px;">Which calendar do you use?</p><div class="cal-apps">${CAL_APPS.map((a) => `<button type="button" class="cal-app" data-dm-app="${a.id}"><b>${a.name}</b><small>${a.hint}</small></button>`).join('')}</div>`
+          ? `<p class="field-label" style="margin-bottom: -6px;">Which calendar do you use?</p><div class="cal-apps">${calApps().map((a) => `<button type="button" class="cal-app" data-dm-app="${a.id}"><b>${a.name}</b><small>${a.hint}</small></button>`).join('')}</div>`
           : `<div>${dmSend.map((x, i) => `<div class="dm-cal"><span><b>${escapeHtml(x.text)}</b><small>${escapeHtml(dmWhen(x))}</small></span><button type="button" class="${x.sent ? 'btn-secondary' : 'btn-primary'}" data-dm-send="${i}" aria-label="${x.sent ? 'Opened. Open again' : 'Add to calendar'}: ${escapeHtml(x.text)}">${x.sent ? '✓ Opened' : 'Add to calendar'}</button></div>`).join('')}</div>
-            <p class="dm-warn" style="font-weight: 400;">${app.id === 'apple' ? 'Your phone asks which calendar app to use.' : 'Your calendar opens filled in. Tap Save there, then come back for the next one.'}</p>
-            <div class="dm-line">${dmSend.length > 1 && app.id === 'apple' ? `<button type="button" class="btn-secondary" data-dm-send="all">Add all ${dmSend.length} at once</button>` : ''}<button type="button" class="dm-kind" data-dm-app="">${escapeHtml(app.name)}. Change</button></div>`)
+            <p class="dm-warn" style="font-weight: 400;">${app.id === 'apple' && NATIVE ? 'It opens filled in. Check it, then tap Add.' : app.id === 'apple' ? 'Your phone asks which calendar app to use.' : 'Your calendar opens filled in. Tap Save there, then come back for the next one.'}</p>
+            <div class="dm-line">${dmSend.length > 1 && app.id === 'apple' && !NATIVE ? `<button type="button" class="btn-secondary" data-dm-send="all">Add all ${dmSend.length} at once</button>` : ''}<button type="button" class="dm-kind" data-dm-app="">${escapeHtml(app.name)}. Change</button></div>`)
           + `<button type="button" class="${left ? 'btn-secondary' : 'btn-primary'}" data-dm-done>${left === dmSend.length ? 'Not now' : 'Done'}</button>`;
       }
       async function dmCalTap(b) {
         if (b.dataset.dmDone !== undefined) { closeDump(); return; }
-        if (b.dataset.dmApp !== undefined) { state.calApp = b.dataset.dmApp; saveState(); dmCalDraw(); return; }
+        if (b.dataset.dmApp !== undefined) { setCalPref(b.dataset.dmApp); dmCalDraw(); return; }
         const all = b.dataset.dmSend === 'all', list = all ? dmSend : [dmSend[+b.dataset.dmSend]];
-        if (state.calApp === 'apple') { if (!(await dmFile(list))) return; } else window.open(dmCalUrl(state.calApp, list[0]), '_blank', 'noopener');
+        const pref = calPref();
+        if (pref === 'apple' && NATIVE) {
+          const x = list[0], { a, b: end } = dmStamp(x);
+          if (!(await appleCal({ title: x.text, start: a.getTime(), end: (x.time ? end : a).getTime(), allDay: !x.time, place: x.place || '', notes: 'Added from Diverse Universe', ...(x.time ? { alert: 60 } : {}) }))) return;
+        } else if (pref === 'apple') { if (!(await dmFile(list))) return; } else window.open(dmCalUrl(pref, list[0]), '_blank', 'noopener');
         list.forEach((x) => { x.sent = true; }); dmCalDraw();
       }
 
