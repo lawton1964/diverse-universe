@@ -4785,17 +4785,31 @@
     .sl-bar { display: block; height: 7px; border-radius: 4px; background: var(--softbtn); overflow: hidden; margin: 3px 0; }
     .sl-bar i { display: block; height: 100%; border-radius: 4px; background: var(--carrot, var(--marigold)); }
 
-    /* High paw */
-    .paw-row { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 6px 10px 16px; border-radius: 20px; border: 2px solid var(--text-primary); background: var(--bg-card); font-size: 0.96rem; }
-    .paw-row > span { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
-    .paw-go { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--go, var(--marigold)); color: var(--go-ink, #2C1A14); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
-    .paw-go:active { transform: scale(0.94); } .paw-go:disabled { opacity: 0.6; }
-    .paw-x, .paw-pop button { width: 36px; height: 44px; border: 0; background: none; color: var(--text-muted); font-size: 1.3rem; cursor: pointer; }
-    .paw-t { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; vertical-align: middle; }
-    .paw-t svg { width: 18px; height: 18px; }
-    .paw-pop { position: fixed; z-index: 90; left: 16px; right: 16px; bottom: calc(168px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); max-width: 420px; margin: 0 auto; display: flex; align-items: center; padding: 14px 6px 14px 18px; border-radius: 22px; background: var(--bg-card); color: var(--text-primary); border: 2px solid var(--text-primary); box-shadow: 0 12px 30px rgba(44, 39, 51, 0.18); }
-    .paw-pop p { flex: 1; margin: 0; } .paw-pop b, .paw-pop span { display: block; } .paw-pop span { font-size: 0.92rem; color: var(--text-secondary); }
-    .paw-pop .ears { right: 40px; }
+    /* High paw: Maxi holds up a paw. Tap, and both go up */
+    .paw-b { position: relative; flex: none; align-self: center; min-height: 0; margin: 0; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--softbtn, #FBE4E6); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.2s; }
+    .paw-b > svg { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; } .paw-b.big { width: 60px; height: 60px; } .paw-b.sm { width: 44px; height: 44px; }
+    .paw-b.on, .paw-ico { background: #D3C3EE; } .paw-b .p2 { opacity: 0; } .paw-b.on .p2 { opacity: 1; }
+    .paw-b:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+    .paw-ico { display: inline-block; flex: none; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; vertical-align: -6px; } .paw-ico svg { display: block; width: 100%; height: 100%; } .paw-ico.lg { width: 40px; height: 40px; } .paw-ico.xl { width: 76px; height: 76px; }
+    .paw-got { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 2px 10px 2px 3px; border-radius: 999px; background: #E9E0F7; color: #2C2733; font-size: 0.82rem; font-weight: 700; }
+    .paw-fly { position: fixed; z-index: 120; width: 20px; height: 20px; pointer-events: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .paw-b.go .bod { animation: paw-hop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2); } .paw-b.go .p1, .paw-b.go .p2, .paw-pop .p1, .paw-pop .p2 { animation: paw-up 0.6s cubic-bezier(0.2, 1, 0.3, 1.5) backwards; } .paw-b.go .p2, .paw-pop .p2 { animation-delay: 0.07s; }
+      .paw-b.go { animation: paw-pulse 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); } .paw-pop { animation: paw-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+      .paw-fly { animation: paw-fly 0.8s cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
+    }
+    @keyframes paw-hop { 0% { transform: translateY(12px); } 45% { transform: translateY(-6px); } 100% { transform: none; } }
+    @keyframes paw-up { 0% { transform: translateY(26px); } 100% { transform: none; } }
+    @keyframes paw-pulse { 0% { transform: scale(0.8); } 50% { transform: scale(1.16); } 100% { transform: none; } }
+    @keyframes paw-in { 0% { transform: translateY(40px) scale(0.92); opacity: 0; } 100% { transform: none; opacity: 1; } }
+    @keyframes paw-fly { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(1); opacity: 0; } }
+    .paw-pop { position: fixed; z-index: 90; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 12px 6px 12px 14px; border-radius: 26px; box-shadow: 0 14px 34px rgba(44, 39, 51, 0.2); }
+    .paw-pop p { flex: 1; min-width: 0; margin: 0; } .paw-pop b, .paw-pop span.w { display: block; overflow-wrap: anywhere; } .paw-pop b { font-size: 1.05rem; } .paw-pop > button { width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 1.3rem; cursor: pointer; }
+    .paw-row > .sl-face { width: 36px; height: 36px; } .paw-row { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 6px 10px 12px; border-radius: 24px; } .paw-row > span:not(.sl-face) { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; } .paw-row small { display: block; font-size: 0.88rem; }
+    .paw-row > .paw-x { flex: none; width: 36px; height: 44px; padding: 0; border: 0; background: none; font-size: 1.3rem; color: inherit; opacity: 0.6; cursor: pointer; }
+    .ch-m { position: relative; } .ch-m > .paw-b { position: absolute; left: calc(100% + 6px); bottom: 0; } .ch-m:not(.me).en > .paw-b { bottom: 20px; } .ch-m > .paw-b:not(.on) { opacity: 0.75; }
+    .paw-row, .paw-pop { background: var(--bg-card); color: var(--text-primary); } .paw-pop { bottom: calc(168px + env(safe-area-inset-bottom, 0px) + var(--lift, 0px)); } .paw-row small, .paw-pop span.w { color: var(--text-secondary); }
+    html[data-theme="dark"] .paw-b:not(.on) { background: var(--bg-card-elevated); } .sh-row.with-paw { display: flex; align-items: center; } .sh-pawline { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border-subtle); } .sh-pawline > .th-today-row { flex: 1; min-width: 0; border-top: 0; } .th-today-ico:has(.paw-ico) { width: 40px; margin-left: -6px; }
 
     /* Chips shared by Plans and Park */
     .chips { display: flex; gap: 7px; overflow-x: auto; margin: 0 -16px 12px; padding: 2px 16px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; } .chips.hidden { display: none; }
@@ -6903,7 +6917,7 @@
         <h3 class="nudge-h">Shared lists</h3>
         <div class="nudge-row">
           <button id="nudge-share-msgs" type="button" class="set-row nudge-toggle" role="switch" aria-checked="false">
-            <span class="set-text"><b>Messages and new things</b><span>When someone you share with writes, or adds to a list. Ten things make one notification</span></span>
+            <span class="set-text"><b>Messages and new things</b><span>When someone you share with writes, adds to a list or gives you a job. Ten things make one notification</span></span>
             <span class="switch" aria-hidden="true"></span>
           </button>
         </div>
@@ -14894,13 +14908,13 @@
       const slSeenAt = {}, slTells = {};
       function slTell(tok, row) {
         if (!row || !signedIn() || !row.guest_email || document.visibilityState !== 'visible' || !shOnPage()) return;
-        const k = 'x' + (row.items || []).reduce((m, i) => (i.by === 'them' && i.at > m ? i.at : m), '');
+        const k = 'x' + (row.items || []).reduce((m, i) => { const a = i.gave && i.gaveBy !== 'me' && i.gave > i.at ? i.gave : i.by === 'them' ? i.at : ''; return a > m ? a : m; }, '');
         if (slSeenAt[tok] === k) return;
         slSeenAt[tok] = k;
         callLists({ action: 'list_seen', token: tok, at: row.updated_at }).then((d) => { if (d && d.tell && d.tell !== (slTells[tok] || 'all')) { slTells[tok] = d.tell; if (slOpenTok === tok && !document.querySelector('#shared-pane input:focus')) renderShared(); } }).catch(() => { delete slSeenAt[tok]; });
       }
       document.addEventListener('visibilitychange', () => { const l = slOpenTok && slGet(slOpenTok); if (l) slTell(l.token, l); });
-      const tellHtml = (tok, them) => `<div class="sl-tell"><p><b>When ${them} adds things</b> You get one notification, a few minutes after they’ve finished.</p><div class="sl-filters" role="group" aria-label="When ${them} adds things">${[['all', 'All together'], ['mine', 'Only mine'], ['off', 'Off']].map(([k, w]) => `<button type="button" data-sl-tell="${k}" aria-pressed="${(slTells[tok] || 'all') === k}">${w}</button>`).join('')}</div></div>`;
+      const tellHtml = (tok, them) => `<div class="sl-tell"><p><b>When ${them} adds things or gives you a job</b> You get one notification, a few minutes after they’ve finished.</p><div class="sl-filters" role="group" aria-label="When ${them} adds things">${[['all', 'All together'], ['mine', 'Only mine'], ['off', 'Off']].map(([k, w]) => `<button type="button" data-sl-tell="${k}" aria-pressed="${(slTells[tok] || 'all') === k}">${w}</button>`).join('')}</div></div>`;
       function shNews() {
         const seen = shSeen(); let add = false;
         const news = [];
@@ -14910,10 +14924,11 @@
           const g = (x.row.log || []).filter((e) => e.by !== 'me' && e.at > seen[x.tok]);
           if (!g.length) return;
           // Something to discuss has its own line, so it isn't listed twice
-          const v = g.filter((e) => !/^marked .* to discuss$/.test(e.text));
+          const isPaw = (e) => /^(gave a High paw for |“High paw! )/.test(e.text), paws = g.filter(isPaw).map((e) => ({ ...x, them: slWho(e.by, x.them), what: e.text.replace(/^(gave a High paw for |“High paw! )/, '').replace(/”$/, '') }));
+          const v = g.filter((e) => !/^marked .* to discuss$/.test(e.text) && !isPaw(e));
           const by = [...new Set((v.length ? v : g).map((e) => slWho(e.by, x.them)))], nm = by.length === 1 ? by[0] : by.slice(0, 2).join(' and ');
           const ticks = v.every((e) => /^ticked /.test(e.text));
-          news.push({ ...x, n: v.length, at: g[g.length - 1].at, tick: ticks, them: nm, text: `${nm} ${v.length === 1 ? v[0].text : ticks ? `ticked ${v.length} things` : `made ${v.length} changes`}` });
+          news.push({ ...x, paws, one: v.length === 1 ? pawItem(x, v[0]) : null, n: v.length, at: g[g.length - 1].at, tick: ticks, them: nm, text: `${nm} ${v.length === 1 ? v[0].text : ticks ? `ticked ${v.length} things` : `made ${v.length} changes`}` });
         });
         if (add) { try { localStorage.setItem(SH_SEEN, JSON.stringify(seen)); } catch (e) {} }
         return news.sort((a, b) => (a.at < b.at ? 1 : -1));
@@ -14952,44 +14967,70 @@
       }
       /* ---------- High paw ----------
          Someone you share with finished something: one tap says thanks. It goes to that person as a message on the same
-         list, so it uses their own alert settings. Nothing is counted or shown to anyone else. */
+         list, so it uses their own alert settings. It sits on the task or message itself, and tapping again takes it back. Nothing is counted or shown to anyone else. */
       const PAW = 'High paw! ';
-      const PAW_ICO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4.300"/><ellipse cx="5.500" cy="10.500" rx="2" ry="2.600"/><ellipse cx="9.700" cy="6.500" rx="2" ry="2.700"/><ellipse cx="14.300" cy="6.500" rx="2" ry="2.700"/><ellipse cx="18.500" cy="10.500" rx="2" ry="2.600"/></svg>';
-      const pawText = (t) => (String(t || '').startsWith(PAW) ? `<span class="paw-t">${PAW_ICO}High paw!</span> ${escapeHtml(t.slice(PAW.length))}` : escapeHtml(t));
-      const pawDone = () => readJSON('du_paws', []);
+      const PAW_SVG = '<svg viewBox="0 0 56 56" aria-hidden="true"><g class="p1"><g transform="translate(15.5 17.5) rotate(-12)"><g fill="#33211E"><circle cx="-6.2" cy="-3.6" r="5.2"/><circle cx="0" cy="-6.6" r="5.4"/><circle cx="6.2" cy="-3.6" r="5.2"/><ellipse cy="2.600" rx="9.700" ry="8"/></g><g fill="#FFDDBF"><circle cx="-6.2" cy="-3.6" r="3.5"/><circle cx="0" cy="-6.6" r="3.7"/><circle cx="6.2" cy="-3.6" r="3.5"/><ellipse cy="2.600" rx="8" ry="6.300"/></g><g fill="#FF8F7D"><circle cx="-6.2" cy="-3.6" r="1.500"/><circle cx="0" cy="-6.6" r="1.500"/><circle cx="6.2" cy="-3.6" r="1.500"/><ellipse cy="3" rx="3.700" ry="2.700"/></g></g></g><g class="p2"><g transform="translate(40.5 17) rotate(12)"><g fill="#33211E"><circle cx="-6.2" cy="-3.6" r="5.2"/><circle cx="0" cy="-6.6" r="5.4"/><circle cx="6.2" cy="-3.6" r="5.2"/><ellipse cy="2.600" rx="9.700" ry="8"/></g><g fill="#FFDDBF"><circle cx="-6.2" cy="-3.6" r="3.5"/><circle cx="0" cy="-6.6" r="3.7"/><circle cx="6.2" cy="-3.6" r="3.5"/><ellipse cy="2.600" rx="8" ry="6.300"/></g><g fill="#FF8F7D"><circle cx="-6.2" cy="-3.6" r="1.500"/><circle cx="0" cy="-6.6" r="1.500"/><circle cx="6.2" cy="-3.6" r="1.500"/><ellipse cy="3" rx="3.700" ry="2.700"/></g></g></g><g class="bod"><use href="#maxi-sym" x="7" y="20" width="48" height="42"/></g></svg>', PAW_ONE = '<svg class="paw-fly" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2.500 12 2.500 8.300A5 5 0 0 1 12 6A5 5 0 0 1 21.500 8.300C21.500 12 19 15.500 12 21Z" fill="#FF8F7D"/></svg>';
+      const pawIco = (size = '') => `<span class="paw-ico ${size}" aria-hidden="true">${PAW_SVG}</span>`;
+      const pawText = (t) => (String(t || '').startsWith(PAW) ? `${pawIco()} <b>High paw</b> for ${escapeHtml(t.slice(PAW.length))}` : escapeHtml(t));
+      // Yours is filled in. x: a finished task, or a message. ref: "i:" or "n:" and its id
+      const pawMine = (x) => !!(x && x.paws && x.paws.me);
+      const pawBtn = (tok, ref, x, who, what, size = '') => `<button type="button" class="paw-b ${size} ${pawMine(x) ? 'on' : ''}" data-paw="${escapeHtml(tok)}|${escapeHtml(ref)}" aria-pressed="${pawMine(x)}" aria-label="${escapeHtml(`High paw for ${who}: ${String(what).slice(0, 60)}`)}">${PAW_SVG}</button>`;
+      // On something of yours: who gave you one
+      const pawGot = (x, them) => { const by = Object.keys((x && x.paws) || {}).filter((k) => k !== 'me' && x.paws[k]); return by.length ? `<span class="paw-got">${pawIco()}High paw from ${escapeHtml(by.map((k) => slWho(k, them)).join(' and '))}</span>` : ''; };
+      const pawHid = () => readJSON('du_paws', []);
+      const pawHide = (k) => { try { localStorage.setItem('du_paws', JSON.stringify([...pawHid(), k].slice(-200))); } catch (e) {} };
+      const pawRowOf = (tok) => { const x = shAll().find((y) => y.tok === tok); return x || (slByTok(tok) ? { tok, row: slByTok(tok), them: slByTok(tok).guest_name, name: '' } : null); };
+      const pawFind = (row, ref) => { const id = ref.slice(2); return ref[0] === 'n' ? (row.notes || []).find((n) => n.id === id) : (row.items || []).find((i) => i.id === id); };
+      // The latest thing someone finished that you haven't answered yet
+      const pawItem = (x, e) => (/^ticked /.test(e.text) && ((x.row && x.row.items) || []).find((i) => i.done && i.doneBy === e.by && i.text.slice(0, 60) === e.text.slice(7))) || null;
       function pawDue() {
-        const had = pawDone(), from = new Date(Date.now() - 3 * 864e5).toISOString();
-        return shAll().filter((x) => x.row && x.items.length).flatMap((x) => (x.row.log || []).filter((e) => e.by !== 'me' && e.at > from && /^ticked /.test(e.text) && !had.includes(x.tok + e.at)).map((e) => ({ tok: x.tok, pid: x.pid, at: e.at, who: slWho(e.by, x.them), what: e.text.slice(7)}))).sort((a, b) => (a.at < b.at ? 1 : -1));
+        const hid = pawHid(), from = new Date(Date.now() - 3 * 864e5).toISOString();
+        return shAll().filter((x) => x.row).flatMap((x) => (x.row.log || []).filter((e) => e.by !== 'me' && e.at > from && !hid.includes(x.tok + e.at)).map((e) => ({ x, e, i: pawItem(x, e) })).filter((d) => d.i && !(d.i.paws && 'me' in d.i.paws))).sort((a, b) => (a.e.at < b.e.at ? 1 : -1));
       }
+      let pawJust = null;
       function pawRowHtml() {
-        const d = pawDue()[0]; if (!d) return '';
-        return `<div class="paw-row"><span><b>${escapeHtml(d.who)}</b> finished ${escapeHtml(d.what)}</span><button type="button" class="paw-go" data-paw="${escapeHtml(d.tok)}|${escapeHtml(d.at)}">${PAW_ICO}High paw</button><button type="button" class="paw-x" data-paw-x="${escapeHtml(d.tok)}|${escapeHtml(d.at)}" aria-label="Hide this">×</button></div>`;
+        const d = pawJust || pawDue()[0]; if (!d) return '';
+        const who = slWho(d.e.by, d.x.them), on = pawMine(d.i);
+        return `<div class="paw-row">${SL_FACE(who, true)}<span>${on ? `High paw for <b>${escapeHtml(who)}</b>` : `<b>${escapeHtml(who)}</b> finished ${escapeHtml(d.i.text)}`}<small>${on ? escapeHtml(d.i.text) : `${escapeHtml(d.x.name)} · ${slAgo(d.e.at)}`}</small></span>${pawBtn(d.x.tok, 'i:' + d.i.id, d.i, who, d.i.text, 'big')}<button type="button" class="paw-x" data-paw-x="${escapeHtml(d.x.tok + d.e.at)}" aria-label="Hide this">×</button></div>`;
       }
-      const pawKeep = (tok, at) => { try { localStorage.setItem('du_paws', JSON.stringify([...pawDone(), tok + at].slice(-200))); } catch (e) {} };
+      function pawBurst(b) {
+        b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); buzz(14);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const r = b.getBoundingClientRect();
+        [[-46, -40, -24], [-16, -62, -8], [18, -60, 10], [48, -36, 26]].forEach(([dx, dy, rot]) => { const t = document.createElement('template'); t.innerHTML = PAW_ONE; const f = t.content.firstChild; f.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 3}px;--dx:${dx}px;--dy:${dy}px;--r:${rot}deg`; document.body.append(f); setTimeout(() => f.remove(), 850); });
+      }
       document.addEventListener('click', async (e) => {
         const b = e.target.closest && e.target.closest('[data-paw], [data-paw-x]'); if (!b) return;
-        const [tok, at] = (b.dataset.paw || b.dataset.pawX).split('|'), d = pawDue().find((x) => x.tok === tok && x.at === at);
-        if (!d) return;
-        if (b.dataset.pawX) { pawKeep(tok, at); renderShared(); return; }
-        b.disabled = true;
+        e.preventDefault(); e.stopPropagation();
+        if (b.dataset.pawX) { pawJust = null; pawHide(b.dataset.pawX); renderShared(); return; }
+        const [tok, ref] = b.dataset.paw.split('|'), s = pawRowOf(tok), t = s && s.row && pawFind(s.row, ref); if (!t || b.dataset.busy) return;
+        const had = t.paws ? { ...t.paws } : null, on = !pawMine(t), due = b.closest('.paw-row') && (pawJust || pawDue()[0]);
+        const draw = () => { b.classList.toggle('on', pawMine(t)); b.setAttribute('aria-pressed', String(pawMine(t))); };
+        t.paws = { ...(had || {}), me: on ? new Date().toISOString() : '' }; draw(); b.dataset.busy = '1'; if (on) pawBurst(b);
         try {
-          const r = await callLists({ action: 'list_op', token: tok, op: { type: 'note', text: PAW + d.what } });
-          if (r.list) { if (d.pid) pjRows[tok] = r.list; else slPut(r.list); }
-          pawKeep(tok, at); buzz(14); confettiFrom(b, { count: 24, power: 0.5 }); maxiHop(); renderShared(); showToast(`High paw sent to ${d.who}`);
-        } catch (er) { b.disabled = false; showToast('That didn’t send. Try again'); }
-      });
-      // One came in for you: Maxi pops up once, says who and what for, then goes
+          const [r] = await Promise.all([callLists({ action: 'list_op', token: tok, op: { type: 'paw', [ref[0] === 'n' ? 'note' : 'id']: ref.slice(2), on } }), new Promise((ok) => setTimeout(ok, on ? 850 : 0))]);
+          if (r.list) { if (s.pid) pjRows[tok] = r.list; else if (slByTok(tok)) Object.assign(slByTok(tok), r.list); else slPut(r.list); }
+          if (due) { pawJust = on ? { ...due, i: { ...due.i, paws: t.paws } } : null; if (on) setTimeout(() => { pawJust = null; if (shOnPage() && !document.querySelector('#shared-pane input:focus')) renderShared(); }, 3500); }
+        } catch (er) { if (had) t.paws = had; else delete t.paws; draw(); showToast('That didn’t send. Try again'); }
+        delete b.dataset.busy;
+        if (shOnPage() && !document.querySelector('#shared-pane input:focus')) renderShared(); renderShStrip(); if (ch) renderChat();
+      }, true);
+      // One came in for you: Maxi pops up once, both paws in the air, says who and what for, then goes
       function pawCheck() {
-        const seen = localStorage.getItem('du_paw_seen');
-        const got = shAll().flatMap((x) => ((x.row && x.row.notes) || []).filter((n) => n.by !== 'me' && String(n.text || '').startsWith(PAW)).map((n) => ({ at: n.at, who: slWho(n.by, x.them), what: n.text.slice(PAW.length) }))).sort((a, b) => (a.at < b.at ? 1 : -1));
+        const seen = localStorage.getItem('du_paw_seen'), got = [];
+        shAll().forEach((x) => { if (!x.row) return;
+          (x.row.notes || []).forEach((n) => { if (n.by !== 'me' && String(n.text || '').startsWith(PAW)) got.push({ at: n.at, who: slWho(n.by, x.them), what: n.text.slice(PAW.length) }); });
+          [...(x.row.items || []).filter((i) => i.doneBy === 'me'), ...(x.row.notes || []).filter((n) => n.by === 'me')].forEach((t) => Object.entries(t.paws || {}).forEach(([k, at]) => { if (k !== 'me' && at) got.push({ at, who: slWho(k, x.them), what: t.text }); }));
+        });
+        got.sort((a, b) => (a.at < b.at ? 1 : -1));
         if (!got.length) { if (seen === null && shHave()) localStorage.setItem('du_paw_seen', new Date().toISOString()); return; }
         if (seen !== null && got[0].at <= seen) return;
         localStorage.setItem('du_paw_seen', got[0].at);
         if (seen === null || document.visibilityState !== 'visible') return; // the first look on this phone: nothing old counts as new
         const el = document.createElement('div'); el.className = 'paw-pop'; el.setAttribute('role', 'status');
-        el.innerHTML = `${EARS.replace('CLS', ' pop')}<p><b>${escapeHtml(got[0].who)} sent you a high paw</b><span>${escapeHtml(got[0].what)}</span></p><button type="button" aria-label="Close">×</button>`;
-        document.querySelectorAll('.paw-pop').forEach((x) => x.remove()); document.body.append(el);
-        el.querySelector('button').addEventListener('click', () => el.remove()); setTimeout(() => el.remove(), 9000);
+        el.innerHTML = `${pawIco('xl')}<p><b>High paw from ${escapeHtml(got[0].who)}!</b><span class="w">${escapeHtml(String(got[0].what).slice(0, 90))}</span></p><button type="button" aria-label="Close">×</button>`;
+        document.querySelectorAll('.paw-pop').forEach((x) => x.remove()); document.body.append(el); buzz(14);
+        el.querySelector('button').addEventListener('click', () => el.remove()); setTimeout(() => el.remove(), 7000);
       }
       // Maxi hops when something gets finished
       function maxiHop() {
@@ -15013,16 +15054,16 @@
       function renderShStrip() {
         const el = document.getElementById('sh-strip'), have = shHave();
         try { pawCheck(); } catch (e) {}
-        const fresh = have ? shNews() : [], news = fresh.filter((x) => x.n), talk = have ? shTalk(false) : [];
+        const fresh = have ? shNews() : [], news = fresh.filter((x) => x.n), paws = fresh.flatMap((x) => x.paws).slice(-3).reverse(), talk = have ? shTalk(false) : [];
         document.getElementById('nav-tasks-dot').classList.toggle('hidden', !fresh.length);
         tkAdded = have ? shAll().reduce((n, x) => n + shAdded(x.row, shSeen()[x.tok]).length, 0) : 0;
         renderTkSwitch(fresh.length);
-        el.classList.toggle('hidden', !news.length && !talk.length);
-        if (!news.length && !talk.length) { el.innerHTML = ''; shOpen = false; return; }
-        const people = [...new Set([...talk, ...news].map((x) => x.them))];
+        el.classList.toggle('hidden', !news.length && !talk.length && !paws.length);
+        if (!news.length && !talk.length && !paws.length) { el.innerHTML = ''; shOpen = false; return; }
+        const people = [...new Set([...paws, ...talk, ...news].map((x) => x.them))];
         const n = news.reduce((a, x) => a + x.n, 0);
-        const rows = [...talk.map((x) => shRow(x, SL_CHAT, `To discuss: ${x.item.text}`, `${x.them} · ${x.name}`)), ...news.map((x) => shRow(x, x.tick ? SH_TICK : SH_PEN, x.text, x.name))];
-        el.innerHTML = `<div class="gh-card"><button type="button" class="sh-top" data-sh-toggle aria-expanded="${shOpen}">${SL_FACE(people[0], true)}<span class="sh-tx"><b>Shared with ${escapeHtml(people.length === 1 ? people[0] : `${people.length} people`)}</b><small>${[talk.length ? `${talk.length} to discuss` : '', n ? `${n} update${n === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>${shOpen ? rows.slice(0, 3).join('') + `<button type="button" class="sh-all" data-sh-go="">${rows.length > 3 ? `See all ${rows.length}` : 'See everything shared'}</button>` : ''}</div>`;
+        const rows = [...paws.map((x) => shRow(x, pawIco('lg'), `${x.them} gave you a High paw`, `For ${x.what} · ${x.name}`)), ...talk.map((x) => shRow(x, SL_CHAT, `To discuss: ${x.item.text}`, `${x.them} · ${x.name}`)), ...news.map((x) => { const r = shRow(x, x.tick ? SH_TICK : SH_PEN, x.text, x.name); return x.one ? `<div class="sh-pawline">${r}${pawBtn(x.tok, 'i:' + x.one.id, x.one, x.them, x.one.text)}</div>` : r; })];
+        el.innerHTML = `<div class="gh-card"><button type="button" class="sh-top" data-sh-toggle aria-expanded="${shOpen}">${SL_FACE(people[0], true)}<span class="sh-tx"><b>Shared with ${escapeHtml(people.length === 1 ? people[0] : `${people.length} people`)}</b><small>${[paws.length ? (paws.length === 1 ? 'A High paw for you' : `${paws.length} High paws`) : '', talk.length ? `${talk.length} to discuss` : '', n ? `${n} update${n === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}</small></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>${shOpen ? rows.slice(0, 3).join('') + `<button type="button" class="sh-all" data-sh-go="">${rows.length > 3 ? `See all ${rows.length}` : 'See everything shared'}</button>` : ''}</div>`;
       }
       function shGo(tok) {
         const p = pjList().find((x) => x.share && x.share.tok === tok);
@@ -15103,7 +15144,7 @@
         return (all.length > some.length ? '<button type="button" class="ch-more" data-ch="more">Show earlier messages</button>' : '') + some.map((n, k) => {
           const a = some[k - 1], b = some[k + 1], me = n.by === 'me', isNew = !drawn && !me && n.at > ch.from; if (isNew) drawn = true;
           const st = isNew || !near(a, n), en = !near(n, b), it = n.item_id && s.items.find((x) => x.id === n.item_id), about = ch.about || !st ? '' : it ? it.text : n.about || '';
-          return `${!a || chDay(a.at) !== chDay(n.at) ? `<div class="ch-day">${chDay(n.at)}</div>` : ''}${isNew ? '<div class="ch-new">New</div>' : ''}<div class="ch-m ${me ? 'me' : ''} ${st ? 'st' : ''} ${en ? 'en' : ''} ${n.st || ''}">${st && !me && isPid(n.by) ? `<b>${escapeHtml(chWho(n, s.them))}</b>` : ''}${about ? (it && s.list ? `<button type="button" class="ch-tag" data-ch-task="${escapeHtml(it.id)}" aria-label="Open ${escapeHtml(about)}"><span>${escapeHtml(about)}</span></button>` : `<span class="ch-tag"><span>${escapeHtml(about)}</span></span>`) : ''}<span class="sr-only">${escapeHtml(chWho(n, s.them))}:</span><p>${pawText(n.text)}</p>${n.st === 'fail' ? `<button type="button" class="ch-fail" data-ch-again="${escapeHtml(n.id)}">Not sent. Tap to try again</button>` : n.st ? '<small>Sending</small>' : en ? `<small>${chClock(n.at)}</small>` : ''}</div>`;
+          return `${!a || chDay(a.at) !== chDay(n.at) ? `<div class="ch-day">${chDay(n.at)}</div>` : ''}${isNew ? '<div class="ch-new">New</div>' : ''}<div class="ch-m ${me ? 'me' : ''} ${st ? 'st' : ''} ${en ? 'en' : ''} ${n.st || ''}">${st && !me && isPid(n.by) ? `<b>${escapeHtml(chWho(n, s.them))}</b>` : ''}${about ? (it && s.list ? `<button type="button" class="ch-tag" data-ch-task="${escapeHtml(it.id)}" aria-label="Open ${escapeHtml(about)}"><span>${escapeHtml(about)}</span></button>` : `<span class="ch-tag"><span>${escapeHtml(about)}</span></span>`) : ''}<span class="sr-only">${escapeHtml(chWho(n, s.them))}:</span><p>${pawText(n.text)}</p>${me ? pawGot(n, s.them) : n.st || String(n.text).startsWith(PAW) ? '' : pawBtn(ch.tok, 'n:' + n.id, n, chWho(n, s.them), n.text, 'sm')}${n.st === 'fail' ? `<button type="button" class="ch-fail" data-ch-again="${escapeHtml(n.id)}">Not sent. Tap to try again</button>` : n.st ? '<small>Sending</small>' : en ? `<small>${chClock(n.at)}</small>` : ''}</div>`;
         }).join('');
       }
       function renderChat(end) {
@@ -15451,9 +15492,10 @@
           const chips = (st.length ? listChip({ steps: st, listMode: true }) : '') + (ns ? `<span class="cl-chip">${SL_CHAT}${ns}</span>` : '');
           return `<div class="tk-row ${ticked(i) ? 'done' : ''}">
             <button type="button" class="un-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${ticked(i)}" aria-label="${ticked(i) ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"></button>
-            <button type="button" class="tk-text" data-sl-more="${escapeHtml(i.id)}"><span>${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}</span>${words ? `<small>${escapeHtml(words)}</small>` : ''}${chips ? `<span class="tk-tags">${chips}</span>` : ''}</button>
+            <button type="button" class="tk-text" data-sl-more="${escapeHtml(i.id)}"><span>${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}</span>${words ? `<small>${escapeHtml(words)}</small>` : ''}${chips ? `<span class="tk-tags">${chips}</span>` : ''}${i.done && i.doneBy === 'me' ? pawGot(i, them) : ''}</button>
+            ${i.done && i.doneBy && i.doneBy !== 'me' ? pawBtn(l.token, 'i:' + i.id, i, slWho(i.doneBy, them), i.text) : ''}
             ${i.due && !i.done && (late || !['Today', 'Tomorrow'].includes(head)) ? whenPill({ due: i.due }) : ''}
-            <button type="button" class="sl-who ${isPid(i.who) ? 'pid' : i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who ? escapeHtml(slWho(i.who, them)) : 'Anyone'}. Tap to change">${whoChip(i)}</button>
+            ${i.done ? '' : `<button type="button" class="sl-who ${isPid(i.who) ? 'pid' : i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who ? escapeHtml(slWho(i.who, them)) : 'Anyone'}. Tap to change">${whoChip(i)}</button>`}
           </div>`;
         };
         const heads = [...new Set(days)], group = (name, list, k = '') => `<section class="tk-group ${name === 'In progress' ? 'g-doing' : ''} ${k}"><h3 class="tk-gh">${name === 'In progress' ? '<i class="doing-ico" aria-hidden="true"></i>' : ''}${escapeHtml(name)}</h3><div class="tk-card">${capRows(l.token + slFilter + name, list.map((i) => rowHtml(i, name)))}</div></section>`;
@@ -17393,6 +17435,7 @@ How to reply:
       }
 
       const CAM_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+      const EV_REMIND = false; // true once supabase/2026-12-30-event-reminders.sql is on the live database
       function renderEventPane() {
         const el = document.getElementById('ev-pane');
         const e = evGet(evOpenTok);
@@ -17445,7 +17488,9 @@ How to reply:
             <div class="ev-stats"><div><b>${c.going || 0}</b><small>going</small></div><div><b>${c.maybe || 0}</b><small>maybe</small></div><div><b>${c.no || 0}</b><small>can’t</small></div><div><b>${c.open || 0}</b><small>to bring</small></div></div>
           </div>
           ${off ? '<p class="ev-off">This event is cancelled. Guests see that when they open the link.</p>' : `<div class="ev-acts"><button type="button" data-ev="invite"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>Invite people</button><button type="button" class="ghost" data-ev="nudge">Nudge</button></div>`}
+          ${off || !e.untold ? '' : (() => { const n = e.untold === 1 ? '1 guest' : `${e.untold} guests`, soon = Date.now() - Date.parse(e.untold_at || 0) < 180000; return `<div class="ev-link" role="status"><b>${soon ? `Emailing ${n} the new details` : `${n} ${e.untold === 1 ? 'hasn’t' : 'haven’t'} had the new details`}</b>${soon ? '<small>It goes in a minute or two, in case you fix something else first.</small>' : '<div class="pl-qbtns"><button type="button" data-ev="tellchange">Email them now</button></div>'}</div>`; })()}
           ${invRow}
+          ${!EV_REMIND || off || !e.on_date || !(e.guests || []).length ? '' : '<p class="pl-sub ev-rem">Your guests get a reminder at 5pm the day before, with anything you’ve changed.</p>'}
           ${appr}
           ${linkRow}
           ${edit}
@@ -18292,6 +18337,8 @@ How to reply:
             i.value = '';
             ev.chat = [...(ev.chat || []), { id: 'tmp', by: 'host', who: 'You', text: v }]; renderPlans();
             evOp({ type: 'chat', text: v });
+          } else if (act === 'tellchange') {
+            a.disabled = true; evOp({ type: 'tell_change' }).then(() => { const e2 = evGet(evOpenTok); showToast(e2 && !e2.untold ? 'Done. They have the new details' : 'Some didn’t send. Try again in a few minutes'); });
           } else if (act === 'cancel') {
             if (!ev.cancelled && !confirm('Cancel this event? Guests will see it’s off when they open the link.')) return;
             evOp({ type: 'cancel', on: !ev.cancelled });
