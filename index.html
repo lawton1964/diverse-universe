@@ -1369,7 +1369,8 @@
     html[data-theme="dark"] .tk-side[aria-pressed="false"] { background: color-mix(in srgb, var(--tk) 24%, var(--bg-card)); }
     html[data-theme="dark"] .tk-side[aria-pressed="true"] { border-color: #FFFFFF; }
     html[data-palette="sherbet"] { --tka: #FFBE8A; --tkb: #D5B4F2; } html[data-palette="peachdawn"] { --tka: #FFC3A6; --tkb: #FFB9C7; } html[data-palette="apricot"] { --tka: #FFBC85; --tkb: #F9CDB6; }
-    html[data-palette="sunrise"] { --tka: #FFFFFF; --tkb: #FFFFFF; } html[data-palette="cocoa"] { --tka: #E8C7B2; --tkb: #DCCBBE; } html[data-palette="shell"] { --tka: #FBC9C4; --tkb: #D9C6F0; }
+    html[data-palette="sunrise"] { --tka: #FFB396; --tkb: #D3C3EE; } html[data-palette="cocoa"] { --tka: #E8C7B2; --tkb: #DCCBBE; } html[data-palette="shell"] { --tka: #FBC9C4; --tkb: #D9C6F0; }
+    html[data-palette="sunrise"]:not([data-theme="dark"]) .tk-side[aria-pressed="false"] { background: color-mix(in srgb, var(--tk) 74%, #FFFFFF); border-color: transparent; }
     html[data-palette="dusk"] { --tka: #FFB3A0; --tkb: #D3B8E6; } html[data-palette="moonstone"] { --tka: #CDD2E3; --tkb: #DCD3E4; }
     /* Two rabbits, because it takes two to share */
     .tk-pals { position: absolute; right: 8px; bottom: 0; width: 70px; height: 42px; pointer-events: none; }
