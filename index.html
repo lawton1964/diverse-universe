@@ -2647,7 +2647,14 @@
     .ios-app .no-ios { display: none !important; }
     /* In the App Store app: no install steps, web prices or server notifications (the phone sends its own) */
     .ios-app #open-install-btn, .ios-app #set-install, .ios-app #home-card, .ios-app:not(.ios-pay) :is(#plus-modal .plan-cards, #plus-buy, #plus-note, #set-plus), .ios-app #set-coach { display: none !important; }
-    html:not(.ios-app) #set-ios-remind { display: none; }
+    html:not(.ios-app) :is(#set-ios-remind, #set-ios-day) { display: none; }
+    .ios-app:not(.ios-push) .push-row { display: none; }
+    /* What's next in their own calendar, in the Apple app */
+    html body #tab-priorities.tab-panel > #day-next { order: 2; }
+    .day-next { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 20px; background: var(--quiet-card); color: var(--text-primary); }
+    .day-next.hidden { display: none; }
+    .day-next p { flex: 1; min-width: 0; margin: 0; font-size: 0.98rem; font-weight: 700; line-height: 1.35; } .day-next small { display: block; font-size: 0.86rem; font-weight: 500; color: var(--text-secondary); }
+    .day-next button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--softbtn); color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; } .day-next button.quiet { background: none; padding: 0 8px; color: var(--text-secondary); }
     .apple-mark { font-family: -apple-system, system-ui; font-size: 1.25rem; line-height: 1; }
     .apple-btn { background: #000; color: #fff; border-color: #000; }
     html:not(.ios-pay) .ios-pay-only { display: none !important; }
@@ -5069,6 +5076,7 @@
         <!-- Your one thing now (ADHD: one clear next action) -->
         <div id="now-card" class="now-card" aria-live="polite"></div>
         <div id="day-end" class="day-end hidden" aria-live="polite"></div>
+        <div id="day-next" class="day-next hidden" role="note" aria-label="Your calendar"></div>
 
         <!-- Today's habits and this week's goal, one tap away -->
         <div id="gh-strip" class="gh-strip hidden" role="group" aria-label="Habits and goals"></div>
@@ -7185,7 +7193,11 @@
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.500 2M5 3 2.500 5.500M19 3l2.500 2.500"></path></svg></span>
           <span class="set-text"><b>Task reminders</b><span>10 minutes before a task with a time. They work with no internet</span></span>
           <span class="switch" aria-hidden="true"></span>
-        </button><button id="set-nudges" type="button" class="set-row no-ios">
+        </button><button id="set-ios-day" type="button" class="set-row" role="switch" aria-checked="false">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>
+          <span class="set-text"><b>My calendar on Today</b><span>What’s next, and how long you have. It stays on this device</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-nudges" type="button" class="set-row push-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
           <span class="set-text"><b>Gentle nudges</b><span id="set-nudges-sub">Reminders for your tasks, and a few kind nudges</span></span>
           <span class="chev-r">›</span>
@@ -10069,7 +10081,7 @@
         const joined = guestJoining && isNew;
         guestJoining = false;
         renderAccount();
-        loadPlusStatus();
+        loadPlusStatus(); loadApplePush();
         // They skipped the AI question while trying the app, because AI needs an account
         if (signedIn() && tourState().saving && tourState().wantAt && !anyModalOpen()) offerLook();
         else if (joined && tourState().seen && state.workSafeMode && !anyModalOpen()) { tourJoin = true; tourEl('tour').classList.remove('hidden'); tourCard('ai'); }
@@ -10196,6 +10208,7 @@
         wmWith = { lists: [], invites: [], at: 0 };
         reelIndex = 0;
         if (syncMeta.dirty && syncAllowed()) { try { await syncNow('signout'); } catch (e) {} }
+        if (NATIVE && appleSub().token) { await unsubscribeThisDevice(); nudgeDeviceOn = false; }
         try { await cloudFetch('/auth/v1/logout?scope=local', { method: 'POST', auth: true }); } catch (e) {}
         session = null;
         writeJSON(SESSION_KEY, null);
@@ -10215,6 +10228,14 @@
         showToast(clearDevice ? 'Signed out and cleared from this device' : 'Signed out. Your data stays on this device too.');
       }
 
+      // Someone who signed in with Apple: end that with Apple too. Gives back true when they need to finish it themselves
+      async function endAppleSignIn() {
+        try {
+          let r = await appleCall('end_signin');
+          if (r.signin === 'need_code' && NATIVE) { const a = await native('apple'); r = await appleCall('end_signin', { code: a.code }); }
+          return r.signin === 'need_code';
+        } catch (e) { return true; }
+      }
       let deleteArmed = false;
       async function deleteAccount() {
         const btn = document.getElementById('delete-account-btn');
@@ -10241,6 +10262,7 @@
           if (!wiped || !wiped.ok) throw new Error('your photos couldn’t be removed. Try again in a minute');
           const evWiped = await callEvents({ action: 'ev_wipe_photos' }).catch(() => null);
           if (!evWiped || !evWiped.ok) throw new Error('your event photos couldn’t be removed. Try again in a minute');
+          const byHand = await endAppleSignIn();
           await restFetch('rpc/delete_my_account', { method: 'POST', body: {} });
           session = null;
           writeJSON(SESSION_KEY, null);
@@ -10252,7 +10274,7 @@
           setSyncStatus('idle');
           closeAccount();
           renderExtNote();
-          showToast('Your account and cloud data have been deleted');
+          showToast(byHand ? 'Your account and cloud data are deleted. Also remove Diverse Universe in your Apple account settings, under Sign in with Apple' : 'Your account and cloud data have been deleted');
         } catch (e) {
           showToast(e.offline ? 'Connect to the internet to delete your account' : `Couldn't delete: ${e.message}`);
         } finally {
@@ -12873,6 +12895,11 @@
         if (dumpListening) stopDumpMic();
         const text = document.getElementById('dump-text').value.trim();
         if (!text) { showToast('Type a few things first'); return; }
+        if (phoneBrain && !state.workSafeMode) {
+          showDumpStage('loading'); document.getElementById('dump-loading-text').textContent = 'Sorting calmly…'; document.getElementById('dump-read').classList.add('hidden');
+          const mine = await sortOnPhone(text);
+          if (mine) { dumpResult = mine; renderDump(); showDumpStage('result'); return; }
+        }
         if (!aiReady()) {
           dumpResult = cleanDump(offlineDump(text));
           if (state.workSafeMode) dumpResult.note = 'Work-Safe is on, so I sorted this simply, offline. For smart AI sorting, turn Work-Safe off in Settings.';
@@ -13458,13 +13485,17 @@
       async function checkDeviceSubscribed() {
         try {
           if (!pushSupported()) return (nudgeDeviceOn = false);
+          if (NATIVE) return (nudgeDeviceOn = appleSub().who === session.user.id);
           const reg = await navigator.serviceWorker.ready;
           nudgeDeviceOn = !!(await reg.pushManager.getSubscription());
         } catch (e) { nudgeDeviceOn = false; }
         return nudgeDeviceOn;
       }
 
-      const pushSupported = () => !NATIVE && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !isFileProtocol;
+      // In the Apple app the phone asks, and Apple carries the alerts
+      const notifyPerm = () => (NATIVE ? 'default' : Notification.permission);
+      const askNotify = async () => { if (!NATIVE) return Notification.requestPermission(); const r = await native('ask-reminders').catch(() => null); return r && r.ok ? 'granted' : 'denied'; };
+      const pushSupported = () => NATIVE ? applePushOn : 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !isFileProtocol;
       const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isStandalone = () => !!NATIVE || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
@@ -13523,6 +13554,7 @@
       }
 
       async function subscribeThisDevice() {
+        if (NATIVE) { await appleSubscribe(); return; }
         const key = await nudgeApi('/rest/v1/rpc/get_vapid_public', { method: 'POST', body: {} });
         if (!key) throw new Error('setting-up');
         const reg = await navigator.serviceWorker.ready;
@@ -13539,6 +13571,7 @@
 
       async function unsubscribeThisDevice() {
         try {
+          if (NATIVE) { const s = appleSub(); writeJSON(APPLE_SUB_KEY, null); if (s.token) await appleCall('device_off', { token: s.token }); return; }
           const reg = await navigator.serviceWorker.ready;
           const sub = await reg.pushManager.getSubscription();
           if (sub) {
@@ -13631,7 +13664,7 @@
           return;
         }
         if (isIOS() && !isStandalone()) nudgeNote('On iPhone, open Diverse Universe from your home-screen icon to turn on nudges.');
-        if (Notification.permission === 'denied') nudgeNote('Notifications are blocked for this app. Allow them in your phone’s settings for Diverse Universe (or the site in Chrome), then try again.');
+        if (notifyPerm() === 'denied') nudgeNote('Notifications are blocked for this app. Allow them in your phone’s settings for Diverse Universe (or the site in Chrome), then try again.');
         await Promise.all([loadNudgePrefs(), checkDeviceSubscribed()]);
         renderNudgeSheet();
       }
@@ -13644,7 +13677,7 @@
         master.disabled = true;
         try {
           if (turningOn) {
-            const perm = await Notification.requestPermission();
+            const perm = await askNotify();
             if (perm !== 'granted') {
               nudgeNote(perm === 'denied' ? 'Notifications are blocked. Allow them in your phone’s settings for Diverse Universe, then try again.' : 'No problem. Turn this on whenever you’re ready.');
               return;
@@ -13826,7 +13859,7 @@
         if (!pushSupported()) { ciNote(NATIVE ? 'The pop-up shows when you open the app.' : isIOS() ? 'On iPhone, notifications work once Diverse Universe is on your home screen (Share → Add to Home Screen), on iOS 16.4 or newer.' : 'This browser can’t show notifications. The pop-up still works.'); return; }
         btn.disabled = true;
         try {
-          const perm = await Notification.requestPermission();
+          const perm = await askNotify();
           if (perm !== 'granted') { ciNote(perm === 'denied' ? 'Notifications are blocked. Allow them in your phone’s settings for Diverse Universe, then try again.' : 'No problem. The pop-up will still remind you.'); return; }
           await Promise.all([loadNudgePrefs(), checkDeviceSubscribed()]);
           const hadNudges = !!(nudgePrefs.enabled && nudgeDeviceOn);
@@ -14156,7 +14189,7 @@
               <div class="tour-acts"><button type="button" class="tour-btn" data-tour="after">Next</button></div>`;
           }
         } else if (name === 'how') {
-          const phone = pushSupported() && Notification.permission !== 'denied';
+          const phone = pushSupported() && notifyPerm() !== 'denied';
           box.innerHTML = `<h2 id="tour-title" tabindex="-1">Where should I send it?</h2><p>Tomorrow at ${tourAtSay()}. Nothing from your list is in the message.</p><p id="tour-note" class="tour-note" role="status"></p>
             <div class="tour-acts">${phone ? '<button type="button" class="tour-btn" data-tour="remind">On this phone or computer</button>' : ''}<button type="button" class="tour-btn ${phone ? 'alt' : ''}" data-tour="mail">By email</button><button type="button" class="tour-btn alt quiet" data-tour="no-remind">Not now</button></div>`;
         } else if (name === 'save') {
@@ -14239,7 +14272,7 @@
         const note = (m) => { const n = tourEl('tour-note'); if (n) n.textContent = m; }, at = tourState().wantAt || tourAt;
         btn.disabled = true;
         try {
-          const perm = await Notification.requestPermission();
+          const perm = await askNotify();
           if (perm !== 'granted') { note(perm === 'denied' ? 'Your phone is blocking them. Email works too.' : 'No problem. Email works too.'); btn.remove(); return; }
           note('Setting it up…');
           await loadNudgePrefs();
@@ -14899,7 +14932,7 @@
       }
       // where: 'top' on the Shared page, where it can be put away, or 'list' under Messages, where it stays small
       function alertsHtml(where, them, tok) {
-        if (NATIVE || !nudgePrefs || !signedIn()) return '';
+        if ((NATIVE && !applePushOn) || !nudgePrefs || !signedIn()) return '';
         const who = them ? escapeHtml(them) : 'someone';
         if (alOn()) return where === 'list' ? (tok ? tellHtml(tok, who) : '') + '<p class="sl-help">Message notifications are on for this device. <button type="button" class="link-btn" data-sl="alerts-set">Change</button></p>' : '';
         if (where === 'top' && alNo() && !alSay) return '';
@@ -14915,7 +14948,7 @@
         if (!pushSupported() || (isIOS() && !isStandalone())) return isIOS() ? 'On iPhone and iPad, add Diverse Universe to your home screen first (Share, then Add to Home Screen). Open it from there and turn this on.' : 'This browser can’t show notifications. Try Chrome, or install the app.';
         const blocked = 'Notifications are blocked. Allow them for Diverse Universe in your phone’s settings, then try again.';
         try {
-          const perm = await Notification.requestPermission();
+          const perm = await askNotify();
           if (perm !== 'granted') return perm === 'denied' ? blocked : 'No problem. You can turn this on whenever you’re ready.';
           if (!nudgePrefs) await loadNudgePrefs();
           await subscribeThisDevice(); nudgeDeviceOn = true;
@@ -16323,7 +16356,8 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
       const REMIND_LEAD = 10; // minutes before a task's time
       function nativeToday() {
         const open = state.priorities.filter((p) => !p.done), one = currentOneThing();
-        return { one: one ? one.text : '', next: open.filter((p) => !one || p.id !== one.id).slice(0, 3).map((p) => p.text), left: open.length, done: state.priorities.filter((p) => p.done && (p.date === todayKey() || p.doneAt >= new Date(todayKey() + 'T00:00').getTime())).length };
+        const next = open.filter((p) => !one || p.id !== one.id).slice(0, 3);
+        return { one: one ? one.text : '', next: next.map((p) => p.text), ids: [...(one ? [one] : []), ...next].map((p) => p.id), left: open.length, done: state.priorities.filter((p) => p.done && (p.date === todayKey() || p.doneAt >= new Date(todayKey() + 'T00:00').getTime())).length };
       }
       function nativeReminders() {
         if (!readJSON(REMIND_KEY, false)) return [];
@@ -16337,6 +16371,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         clearTimeout(nativeTimer);
         nativeTimer = setTimeout(() => {
           tell('today', nativeToday());
+          renderDay();
           tell('reminders', { items: nativeReminders() });
           const one = currentOneThing();
           tell('timer', timerRunning ? { endsAt: timerEndsAt, startedAt: timerEndsAt - timerTotalSeconds * 1000, task: one ? one.text : '' } : {});
@@ -16355,6 +16390,13 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
             if (n) { saveState(); renderPriorities(); renderTimerAnchorOptions(); renderNowCard(); showToast(n === 1 ? 'Added to your list' : `${n} tasks added`); }
             return true;
           },
+          // Ticked off on the widget or a reminder while the app was closed
+          done(ids) {
+            (ids || []).forEach((id) => { const t = state.priorities.find((p) => p.id === id); if (t && !t.done) setTaskDone(t, true); });
+            saveState(); renderPriorities(); renderNowCard();
+            return true;
+          },
+          link(url) { openAlertLink(url); return true; },
           paid(jws) { if (!signedIn()) return false; appleClaim(jws).catch(() => {}); return true; },
           go(what) { handleLaunchParams(new URLSearchParams({ do: String(what) })); return true; }
         };
@@ -16367,6 +16409,86 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
             .then((data) => native('file', { name, data })).catch(() => showToast('Couldn’t save that file. Try again'));
         };
       }
+      /* ---------- Alerts in the Apple app ----------
+         The phone gives this device an address, our server keeps it, and nudges, lists and events reach it like any other device */
+      let applePushOn = readJSON('du_apple_push', false) === true;
+      const APPLE_SUB_KEY = 'du_apple_sub';
+      const appleSub = () => readJSON(APPLE_SUB_KEY, null) || {};
+      async function appleSubscribe() {
+        const r = await native('alert-address'), own = readJSON(REMIND_KEY, false) === true;
+        await appleCall('device', { token: r.address, own });
+        writeJSON(APPLE_SUB_KEY, { who: session.user.id, token: r.address, own });
+      }
+      async function loadApplePush() {
+        if (!NATIVE || !signedIn() || !navigator.onLine) return;
+        try { applePushOn = !!(await appleCall('status')).alerts; writeJSON('du_apple_push', applePushOn); } catch (e) {}
+        document.documentElement.classList.toggle('ios-push', applePushOn);
+        const s = appleSub(); if (!applePushOn || s.who !== session.user.id) return;
+        // Apple can change the address, such as after moving to a new phone
+        try { if ((await native('alert-address')).address !== s.token) await appleSubscribe(); } catch (e) {}
+      }
+      function openAlertLink(link) {
+        const u = new URL(String(link || './'), location.origin + '/'), q = u.searchParams, plans = q.get('plans');
+        if (u.hash === '#mood') goToMoodCheckin();
+        else if (u.hash === '#pulse') switchTab('pulse');
+        else if (u.hash === '#replies') { switchTab('priorities'); pullReplies(true); }
+        else if (plans === 'shared') { openSharedList(q.get('list') || ''); slRefresh(true); }
+        else if (plans === 'invite') openWithMe('invite', q.get('ev') || '');
+        else if (plans === 'withme') openWithMe('list', q.get('list') || '');
+        else if (plans === 'event') { state.plansView = 'event'; evOpenTok = q.get('ev') || ''; switchTab('goals'); renderPlans(); evLoad(true); }
+        else if (q.get('do')) handleLaunchParams(new URLSearchParams(u.search));
+        else switchTab('priorities');
+      }
+
+      /* ---------- Their own calendar on Today (Apple app) ----------
+         Read by the phone when Today is looked at. It's never saved, synced or sent anywhere */
+      const DAY_KEY = 'du_ios_day'; // 'on', 'off', or not asked yet
+      let phoneDay = { access: '', events: [] };
+      const dayOn = () => localStorage.getItem(DAY_KEY) === 'on' && phoneDay.access === 'on';
+      async function loadDay(ask) {
+        if (!NATIVE) return;
+        try { const r = await native('day', { ask: !!ask }); if (r.access) phoneDay = { access: r.access, events: r.events || [] }; } catch (e) {}
+        renderDay();
+      }
+      async function setDay(on) {
+        try { localStorage.setItem(DAY_KEY, on ? 'on' : 'off'); } catch (e) {}
+        if (on) { await loadDay(true); if (phoneDay.access !== 'on') { localStorage.setItem(DAY_KEY, 'off'); showToast('Allow Calendars in your phone’s Settings, under Diverse Universe, then try again'); } }
+        renderDay();
+      }
+      function dayPlan(now = Date.now()) {
+        const ev = phoneDay.events.find((e) => e.start > now); if (!ev) return null;
+        const gap = Math.floor((ev.start - now) / 60000), usual = Math.round((Number(state.focusDefault) || 45));
+        return { ev, gap, fit: gap >= 15 ? Math.min(usual, Math.floor((gap - 5) / 5) * 5) : 0 };
+      }
+      function renderDay() {
+        const el = document.getElementById('day-next'); if (!el || !NATIVE) return;
+        const sw = document.getElementById('set-ios-day'), on = dayOn(); sw.setAttribute('aria-checked', String(on)); sw.querySelector('.switch').classList.toggle('on', on);
+        const one = currentOneThing(), p = on && !timerRunning ? dayPlan() : null;
+        const asking = !localStorage.getItem(DAY_KEY) && phoneDay.access && phoneDay.access !== 'off' && !!one && state.wins.length > 0 && !timerRunning;
+        el.classList.toggle('hidden', !p && !asking); if (!p) { if (asking) el.innerHTML = '<p>Show what’s next in your calendar?<small>It stays on this device</small></p><button type="button" class="quiet" data-day="no">No</button><button type="button" data-day="yes">Show it</button>'; return; }
+        const at = new Date(p.ev.start).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }).replace(' ', ''), title = escapeHtml(p.ev.title);
+        el.innerHTML = p.gap <= 180 ? `<p>${p.gap < 1 ? 'Any minute now' : `${p.gap < 60 ? `${p.gap} min` : formatMinutes(p.gap)} until ${title}`}<small>${p.gap < 1 ? title : at}${p.ev.place ? ` · ${escapeHtml(p.ev.place.split('\n')[0].slice(0, 60))}` : ''}</small></p>${one && p.fit ? `<button type="button" data-day="${p.fit}" aria-label="Begin ${p.fit} minutes on ${escapeHtml(one.text)}">Begin ${p.fit} min</button>` : ''}`
+          : `<p>${title}<small>Next in your calendar, ${at}</small></p>`;
+      }
+      document.getElementById('day-next').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-day]'); if (!b) return;
+        if (b.dataset.day === 'yes' || b.dataset.day === 'no') { setDay(b.dataset.day === 'yes'); return; }
+        setTimerDuration(Number(b.dataset.day) * 60); renderNowCard();
+        const go = document.querySelector('#now-card [data-now="start"]'); if (go) go.click();
+        renderDay();
+      });
+
+      /* ---------- Brain dump on the phone's own AI (newer iPhones and iPads) ---------- */
+      let phoneBrain = false;
+      async function sortOnPhone(text) {
+        if (!phoneBrain || state.workSafeMode || text.length > 3000) return null;
+        try {
+          const r = await Promise.race([native('brain', { text }), new Promise((ok, no) => setTimeout(() => no(new Error('slow')), 25000))]);
+          const d = cleanDump({ ...r, tasks: (r.tasks || []).map((x) => ({ ...x, text: noDash(x.text || '') })) }, text);
+          if (!d.tasks.length && !d.park.length && !d.adm.length && !d.done.length) return null;
+          d.note = 'Sorted on this device. Nothing was sent anywhere.'; return d;
+        } catch (e) { return null; }
+      }
       const printPage = () => (NATIVE ? tell('print') : window.print());
       // Google and Apple sign-in open the phone's own secure sheet
       async function nativeSignIn(which) {
@@ -16375,6 +16497,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
             const r = await native('apple');
             const data = await cloudFetch('/auth/v1/token?grant_type=id_token', { method: 'POST', body: { provider: 'apple', id_token: r.token, nonce: r.nonce } });
             setSession(data);
+            if (r.code) appleCall('signed_in', { code: r.code }).catch(() => {}); // so it can be ended if they ever delete the account
             await afterSignIn(!!(data.user && data.user.created_at && Date.now() - Date.parse(data.user.created_at) < 5 * 60000));
           } else {
             const r = await native('google', { url: `${CLOUD.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent('diverseuniverse://auth')}` });
@@ -16390,6 +16513,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         const on = !readJSON(REMIND_KEY, false);
         if (on) { const r = await native('ask-reminders').catch(() => null); if (!r || !r.ok) { showToast('Allow notifications in your phone’s Settings, under Diverse Universe, then try again'); return; } }
         writeJSON(REMIND_KEY, on); renderNativeReminders(); nativeSync();
+        if (signedIn() && appleSub().who === session.user.id) appleSubscribe().catch(() => {}); // so a task doesn't remind them twice
         showToast(on ? `Reminders on. I’ll tell you ${REMIND_LEAD} minutes before` : 'Reminders off');
       }
       function renderNativeReminders() {
@@ -16512,11 +16636,14 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
       }
       /* ---------- Paying in the iPhone and iPad app (Apple) ----------
          The phone sells the plan and gives us what Apple signed. Our server checks it, then the plan is on everywhere */
-      async function appleClaim(jws) {
+      async function appleCall(action, extra = {}) {
         await ensureFreshSession();
-        const res = await signedFetch(`${CLOUD.url}/functions/v1/apple`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'claim', jws }) }, 20000);
+        const res = await signedFetch(`${CLOUD.url}/functions/v1/apple`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...extra }) }, 20000);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const r = await res.json();
+        return res.json();
+      }
+      async function appleClaim(jws) {
+        const r = await appleCall('claim', { jws });
         if (r.done && r.done.length) { await native('finish', { ids: r.done }).catch(() => {}); await loadPlusStatus(); renderBuy(); }
         return r;
       }
@@ -23882,6 +24009,7 @@ Reply with JSON only, no other text:
 
       document.getElementById('apple-btn').addEventListener('click', () => nativeSignIn('apple'));
       document.getElementById('set-ios-remind').addEventListener('click', toggleNativeReminders);
+      document.getElementById('set-ios-day').addEventListener('click', () => setDay(!dayOn()));
       renderNativeReminders();
 
       window.addEventListener('DOMContentLoaded', () => {
@@ -23937,6 +24065,14 @@ Reply with JSON only, no other text:
         if (params.get('paid') === '1' || params.get('paid') === '0') { const ok = params.get('paid') === '1'; history.replaceState(null, '', location.pathname); setTimeout(() => afterPayment(ok), 600); }
         if (params.get('plans') === '1') { history.replaceState(null, '', location.pathname); setTimeout(() => openPlus(), 400); }
         loadAppGate().then(loadApplePlans);
+        if (NATIVE) {
+          document.documentElement.classList.toggle('ios-push', applePushOn);
+          loadApplePush(); loadDay();
+          native('brain-ready').then((r) => { phoneBrain = !!(r && r.ready); }).catch(() => {});
+          setInterval(() => { if (!document.hidden) renderDay(); }, 30000);
+          setInterval(() => { if (!document.hidden) loadDay(); }, 5 * 60000);
+          document.addEventListener('visibilitychange', () => { if (!document.hidden) loadDay(); });
+        }
         if (params.get('plans') === 'admin') { state.plansView = 'admin'; switchTab('goals'); renderPlans(); }
         if (params.get('signin') && !signedIn()) setTimeout(() => openAccount('signin'), 300);
         if (params.get('plans') === 'event' && /^[A-Za-z0-9_-]{20,64}$/.test(params.get('ev') || '')) { state.plansView = 'event'; evOpenTok = params.get('ev'); switchTab('goals'); renderPlans(); evLoad(true); }
