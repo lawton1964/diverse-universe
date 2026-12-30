@@ -2457,7 +2457,7 @@
     #dump-open { order: 1; }
     #today-stats { order: 2; }
     #mot { order: 12; margin-top: 8px; }
-    #all-do-nudge { order: 8; }
+    #all-do-nudge { display: none !important; } /* an early tip about handing work on. It sat behind the add bar */
     #now-card { order: 4; }
     #rabbit-card { order: 5; margin-top: 0; }
     #up-next { order: 6; }
@@ -2521,6 +2521,8 @@
     .un-all { min-height: 44px; padding: 0 4px; font-size: 0.9rem; font-weight: 600; color: var(--accent-primary); background: none; border: none; }
     .un-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 2px; border-bottom: 1px solid var(--border-subtle); }
     .un-row:last-child { border-bottom: none; }
+    .un-edit { flex: none; width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; background: none; border: 0; border-radius: 12px; color: var(--text-secondary); cursor: pointer; }
+    .un-edit:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: -2px; }
     .un-tick { width: 44px; height: 44px; margin: 0 -10px 0 -10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: none; border: none; }
     .un-tick::before { content: ''; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); }
     .un-pick { flex: 1; min-width: 0; min-height: 44px; text-align: left; font-size: 0.98rem; color: var(--text-primary); background: none; border: none; overflow-wrap: anywhere; }
@@ -2653,6 +2655,7 @@
     .rep-why label { display: flex; align-items: center; gap: 10px; min-height: 40px; font-weight: 600; }
     #rep-note { width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; }
     .cl-bulk-open { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 10px; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1.5px dashed var(--border-subtle); background: transparent; color: var(--text-primary); font-weight: 700; font-size: 0.92rem; }
+    #task-sheet-body .cl-bulk-open { height: auto; padding: 8px 14px; margin-bottom: 12px; text-align: left; }
     .cl-bulk-open .cl-spark { color: var(--accent, #FF8552); }
     .cl-bulk { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .cl-bulk-lab { font-weight: 800; font-size: 0.95rem; }
@@ -4360,6 +4363,8 @@
     .tsx-movebox small { opacity: .7; font-weight: 600; }
     .sl-rowacts { flex-basis: 100%; display: flex; gap: 10px; align-items: center; padding: 4px 0 6px 40px; }
     .sl-rowacts .btn-secondary { min-height: 40px; padding: 0 14px; }
+    .tsx-save { position: sticky; bottom: 0; z-index: 3; padding: 10px 18px max(12px, env(safe-area-inset-bottom)); background: var(--bg-card); border-top: 1px solid var(--border-subtle); } .tsx-save .btn-primary { width: 100%; min-height: 52px; font-size: 1.05rem; }
+    .tsx-one { display: block; min-height: 44px; margin: 4px auto 0; font-weight: 700; }
     .tsx-saves { margin: 8px 0 0; font-size: 0.8rem; color: var(--text-muted); text-align: center; }
     .who-add { display: flex; gap: 8px; margin-top: 10px; }
     .who-add .who-in { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--border-color, rgba(0,0,0,.15)); background: var(--bg-card); color: var(--text-primary); padding: 0 12px; font: inherit; }
@@ -4717,7 +4722,7 @@
     @media (max-width: 1023px) {
       .today-pills { flex-direction: row; margin: 0; }
       .tp-pill { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 6px 8px; }
-      .tp-pill::after, .tp-pill small { display: none; }
+      .tp-pill::after, .tp-pill small { display: none; } .tp-pill b { align-self: center; }
       .tp-pill[data-pill="goal"] { display: none; }
       .tp-pill .tp-brain, .tp-pill .tp-rabbit { width: 26px; height: 26px; }
     }
@@ -6353,6 +6358,7 @@
         <button id="task-sheet-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
       </div>
       <div id="task-sheet-body"></div>
+      <div class="tsx-save"><button id="task-sheet-save" type="button" class="btn-primary">Save</button></div>
     </div>
   </div>
 
@@ -11081,7 +11087,7 @@
             ${(one && one.id === p.id) || isEvt(p) ? '' : `<button type="button" class="un-up" data-tk-pick="${p.id}" aria-label="Make ${escapeHtml(p.text)} my one thing">↑</button>`}
           </div>`;
         const sharedOn = tkFilter === 'all' ? shDoing().filter((x) => !q || x.i.text.toLowerCase().includes(q)) : [];
-        const shRowOn = ({ l, i }) => `<div class="tk-row"><button type="button" class="un-tick" data-dg-done="${escapeHtml(i.id)}" data-dg-list="${escapeHtml(l.token)}" aria-label="Mark done: ${escapeHtml(i.text)}"></button><button type="button" class="tk-text" data-dg-open="${escapeHtml(l.token)}"><span>${escapeHtml(i.text)}</span><small>${escapeHtml([l.name, i.due ? `${i.due < todayKey() ? 'was due' : 'due'} ${slDueText(i.due)}` : ''].filter(Boolean).join(' · '))}</small>${l.guest_email ? `<span class="tk-tags">${shTag(l)}</span>` : ''}</button></div>`;
+        const shRowOn = ({ l, i }) => `<div class="tk-row"><button type="button" class="un-tick" data-dg-done="${escapeHtml(i.id)}" data-dg-list="${escapeHtml(l.token)}" aria-label="Mark done: ${escapeHtml(i.text)}"></button><button type="button" class="tk-text" data-dg-open="${escapeHtml(l.token)}" data-dg-item="${escapeHtml(i.id)}"><span>${escapeHtml(i.text)}</span><small>${escapeHtml([l.name, i.due ? `${i.due < todayKey() ? 'was due' : 'due'} ${slDueText(i.due)}` : ''].filter(Boolean).join(' · '))}</small>${l.guest_email ? `<span class="tk-tags">${shTag(l)}</span>` : ''}</button></div>`;
         // Appointments: today's and tomorrow's come first, because the time matters. The rest is one line that opens Life admin
         const evts = wide || tkFilter !== 'all' ? [] : everything.filter(isEvt).sort((a, b) => a.due.localeCompare(b.due) || (a.dueTime || '').localeCompare(b.dueTime || ''));
         const near = evts.filter((p) => tkDays(p.due) <= 1), far = evts.filter((p) => tkDays(p.due) > 1);
@@ -11121,7 +11127,7 @@
             renderTasksPage(); renderTkSwitch(); slOp(l.token, { type: 'tick', id: it.id, done: true }).then(() => { slOpAt = Date.now(); drawDoing(); renderTkSwitch(); });
             showToast('Ticked off for both of you'); return;
           }
-          if (dgo) { shGo(dgo.dataset.dgOpen); return; }
+          if (dgo) { openSlCard(dgo.dataset.dgOpen, dgo.dataset.dgItem); return; }
           if (e.target.closest('[data-tk-untuck]')) { state.priorities.forEach((p) => { delete p.tucked; }); saveState(); renderPriorities(); renderNowCard(); renderTasksPage(); showToast('They’re back on your list'); return; }
           if (e.target.closest('[data-tk-more]')) { tkMore = true; renderTasksPage(); return; }
           const fold = e.target.closest('[data-tk-fold]');
@@ -12004,7 +12010,7 @@
           const u = normLink(el.value);
           if (el.value.trim() && !u) { showToast('That doesn’t look like a web link. Try one starting with https://'); return; }
           it.link = u;
-          saveState(); renderPriorities();
+          saveState(); setTimeout(renderPriorities, 0); // redraw a moment later, so the box they tapped next is still there
           showToast(u ? 'Link added' : 'Link removed');
           return;
         }
@@ -12014,7 +12020,7 @@
         if (el.classList.contains('cm-time')) { item.dueTime = /^\d{2}:\d{2}$/.test(el.value) ? el.value : ''; if (item.dueTime && !item.due) item.due = todayKey(); }
         else if (el.classList.contains('cm-due')) { item.due = el.value || ''; if (!item.due) item.dueTime = ''; }
         else item.owner = el.value.trim().slice(0, 40);
-        saveState(); renderPriorities();
+        saveState(); setTimeout(renderPriorities, 0);
         if (el.classList.contains('cm-due')) resyncShare('task', item);
         if (typeof renderUpNext === 'function') renderUpNext();
       });
@@ -12166,8 +12172,9 @@
         list.innerHTML = sorted.length ? sorted.slice(0, 2).map((p) => `
           <div class="un-row">
             <button type="button" class="un-tick" data-un-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
-            <button type="button" class="un-pick" data-un-pick="${p.id}" title="Make this my one thing">${escapeHtml(p.text)}</button>
+            <button type="button" class="un-pick" data-un-edit="${p.id}" title="Open this task">${escapeHtml(p.text)}</button>
             ${whenPill(p)}
+            <button type="button" class="un-edit" data-un-edit="${p.id}" aria-label="Edit: ${escapeHtml(p.text)}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button>
           </div>`).join('') : '<p class="un-none">Nothing else yet. Add one below, or brain dump.</p>';
         const openCount = state.priorities.filter((p) => !p.done && !p.tucked && isTask(p)).length;
         const doneN = state.priorities.filter((p) => p.done).length;
@@ -12290,17 +12297,13 @@
         });
         document.getElementById('un-list').addEventListener('click', (e) => {
           const tick = e.target.closest('[data-un-done]');
-          const pickBtn = e.target.closest('[data-un-pick]');
+          const edit = e.target.closest('[data-un-edit]');
+          if (edit) { openTaskSheet(edit.dataset.unEdit); return; }
           if (tick) {
             const toggle = document.querySelector(`#priorities-list [data-priority-id="${tick.dataset.unDone}"] .toggle-priority-done`);
             if (toggle) toggle.click();
             renderNowCard();
             renderTodayStats();
-          } else if (pickBtn) {
-            anchoredPriorityId = pickBtn.dataset.unPick;
-            renderTimerAnchorOptions();
-            renderNowCard();
-            document.getElementById('now-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         });
         document.getElementById('quick-add').addEventListener('submit', (e) => {
@@ -15563,7 +15566,7 @@ ${l.guest_email ? alertsHtml('list', them) : ''}`;
               <button type="button" class="tsx-done" data-sc="done">${i.done ? 'Mark as not done' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Mark complete'}</button>
             </div>
             ${i.done ? '' : `<button type="button" class="doing-btn" data-sc="doing" aria-pressed="${i.doing === 'me'}"><i class="doing-ico" aria-hidden="true"></i>${i.doing === 'me' ? 'In progress. Tap to pause' : i.doing ? `${escapeHtml(slWho(i.doing, them))} is on it. Tap to take over` : 'Mark in progress'}</button>`}
-            <p class="tsx-saves">Changes save as you go${shared ? `, and ${escapeHtml(them)} sees them` : ''}.</p>
+            ${shared ? `<p class="tsx-saves">${escapeHtml(them)} sees your changes too.</p>` : ''}
           </div>
           ${checklistHtml({ id: i.id, steps: i.steps || [] })}
           <section class="tsx-sec"><h3>When</h3>
@@ -15596,7 +15599,7 @@ ${l.guest_email ? alertsHtml('list', them) : ''}`;
       function slCardTitle(el) {
         const i = slCardItem(); if (!i || slCardDraw) return;
         const v = el.value.replace(/\s+/g, ' ').trim().slice(0, 160);
-        if (!v) { el.value = i.text; showToast('A task needs a name'); return; }
+        if (!v) { el.value = i.text; noNameAt = Date.now(); showToast('A task needs a name'); return; }
         if (v !== i.text) slCardEdit({ text: v }).then((ok) => { if (ok) showToast('Name changed'); });
       }
       // Up to 30 steps on a shared task. Returns how many went on
@@ -15678,7 +15681,10 @@ ${l.guest_email ? alertsHtml('list', them) : ''}`;
         }
       }, true);
       document.getElementById('task-sheet-body').addEventListener('change', (e) => { if (slCard && e.target.id === 'sc-date') { e.target.blur(); slCardEdit({ due: e.target.value }); } });
-      document.getElementById('task-sheet-body').addEventListener('focusout', (e) => { if (slCard && e.target.id === 'sc-title') slCardTitle(e.target); });
+      document.getElementById('task-sheet-body').addEventListener('focusout', (e) => {
+        // A moment later, so redrawing the card doesn't take away the box they've just moved to
+        if (slCard && !slCardDraw && e.target.id === 'sc-title') { const el = e.target, card = slCard; setTimeout(() => { if (slCard === card) slCardTitle(el); }, 0); }
+      });
 
       /* ----------------------------------------------------------------------
          SHARED PROJECTS: the project stays in your app. A copy of its steps lives on the server for the
@@ -19984,6 +19990,25 @@ How to reply:
         document.getElementById('task-sheet').classList.add('hidden');
         document.getElementById('task-sheet-body').innerHTML = '';
         if (typeof renderNowCard === 'function') renderNowCard();
+        if (document.getElementById('tab-tasks').classList.contains('active')) drawDoing();
+      }
+      // Save: keeps anything still half typed (the name, a step, a note, a link), then closes. The rest was kept as it changed
+      // Whatever is still typed but not added yet: the name, a link, a note, a step
+      function keepTyped() {
+        const body = document.getElementById('task-sheet-body'), q = (s) => body.querySelector(s), val = (s) => ((q(s) || {}).value || '').trim();
+        const name = q('.tsx-title-in'), step = val('#cl-input'), note = val('#cm-input');
+        if (body.contains(document.activeElement)) document.activeElement.blur();
+        if (name && name.value.trim()) { if (slCard) slCardTitle(name); else saveTitle(name); }
+        [['#cm-input', note, '[data-cm-post], [data-sc="note"]'], ['#cl-input', step, '[data-cl-add]']].forEach(([box, v, add]) => { const f = q(box), b = q(add); if (v && f && b) { f.value = v; b.click(); } });
+      }
+      let noNameAt = 0; // when a name was last left empty, and put back
+      function saveTaskSheet() {
+        const body = document.getElementById('task-sheet-body'), q = (s) => body.querySelector(s), full = (s) => { const n = q(s); return n && n.value.trim() ? n : null; };
+        const name = q('.tsx-title-in'); if (name && (!name.value.trim() || Date.now() - noNameAt < 1200)) { showToast('A task needs a name'); name.focus(); return; }
+        const paste = full('#cl-bulk-in'); if (paste) { showToast('Turn what you pasted into steps first, or clear it'); paste.focus(); return; }
+        const person = full('#sc-np-name') || full('#sc-np-email'); if (person) { showToast('Tap Add them first, or Cancel'); person.focus(); return; }
+        keepTyped();
+        closeTaskSheet(); showToast('Saved');
       }
       function renderTaskSheet() {
         if (slCard) { renderSlCard(); return; }
@@ -19992,9 +20017,13 @@ How to reply:
         if (!item) { closeTaskSheet(); return; }
         const keep = openCardId;
         openCardId = item.id;
-        const keepText = (document.getElementById('cm-input') || {}).value || '';
-        document.getElementById('task-sheet-body').innerHTML = taskSheetHtml(item);
-        if (keepText) { const f = document.getElementById('cm-input'); if (f && !f.value) f.value = keepText; }
+        // A redraw never takes away what's half typed, or the box they're in
+        const body = document.getElementById('task-sheet-body'), at = body.contains(document.activeElement) ? document.activeElement : null, same = body.dataset.for === item.id;
+        const spot = at && ['#cl-input', '#cm-input', '.tsx-title-in', '.cm-link'].find((s) => at.matches(s)), caret = spot ? [at.selectionStart, at.selectionEnd] : null;
+        const kept = !same ? [] : ['#cl-input', '#cm-input', ...(spot === '.tsx-title-in' || spot === '.cm-link' ? [spot] : [])].map((s) => [s, (body.querySelector(s) || {}).value || '']).filter((x) => x[1]);
+        body.innerHTML = taskSheetHtml(item); body.dataset.for = item.id;
+        kept.forEach(([s, v]) => { const f = body.querySelector(s); if (f) f.value = v; });
+        const back = same && spot && body.querySelector(spot); if (back) { back.focus({ preventScroll: true }); try { back.setSelectionRange(...caret); } catch (e) {} }
         openCardId = keep;
         hydratePhotos(document.getElementById('task-sheet-body'));
       }
@@ -20188,7 +20217,7 @@ How to reply:
         const it = state.priorities.find((p) => p.id === el.dataset.titleFor);
         const v = el.value.replace(/\s+/g, ' ').trim().slice(0, 200);
         if (!it) return;
-        if (!v) { el.value = it.text; showToast('A task needs a name'); return; }
+        if (!v) { el.value = it.text; noNameAt = Date.now(); showToast('A task needs a name'); return; }
         if (v === it.text) return;
         it.text = v;
         if (it.projTaskId) (state.projects || []).forEach((pr) => (pr.tasks || []).forEach((t) => { if (t.id === it.projTaskId) t.text = v; }));
@@ -20197,8 +20226,8 @@ How to reply:
         showToast('Name changed');
       }
       const fitTitle = (el) => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; };
-      document.addEventListener('input', (e) => { if (e.target.matches && e.target.matches('.tsx-title-in')) fitTitle(e.target); });
-      document.addEventListener('focusout', (e) => { if (e.target.matches && e.target.matches('.tsx-title-in')) saveTitle(e.target); });
+      document.addEventListener('input', (e) => { if (e.target.matches && e.target.matches('.tsx-title-in')) { fitTitle(e.target); noNameAt = 0; } });
+      document.addEventListener('focusout', (e) => { const el = e.target; if (el.matches && el.matches('.tsx-title-in') && el.id !== 'sc-title') setTimeout(() => saveTitle(el), 0); }); // a moment later, so the box they tapped next is kept
       new MutationObserver(() => document.querySelectorAll('.tsx-title-in').forEach(fitTitle)).observe(document.getElementById('task-sheet-body'), { childList: true });
       document.addEventListener('keydown', (e) => {
         if (e.target && e.target.matches && e.target.matches('.tsx-title-in') && e.key === 'Enter') { e.preventDefault(); e.target.blur(); return; }
@@ -22216,6 +22245,7 @@ Reply with JSON only, no other text:
         document.getElementById('priorities-list').addEventListener('click', onPriorityClick);
         document.getElementById('task-sheet-body').addEventListener('click', onPriorityClick);
         document.getElementById('task-sheet-body').addEventListener('click', (e) => {
+          if (e.target.closest('[data-make-one]')) { const it = state.priorities.find((p) => p.id === sheetTaskId); if (!it) return; keepTyped(); anchoredPriorityId = it.id; delete it.tucked; state.nowId = it.id; saveState(); renderTimerAnchorOptions(); renderPriorities(); closeTaskSheet(); showToast('That’s your one thing now'); return; }
           if (!e.target.closest('[data-doing]')) return;
           const it = state.priorities.find((p) => p.id === sheetTaskId); if (!it) return;
           setDoing(it, !tkDoing(it)); renderTaskSheet();
@@ -22234,9 +22264,10 @@ Reply with JSON only, no other text:
           const it = state.priorities.find((p) => p.id === sheetTaskId);
           if (it && e.target.value.trim()) setWho(it, e.target.value);
         });
-        document.getElementById('task-sheet-close').addEventListener('click', closeTaskSheet);
-        document.getElementById('task-sheet').addEventListener('click', (e) => { if (e.target.id === 'task-sheet') closeTaskSheet(); });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('task-sheet').classList.contains('hidden') && document.getElementById('send-modal').classList.contains('hidden') && document.getElementById('cal-modal').classList.contains('hidden')) closeTaskSheet(); });
+        document.getElementById('task-sheet-close').addEventListener('click', () => { keepTyped(); closeTaskSheet(); });
+        document.getElementById('task-sheet-save').addEventListener('click', saveTaskSheet);
+        document.getElementById('task-sheet').addEventListener('click', (e) => { if (e.target.id === 'task-sheet') { keepTyped(); closeTaskSheet(); } });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('task-sheet').classList.contains('hidden') && document.getElementById('send-modal').classList.contains('hidden') && document.getElementById('cal-modal').classList.contains('hidden')) { keepTyped(); closeTaskSheet(); } });
 
         // Timer
         document.getElementById('timer-anchor-select').addEventListener('change', (e) => {
@@ -23515,8 +23546,8 @@ Reply with JSON only, no other text:
               ${item.done ? '' : `<button type="button" class="btn-go start-timer-on-priority">${ICON_PLAY}Focus</button>`}
               <button type="button" class="tsx-done toggle-priority-done">${item.done ? 'Mark as not done' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Mark complete'}</button>
             </div>
+            ${item.done || !isTask(item) || (currentOneThing() || {}).id === item.id ? '' : '<button type="button" class="link-btn tsx-one" data-make-one>Make this my one thing</button>'}
             ${item.done ? '' : `<button type="button" class="doing-btn" data-doing aria-pressed="${tkDoing(item)}"><i class="doing-ico" aria-hidden="true"></i>${tkDoing(item) ? 'In progress. Tap to pause' : 'Mark in progress'}</button>`}
-            <p class="tsx-saves">Changes save as you go.</p>
           </div>
           ${taskStatusHtml(item)}
           ${checklistHtml(item)}
