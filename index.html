@@ -1509,6 +1509,7 @@
     .sl-live { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px; border-radius: 99px; background: var(--accent-primary-soft); font-size: 0.85rem; font-weight: 600; }
     .sl-live i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #2E7D5B; }
     .sl-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sl-tell { display: grid; gap: 10px; margin: 18px 0 6px; } .sl-tell p { margin: 0; font-size: 0.95rem; line-height: 1.5; color: var(--text-secondary); } .sl-tell b { display: block; color: var(--text-primary); }
     .sl-filters button { min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
     .sl-filters button[aria-pressed="true"] { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-base, #fff); }
     .sl-items { list-style: none; margin: 0; padding: 4px 12px; border-radius: 20px; background: var(--bg-card); border: 1.5px solid var(--border-subtle); }
@@ -6901,14 +6902,14 @@
         <h3 class="nudge-h">Shared lists</h3>
         <div class="nudge-row">
           <button id="nudge-share-msgs" type="button" class="set-row nudge-toggle" role="switch" aria-checked="false">
-            <span class="set-text"><b>Messages</b><span>When someone you share with writes to you. Works without the nudges</span></span>
+            <span class="set-text"><b>Messages and new things</b><span>When someone you share with writes, or adds to a list. Ten things make one notification</span></span>
             <span class="switch" aria-hidden="true"></span>
           </button>
         </div>
         <div id="nudge-share-more">
         <div class="nudge-row">
           <button id="nudge-share-changes" type="button" class="set-row nudge-toggle" role="switch" aria-checked="false">
-            <span class="set-text"><b>Every change too</b><span>When they add something or tick it off</span></span>
+            <span class="set-text"><b>Other changes too</b><span>When they tick something off or change it</span></span>
             <span class="switch" aria-hidden="true"></span>
           </button>
         </div>
@@ -14835,13 +14836,13 @@
         Promise.all([nudgePrefs ? 0 : loadNudgePrefs(), checkDeviceSubscribed()]).then(() => { if (shOnPage() && !document.querySelector('#shared-pane input:focus')) renderShared(); }).catch(() => {});
       }
       // where: 'top' on the Shared page, where it can be put away, or 'list' under Messages, where it stays small
-      function alertsHtml(where, them) {
+      function alertsHtml(where, them, tok) {
         if (NATIVE || !nudgePrefs || !signedIn()) return '';
         const who = them ? escapeHtml(them) : 'someone';
-        if (alOn()) return where === 'list' ? '<p class="sl-help">Message notifications are on for this device. <button type="button" class="link-btn" data-sl="alerts-set">Change</button></p>' : '';
+        if (alOn()) return where === 'list' ? (tok ? tellHtml(tok, who) : '') + '<p class="sl-help">Message notifications are on for this device. <button type="button" class="link-btn" data-sl="alerts-set">Change</button></p>' : '';
         if (where === 'top' && alNo() && !alSay) return '';
         if (alSay) return `<div class="al-card" role="status"><p>${escapeHtml(alSay)}</p></div>`;
-        return `<div class="al-card"><p><b>Want to know when ${who} sends a message?</b> Get a notification on this device.</p><div class="al-acts"><button type="button" class="btn-primary" data-sl="alerts-on">Turn on</button>${where === 'top' ? '<button type="button" class="sg-skip" data-sl="alerts-no">Not now</button>' : ''}</div></div>`;
+        return `<div class="al-card"><p><b>Want to know when ${who} sends a message or adds something?</b> Get a notification on this device. Lots of things at once make just one.</p><div class="al-acts"><button type="button" class="btn-primary" data-sl="alerts-on">Turn on</button>${where === 'top' ? '<button type="button" class="sg-skip" data-sl="alerts-no">Not now</button>' : ''}</div></div>`;
       }
       async function saveSharePrefs() {
         const p = nudgePrefs, tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Australia/Melbourne';
@@ -14888,6 +14889,17 @@
         try { localStorage.setItem(SH_SEEN, JSON.stringify(s)); } catch (e) {}
         renderShStrip();
       }
+      /* Tells the server a shared list has been looked at, so nothing already seen turns into a notification. Gives back what they chose to hear about */
+      const slSeenAt = {}, slTells = {};
+      function slTell(tok, row) {
+        if (!row || !signedIn() || !row.guest_email || document.visibilityState !== 'visible' || !shOnPage()) return;
+        const k = 'x' + (row.items || []).reduce((m, i) => (i.by === 'them' && i.at > m ? i.at : m), '');
+        if (slSeenAt[tok] === k) return;
+        slSeenAt[tok] = k;
+        callLists({ action: 'list_seen', token: tok, at: row.updated_at }).then((d) => { if (d && d.tell && d.tell !== (slTells[tok] || 'all')) { slTells[tok] = d.tell; if (slOpenTok === tok && !document.querySelector('#shared-pane input:focus')) renderShared(); } }).catch(() => { delete slSeenAt[tok]; });
+      }
+      document.addEventListener('visibilitychange', () => { const l = slOpenTok && slGet(slOpenTok); if (l) slTell(l.token, l); });
+      const tellHtml = (tok, them) => `<div class="sl-tell"><p><b>When ${them} adds things</b> You get one notification, a few minutes after they’ve finished.</p><div class="sl-filters" role="group" aria-label="When ${them} adds things">${[['all', 'All together'], ['mine', 'Only mine'], ['off', 'Off']].map(([k, w]) => `<button type="button" data-sl-tell="${k}" aria-pressed="${(slTells[tok] || 'all') === k}">${w}</button>`).join('')}</div></div>`;
       function shNews() {
         const seen = shSeen(); let add = false;
         const news = [];
@@ -15416,7 +15428,7 @@
         const items = l.items || [];
         const them = slThem(l);
         if (slNewAt.tok !== l.token) slNewAt = { tok: l.token, at: shSeen()[l.token] || '' };
-        shMark(l.token, l);
+        shMark(l.token, l); slTell(l.token, l);
         // Someone else's change can redraw the list. Keep whatever is half typed or said
         const oldAdd = document.getElementById('sl-add');
         const keepAdd = oldAdd && oldAdd.dataset.tok === l.token ? oldAdd.value : '';
@@ -15458,7 +15470,7 @@
           <div class="sl-filters" role="group" aria-label="Show">${[['all', `To do ${left.length}`], ['mine', `Mine ${left.filter(isMine).length}`], ['them', `${escapeHtml(them)} ${left.filter(isTheirs).length}`]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
           <div id="sh-list">${shown.length ? (byDay ? capRows(`${l.token}${slFilter}/days`, heads.map((d) => group(d, shown.filter((i, n) => days[n] === d))), 7, 'days') : group('To do', shown)) : `<p class="tk-empty">${!items.length ? 'Nothing on it yet. Add the first thing above.' : fin.length ? 'All done. Nice work.' : 'Nothing here.'}</p>`}
             ${fin.length ? `<button type="button" class="tk-fold" data-sl="done-open" aria-expanded="${slDoneOpen}"><span>Done</span><span>${fin.length} <i aria-hidden="true">${slDoneOpen ? '▴' : '▾'}</i></span></button>${slDoneOpen ? `<div class="tk-card">${capRows(l.token + slFilter + 'Done', fin.map((i) => rowHtml(i, 'Done')), 12)}${slFilter === 'all' ? '<button type="button" class="tk-moreb" data-sl="clear">Clear finished things</button>' : ''}</div>` : ''}` : ''}</div>
-${l.guest_email ? alertsHtml('list', them) : ''}`;
+${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         if (keepAdd) document.getElementById('sl-add').value = keepAdd;
         paintTaskMic();
       }
@@ -15519,8 +15531,13 @@ ${l.guest_email ? alertsHtml('list', them) : ''}`;
               else showUndo(`${slShort(it.text)}: ${now === 'me' ? 'you' : now ? slWho(now, slThem(l)) : 'anyone'}`, () => { slWhoWas = null; sent.then(() => put(was.who)); });
             } return; }
           if (b.dataset.slMore && l) { openSlCard(l.token, b.dataset.slMore); return; }
+          if (b.dataset.slTell && l) {
+            const was = slTells[l.token] || 'all', to = b.dataset.slTell; slTells[l.token] = to; renderShared();
+            callLists({ action: 'list_tell', token: l.token, tell: to }).then((d) => { if (!d || !d.tell) throw new Error('no'); }).catch(() => { slTells[l.token] = was; renderShared(); showToast('Couldn’t save that. Try again'); });
+            return;
+          }
           const act = b.dataset.sl; if (!act) return;
-          if (act === 'alerts-on') { b.disabled = true; alSay = await turnOnAlerts(); renderShared(); if (!alSay) showToast('Done. You’ll hear when there’s a message'); }
+          if (act === 'alerts-on') { b.disabled = true; alSay = await turnOnAlerts(); renderShared(); if (!alSay) showToast('Done. You’ll hear about messages and new things'); }
           else if (act === 'alerts-no') { try { localStorage.setItem('du_alerts_no', '1'); } catch (err) {} renderShared(); }
           else if (act === 'alerts-set') openNudges();
           else if (act === 'plans') openPlus(PLAN_WHY.all);
