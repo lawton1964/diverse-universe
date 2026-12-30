@@ -2647,7 +2647,9 @@
     .ios-app .no-ios { display: none !important; }
     /* In the App Store app: no install steps, web prices or server notifications (the phone sends its own) */
     .ios-app #open-install-btn, .ios-app #set-install, .ios-app #home-card, .ios-app:not(.ios-pay) :is(#plus-modal .plan-cards, #plus-buy, #plus-note, #set-plus), .ios-app #set-coach { display: none !important; }
-    html:not(.ios-app) :is(#set-ios-remind, #set-ios-day, #set-apple) { display: none; }
+    html:not(.ios-app) :is(#set-ios-remind, #set-ios-day, #set-apple, #set-ios-cover, #set-ios-cover-pick) { display: none; }
+    /* Words scrolling up don't run into the clock */
+    .ios-app .app-shell::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); z-index: 45; pointer-events: none; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
     .ios-app:not(.ios-push) .push-row { display: none; }
     /* What's next in their own calendar, in the Apple app */
     html body #tab-priorities.tab-panel > #day-next { order: 2; }
@@ -7209,6 +7211,14 @@
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>
           <span class="set-text"><b>My calendar on Today</b><span>What’s next, and how long you have. It stays on this device</span></span>
           <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-ios-cover" type="button" class="set-row" role="switch" aria-checked="false">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="17" rx="9" ry="3.500"></ellipse><path d="M9 14V7a1.500 1.500 0 0 1 3 0v4M12 11V5a1.500 1.500 0 0 1 3 0v9"></path></svg></span>
+          <span class="set-text"><b>Rabbit hole mode</b><span>Maxi covers the apps you choose while you focus</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-ios-cover-pick" type="button" class="set-row hidden">
+          <span class="set-ico"></span>
+          <span class="set-text"><b>Choose apps</b><span id="set-ios-cover-n"></span></span>
+          <span class="chev-r">›</span>
         </button><button id="set-nudges" type="button" class="set-row push-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
           <span class="set-text"><b>Gentle nudges</b><span id="set-nudges-sub">Reminders for your tasks, and a few kind nudges</span></span>
@@ -14235,6 +14245,8 @@
           p: 'Hold an empty spot on your Home Screen, tap <b>Edit</b>, then <b>Add Widget</b>, and look for Diverse Universe. Tap the tick when it’s done.' },
         { t: 'Your timer stays in sight', pic: '<div class="ap-l"><img src="icons/maxi.svg" alt="" /><span><small>Focusing</small><b>Write the party invite</b><i></i></span><strong>17:02</strong></div>',
           p: 'Tap <b>Begin</b>, then put it down. The countdown stays on your Lock Screen, so it’s easy to come back to.' },
+        { t: 'Climb out of rabbit holes', pic: '<div class="ap-w" style="align-items: center; justify-content: center; gap: 8px; text-align: center;"><img src="icons/maxi.svg" alt="" width="64" /><b style="font-size: 1.05rem;">Down a rabbit hole?</b><span class="ap-tick" style="width: auto; padding: 0 14px; height: 36px; border-radius: 12px; font-size: 0.84rem;">Climb back out</span></div>',
+          p: 'Choose the apps that pull you in. Maxi covers them while you focus, then lifts them. You can always go in if you need to.', b: 'Choose my apps', on: () => !!cover.on, go: () => chooseCover() },
         { t: 'Just say it', pic: '<div class="ap-s">“Hey Siri, add a task in Diverse Universe”<small>Got it. Ring mum is on your list.</small></div>',
           p: 'Handy when your hands are full. You can also ask <b>“What’s my one thing in Diverse Universe?”</b>' },
         { t: 'Know how long you’ve got', pic: '<div class="ap-c"><b>40 min until Dentist<small>10:45am</small></b><em>Begin 35 min</em></div>',
@@ -16535,6 +16547,22 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         const go = document.querySelector('#now-card [data-now="start"]'); if (go) go.click();
         renderDay();
       });
+
+      /* ---------- Rabbit hole mode (Apple app) ----------
+         Maxi covers the apps they choose while a focus block runs. The phone does it. We never learn which apps */
+      let cover = { access: '', count: 0, on: false };
+      const coverTake = (r) => { if (r && r.access) cover = r; renderCover(); };
+      const loadCover = () => native('cover-state').then(coverTake).catch(() => {});
+      async function chooseCover() {
+        try { coverTake(await native('cover-choose')); if (cover.access === 'off') showToast('Allow Screen Time for Diverse Universe in your phone’s Settings, then try again'); else if (cover.on) showToast('Maxi will cover those while you focus'); }
+        catch (e) { showToast('Couldn’t open your list of apps. Try again'); }
+      }
+      async function toggleCover() { if (!cover.on && (!cover.count || cover.access !== 'on')) { await chooseCover(); return; } try { coverTake(await native('cover', { on: !cover.on })); showToast(cover.on ? 'Rabbit hole mode is on' : 'Rabbit hole mode is off'); } catch (e) {} }
+      function renderCover() {
+        const b = document.getElementById('set-ios-cover'), c = document.getElementById('set-ios-cover-pick'); if (!b) return;
+        b.setAttribute('aria-checked', String(!!cover.on)); b.querySelector('.switch').classList.toggle('on', !!cover.on);
+        c.classList.toggle('hidden', !cover.count); document.getElementById('set-ios-cover-n').textContent = `${cover.count} chosen. Tap to change`;
+      }
 
       /* ---------- Brain dump on the phone's own AI (newer iPhones and iPads) ---------- */
       let phoneBrain = false;
@@ -24067,6 +24095,8 @@ Reply with JSON only, no other text:
 
       document.getElementById('apple-btn').addEventListener('click', () => nativeSignIn('apple'));
       document.getElementById('set-ios-remind').addEventListener('click', toggleNativeReminders);
+      document.getElementById('set-ios-cover').addEventListener('click', toggleCover);
+      document.getElementById('set-ios-cover-pick').addEventListener('click', chooseCover);
       document.getElementById('set-ios-day').addEventListener('click', () => setDay(!dayOn()));
       renderNativeReminders();
 
@@ -24125,7 +24155,7 @@ Reply with JSON only, no other text:
         loadAppGate().then(loadApplePlans);
         if (NATIVE) {
           document.documentElement.classList.toggle('ios-push', applePushOn);
-          loadApplePush(); loadDay();
+          loadApplePush(); loadDay(); loadCover();
           native('brain-ready').then((r) => { phoneBrain = !!(r && r.ready); }).catch(() => {});
           setInterval(() => { if (!document.hidden) renderDay(); }, 30000);
           setInterval(() => { if (!document.hidden) loadDay(); }, 5 * 60000);
