@@ -1532,6 +1532,10 @@
     .sl-row.sl-clr { padding: 4px 0; }
     .sl-items > .sl-help { padding: 14px 4px; }
     .sl-adder { margin-top: 0; }
+    .sl-to { display: none; gap: 6px; margin-top: 8px; } .sl-addbox:focus-within .sl-to, .sl-addbox.on .sl-to { display: flex; }
+    .sl-to button { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    .sl-to { align-items: center; } .sl-to > span { margin: 0 4px 0 2px; font-size: 0.92rem; font-weight: 600; color: var(--text-secondary); }
+    html body .sl-to button[aria-pressed="true"] { background: #FFB396; border-color: #33211E; color: #33211E; }
     .sl-text { overflow-wrap: anywhere; }
     .sl-text small { display: block; font-size: 0.76rem; text-decoration: none; opacity: 0.8; }
     .sl-who { flex: none; min-height: 36px; padding: 0 10px; border-radius: 99px; border: 1.5px solid var(--border-subtle); background: var(--bg-card); color: var(--text-secondary); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
@@ -15489,10 +15493,11 @@
           const late = i.due && !i.done && i.due < slDay(0), ns = slItemNotes(l, i.id).length, st = i.steps || [];
           const words = [i.doing && !i.done ? `${i.doing === 'me' ? 'You’re' : `${slWho(i.doing, them)} is`} on it` : '', i.talk && !i.done ? `To discuss${i.talk !== 'me' ? ` · ${slWho(i.talk, them)}` : ''}` : '',
             i.done && i.doneBy ? `Ticked by ${i.doneBy === 'me' ? 'you' : slWho(i.doneBy, them)}` : i.by === 'them' ? `Added by ${them}` : ''].filter(Boolean).join(' · ');
+          const buy = isGro(i) && !i.done ? st.filter((s) => !s.done).map((s) => s.text) : [];
           const chips = (st.length ? listChip({ steps: st, listMode: true }) : '') + (ns ? `<span class="cl-chip">${SL_CHAT}${ns}</span>` : '');
           return `<div class="tk-row ${ticked(i) ? 'done' : ''}">
             <button type="button" class="un-tick" data-sl-tick="${escapeHtml(i.id)}" aria-pressed="${ticked(i)}" aria-label="${ticked(i) ? 'Untick' : 'Tick'} ${escapeHtml(i.text)}"></button>
-            <button type="button" class="tk-text" data-sl-more="${escapeHtml(i.id)}"><span>${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}</span>${words ? `<small>${escapeHtml(words)}</small>` : ''}${chips ? `<span class="tk-tags">${chips}</span>` : ''}${i.done && i.doneBy === 'me' ? pawGot(i, them) : ''}</button>
+            <button type="button" class="tk-text" data-sl-more="${escapeHtml(i.id)}"><span>${i.flag ? SL_FLAG : ''}${escapeHtml(i.text)}</span>${buy.length || words ? `<small>${escapeHtml(buy.length ? buy.slice(0, 4).join(', ') + (buy.length > 4 ? ` and ${buy.length - 4} more` : '') : words)}</small>` : ''}${chips ? `<span class="tk-tags">${chips}</span>` : ''}${i.done && i.doneBy === 'me' ? pawGot(i, them) : ''}</button>
             ${i.done && i.doneBy && i.doneBy !== 'me' ? pawBtn(l.token, 'i:' + i.id, i, slWho(i.doneBy, them), i.text) : ''}
             ${i.due && !i.done && (late || !['Today', 'Tomorrow'].includes(head)) ? whenPill({ due: i.due }) : ''}
             ${i.done ? '' : `<button type="button" class="sl-who ${isPid(i.who) ? 'pid' : i.who}" data-sl-who="${escapeHtml(i.id)}" aria-label="Who: ${i.who === 'me' ? 'Me' : i.who ? escapeHtml(slWho(i.who, them)) : 'Anyone'}. Tap to change">${whoChip(i)}</button>`}
@@ -15509,7 +15514,8 @@
           ${l.guest_email || (l.notes || []).length ? chRowHtml(l.token) : ''}
           ${slMode === 'share' ? (l.guest_email ? `<div class="sl-form"><h3>Shared with ${escapeHtml(them)}</h3><p class="sl-help">${escapeHtml(l.guest_email)}. Only they can open it, with a code sent to that email.</p>
               <div class="sl-acts wrap"><button type="button" class="btn-secondary" data-sl="resend">Send the invite again</button><button type="button" class="btn-secondary" data-sl="unshare">Stop sharing with ${escapeHtml(them)}</button><button type="button" class="sg-skip" data-sl="delete">Delete list</button><button type="button" class="sg-skip" data-sl="cancel">Close</button></div></div>` : slFormHtml(l)) : ''}
-          <form class="cl-new sl-adder" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add to ${escapeHtml(l.name)}" aria-label="Add to ${escapeHtml(l.name)}" data-tok="${escapeHtml(l.token)}"><button type="button" class="la-mic" data-mic="sl-add" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>
+          <div class="sl-addbox ${slGroOn === l.token ? 'on' : ''}"><form class="cl-new sl-adder" data-sl-add><input id="sl-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="${slGroOn === l.token ? 'Milk, eggs, bread' : `Add to ${escapeHtml(l.name)}`}" aria-label="Add to ${escapeHtml(l.name)}" data-tok="${escapeHtml(l.token)}"><button type="button" class="la-mic" data-mic="sl-add" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button><button type="submit" class="btn-primary">Add</button></form>
+          ${isGro({ text: l.name }) ? '' : `<div class="sl-to" role="group" aria-label="Add it to"><span aria-hidden="true">Add to</span>${[['', 'Tasks'], ['1', 'Groceries']].map(([v, n]) => `<button type="button" data-sl-to="${v}" aria-pressed="${(slGroOn === l.token) === !!v}">${n}</button>`).join('')}</div>`}</div>
           <div class="sl-filters" role="group" aria-label="Show">${[['all', `To do ${left.length}`], ['mine', `Mine ${left.filter(isMine).length}`], ['them', `${escapeHtml(them)} ${left.filter(isTheirs).length}`]].map(([k, t]) => `<button type="button" data-sl-f="${k}" aria-pressed="${slFilter === k}">${t}</button>`).join('')}<button type="button" class="sl-sort" data-sl="sort" aria-label="Sorted ${slSort === 'date' ? 'by date' : 'as added'}. Tap to change">↕ ${slSort === 'date' ? 'Date' : 'Added'}</button></div>
           <div id="sh-list">${shown.length ? (byDay ? capRows(`${l.token}${slFilter}/days`, heads.map((d) => group(d, shown.filter((i, n) => days[n] === d))), 7, 'days') : group('To do', shown)) : `<p class="tk-empty">${!items.length ? 'Nothing on it yet. Add the first thing above.' : fin.length ? 'All done. Nice work.' : 'Nothing here.'}</p>`}
             ${fin.length ? `<button type="button" class="tk-fold" data-sl="done-open" aria-expanded="${slDoneOpen}"><span>Done</span><span>${fin.length} <i aria-hidden="true">${slDoneOpen ? '▴' : '▾'}</i></span></button>${slDoneOpen ? `<div class="tk-card">${capRows(l.token + slFilter + 'Done', fin.map((i) => rowHtml(i, 'Done')), 12)}${slFilter === 'all' ? '<button type="button" class="tk-moreb" data-sl="clear">Clear finished things</button>' : ''}</div>` : ''}` : ''}</div>
@@ -15538,8 +15544,29 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         } catch (e) { showToast(slWhy(e, 'Couldn’t do that. Check your connection')); btn.disabled = false; return; }
         renderShared();
       }
+      /* ---------- Groceries on a shared list ----------
+         Everything to buy sits inside one Groceries card, so it never buries the real jobs. The first thing makes the card.
+         Once it's all bought, that card is ticked off and the next thing starts a fresh one. One at a time, so two quick adds can't make two cards. */
+      let slGroOn = '', slGroQ = Promise.resolve();
+      function slGroAdd(tok, t) {
+        const all = t.split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).map((x) => (x.charAt(0).toUpperCase() + x.slice(1)).slice(0, 120)), bits = all.slice(0, 30);
+        const back = (v) => { const n = document.getElementById('sl-add'); if (!n || n.dataset.tok !== tok) return; if (v && !n.value) n.value = v; n.focus({ preventScroll: true }); };
+        if (!bits.length) return slGroQ;
+        slGroQ = slGroQ.then(async () => {
+          const l = slGet(tok); if (!l) return;
+          const cards = l.items.filter((i) => !i.done && isGro(i)), st = (i) => i.steps || [];
+          const old = cards.find((i) => st(i).length && st(i).every((s) => s.done)), at = cards.find((i) => i !== old && st(i).length + bits.length <= 30);
+          let ok;
+          if (at) ok = await slOp(tok, { type: 'step_add', id: at.id, texts: bits, text: bits.join('\n') });
+          else { ok = await slOp(tok, { type: 'add', text: 'Groceries', who: '', steps: bits.map((text) => ({ text, done: false })) }); if (ok && old) await slOp(tok, { type: 'tick', id: old.id, done: true }); }
+          back(ok ? all.slice(30).join(', ') : t);
+          if (ok) showToast(`Added to ${slShort(at ? at.text : 'Groceries')}: ${bits.length === 1 ? slShort(bits[0]) : `${bits.length} things`}`);
+        }).catch(() => back(t));
+        return slGroQ;
+      }
       function bindShared() {
         const pane = document.getElementById('shared-pane');
+        pane.addEventListener('mousedown', (e) => { if (e.target.closest('[data-sl-to]')) e.preventDefault(); }); // keeps the keyboard up
         pane.addEventListener('submit', (e) => {
           e.preventDefault();
           const f = e.target;
@@ -15547,13 +15574,18 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
           if (f.matches('[data-sl-form]')) { slSubmitForm(f); return; }
           const inp = f.querySelector('input'); const t = inp.value.trim(); if (!t) return;
           inp.value = '';
-          if (f.matches('[data-sl-add]')) slOp(slOpenTok, { type: 'add', text: t, who: '' }).then((ok) => { const n = document.getElementById('sl-add'); if (n) { if (!ok && !n.value) n.value = t; n.focus({ preventScroll: true }); } if (ok) showToast(`Added: ${slShort(t)}`); });
+          if (f.matches('[data-sl-add]') && slGroOn === slOpenTok) slGroAdd(slOpenTok, t);
+          else if (f.matches('[data-sl-add]')) slOp(slOpenTok, { type: 'add', text: t, who: '' }).then((ok) => { const n = document.getElementById('sl-add'); if (n) { if (!ok && !n.value) n.value = t; n.focus({ preventScroll: true }); } if (ok) showToast(`Added: ${slShort(t)}`); });
         });
         pane.addEventListener('change', (e) => { if (e.target.dataset.askTo) slAskTo[e.target.dataset.askTo] = e.target.value; });
         pane.addEventListener('click', async (e) => {
           const b = e.target.closest('button'); if (!b) return;
           if (b.dataset.wmOpen) { wmOpen(b.dataset.wmOpen); return; }
           if (b.dataset.wm) { wmShow(b.dataset.wm === 'start' ? { step: 'email', email: (wmFind && wmFind.email) || (signedIn() && session.user && session.user.email) || '', note: '' } : null); return; }
+          if (b.dataset.slTo !== undefined) {
+            slGroOn = b.dataset.slTo ? slOpenTok : ''; const box = b.closest('.sl-addbox'), inp = document.getElementById('sl-add'), nm = (slGet(slOpenTok) || {}).name;
+            box.classList.toggle('on', !!slGroOn); box.querySelectorAll('[data-sl-to]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); inp.placeholder = slGroOn ? 'Milk, eggs, bread' : `Add to ${nm}`; inp.focus({ preventScroll: true }); return;
+          }
           const pn = slByTok(slOpenTok);
           if (pn && (b.dataset.askYes || b.dataset.askNo || b.dataset.pAct)) { slPersonAct(pn, b); return; }
           const l = slGet(slOpenTok);
@@ -15656,7 +15688,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
             ${tcTile('tick', i.done ? 'Mark as not done' : 'Done', `data-sc="done" ${i.done ? '' : 'aria-label="Mark complete"'}`)}
           </div>
           ${i.doing && i.doing !== 'me' && !i.done ? `<p class="tc-shared">${escapeHtml(slWho(i.doing, them))} is on it.</p>` : ''}
-          ${checklistHtml({ id: i.id, steps: i.steps || [] })}
+          ${checklistHtml({ id: i.id, text: i.text, steps: i.steps || [] })}
           <div class="tc-g">
             ${tcRow('when', 'when', 'When', i.due ? escapeHtml(slDueText(i.due).replace(/^./, (c) => c.toUpperCase())) : 'Any time', `<div class="row-wrap">${[['Today', dayKeyOffset(0)], ['Tomorrow', dayKeyOffset(1)], ['Next week', dayKeyOffset(7)]].map(([t, d]) => chip('due', d, t, i.due === d)).join('')}${i.due ? chip('due', '', 'No date', false) : ''}</div>
               <div class="tsx-two"><input type="date" id="sc-date" class="cm-due" value="${escapeHtml(i.due || '')}" aria-label="Due date"></div>`)}
@@ -20144,15 +20176,17 @@ How to reply:
             ${max ? '' : `<button type="button" class="cl-del" data-cl-del="${i}" aria-label="Remove ${escapeHtml(x.text)}">×</button>`}
           </li>`).join('');
       }
+      // A task with one of these names is the groceries card: things added to it are things to buy
+      const GRO = /^(the )?(groceries|grocery (list|shop|shopping)|shopping list|(weekly|food|supermarket) shop(ping)?)$/i, isGro = (i) => GRO.test(String((i && i.text) || '').trim());
       function checklistHtml(item) {
         const st = item.steps || [];
         const n = st.filter((x) => x.done).length;
-        const title = item.listMode && st.length ? 'List' : 'Steps';
+        const gro = isGro(item), title = gro ? 'To buy' : item.listMode && st.length ? 'List' : 'Steps';
         return `<section class="tsx-sec cl-sec"><h3>${title}${st.length ? ` <span class="cl-count">${n} of ${st.length}</span>` : ''}${n && st.length > 1 ? '<button type="button" class="link-btn cl-clear" data-cl-clear>Clear ticked</button>' : ''}</h3>
           ${st.length ? `<ul class="cl-list">${listRows(item)}</ul>` : ''}
           <div class="cl-new cl-slim">
             <span class="cl-ghost" aria-hidden="true"></span>
-            <input id="cl-input" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="${st.length ? 'Add a step' : 'Add a step or list item'}" aria-label="Add a step. Use commas to add a few" />
+            <input id="cl-input" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="${gro ? 'Milk, eggs, bread' : st.length ? 'Add a step' : 'Add a step or list item'}" aria-label="${gro ? 'Add something to buy' : 'Add a step'}. Use commas to add a few" />
             <button type="button" class="cl-addbtn" data-cl-add="${escapeHtml(item.id)}">Add</button>
           </div>
           ${clBulk.id === item.id ? `<div class="cl-bulk">
