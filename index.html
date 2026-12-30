@@ -20213,6 +20213,7 @@ How to reply:
           const f = document.getElementById('cl-input');
           if (!it || !f) return;
           if (!addToList(it, f.value)) { f.focus(); return; }
+          f.value = ''; // it's on the list now, so the redraw has nothing to put back
           listRefresh();
           setTimeout(() => { const n = document.getElementById('cl-input'); if (n) n.focus({ preventScroll: true }); }, 40);
           return;
