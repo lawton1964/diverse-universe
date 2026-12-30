@@ -2647,7 +2647,7 @@
     .ios-app .no-ios { display: none !important; }
     /* In the App Store app: no install steps, web prices or server notifications (the phone sends its own) */
     .ios-app #open-install-btn, .ios-app #set-install, .ios-app #home-card, .ios-app:not(.ios-pay) :is(#plus-modal .plan-cards, #plus-buy, #plus-note, #set-plus), .ios-app #set-coach { display: none !important; }
-    html:not(.ios-app) :is(#set-ios-remind, #set-ios-day) { display: none; }
+    html:not(.ios-app) :is(#set-ios-remind, #set-ios-day, #set-apple) { display: none; }
     .ios-app:not(.ios-push) .push-row { display: none; }
     /* What's next in their own calendar, in the Apple app */
     html body #tab-priorities.tab-panel > #day-next { order: 2; }
@@ -4894,6 +4894,18 @@
 
     #now-card { position: relative; } .ears.duck .ears-g { transform: translateY(60px); }
     @media (prefers-reduced-motion: no-preference) { .ears.duck .ears-g { animation: maxiDuck 0.6s ease-in both; } }
+    /* What the iPhone, iPad and Watch can do: one small picture and one line each */
+    .ap-pic { height: 214px; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+    .ap-pic > div { box-shadow: 0 12px 30px rgba(51, 33, 30, 0.18); }
+    .ap-pic small { font-size: 0.8rem; font-weight: 700; } .ap-pic b { font-weight: 800; line-height: 1.2; }
+    .ap-w { width: 190px; height: 190px; padding: 16px; border-radius: 34px; background: #fff; color: #33211E; display: flex; flex-direction: column; justify-content: space-between; text-align: left; } .ap-w b { font-size: 1.3rem; }
+    .ap-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .ap-tick { width: 40px; height: 40px; border-radius: 50%; background: #33211E; color: #fff; display: grid; place-items: center; font-weight: 800; }
+    .ap-l { width: 100%; max-width: 330px; padding: 14px 16px; border-radius: 26px; background: #fff; color: #33211E; display: flex; align-items: center; gap: 12px; text-align: left; } .ap-l img { width: 48px; } .ap-l span { flex: 1; min-width: 0; display: grid; gap: 5px; } .ap-l i { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #33211E 62%, #FFE3DC 62%); } .ap-l strong { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+    .ap-s { max-width: 320px; padding: 18px 20px; border-radius: 26px; background: #fff; color: #33211E; font-size: 1.18rem; font-weight: 700; line-height: 1.4; text-align: left; } .ap-s small { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(51, 33, 30, 0.14); font-size: 0.98rem; font-weight: 500; }
+    .ap-c { width: 100%; max-width: 340px; padding: 14px 16px; border-radius: 22px; background: #fff; color: #33211E; display: flex; align-items: center; gap: 12px; text-align: left; } .ap-c b { flex: 1; } .ap-c small { display: block; font-weight: 500; } .ap-c em { font-style: normal; font-weight: 700; font-size: 0.92rem; padding: 10px 14px; border-radius: 999px; background: #FFE3DC; white-space: nowrap; }
+    .ap-k { width: 158px; height: 192px; padding: 14px 12px; border-radius: 46px; border: 8px solid #33211E; background: #FFD8CF; color: #33211E; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: left; } .ap-k .ap-row span { flex: 1; padding: 8px 0; border-radius: 12px; background: #33211E; color: #fff; font-size: 0.8rem; font-weight: 700; text-align: center; } .ap-k .ap-row span + span { background: #fff; color: #33211E; }
+    .ap-dots { display: flex; justify-content: center; gap: 8px; margin-top: 20px; } .ap-dots i { width: 8px; height: 8px; border-radius: 4px; background: rgba(51, 33, 30, 0.3); } .ap-dots i.on { width: 22px; background: #33211E; }
+    @media (max-height: 700px) { .ap-pic { height: 200px; margin-bottom: 12px; } }
     .tour-sub { margin: 18px 0 2px; font-size: 1.15rem; font-weight: 700; } .tour-btn.quiet { border-color: transparent !important; text-decoration: underline; }
     .nudge-row #nudge-mail-at.hidden { display: none; }
     @keyframes maxiDuck { 0% { transform: none; } 25% { transform: translateY(-5px); } 100% { transform: translateY(60px); } }
@@ -7284,6 +7296,10 @@
           <div class="set-group"><button id="set-tour" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></span>
           <span class="set-text"><b>Show me around</b><span>A one-minute tour of the app</span></span>
+          <span class="chev-r">›</span>
+        </button><button id="set-apple" type="button" class="set-row">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.500" width="12" height="19" rx="3"></rect><path d="M10.500 18.500h3"></path></svg></span>
+          <span class="set-text"><b>What it can do on Apple</b><span>Widgets, Siri, your calendar, Apple Watch</span></span>
           <span class="chev-r">›</span>
         </button><button id="set-setup" type="button" class="set-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l4-4M14.5 4.5l5 5L10 19H5v-5z"></path></svg></span>
@@ -14178,7 +14194,7 @@
         } else if (name === 'win' || name === 'later') {
           const won = name === 'win';
           const head = `${won ? TOUR_BUN : ''}<h2 id="tour-title" tabindex="-1">${won ? (tourState().seen ? 'That’s a win.' : 'That’s your first win.') : 'No rush. It’s on your list.'}</h2>`;
-          const canAsk = !(tourState().remind === 'yes') && !(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn) && !NATIVE;
+          const canAsk = !(tourState().remind === 'yes') && !(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn);
           const after = won ? 'Starting is the hard bit, and you just did it.' : 'It’ll be waiting on Today when you’re ready.';
           if (canAsk) {
             box.innerHTML = `${head}<p>${after}</p><h3 class="tour-sub">When should I check in tomorrow?</h3><p>One short message a day. Stop it any time.</p>
@@ -14208,6 +14224,44 @@
         }
         tourEl('tour-full').scrollTop = 0;
         tourEl('tour-title').focus({ preventScroll: true });
+      }
+      /* ---------- What this iPhone or iPad can do (Apple app only) ----------
+         Comes after the look around, once. Also in Settings, Help. Each one is a picture, a line and, where it helps, one tap to turn it on */
+      const AP_KEY = 'du_apple_tour';
+      const apIpad = () => Math.min(screen.width, screen.height) >= 700;
+      const apSeen = () => { try { return localStorage.getItem(AP_KEY) === '1'; } catch (e) { return true; } };
+      const AP = [
+        { t: 'See it without opening the app', pic: '<div class="ap-w"><span class="ap-row"><small>Your one thing</small><img src="icons/maxi.svg" alt="" width="34" /></span><b>Write the party invite</b><span class="ap-row"><small>3 more can wait</small><span class="ap-tick">✓</span></span></div>',
+          p: 'Hold an empty spot on your Home Screen, tap <b>Edit</b>, then <b>Add Widget</b>, and look for Diverse Universe. Tap the tick when it’s done.' },
+        { t: 'Your timer stays in sight', pic: '<div class="ap-l"><img src="icons/maxi.svg" alt="" /><span><small>Focusing</small><b>Write the party invite</b><i></i></span><strong>17:02</strong></div>',
+          p: 'Tap <b>Begin</b>, then put it down. The countdown stays on your Lock Screen, so it’s easy to come back to.' },
+        { t: 'Just say it', pic: '<div class="ap-s">“Hey Siri, add a task in Diverse Universe”<small>Got it. Ring mum is on your list.</small></div>',
+          p: 'Handy when your hands are full. You can also ask <b>“What’s my one thing in Diverse Universe?”</b>' },
+        { t: 'Know how long you’ve got', pic: '<div class="ap-c"><b>40 min until Dentist<small>10:45am</small></b><em>Begin 35 min</em></div>',
+          p: 'I can look at your calendar and offer a focus block that fits before what’s next. It stays on this device.', b: 'Show my calendar', on: () => dayOn(), go: () => setDay(true) },
+        { t: 'Hear from your people', pic: '<div class="ap-c"><img src="icons/maxi.svg" alt="" width="40" /><b>Sam ticked off Milk<small>Shopping list</small></b></div>',
+          p: 'Get a notification when someone adds to a list, sends a message or replies to your invite.', b: 'Turn on notifications', can: () => signedIn() && pushSupported(), on: () => alOn(), go: async () => { const say = await turnOnAlerts(); if (say) showToast(say); } },
+        { t: 'Send things here from other apps', pic: '<div class="ap-c"><b>Footy training moves to 5pm Thursday<small>Share, then Diverse Universe</small></b><em>Added</em></div>',
+          p: 'In Mail, Messages or Safari, select the words, tap <b>Share</b> and pick <b>Diverse Universe</b>. It lands on your list.' },
+        { t: 'On your wrist too', pic: '<div class="ap-k"><small>Your one thing</small><b>Write the party invite</b><span class="ap-row"><span>Begin</span><span>Done</span></span></div>', can: () => !apIpad(),
+          p: 'Got an Apple Watch? See your one thing, start a timer or add a task by voice, with your phone in another room.' }
+      ];
+      let apAt = 0, apList = [];
+      function openApple() {
+        if (typeof closeSettings === 'function') closeSettings();
+        apList = AP.filter((x) => !x.can || x.can()); apAt = 0;
+        try { localStorage.setItem(AP_KEY, '1'); } catch (e) {}
+        if (!tourOpen()) { tourBack = document.activeElement; tourEl('tour').classList.remove('hidden'); }
+        showApple();
+      }
+      function showApple() {
+        const x = apList[apAt]; if (!x) { endTour(false); return; }
+        const last = apAt === apList.length - 1, ask = x.b && !x.on();
+        tourEl('tour-full').hidden = false; tourEl('tour-spot').hidden = true; tourEl('tour-tip').innerHTML = '';
+        tourEl('tour-in').innerHTML = `<div class="ap-pic" aria-hidden="true">${x.pic}</div><h2 id="tour-title" tabindex="-1">${x.t}</h2><p>${x.p}</p>
+          <div class="tour-acts">${ask ? `<button type="button" class="tour-btn" data-tour="ap-go">${x.b}</button>` : ''}<button type="button" class="tour-btn ${ask ? 'alt' : ''}" data-tour="ap-next">${last ? 'Start my day' : ask ? 'Not now' : 'Next'}</button></div>
+          <div class="ap-dots" role="img" aria-label="${apAt + 1} of ${apList.length}">${apList.map((_, i) => `<i${i === apAt ? ' class="on"' : ''}></i>`).join('')}</div>`;
+        tourEl('tour-full').scrollTop = 0; tourEl('tour-title').focus({ preventScroll: true });
       }
       function tourAfterHello() {
         if (currentOneThing()) tourAfterTask(); else tourCard('task');
@@ -14320,10 +14374,10 @@
       function showStop() {
         const stop = tourStops[tourStep];
         const last = tourStep === tourStops.length - 1;
-        if (!stop) { endTour(false); return; }
+        if (!stop) { if (NATIVE && !apSeen()) openApple(); else endTour(false); return; }
         const body = stop.text();
         tourEl('tour-tip').innerHTML = `<h2 id="tour-title" tabindex="-1">${stop.title}</h2>${stop.raw ? body : `<p>${body}</p>`}
-          <div class="tour-foot"><small>${tourStep + 1} of ${tourStops.length}</small><div>${last ? '' : '<button type="button" class="tour-end" data-tour="skip">Skip</button>'}<button type="button" data-tour="next">${last ? 'Start my day' : 'Next'}</button></div></div>`;
+          <div class="tour-foot"><small>${tourStep + 1} of ${tourStops.length}</small><div>${last ? '' : '<button type="button" class="tour-end" data-tour="skip">Skip</button>'}<button type="button" data-tour="next">${last && !(NATIVE && !apSeen()) ? 'Start my day' : 'Next'}</button></div></div>`;
         placeStop(true);
         tourEl('tour-title').focus({ preventScroll: true });
       }
@@ -14391,6 +14445,7 @@
       }
       function bindTour() {
         tourEl('set-tour').addEventListener('click', openTour);
+        tourEl('set-apple').addEventListener('click', openApple);
         tourEl('tour').addEventListener('click', (e) => {
           const idea = e.target.closest('[data-idea]');
           if (idea) { tourAddTask(idea.dataset.idea); return; }
@@ -14420,6 +14475,8 @@
           else if (go === 'start') endTour(false);
           else if (go === 'ai-on' || go === 'ai-off') tourSetAi(go === 'ai-on');
           else if (go === 'next') { tourStep += 1; showStop(); }
+          else if (go === 'ap-next') { apAt += 1; showApple(); }
+          else if (go === 'ap-go') { b.disabled = true; Promise.resolve(apList[apAt].go()).finally(() => { if (apList[apAt].on()) apAt += 1; showApple(); }); }
         });
         tourEl('tour').addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && e.target.id === 'tour-task') { e.preventDefault(); tourAddTask(e.target.value); return; }
@@ -14445,6 +14502,7 @@
       const goPlans = (view) => { state.plansView = view; saveState(); switchTab('goals'); renderPlans(); };
       const isIosWeb = () => isIOS() && !isStandalone();
       const IDEAS = [
+        { id: 'apple', day: 0, t: 'This app does more on Apple', p: 'Widgets, Siri, your calendar and a timer on the Lock Screen. A quick look takes a minute.', b: 'Show me', can: () => !!NATIVE && !apSeen(), go: () => openApple() },
         { id: 'remind', day: 0, t: 'Want a nudge tomorrow morning?', p: 'Pick a time, and your phone can remind you about your one thing.', b: 'Set one up', can: () => signedIn() && pushSupported() && state.wins.some((w) => w.type === 'task'), used: () => !!(nudgePrefs && nudgePrefs.enabled), go: () => openNudges() },
         { id: 'stuck', day: 1, t: 'Can’t get going?', p: 'Tap I’m stuck on any task. You’ll get a first step that takes a couple of minutes.', b: 'Try it', can: () => !!currentOneThing(), go: () => { const x = document.querySelector('#now-card [data-now="stuck"]'); if (x) x.click(); } },
         { id: 'dump', day: 2, t: 'Got a lot on your mind?', p: 'Do a brain dump. Say it or type it, messy is fine, and it gets sorted into tasks.', b: 'Brain dump', can: () => !!currentOneThing(), go: () => openDump() },
