@@ -9378,6 +9378,7 @@
         if (m.includes('cancel') || m.includes('access_denied')) return 'Google sign-in was cancelled. Tap the button to try again.';
         if (m.includes('invalid login')) return "That email and password don't match. Check for typos and try again.";
         if (m.includes('already registered') || m.includes('already been registered')) return 'There is already an account with that email. Try signing in instead.';
+        if (m.includes('known to be weak') || m.includes('pwned')) return 'That password has turned up in a data leak somewhere else, so it isn’t safe to use. Please pick a different one.';
         if (m.includes('password') && m.includes('6')) return 'Please use a password with at least 8 characters.';
         if (m.includes('not authorized') || m.includes('email address')) return "Email sending isn't set up for this app yet.";
         if (m.includes('email') && m.includes('confirm')) return 'This account still needs email confirmation, which is not switched on. Ask the person who shared the app.';
@@ -10050,6 +10051,7 @@
       }
 
       let resetStage = 'email';
+      let resetUsed = '';
       /* Sign-up emails may hold a link as well as (or instead of) a code. If they tap the link, their email is
          confirmed; we then sign them in with the password they just chose, here or when they come back to this tab */
       let pendingSignup = null;
@@ -10097,10 +10099,10 @@
             const token = document.getElementById('reset-code').value.trim();
             const pw = document.getElementById('reset-new-pw').value;
             if (pw.length < 8) throw new CloudError('Passwords need at least 8 characters.', 400);
-            const data = await cloudFetch('/auth/v1/verify', { method: 'POST', body: { type: 'recovery', email, token } });
-            setSession(data);
+            // A code only works once. If the new password was turned down, they can try another without a new code
+            if (resetUsed !== email + token || !session) { setSession(await cloudFetch('/auth/v1/verify', { method: 'POST', body: { type: 'recovery', email, token } })); resetUsed = email + token; }
             await cloudFetch('/auth/v1/user', { method: 'PUT', auth: true, body: { password: pw } });
-            resetStage = 'email';
+            resetUsed = ''; resetStage = 'email';
             authMode = 'signin';
             await afterSignIn(false);
           }
