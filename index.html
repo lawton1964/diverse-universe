@@ -15611,13 +15611,14 @@
           <div class="card stack-sm" style="margin-top:22px"><h3 style="margin:0">Want a list of your own?</h3><p class="sl-help">Put down what’s on your mind and do it one thing at a time. Free for 14 days, no card. What people share with you stays free either way.</p><button type="button" class="btn-primary" data-gv="own:1">Start my own list</button></div>`;
       }
       // Opens an invite or a list inside the app, so nobody gets sent off to another page
-      async function openGuestView(kind, tok, gid) {
+      async function openGuestView(kind, tok, gid, direct) {
         const box = document.getElementById('guest-view'), hold = document.getElementById('guest-view-in');
         hold.innerHTML = '<p class="sl-help" style="padding:24px">Opening…</p>'; box.classList.remove('hidden');
         document.getElementById('guest-view-back').focus({ preventScroll: true });
         const ask = openGuestView.n = (openGuestView.n || 0) + 1;
-        let url = '';
-        if (kind === 'invite') { const x = wmWith.invites.find((i) => i.t === tok); const g = gid || (x && x.g); if (g) url = `https://diverseuniverse.org/e#${tok}~${g}`; }
+        let url = direct || '';
+        if (url) { /* the link they tapped has everything in it */ }
+        else if (kind === 'invite') { const x = wmWith.invites.find((i) => i.t === tok); const g = gid || (x && x.g); if (g) url = `https://diverseuniverse.org/e#${tok}~${g}`; }
         else {
           const keys = readJSON('du_with_keys', {}), id = `${session.user.id}:${tok}`;
           try { if (!keys[id]) { keys[id] = (await callLists({ action: 'list_for_me_key', token: tok })).key; writeJSON('du_with_keys', keys); } url = `https://diverseuniverse.org/l#${tok}&k=${keys[id]}`; } catch (e) {}
@@ -16576,7 +16577,23 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         // Apple can change the address, such as after moving to a new phone
         try { if ((await native('alert-address')).address !== s.token) await appleSubscribe(); } catch (e) {}
       }
+      // An invite or shared list link from an email or message, tapped on a phone with the app. Gives back its parts, or null for anything else
+      function inviteLink(link) {
+        let u; try { u = new URL(String(link)); } catch (e) { return null; }
+        const page = (/^\/([el])(?:\.html)?$/.exec(u.pathname) || [])[1]; if (u.protocol !== 'https:' || !/^(www\.)?diverseuniverse\.org$/.test(u.host) || !page) return null;
+        const tok = (/^#([A-Za-z0-9_-]{20,64})(?=$|[~&?])/.exec(u.hash) || [])[1] || (page === 'l' && /^[A-Za-z0-9_-]{20,64}$/.test(u.searchParams.get('list') || '') ? u.searchParams.get('list') : ''); if (!tok) return null;
+        const gid = page === 'e' ? (/~([A-Za-z0-9_-]{12,40})(?=$|[&?])/.exec(u.hash) || [])[1] || '' : '', key = page === 'l' ? (/[#&]k=([A-Za-z0-9_-]{30,80})(?=$|&)/.exec(u.hash) || [])[1] || '' : '';
+        return { kind: page === 'e' ? 'invite' : 'list', tok, own: !!(gid || key), url: `https://diverseuniverse.org/${page}#${tok}${gid ? '~' + gid : ''}${key ? '&k=' + key : ''}` };
+      }
+      async function openInvite(v) {
+        if (signedIn()) {
+          openShared();
+          if (!v.own) { await wmWithLoad(); if ((v.kind === 'list' ? wmWith.lists : wmWith.invites).some((x) => x.t === v.tok)) { openGuestView(v.kind, v.tok); return; } } // already theirs, so it opens as them
+        }
+        openGuestView(v.kind, v.tok, '', v.url);
+      }
       function openAlertLink(link) {
+        const inv = inviteLink(link); if (inv) { openInvite(inv); return; }
         const u = new URL(String(link || './'), location.origin + '/'), q = u.searchParams, plans = q.get('plans');
         if (u.hash === '#mood') goToMoodCheckin();
         else if (u.hash === '#pulse') switchTab('pulse');
