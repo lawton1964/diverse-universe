@@ -2649,7 +2649,7 @@
     .ios-app .no-ios { display: none !important; }
     /* In the App Store app: no install steps, web prices or server notifications (the phone sends its own) */
     .ios-app #open-install-btn, .ios-app #set-install, .ios-app #home-card, .ios-app:not(.ios-pay) :is(#plus-modal .plan-cards, #plus-buy, #plus-note, #set-plus), .ios-app #set-coach { display: none !important; }
-    html:not(.ios-app) :is(#set-ios-remind, #set-ios-day, #set-apple, #set-ios-cover, #set-ios-cover-pick) { display: none; }
+    html:not(.ios-app) :is(#set-ios-remind, #set-ios-day, #set-ios-cover, #set-ios-cover-pick), html:not(.ios-app):not(.droid-app) #set-apple { display: none; }
     /* Words scrolling up don't run into the clock */
     .ios-app .app-shell::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); z-index: 45; pointer-events: none; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
     .ios-app:not(.ios-push) .push-row { display: none; }
@@ -8198,7 +8198,7 @@
       /* ----------------------------------------------------------------------
          WINS TRACKER (tasks done + focus time, streaks, badges)
          ---------------------------------------------------------------------- */
-      const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const nowTime = (d = new Date()) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
       const dayKeyOffset = (offset) => {
         const d = new Date();
@@ -10240,6 +10240,7 @@
         reelIndex = 0;
         if (syncMeta.dirty && syncAllowed()) { try { await syncNow('signout'); } catch (e) {} }
         if (NATIVE && appleSub().token) { await unsubscribeThisDevice(); nudgeDeviceOn = false; }
+        await dropWidget();
         try { await cloudFetch('/auth/v1/logout?scope=local', { method: 'POST', auth: true }); } catch (e) {}
         session = null;
         writeJSON(SESSION_KEY, null);
@@ -10295,6 +10296,7 @@
           if (!evWiped || !evWiped.ok) throw new Error('your event photos couldn’t be removed. Try again in a minute');
           const byHand = await endAppleSignIn();
           await restFetch('rpc/delete_my_account', { method: 'POST', body: {} });
+          try { localStorage.removeItem(WK); } catch (e) {}
           session = null;
           writeJSON(SESSION_KEY, null);
           stopTimer();
@@ -12192,6 +12194,28 @@
       }
       // Tasks you said to Siri wait on the server until the app opens, then land on Today
       let pullingVoice = false;
+      /* Ticked off without opening the app: on the Android widget, or with Done on a reminder. They wait on the server until we collect them */
+      let pullingDone = false;
+      async function pullDone() {
+        if (!signedIn() || pullingDone || !navigator.onLine) return;
+        pullingDone = true;
+        try {
+          const rows = await restFetch('done_inbox?select=task_id,created_at&order=created_at.asc&limit=50');
+          if (!Array.isArray(rows) || !rows.length) return;
+          const said = [];
+          rows.forEach((r) => {
+            const it = state.priorities.find((p) => p.id === r.task_id); if (!it || it.done) return;
+            setTaskDone(it, true); said.push(it.text);
+            const day = new Date(r.created_at), w = state.wins.filter((x) => x.taskId === it.id).pop(); // the win belongs to the day they ticked it
+            if (w && !isNaN(day)) { w.date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`; w.time = nowTime(day); }
+          });
+          if (said.length) { saveState(); renderPriorities(); renderWins(); renderNowCard(); }
+          await restFetch(`done_inbox?task_id=in.(${rows.map((r) => encodeURIComponent(`"${r.task_id}"`)).join(',')})`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+          if (said.length) showToast(said.length === 1 ? `Done: ${said[0].slice(0, 40)}` : `${said.length} tasks ticked off`);
+        } catch (e) { /* quiet: try again next time */ }
+        finally { pullingDone = false; }
+      }
+      const pullIn = () => pullDone().then(pullVoice);
       async function pullVoice() {
         if (!signedIn() || pullingVoice || !navigator.onLine || !voiceOn()) return;
         pullingVoice = true;
@@ -12240,6 +12264,11 @@
           }, 450);
         }
         else if (doIt === 'break') { used = true; switchTab('priorities'); setTimeout(startBreak, 300); }
+        else if (doIt === 'widget') { used = true; switchTab('priorities'); setTimeout(() => { if (apReady() && !NATIVE && signedIn()) openApple(); }, 400); }
+        else if (doIt === 'tick') { // Done on a reminder, when the server couldn't be reached
+          used = true; switchTab('priorities');
+          const it = state.priorities.find((p) => p.id === params.get('id')); if (it && !it.done) setTimeout(() => setTaskDone(it, true), 450);
+        }
         else if (doIt === 'goals') { used = true; setTimeout(openGoalsView, 200); }
         else if (doIt === 'reflect') {
           used = true;
@@ -14263,10 +14292,45 @@
         { t: 'On your wrist too', pic: '<div class="ap-k"><small>Your one thing</small><b>Write the party invite</b><span class="ap-row"><span>Begin</span><span>Done</span></span></div>', can: () => !apIpad(),
           p: 'Got an Apple Watch? See your one thing, start a timer or add a task by voice, with your phone in another room.' }
       ];
+      /* The same for the Android app, from version 9 (1.0.8) */
+      const WK = 'du_widget_keys'; // every key this phone was given, so signing out can end them all
+      let widgetAsked = false;
+      const dropWidget = () => { const ks = readJSON(WK, []); try { localStorage.removeItem(WK); } catch (e) {} return Promise.all(ks.map((k) => cloudFetch('/rest/v1/rpc/drop_widget_key', { method: 'POST', body: { p_key: k } }).catch(() => {}))); };
+      // Makes this phone its own key, then hands it to the Android side, which asks before it shows anything
+      async function linkWidget() {
+        try {
+          const key = await restFetch('rpc/make_widget_key', { method: 'POST', body: {} });
+          if (typeof key !== 'string' || key.length < 30) throw new Error('no key');
+          writeJSON(WK, [...readJSON(WK, []), key].slice(-5)); widgetAsked = true;
+          const a = document.createElement('a');
+          a.href = `intent://widget?k=${encodeURIComponent(key)}#Intent;scheme=diverseuniverse;package=io.github.lawton1964.diverseuniverse;end`;
+          a.click();
+        } catch (e) { showToast('Couldn’t set that up. Check you’re online and try again'); }
+      }
+      async function nudgesFromTour() {
+        await Promise.all([loadNudgePrefs(), checkDeviceSubscribed()]);
+        if (!(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn)) await toggleNudgesMaster();
+        if (notifyPerm() === 'denied') showToast('Notifications are blocked. Allow them for Diverse Universe in your phone’s settings');
+      }
+      const AN = [
+        { t: 'See it without opening the app', pic: '<div class="ap-c" style="border-radius: 26px;"><img src="icons/maxi.svg" alt="" width="40" /><b><small>Your one thing</small>Write the party invite</b><span class="ap-tick">✓</span></div>', can: () => signedIn(),
+          p: 'Put your one thing on your home screen. Tap the tick when it’s done, and the next one comes up.', b: 'Add the widget', on: () => widgetAsked, go: () => linkWidget() },
+        { t: 'Reminders you can answer', pic: '<div class="ap-l" style="flex-wrap: wrap;"><img src="icons/maxi.svg" alt="" /><span><b>Ring the dentist</b><small style="font-weight: 500;">2pm, in 10 minutes.</small></span><span class="ap-row" style="flex: 1 0 100%; display: flex; justify-content: flex-start; gap: 22px;"><b>Done</b><b>Snooze 15 min</b></span></div>', can: () => signedIn() && pushSupported(),
+          p: 'Give a task a time and your phone can remind you. Tap <b>Done</b> or <b>Snooze</b> right there.', b: 'Turn on nudges', on: () => !!(nudgePrefs && nudgePrefs.enabled && nudgeDeviceOn), go: () => nudgesFromTour() },
+        { t: 'Hold the icon for a shortcut', pic: '<div class="ap-w" style="height: auto; width: 230px; gap: 14px; border-radius: 26px;"><b style="font-size: 1.02rem;">Add a task</b><b style="font-size: 1.02rem;">Brain dump</b><b style="font-size: 1.02rem;">Start focus</b><b style="font-size: 1.02rem;">Talk to Coach</b></div>',
+          p: 'Press and hold Diverse Universe on your home screen, then pick one. It opens in the right spot.' },
+        { t: 'Just say it', pic: '<div class="ap-s">“Ring mum, book the car in and buy milk”<small>Three tasks, sorted for you.</small></div>',
+          p: 'Open <b>Brain dump</b> and tap the microphone. Messy is fine.' },
+        { t: 'Send things here from other apps', pic: '<div class="ap-c"><b>Footy training moves to 5pm Thursday<small>Share, then Diverse Universe</small></b><em>Added</em></div>',
+          p: 'In Messages, Gmail or Chrome, select the words, tap <b>Share</b> and pick <b>Diverse Universe</b>. It lands on your list.' },
+        { t: 'Hear from your people', pic: '<div class="ap-c"><img src="icons/maxi.svg" alt="" width="40" /><b>Sam ticked off Milk<small>Shopping list</small></b></div>',
+          p: 'Get a notification when someone adds to a list, sends a message or replies to your invite.', b: 'Turn on notifications', can: () => signedIn() && pushSupported(), on: () => alOn(), go: async () => { const say = await turnOnAlerts(); if (say) showToast(say); } }
+      ];
+      const apReady = () => !!NATIVE || androidV() >= 9;
       let apAt = 0, apList = [];
       function openApple() {
         if (typeof closeSettings === 'function') closeSettings();
-        apList = AP.filter((x) => !x.can || x.can()); apAt = 0;
+        apList = (NATIVE ? AP : AN).filter((x) => !x.can || x.can()); apAt = 0; widgetAsked = false;
         try { localStorage.setItem(AP_KEY, '1'); } catch (e) {}
         if (!tourOpen()) { tourBack = document.activeElement; tourEl('tour').classList.remove('hidden'); }
         showApple();
@@ -14391,10 +14455,10 @@
       function showStop() {
         const stop = tourStops[tourStep];
         const last = tourStep === tourStops.length - 1;
-        if (!stop) { if (NATIVE && !apSeen()) openApple(); else endTour(false); return; }
+        if (!stop) { if (apReady() && !apSeen()) openApple(); else endTour(false); return; }
         const body = stop.text();
         tourEl('tour-tip').innerHTML = `<h2 id="tour-title" tabindex="-1">${stop.title}</h2>${stop.raw ? body : `<p>${body}</p>`}
-          <div class="tour-foot"><small>${tourStep + 1} of ${tourStops.length}</small><div>${last ? '' : '<button type="button" class="tour-end" data-tour="skip">Skip</button>'}<button type="button" data-tour="next">${last && !(NATIVE && !apSeen()) ? 'Start my day' : 'Next'}</button></div></div>`;
+          <div class="tour-foot"><small>${tourStep + 1} of ${tourStops.length}</small><div>${last ? '' : '<button type="button" class="tour-end" data-tour="skip">Skip</button>'}<button type="button" data-tour="next">${last && !(apReady() && !apSeen()) ? 'Start my day' : 'Next'}</button></div></div>`;
         placeStop(true);
         tourEl('tour-title').focus({ preventScroll: true });
       }
@@ -14463,6 +14527,7 @@
       function bindTour() {
         tourEl('set-tour').addEventListener('click', openTour);
         tourEl('set-apple').addEventListener('click', openApple);
+        if (!NATIVE) tourEl('set-apple').querySelector('.set-text').innerHTML = '<b>What it can do on Android</b><span>Widget, reminders, shortcuts, sharing</span>';
         tourEl('tour').addEventListener('click', (e) => {
           const idea = e.target.closest('[data-idea]');
           if (idea) { tourAddTask(idea.dataset.idea); return; }
@@ -14520,6 +14585,7 @@
       const isIosWeb = () => isIOS() && !isStandalone();
       const IDEAS = [
         { id: 'apple', day: 0, t: 'This app does more on Apple', p: 'Widgets, Siri, your calendar and a timer on the Lock Screen. A quick look takes a minute.', b: 'Show me', can: () => !!NATIVE && !apSeen(), go: () => openApple() },
+        { id: 'android', day: 0, t: 'This app does more on Android', p: 'A widget you can tick, reminders you can answer and quick shortcuts. A quick look takes a minute.', b: 'Show me', can: () => !NATIVE && apReady() && !apSeen(), go: () => openApple() },
         { id: 'remind', day: 0, t: 'Want a nudge tomorrow morning?', p: 'Pick a time, and your phone can remind you about your one thing.', b: 'Set one up', can: () => signedIn() && pushSupported() && state.wins.some((w) => w.type === 'task'), used: () => !!(nudgePrefs && nudgePrefs.enabled), go: () => openNudges() },
         { id: 'stuck', day: 1, t: 'Can’t get going?', p: 'Tap I’m stuck on any task. You’ll get a first step that takes a couple of minutes.', b: 'Try it', can: () => !!currentOneThing(), go: () => { const x = document.querySelector('#now-card [data-now="stuck"]'); if (x) x.click(); } },
         { id: 'dump', day: 2, t: 'Got a lot on your mind?', p: 'Do a brain dump. Say it or type it, messy is fine, and it gets sorted into tasks.', b: 'Brain dump', can: () => !!currentOneThing(), go: () => openDump() },
@@ -16408,6 +16474,14 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         return Date.now() - first > (appGate.trial_days || 14) * 86400000;
       }
       // In the Android app (Play Store). Remembered, because only the first open carries the app referrer
+      // Newer Android versions say which one they are when they open us (?app=9), so we only offer what that version can do
+      function androidV() { try { return inAndroidApp() ? Number(localStorage.getItem('du_app_v')) || 0 : 0; } catch (e) { return 0; } }
+      (() => {
+        const u = new URL(location.href), v = Number(u.searchParams.get('app')); if (!u.searchParams.has('app')) return;
+        try { if (v > 0 && v < 1000) localStorage.setItem('du_app_v', String(v)); } catch (e) {}
+        u.searchParams.delete('app'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+      })();
+      if (androidV() >= 9) document.documentElement.classList.add('droid-app');
       // In the iPhone app (App Store). Its shell adds "DiverseUniverseApp-iOS" to the browser name
       function inIOSApp() {
         try { if (/DiverseUniverseApp-iOS/.test(navigator.userAgent)) localStorage.setItem('du_ios_app', '1'); return localStorage.getItem('du_ios_app') === '1'; } catch (e) { return /DiverseUniverseApp-iOS/.test(navigator.userAgent); }
@@ -19792,7 +19866,7 @@ How to reply:
         });
         document.getElementById('ci-pop').addEventListener('click', (e) => { if (e.target.id === 'ci-pop') { ciState().snoozeUntil = Date.now() + 60 * 60000; saveState(); closeCheckinPop(); } });
         // Opened from the check-in notification
-        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { openSharedList(e.data.list); slRefresh(true); } if (e.data && e.data.open === 'withme') openWithMe(e.data.kind, e.data.tok); if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
+        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { openSharedList(e.data.list); slRefresh(true); } if (e.data && e.data.open === 'withme') openWithMe(e.data.kind, e.data.tok); if (e.data && e.data.ticked) pullDone(); if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
         renderCheckinCard();
         setInterval(maybeShowCheckinPopup, 5 * 60000);
         setTimeout(maybeShowCheckinPopup, 1500);
@@ -24148,7 +24222,7 @@ Reply with JSON only, no other text:
         renderAccountPill();
         renderWelcome();
         stepsOpen(); stopMailLink();
-        handleOAuthReturn().then((handled) => { if (!handled && signedIn()) syncNow('open').then(pullVoice, pullVoice).then(awayCheck, awayCheck); else if (!handled) setTimeout(awayCheck, 900); });
+        handleOAuthReturn().then((handled) => { if (!handled && signedIn()) syncNow('open').then(pullIn, pullIn).then(awayCheck, awayCheck); else if (!handled) setTimeout(awayCheck, 900); });
         refreshProviders();
 
         // App shortcuts from the installed icon (long-press / right-click)
@@ -24207,7 +24281,7 @@ Reply with JSON only, no other text:
           if (document.visibilityState !== 'visible') return;
           if (state.approvedDive) tickDive();
           renderGoals();
-          stepsOpen(); syncNow('focus').then(pullVoice, pullVoice).then(awayCheck, awayCheck);
+          stepsOpen(); syncNow('focus').then(pullIn, pullIn).then(awayCheck, awayCheck);
           pullReplies();
           document.getElementById('header-date').textContent = formatFriendlyDate();
           renderCarryOverBanner();

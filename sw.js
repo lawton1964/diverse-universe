@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v231';
+const CACHE = 'diverse-universe-v232';
 // Kept small so the first visit is quick. The reading fonts are saved the first time someone picks one
 const APP_FILES = [
   './',
@@ -75,11 +75,19 @@ self.addEventListener('fetch', (event) => {
 
 /* Gentle nudges: show what the server sends, and open the app when tapped */
 // Buttons on a notification, by kind of nudge
-const NUDGES_URL = 'https://rhozzzyfucjcswpienpb.supabase.co/functions/v1/nudges';
-function actionsFor(tag) {
+const REMINDER_URL = 'https://rhozzzyfucjcswpienpb.supabase.co/functions/v1/reminder';
+// Which task a reminder is about: its tag is t:<task>:<time>. A snoozed one carries that tag in its link
+function taskOf(tag, url) {
+  let from = String(tag || '');
+  if (from === 'snooze') try { from = new URL(url || './', self.registration.scope).searchParams.get('task') || ''; } catch (e) { from = ''; }
+  const m = /^t:(.+):\d{2}:\d{2}$/.exec(from);
+  return m ? { id: m[1], tag: from } : null;
+}
+function actionsFor(tag, url) {
+  if (taskOf(tag, url)) return [{ action: 'tick', title: 'Done' }, { action: 'snooze', title: 'Snooze 15 min' }];
   if (['morning', 'midday', 'comeback', 'snooze'].includes(tag)) return [{ action: 'focus', title: 'Start focus' }, { action: 'snooze', title: 'Snooze 15 min' }];
   if (tag === 'timer') return [{ action: 'done', title: 'Mark it done' }, { action: 'focus', title: 'Another block' }];
-  if (String(tag || '').startsWith('t:') || tag === 'admin') return [{ action: 'open', title: 'Open' }, { action: 'snooze', title: 'Snooze 15 min' }];
+  if (tag === 'admin') return [{ action: 'open', title: 'Open' }, { action: 'snooze', title: 'Snooze 15 min' }];
   if (tag === 'break') return [{ action: 'break', title: 'Take 5' }, { action: 'snooze', title: 'In 15 min' }];
   if (tag === 'dive') return [{ action: 'back', title: 'Back to my one thing' }, { action: 'snooze', title: '15 more min' }];
   return [];
@@ -97,7 +105,7 @@ self.addEventListener('push', (event) => {
       tag: data.tag || 'nudge',
       renotify: !!data.renotify,
       silent: !!data.silent,
-      actions: actionsFor(data.tag),
+      actions: actionsFor(data.tag, data.url),
       data: { url: data.url || './', title, body: data.body || '', tag: data.tag || 'nudge' }
     })
   );
@@ -108,10 +116,27 @@ self.addEventListener('notificationclick', (event) => {
   const d = event.notification.data || {};
   if (event.action === 'snooze') {
     // Ask the server to send this again later; nothing opens
-    event.waitUntil(self.registration.pushManager.getSubscription().then((sub) => sub && fetch(NUDGES_URL, {
+    event.waitUntil(self.registration.pushManager.getSubscription().then((sub) => sub && fetch(REMINDER_URL, {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ mode: 'snooze', endpoint: sub.endpoint, minutes: 15, title: d.title, body: d.body })
+      body: JSON.stringify({ mode: 'snooze', endpoint: sub.endpoint, minutes: 15, title: d.title, body: d.body, tag: (taskOf(d.tag, d.url) || {}).tag || '' })
     })).catch(() => {}));
+    return;
+  }
+  const task = taskOf(d.tag, d.url);
+  if (event.action === 'tick' && task) {
+    // Ticked off without opening the app. If the app is open it catches up straight away; if we can't reach the server, open it and tick there
+    event.waitUntil(self.registration.pushManager.getSubscription().then((sub) => fetch(REMINDER_URL, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'done', endpoint: sub.endpoint, tag: task.tag })
+    })).then((r) => { if (!r.ok) throw new Error('not saved'); return self.clients.matchAll({ type: 'window', includeUncontrolled: true }); })
+      .then((list) => list.forEach((c) => c.postMessage({ ticked: true })))
+      .catch(() => {
+        const go = `?do=tick&id=${encodeURIComponent(task.id)}`;
+        return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+          const c = list.find((x) => x.url.startsWith(self.registration.scope) && 'focus' in x);
+          if (c) { c.postMessage({ go }); return c.focus(); }
+          return self.clients.openWindow(new URL(go, self.registration.scope).href);
+        });
+      }));
     return;
   }
   const GO = { focus: '?do=focus', done: '?do=done', back: '?do=today', break: '?do=break' };
