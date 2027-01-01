@@ -8581,8 +8581,7 @@
       function renderClimbAnchorOptions() {
         const select = document.getElementById('climb-anchor');
         const open = state.priorities.filter((p) => !p.done && !notYet(p));
-        const urgent = (p) => (p.tags || []).includes('urgent');
-        const sorted = [...open.filter(urgent), ...open.filter((p) => !urgent(p) && p.isPriority), ...open.filter((p) => !urgent(p) && !p.isPriority)];
+        const sorted = todayFirst(open);
         if (!sorted.length) {
           select.innerHTML = '<option value="">Just breathe and pick one thing next</option>';
           return;
@@ -9880,7 +9879,7 @@
          One tick on a shared total for each step ("made a first win"), with the day this device started. Nothing says who,
          and no words from the app are sent. Off for people already here, in the store app, and when the browser asks not to be tracked */
       const STEP_KEY = 'du_steps';
-      const stepOk = () => !NATIVE && !isFileProtocol && cloudReady() && navigator.doNotTrack !== '1' && navigator.globalPrivacyControl !== true;
+      const stepOk = () => !NATIVE && (window.__du_count || (!navigator.webdriver && location.hostname === 'app.diverseuniverse.org')) && cloudReady() && navigator.doNotTrack !== '1' && navigator.globalPrivacyControl !== true;
       const stepAge = () => { const k = readJSON(STEP_KEY, null); return k && k.from ? Math.round((new Date(todayKey() + 'T12:00:00') - new Date(k.from + 'T12:00:00')) / 864e5) : -1; };
       function countStep(step) {
         const k = readJSON(STEP_KEY, null); if (!k || !k.from || k.done.includes(step) || !stepOk()) return;
@@ -9889,7 +9888,9 @@
       }
       function stepsOpen() {
         if (readJSON(STEP_KEY, null) === null) writeJSON(STEP_KEY, { from: !signedIn() && !hasMeaningfulData(state) && !readJSON(GUEST_KEY, false) ? todayKey() : '', done: [] });
-        countStep('open'); if (stepAge() === 1) countStep('day2');
+        // Robots that read web pages load it too, so a visit counts once someone taps, scrolls or types
+        const real = () => { ['pointerdown', 'keydown', 'wheel'].forEach((k) => removeEventListener(k, real)); countStep('open'); if (stepAge() === 1) countStep('day2'); };
+        ['pointerdown', 'keydown', 'wheel'].forEach((k) => addEventListener(k, real, { passive: true }));
       }
       const guesting = () => canTry() && readJSON(GUEST_KEY, false) === true;
       const gateActive = () => cloudReady() && !signedIn() && !guesting();
@@ -10615,7 +10616,7 @@
         const anchored = open.find((p) => p.id === anchoredPriorityId);
         const kept = open.find((p) => p.id === state.nowId);
         const tasks = open.filter(isTask);
-        return anchored || kept || tasks.find((p) => p.isPriority) || tasks[0] || null;
+        return anchored || kept || todayFirst(tasks)[0] || null;
       }
 
       /* ---------- In progress: what you're working on now, in your own tasks and in shared lists ---------- */
@@ -11154,7 +11155,6 @@
         });
       }
 
-      let todayListOpen = false;
       let tourDemo = false; // the walk-through is showing an example task. It's only drawn, never saved
       const TOUR_DEMO = { id: 'tour_demo', text: 'Write the party invite', role: 'Do', isPriority: true, done: false };
 
@@ -11316,14 +11316,11 @@
         const tab = document.getElementById('tab-priorities');
         const empty = !item;
         renderDayEnd();
-        tab.classList.toggle('list-open', todayListOpen);
         tab.classList.toggle('is-empty', empty);
         document.getElementById('empty-today').classList.toggle('hidden', !empty);
         const etf = document.getElementById('et-focus');
         etf.classList.toggle('hidden', !empty);
         etf.textContent = `Or just start a ${mins}-minute focus`;
-        const more = document.getElementById('today-more');
-        if (more) more.setAttribute('aria-expanded', String(todayListOpen));
         el.classList.toggle('nc-empty', empty);
         if (empty) el.classList.add('nc-hero');
         if (empty) tab.classList.remove('is-focusing');
@@ -12344,8 +12341,7 @@
         const all = document.getElementById('un-all');
         if (!list || !all) return;
         const open = state.priorities.filter((p) => !p.done && !notYet(p) && (!item || p.id !== item.id));
-        const urgent = (p) => (p.tags || []).includes('urgent');
-        const sorted = [...open.filter(urgent), ...open.filter((p) => !urgent(p) && p.isPriority), ...open.filter((p) => !urgent(p) && !p.isPriority)];
+        const sorted = todayFirst(open);
         list.innerHTML = sorted.length ? sorted.slice(0, 2).map((p) => `
           <div class="un-row">
             <button type="button" class="un-tick" data-un-done="${p.id}" aria-label="Mark done: ${escapeHtml(p.text)}"></button>
@@ -12389,7 +12385,8 @@
           if (action === 'break') { startBreak(); return; }
           if (action === 'details' && item) { openTaskSheet(item.id); return; }
           if (action === 'add' || !item) {
-            document.getElementById('priority-input').focus();
+            document.getElementById('tab-priorities').classList.add('qa-on');
+            document.getElementById('quick-add-input').focus();
             return;
           }
           if (action === 'start') {
@@ -12431,9 +12428,9 @@
               renderNowCard();
             }
           } else if (action === 'next') {
-            // Move on without starting anything. Same order as Up next: Top Priorities first.
+            // Move on without starting anything. Same order as Up next.
             const open = state.priorities.filter((p) => !p.done && !notYet(p));
-            const ordered = [...open.filter((p) => p.isPriority), ...open.filter((p) => !p.isPriority)];
+            const ordered = todayFirst(open.filter(isTask));
             if (ordered.length < 2) { showToast('This is the only task left'); return; }
             const idx = ordered.findIndex((p) => p.id === item.id);
             const next = ordered[(idx + 1) % ordered.length];
@@ -12489,12 +12486,10 @@
           const qi = document.getElementById('quick-add-input');
           const text = qi.value.trim();
           if (!text) { qi.focus(); return; }
-          const wasOpen = todayListOpen;
           document.getElementById('priority-input').value = text;
           window.__duQuickAdding = true;
           try { document.getElementById('priority-form').requestSubmit(); } finally { window.__duQuickAdding = false; }
           qi.value = '';
-          todayListOpen = wasOpen;
           renderNowCard();
           renderTodayStats();
           document.getElementById('tab-priorities').classList.remove('qa-on');
@@ -12611,12 +12606,6 @@
         document.getElementById('et-talk').addEventListener('click', () => { openDump(); setTimeout(() => { if (!dumpListening) toggleDumpMic(); }, 120); });
         document.getElementById('et-snap').addEventListener('click', () => { openDump(); pickDumpPhoto(); });
         document.getElementById('et-focus').addEventListener('click', () => switchTab('timer'));
-        document.getElementById('priority-input').addEventListener('focus', () => { if (!todayListOpen) { todayListOpen = true; renderNowCard(); } });
-        document.getElementById('today-more').addEventListener('click', () => {
-          todayListOpen = !todayListOpen;
-          renderNowCard();
-          if (todayListOpen) setTimeout(() => document.getElementById('today-stats').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-        });
       }
 
 
@@ -16320,8 +16309,8 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
       function buildPrintSheet() {
         const today = todayKey();
         const dateLabel = new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
-        const open = state.priorities.filter((p) => !p.done && !notYet(p));
-        const one = open.find((p) => p.id === anchoredPriorityId) || open.find((p) => p.isPriority) || open[0] || null;
+        const open = todayFirst(state.priorities.filter((p) => !p.done && !notYet(p)));
+        const one = currentOneThing() || open[0] || null;
         const rest = open.filter((p) => p !== one).slice(0, 7);
         const blanks = Math.max(3, 9 - rest.length);
         const roleNote = (r) => (r === 'Delegate' ? 'ask someone' : r === 'Coach' ? 'talk it through' : '');
@@ -16514,7 +16503,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
       const REMIND_KEY = 'du_ios_remind';
       const REMIND_LEAD = 10; // minutes before a task's time
       function nativeToday() {
-        const open = state.priorities.filter((p) => !p.done), one = currentOneThing();
+        const open = todayFirst(state.priorities.filter((p) => !p.done && !notYet(p))), one = currentOneThing();
         const next = open.filter((p) => !one || p.id !== one.id).slice(0, 3);
         return { one: one ? one.text : '', next: next.map((p) => p.text), ids: [...(one ? [one] : []), ...next].map((p) => p.id), left: open.length, done: state.priorities.filter((p) => p.done && (p.date === todayKey() || p.doneAt >= new Date(todayKey() + 'T00:00').getTime())).length };
       }
@@ -20443,6 +20432,9 @@ How to reply:
       // Somewhere to be, on a day. Not a task: it isn't counted, and it never becomes your one thing by itself
       function isEvt(p) { return !!(p && laValidDate(p.due) && (p.tags || []).some((t) => t === 'appt' || t === 'booking')); }
       const isTask = (p) => !isEvt(p);
+      // What comes first on Today. Something due weeks away waits behind what's for today, even with a star
+      const todayRank = (p) => { const later = p.due && p.due > todayKey(); return later ? 5 : (p.tags || []).includes('urgent') ? 0 : isEvt(p) ? 1 : p.isPriority ? 2 : p.due ? 3 : 4; };
+      const todayFirst = (list) => [...list].sort((a, b) => todayRank(a) - todayRank(b) || (todayRank(a) > 4 ? a.due.localeCompare(b.due) : 0));
       const notYet = (p) => !!p.tucked || (isEvt(p) && tkDays(p.due) > 1) || !!(p.repeatOf && p.due && p.due > todayKey()); // the next one waits off Today until its day
       function spawnRepeat(item) {
         if (!item.repeat || item.repeatNext) return null;
@@ -21000,13 +20992,9 @@ How to reply:
         }
         if (!open.some((p) => p.id === anchoredPriorityId)) {
           const kept = open.find((p) => p.id === state.nowId);
-          const firstFlagged = open.find((p) => p.isPriority);
-          anchoredPriorityId = (kept || firstFlagged || open[0]).id;
+          anchoredPriorityId = (kept || todayFirst(open)[0]).id;
         }
-        const sortedForTimer = [
-          ...open.filter((p) => p.isPriority),
-          ...open.filter((p) => !p.isPriority)
-        ];
+        const sortedForTimer = todayFirst(open);
         select.innerHTML = sortedForTimer.map((p) => `
           <option value="${p.id}" ${p.id === anchoredPriorityId ? 'selected' : ''}>${escapeHtml(p.text)}</option>
         `).join('');
@@ -21030,7 +21018,7 @@ How to reply:
         cur.setAttribute('aria-expanded', String(foOpen));
         list.classList.toggle('hidden', !foOpen);
         if (foOpen) {
-          const sorted = [...open.filter((p) => p.isPriority), ...open.filter((p) => !p.isPriority)];
+          const sorted = todayFirst(open);
           list.innerHTML = sorted.map((p) => `<button type="button" class="fo-opt ${p.id === anchoredPriorityId ? 'on' : ''}" role="option" aria-selected="${p.id === anchoredPriorityId}" data-fo="${p.id}">${p.isPriority ? `<i class="fo-star">${STAR}</i>` : '<i class="fo-dot"></i>'}<span>${escapeHtml(p.text)}</span></button>`).join('');
         }
       }
@@ -22702,7 +22690,6 @@ Reply with JSON only, no other text:
         });
 
         document.getElementById('priority-form').addEventListener('submit', (e) => {
-          todayListOpen = true;
           e.preventDefault();
           const input = document.getElementById('priority-input');
           const text = input.value.trim();
