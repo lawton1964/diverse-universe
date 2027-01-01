@@ -2,6 +2,10 @@
 <html lang="en" data-theme="light" data-text-size="normal">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    /* Google only sends people back to a web address. When the iPhone or iPad app asked, pass it straight on to the app */
+    try { if (/[#&]state=ios\./.test(location.hash) && !/DiverseUniverseApp-iOS/.test(navigator.userAgent)) location.replace('diverseuniverse://auth' + location.hash); } catch (e) {}
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <script>
     /* Chrome's "Desktop site" setting on a phone ignores the viewport tag above and lays the page
@@ -10446,17 +10450,20 @@
         const redirect = location.origin + location.pathname;
         location.href = `${CLOUD.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirect)}`;
       }
+      async function googleAddress(back, from = '') {
+        const nonce = randomHex();
+        const stateKey = from + randomHex();
+        const hashed = await sha256Hex(nonce);
+        writeJSON(OAUTH_PENDING_KEY, { at: Date.now(), nonce, state: stateKey });
+        return 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+          client_id: GOOGLE_CLIENT_ID, redirect_uri: back, response_type: 'id_token',
+          scope: 'openid email profile', nonce: hashed, state: stateKey, prompt: 'select_account'
+        });
+      }
       async function googleRedirect() {
         if (NATIVE) { nativeSignIn('google'); return; }
         if (!GOOGLE_DIRECT || !GOOGLE_CLIENT_ID || !window.crypto || !crypto.subtle) { googleViaServer(); return; }
-        const nonce = randomHex();
-        const stateKey = randomHex();
-        const hashed = await sha256Hex(nonce);
-        writeJSON(OAUTH_PENDING_KEY, { at: Date.now(), nonce, state: stateKey });
-        location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
-          client_id: GOOGLE_CLIENT_ID, redirect_uri: location.origin + '/', response_type: 'id_token',
-          scope: 'openid email profile', nonce: hashed, state: stateKey, prompt: 'select_account'
-        });
+        location.href = await googleAddress(location.origin + '/');
       }
       // Back from Google with a sign-in token. Only accepted if this device asked for it in the last 15 minutes
       async function finishGoogleDirect(idToken, stateKey) {
@@ -16684,7 +16691,8 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
             if (r.code) appleCall('signed_in', { code: r.code }).catch(() => {}); // so it can be ended if they ever delete the account
             await afterSignIn(!!(data.user && data.user.created_at && Date.now() - Date.parse(data.user.created_at) < 5 * 60000));
           } else {
-            const r = await native('google', { url: `${CLOUD.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent('diverseuniverse://auth')}` });
+            // Straight to Google, so the phone's question names Google and not our server. "ios." brings them back to the app
+            const r = await native('google', { url: await googleAddress('https://app.diverseuniverse.org/', 'ios.') });
             history.replaceState(null, '', location.pathname + '#' + r.fragment);
             await handleOAuthReturn();
           }
