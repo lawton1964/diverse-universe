@@ -1768,6 +1768,7 @@
     .ev-people span.invited button { padding: 6px 4px 6px 11px; font: inherit; font-weight: 600; background: none; color: inherit; }
     .ev-people span.invited .ev-unx { padding: 4px 6px; color: var(--text-muted); font-size: 1rem; }
     .ev-picks button { min-height: 40px; padding: 6px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 700; background: var(--accent-primary-soft); color: var(--accent-primary); border: 1px solid var(--accent-primary-border); }
+    .ev-set { margin-top: 14px; } .ev-set summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; } .ev-set summary::after { content: '▾'; margin-left: 8px; } .ev-set[open] summary::after { content: '▴'; }
     .ev-people .ev-nm { font: inherit; font-weight: 600; background: none; color: inherit; padding: 2px 0; text-decoration: underline dotted; text-underline-offset: 3px; }
     #guest-view { position: fixed; inset: 0; z-index: 900; background: #FFFFFF; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
     #guest-view.hidden { display: none; }
@@ -6564,6 +6565,25 @@
     </div>
   </div>
 
+  <div id="inv-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inv-title">
+    <div class="card card-lg modal-card stack-md">
+      <div class="row-between" style="flex-wrap: nowrap;">
+        <h2 id="inv-title" style="font-size: 1.25rem; font-weight: 700;">Who are you inviting?</h2>
+        <button id="inv-close" type="button" class="icon-sm-btn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <form id="inv-form" class="stack-sm">
+        <label for="inv-name" class="field-label">One person</label>
+        <input id="inv-name" type="text" maxlength="40" class="input-field" placeholder="Their name, like Sam" autocomplete="off" enterkeyhint="send" />
+        <button type="submit" class="btn-primary" style="min-height: 48px;">Send their own link</button>
+        <p style="font-size: 0.9rem; color: var(--text-secondary);">It’s just for them. They tap yes or no, with nothing to type.</p>
+      </form>
+      <div class="stack-sm" style="border-top: 1px solid var(--border-subtle); padding-top: 14px;">
+        <p class="field-label">A group</p>
+        <button id="inv-group" type="button" class="btn-secondary" style="min-height: 48px;">Share one link</button>
+        <p id="inv-group-say" style="font-size: 0.9rem; color: var(--text-secondary);"></p>
+      </div>
+    </div>
+  </div>
   <div id="mins-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mins-title">
     <div class="card card-lg modal-card stack-md">
       <div class="row-between" style="flex-wrap: nowrap;">
@@ -12598,6 +12618,12 @@
         });
         document.getElementById('mins-form').addEventListener('submit', (e) => { e.preventDefault(); useMins(document.getElementById('mins-input').value); });
         document.getElementById('timer-own').addEventListener('click', openMins);
+        document.getElementById('inv-close').addEventListener('click', evInvClose);
+        document.getElementById('inv-modal').addEventListener('click', (e) => { if (e.target.id === 'inv-modal') evInvClose(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('inv-modal').classList.contains('hidden')) evInvClose(); });
+        document.getElementById('inv-form').addEventListener('submit', (e) => { e.preventDefault(); const n = document.getElementById('inv-name').value.trim(); if (!n) { showToast('Add their name'); document.getElementById('inv-name').focus(); return; } evInviteOne(n); });
+        document.getElementById('inv-group').addEventListener('click', () => { const ev = evGet(evInvTok); evInvClose(); if (ev) evShare(ev, false); });
+        document.getElementById('ev-pane').addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('ev-set')) evSetOpen = e.target.open; }, true);
         document.getElementById('qa-open').addEventListener('click', () => {
           document.getElementById('tab-priorities').classList.add('qa-on');
           document.getElementById('quick-add-input').focus();
@@ -17864,6 +17890,19 @@ How to reply:
         }
       }
       const evWhenLine = (e) => [plWhen(e.on_date), e.at_time, e.place ? `at ${e.place}` : ''].filter(Boolean).join(' · ') || 'No date yet';
+      // One person gets their own link. A group shares one, and the host says yes to each person who replies
+      let evInvTok = '';
+      function evInvite(e) {
+        evInvTok = e.t; document.getElementById('inv-name').value = '';
+        document.getElementById('inv-group-say').textContent = e.approve ? 'Good for a group chat. Nobody’s on the list until you say yes.' : 'Good for a group chat. Anyone with the link can reply, because “Approve new guests” is off for this event.';
+        document.getElementById('inv-modal').classList.remove('hidden'); setTimeout(() => document.getElementById('inv-name').focus(), 60);
+      }
+      const evInvClose = () => document.getElementById('inv-modal').classList.add('hidden');
+      async function evInviteOne(name) {
+        const ev = evGet(evInvTok); if (!ev) return; const before = new Set((ev.guests || []).map((x) => x.k));
+        evInvClose(); await evOp({ type: 'invite_named', name });
+        const e2 = evGet(ev.t), g = e2 && (e2.guests || []).find((x) => x.status === 'invited' && x.link && !before.has(x.k)); if (g) evShare(e2, false, g);
+      }
       async function evShare(e, nudge, g) {
         if (e.link_hours) { try { const d = await callEvents({ action: 'ev_op', token: e.t, op: { type: 'link_open' } }); evPut(d.event); renderPlans(); e = d.event; } catch (err) { /* share anyway */ } }
         const when = [plWhen(e.on_date), e.at_time].filter(Boolean).join(' at ');
@@ -17887,13 +17926,14 @@ How to reply:
           evPut(d.event); closePlQuick();
           state.plansView = 'event'; evOpenTok = d.event.t; saveState(); renderPlans(); window.scrollTo({ top: 0 });
           sfx('task');
-          if (invite) evShare(d.event, false);
+          if (invite) evInvite(d.event);
         } catch (err) { if (err.status !== 402) showToast(err.status === 429 ? 'That’s a lot of events. Delete an old one first' : 'Couldn’t make the event. Check your connection'); }
         finally { btns.forEach((b) => { b.disabled = false; }); }
       }
 
       const CAM_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
       const EV_REMIND = true; // guests are reminded by the timer in supabase/2026-12-30-event-reminders.sql
+      let evSetOpen = false;
       function renderEventPane() {
         const el = document.getElementById('ev-pane');
         const e = evGet(evOpenTok);
@@ -17947,12 +17987,11 @@ How to reply:
           </div>
           ${off ? '<p class="ev-off">This event is cancelled. Guests see that when they open the link.</p>' : `<div class="ev-acts"><button type="button" data-ev="invite"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>Invite people</button><button type="button" class="ghost" data-ev="nudge">Nudge</button></div>`}
           ${off || !e.untold ? '' : (() => { const n = e.untold === 1 ? '1 guest' : `${e.untold} guests`, soon = Date.now() - Date.parse(e.untold_at || 0) < 180000; return `<div class="ev-link" role="status"><b>${soon ? `Emailing ${n} the new details` : `${n} ${e.untold === 1 ? 'hasn’t' : 'haven’t'} had the new details`}</b>${soon ? '<small>It goes in a minute or two, in case you fix something else first.</small>' : '<div class="pl-qbtns"><button type="button" data-ev="tellchange">Email them now</button></div>'}</div>`; })()}
+          ${wait}
           ${invRow}
           ${!EV_REMIND || off || !e.on_date || !(e.guests || []).length ? '' : '<p class="pl-sub ev-rem">Your guests get a reminder at 5pm the day before, with anything you’ve changed.</p>'}
-          ${appr}
-          ${linkRow}
+          ${off ? '' : `<details class="ev-set"${evSetOpen ? ' open' : ''}><summary>Group link settings</summary>${appr}${linkRow}</details>`}
           ${edit}
-          ${wait}
           ${photos}
           <div class="pl-h"><span>What to bring</span></div>
           <div class="pl-rows">${bring || '<p class="pl-empty" style="padding:12px">Add what you need, like salads, drinks or chairs. Guests pick one.</p>'}
@@ -18749,7 +18788,7 @@ How to reply:
           const a = t.closest('[data-ev]'); if (!a) return;
           const ev = evGet(evOpenTok); if (!ev) return;
           const act = a.dataset.ev;
-          if (act === 'invite') evShare(ev, false);
+          if (act === 'invite') evInvite(ev);
           else if (act === 'nudge') evShare(ev, true);
           else if (act === 'edit') { evEditing = !evEditing; renderPlans(); }
           else if (act === 'retype') openRetype('event', ev.t);
@@ -24282,6 +24321,8 @@ Reply with JSON only, no other text:
           state.plansView = 'projects'; switchTab('goals'); if (p) openProject(p.id); else renderPlans();
         }
         if (params.get('plans') === 'invite' || params.get('plans') === 'withme') { const inv = params.get('plans') === 'invite', tk = params.get(inv ? 'ev' : 'list') || ''; history.replaceState(null, '', location.pathname); openWithMe(inv ? 'invite' : 'list', /^[A-Za-z0-9_-]{20,64}$/.test(tk) ? tk : ''); }
+        // "Open it there" on an invite or a shared list, or that link tapped on a phone with the Android app
+        if (params.get('invite')) { const inv = inviteLink(params.get('invite')); history.replaceState(null, '', location.pathname); if (inv) setTimeout(() => openInvite(inv), 300); }
         // From "Get the free app" on an invite or a shared list
         if (params.get('guest') === '1') {
           const m = String(params.get('inv') || '').match(/^([A-Za-z0-9_-]{20,64})~([A-Za-z0-9_-]{12,40})$/);
