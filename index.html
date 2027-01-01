@@ -5350,7 +5350,8 @@
             </button>
             <span id="det-burst" class="det-burst" aria-hidden="true"></span>
           </div>
-          <div style="display: flex; justify-content: center; margin-top: 18px;">
+          <div style="text-align: center; margin-top: 18px;"><button id="timer-finished" type="button" class="btn-primary hidden" style="min-height: 48px; width: 220px;">I finished it</button></div>
+          <div style="display: flex; justify-content: center; margin-top: 12px;">
             <button id="timer-reset" type="button" class="btn-secondary" style="padding: 0 22px;">Start over</button>
             <button id="timer-leave" type="button" class="btn-secondary" style="padding: 0 22px; margin-left: 8px;">Leave focus</button>
           </div>
@@ -7193,6 +7194,14 @@
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"></path><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg></span>
           <span class="set-text"><b>Fun mode</b><span>The FOCUS-O-MATIC, a burst of rabbits when you start, confetti and silly sounds</span></span>
           <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-ios-cover" type="button" class="set-row" role="switch" aria-checked="false">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="17" rx="9" ry="3.500"></ellipse><path d="M9 14V7a1.500 1.500 0 0 1 3 0v4M12 11V5a1.500 1.500 0 0 1 3 0v9"></path></svg></span>
+          <span class="set-text"><b>Rabbit hole mode</b><span>Maxi covers the apps you choose while you focus</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button><button id="set-ios-cover-pick" type="button" class="set-row hidden">
+          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="1.800"></rect><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.800"></rect><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.800"></rect><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.800"></rect></svg></span>
+          <span class="set-text"><b>Choose apps</b><span id="set-ios-cover-n"></span></span>
+          <span class="chev-r">›</span>
         </button><button id="set-dnd" type="button" class="set-row" role="switch">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></span>
           <span class="set-text"><b>Quiet my phone prompt</b><span>When focus starts, remind me to turn on Do Not Disturb</span></span>
@@ -7213,14 +7222,6 @@
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>
           <span class="set-text"><b>My calendar on Today</b><span>What’s next, and how long you have. It stays on this device</span></span>
           <span class="switch" aria-hidden="true"></span>
-        </button><button id="set-ios-cover" type="button" class="set-row" role="switch" aria-checked="false">
-          <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="17" rx="9" ry="3.500"></ellipse><path d="M9 14V7a1.500 1.500 0 0 1 3 0v4M12 11V5a1.500 1.500 0 0 1 3 0v9"></path></svg></span>
-          <span class="set-text"><b>Rabbit hole mode</b><span>Maxi covers the apps you choose while you focus</span></span>
-          <span class="switch" aria-hidden="true"></span>
-        </button><button id="set-ios-cover-pick" type="button" class="set-row hidden">
-          <span class="set-ico"></span>
-          <span class="set-text"><b>Choose apps</b><span id="set-ios-cover-n"></span></span>
-          <span class="chev-r">›</span>
         </button><button id="set-nudges" type="button" class="set-row push-row">
           <span class="set-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg></span>
           <span class="set-text"><b>Gentle nudges</b><span id="set-nudges-sub">Reminders for your tasks, and a few kind nudges</span></span>
@@ -12451,6 +12452,7 @@
         document.getElementById('today-stats').addEventListener('click', () => switchTab('pulse'));
         document.getElementById('un-all').addEventListener('click', () => switchTab('tasks'));
         document.getElementById('timer-leave').addEventListener('click', leaveFocus);
+        document.getElementById('timer-finished').addEventListener('click', finishFocusTask);
         document.getElementById('timer-back').addEventListener('click', () => { switchTab('priorities'); renderNowCard(); });
         document.getElementById('today-pills').addEventListener('click', (e) => {
           const b = e.target.closest('[data-pill]'); if (!b) return;
@@ -20111,6 +20113,7 @@ How to reply:
           btn.querySelector('.sleek-ico').innerHTML = mode === 'running' ? ICON_PAUSE : ICON_PLAY;
         }
         if (typeof renderNowCard === 'function') renderNowCard();
+        renderFinished();
         slDrawWheels();
         btn.setAttribute('aria-label', mode === 'running' ? 'Pause focus block' : mode === 'paused' ? 'Resume focus block' : 'Start focus block');
       }
@@ -20494,6 +20497,21 @@ How to reply:
         const t = focusDoneAsk ? focusDoneTask() : null;
         row.classList.toggle('hidden', !t);
         if (t) document.getElementById('focus-done-text').textContent = t.text;
+        renderFinished();
+      }
+      // "I finished it" shows while a block is going or paused. Once the block ends, "Did you finish?" asks instead
+      function renderFinished() {
+        const b = document.getElementById('timer-finished'), t = focusDoneTask();
+        const mid = timerRunning || (timerRemainingSeconds > 0 && timerRemainingSeconds < timerTotalSeconds);
+        b.classList.toggle('hidden', !t || !mid || focusDoneAsk);
+        if (t) b.setAttribute('aria-label', `I finished it: ${t.text}`);
+      }
+      function finishFocusTask() {
+        const t = focusDoneTask();
+        if (!t) return;
+        leaveFocus(true); // keeps the minutes first, while this is still the task they belong to
+        setTaskDone(t, true);
+        renderNowCard();
       }
       function markFocusTaskDone() {
         const t = focusDoneTask();
@@ -23748,7 +23766,7 @@ Reply with JSON only, no other text:
       /* ----------------------------------------------------------------------
          LEAVE FOCUS: back to the plain Today screen, nothing left half running
          ---------------------------------------------------------------------- */
-      function leaveFocus() {
+      function leaveFocus(finished) {
         const was = { total: timerTotalSeconds, left: timerRemainingSeconds };
         if (timerRunning) stopTimer();
         const part = was.left > 0 && was.left < was.total;
@@ -23765,7 +23783,7 @@ Reply with JSON only, no other text:
         checkMilestones();
         switchTab('priorities');
         renderNowCard();
-        if (!part) return;
+        if (!part || finished === true) return;
         if (banked) showToast(`${banked} focus minutes banked. Your task is still here`);
         else showUndo('Focus closed', () => { timerTotalSeconds = was.total; timerRemainingSeconds = was.left; document.getElementById('timer-status-text').textContent = 'Paused'; setStartButton('paused', 'RESUME'); updateTimerDisplay(); renderNowCard(); });
       }
