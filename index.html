@@ -1570,9 +1570,9 @@
     .sl-flag { vertical-align: -2px; margin-right: 6px; }
     /* ---------- Plans: one page for what's coming up and what you're working on ---------- */
     #tab-goals .plans-seg { display: none !important; }
-    #tab-goals.show-home #projects-pane, #tab-goals.show-event #projects-pane, #tab-goals.show-bd #projects-pane, #tab-goals.show-cal #projects-pane { display: none; }
-    #tab-goals:not(.show-home) #pl-home, #tab-goals:not(.show-event) #ev-pane, #tab-goals:not(.show-bd) #bd-pane, #tab-goals:not(.show-cal) #cal-pane { display: none; }
-    #tab-goals.show-home #plans-sub, #tab-goals.show-event #plans-sub, #tab-goals.show-bd #plans-sub, #tab-goals.show-cal #plans-sub { display: none; }
+    #tab-goals.show-home #projects-pane, #tab-goals.show-event #projects-pane, #tab-goals.show-bd #projects-pane, #tab-goals.show-mo #projects-pane, #tab-goals.show-cal #projects-pane { display: none; }
+    #tab-goals:not(.show-home) #pl-home, #tab-goals:not(.show-event) #ev-pane, #tab-goals:not(.show-bd) #bd-pane, #tab-goals:not(.show-mo) #mo-pane, #tab-goals:not(.show-cal) #cal-pane { display: none; }
+    #tab-goals.show-home #plans-sub, #tab-goals.show-event #plans-sub, #tab-goals.show-bd #plans-sub, #tab-goals.show-mo #plans-sub, #tab-goals.show-cal #plans-sub { display: none; }
     .cal-top { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
     .cal-top h3 { margin: 0; font-size: 1.15rem; }
     .cal-nav { width: 40px; height: 40px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); font-size: 1.4rem; line-height: 1; color: var(--text-primary); }
@@ -1693,6 +1693,22 @@
     .pl-habit.on { border-color: var(--accent-primary-border); background: var(--accent-primary-soft); }
     .pl-habit.on i { background: var(--accent-primary); border-color: var(--accent-primary); }
     .pl-goal .goal-ico { flex: none; }
+    /* One goal or habit, and costs */
+    .gs-open { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; max-width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; } .gs-open span { overflow-wrap: anywhere; } .gs-open svg { flex: none; color: var(--text-muted); } .done > .gs-open { text-decoration: inherit; }
+    .gs-line { display: block; font-size: 0.82rem; font-weight: 500; color: var(--text-secondary); text-decoration: none; } .gs-year { margin: 12px 0; min-height: 60px; } button.pl-rt { background: none; border: 0; font: inherit; color: inherit; text-align: left; min-height: 44px; cursor: pointer; }
+    .pl-hab .pl-habit { padding: 0; width: 44px; height: 44px; justify-content: center; flex: none; background: none; border: 0; } .pl-hab .pl-habit i { width: 28px; height: 28px; }
+    .gs-b { padding: 16px 20px 8px; display: flex; flex-direction: column; gap: 18px; } .gs-b h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 700; } .gs-b textarea { width: 100%; }
+    .gs-two { display: flex; gap: 8px; margin-top: 8px; } .gs-two button { flex: 1; min-width: 0; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .gs-save { display: flex; align-items: center; gap: 8px; } .gs-save > span { font-weight: 700; } .gs-save input { width: 96px; flex: 0 1 110px; min-width: 0; } .gs-save select { flex: 1; min-width: 0; }
+    .gs-sum { margin: 10px 0 0; } .gs-sum b { font-size: 1.4rem; } .gs-from { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font-size: 0.9rem; } .gs-from input { flex: 1; min-width: 0; }
+    .gs-ups { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; } .gs-up { position: relative; padding: 10px 44px 10px 12px; border-radius: 14px; background: var(--bg-card-elevated); } .gs-up p { margin: 2px 0 0; overflow-wrap: anywhere; } .gs-up small { color: var(--text-secondary); } .gs-up .ph-row { margin-top: 8px; }
+    .gs-del, .co-x { background: none; border: 0; color: var(--text-muted); font-size: 1.2rem; width: 44px; height: 44px; flex: none; cursor: pointer; } .gs-del { position: absolute; top: 0; right: 0; } .gs-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; } .gs-foot button { min-height: 44px; }
+    #tab-goals.show-mo #pl-top { display: none; }
+    .mo-h { margin: 4px 0 12px; font-size: 1.3rem; font-weight: 700; } .mo-by { flex-wrap: wrap; } .mo-nav { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; } .mo-nav button { width: 48px; height: 48px; border-radius: 14px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font-size: 1.5rem; line-height: 1; } .mo-nav b { text-align: center; }
+    .mo-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mo-sum > div { padding: 12px 14px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; } .mo-sum .main { grid-column: 1 / -1; } .mo-sum small { color: var(--text-secondary); } .mo-sum b { font-size: 1.25rem; overflow-wrap: anywhere; } .mo-sum .main b { font-size: 2rem; line-height: 1.2; } .mo-sum span { color: #A5371F; font-weight: 600; font-size: 0.9rem; } [data-theme="dark"] .mo-sum span { color: #F0A08D; }
+    .mo-saved { margin: 10px 2px 0; } .mo-pay, .mo-add { margin-top: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; } .mo-pay h4, .mo-add h4 { margin: 0; font-size: 1rem; } .mo-pay label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; } .mo-add > div, .co-edit > div, .co-add { display: flex; gap: 8px; } .mo-add input, .co-edit input, .co-add input { flex: 1; min-width: 0; } .co-amt { flex: 0 1 92px !important; } .mo-add .btn-primary, .co-add .btn-primary { min-height: 46px; padding: 0 16px; } .mo-none { padding: 14px 4px; }
+    .co-row { gap: 8px; } .co-row .pl-rt { flex: 1; min-width: 0; } .co-a { font-weight: 700; white-space: nowrap; } .co-tick { flex: none; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: none; color: var(--text-primary); font: inherit; font-size: 0.84rem; font-weight: 700; white-space: nowrap; } .co-tick.on { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
+    form.co-edit { flex-direction: column; align-items: stretch; } .co-edit button { flex: 1; min-height: 44px; } .co-box { display: flex; flex-direction: column; gap: 8px; } .co-sum { margin: 0 2px; font-size: 0.9rem; }
     .pl-plus { flex: none; min-width: 44px; height: 36px; padding: 0 12px; border-radius: 12px; background: var(--accent-primary-soft); color: var(--accent-primary); font-weight: 800; font-size: 0.9rem; }
     .pl-plus.on { background: var(--accent-primary); color: var(--accent-text); }
     .pl-pj { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--bg-card-elevated); display: grid; place-items: center; font-size: 1.2rem; }
@@ -5413,6 +5429,7 @@
         <div id="pl-home"></div>
         <div id="ev-pane"></div>
         <div id="bd-pane"></div>
+        <div id="mo-pane"></div>
         <div class="seg plans-seg" role="tablist" aria-label="Plans">
           <button type="button" role="tab" data-plans="projects">Projects</button>
           <button type="button" role="tab" data-plans="goals"><span class="seg-long">Goals &amp; habits</span><span class="seg-short">Goals</span></button>
@@ -5452,6 +5469,7 @@
               <p id="pj-share-line" class="pj-share-line hidden"></p>
               <div id="pj-sh" class="pj-sh"></div>
               <div id="pj-photos"></div>
+              <div id="pj-costs"></div>
               <div class="seg pj-view-seg" role="tablist" aria-label="Project view">
                 <button type="button" role="tab" data-pj-view="steps">Steps</button>
                 <button type="button" role="tab" data-pj-view="timeline">Timeline</button>
@@ -5553,10 +5571,25 @@
           <p class="goal-limit help-text hidden" data-period="month">3 monthly goals keeps it doable. Finish or let one go to add another.</p>
         </div>
 
+        <div class="card gp gp-long">
+          <div class="period-head">
+            <span class="period-title">Longer goals</span>
+            <span class="period-range">3 months to 5 years</span>
+          </div>
+          <div id="long-goals"></div>
+          <form class="goal-add-form add-row" data-period="long">
+            <label class="sr-only" for="long-goal-input">New longer goal</label>
+            <input id="long-goal-input" type="text" maxlength="120" class="input-field goal-text-input" placeholder="Add a goal" autocomplete="off" />
+            <select class="input-field len-input" style="width: 112px; flex: none; padding: 9px 8px;" aria-label="How long for"><option value="3">3 months</option><option value="6">6 months</option><option value="12">1 year</option><option value="24">2 years</option><option value="36">3 years</option><option value="60">5 years</option></select>
+            <button type="submit" class="btn-primary" style="min-height: 42px; padding: 0 14px;">Add</button>
+          </form>
+          <p class="goal-limit help-text hidden" data-period="long">3 longer goals at once is plenty. Finish or let one go to add another.</p>
+        </div>
+
         <div class="card gp gp-habits">
           <div class="period-head">
             <span class="period-title">Habits</span>
-            <span class="period-range">Tap a day to tick it</span>
+            <span class="period-range">Tap a day to tick it, or a name for more</span>
           </div>
           <div id="habit-list"></div>
           <form id="habit-form" class="add-row">
@@ -5569,6 +5602,8 @@
           </form>
           <p id="habit-limit" class="help-text hidden">6 habits max. Pause one to start another.</p>
         </div>
+
+        <button type="button" class="pl-row gs-year" data-gs="year:"><span class="pl-rt"><b>Look back on your year</b><small>Goals done, photos and money saved</small></span><span aria-hidden="true">›</span></button>
 
         <div class="card gp gp-reflect">
           <div class="period-head">
@@ -6697,6 +6732,9 @@
   <div id="burrow-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="burrow-title">
     <div class="ss-wrap"><div class="card modal-card pj-sheet ss-sheet" id="burrow-in" tabindex="-1"></div></div>
   </div>
+  <div id="gs-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="gs-title">
+    <div class="ss-wrap no-ears"><div class="card modal-card pj-sheet ss-sheet" id="gs-body" tabindex="-1"></div></div>
+  </div>
   <div id="bd-sheet" class="modal-backdrop pj-sheet-bd hidden" role="dialog" aria-modal="true" aria-labelledby="bd-title">
     <div class="ss-wrap">
       <svg class="ears pop" width="96" height="65" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-g"><use href="#maxi-sym" x="6" y="13" width="62" height="54"/><use href="#maxi-paws" x="15" y="38" width="32" height="13"/></g></svg>
@@ -7699,6 +7737,7 @@
         approvedDive: null,
         goals: [],
         habits: [],
+        costs: [],
         reflections: [],
         breaks: [],
         breakPrefs: { on: true, after: 60 },
@@ -7780,7 +7819,8 @@
             runs: Array.isArray(parsed.runs) ? parsed.runs.filter((x) => x && x.id && Array.isArray(x.stops)) : [],
             run: parsed.run && Array.isArray(parsed.run.stops) ? parsed.run : null,
             goals: Array.isArray(parsed.goals) ? parsed.goals : [],
-            habits: Array.isArray(parsed.habits) ? parsed.habits : [],
+            habits: Array.isArray(parsed.habits) ? parsed.habits.filter((h) => h && h.id).map((h) => (h.log && typeof h.log === 'object' ? h : { ...h, log: {} })) : [],
+            costs: Array.isArray(parsed.costs) ? parsed.costs.filter((c) => c && c.id) : [],
             reflections: Array.isArray(parsed.reflections) ? parsed.reflections : []
           };
         } catch (err) {
@@ -7791,7 +7831,7 @@
 
       /* Deletions are remembered (id -> when), so a sync can never bring back something you cleared.
          A positive time means deleted; a negative one means it was put back (undo, restored backup). Newest wins. */
-      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'birthdays', 'breaks', 'lensLog', 'places', 'runs', 'calDates', 'calFeeds', 'replies'];
+      const ID_LISTS = ['priorities', 'parkItems', 'feelingsLogs', 'wins', 'goals', 'habits', 'reflections', 'projects', 'threads', 'birthdays', 'breaks', 'lensLog', 'places', 'runs', 'calDates', 'calFeeds', 'replies', 'costs'];
       let idsSeen = null;
       let idsSeenFor = null;
       function listIds(st) {
@@ -8333,7 +8373,7 @@
       function renderDayEnd() {
         const el = document.getElementById('day-end'); if (!el) return;
         const ended = state.dayEnd === todayKey(), due = dayLeft().some((p) => p.due && p.due <= todayKey());
-        const show = !state.noBurrow && !!burrowToday() && !timerRunning && !tourDemo && (ended || !due); // never "enough" while something is due today
+        const show = !state.noBurrow && !!burrowToday() && !timerRunning && !tourDemo && (ended ? burrowNew() : !due); // once you've seen today's find, the line goes // never "enough" while something is due today
         el.classList.toggle('hidden', !show);
         const nav = document.querySelector('.nav-btn[data-tab="me"]'); if (nav) nav.classList.toggle('has-new', burrowNew());
         if (!show) return;
@@ -8554,7 +8594,7 @@
               <span style="flex: 1; word-break: break-word;">${w.type === 'task'
                 ? `Done: ${escapeHtml(w.text || 'Task')}`
                 : w.type === 'goal'
-                  ? `${w.period === 'month' ? 'Monthly' : 'Weekly'} goal achieved: ${escapeHtml(w.text || '')}`
+                  ? `${w.period === 'long' ? 'Goal' : w.period === 'month' ? 'Monthly goal' : 'Weekly goal'} achieved: ${escapeHtml(w.text || '')}`
                 : w.type === 'habit'
                   ? `Habit done: ${escapeHtml(w.text || '')}`
                 : w.type === 'explore'
@@ -8897,8 +8937,9 @@
       }
       const weekKey = (date) => isoDate(mondayOf(date));
       const monthKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-      const currentKey = (period) => (period === 'week' ? weekKey() : monthKey());
-      function nextKey(period, key) {
+      const currentKey = (period) => (period === 'week' ? weekKey() : period === 'long' ? todayKey() : monthKey());
+      function nextKey(period, key, len) {
+        if (period === 'long') return addMonths(key, len || 3);
         if (period === 'week') {
           const d = new Date(key + 'T12:00:00');
           d.setDate(d.getDate() + 7);
@@ -8917,10 +8958,10 @@
           ? `${wd(mon)} ${mon.getDate()} – ${wd(sun)} ${sun.getDate()} ${mo(sun)}`
           : `${wd(mon)} ${mon.getDate()} ${mo(mon)} – ${wd(sun)} ${sun.getDate()} ${mo(sun)}`;
       }
-      const periodWord = (period) => (period === 'week' ? 'week' : 'month');
+      const periodWord = (period) => (period === 'week' ? 'week' : period === 'long' ? 'stretch' : 'month');
 
       const activeGoals = (period, key = currentKey(period)) =>
-        state.goals.filter((g) => g.period === period && g.periodKey === key && g.status === 'active');
+        state.goals.filter((g) => g.period === period && (period === 'long' ? g.periodKey >= key : g.periodKey === key) && g.status === 'active');
 
       // A target in the app's round icon, with a ring that fills as you get through the goal
       const goalIcon = (p) => { const c = 2 * Math.PI * 18; const v = Math.max(0, Math.min(1, p || 0)); return `<svg class="goal-ico" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle class="gi-track" cx="21" cy="21" r="18"></circle>${v ? `<circle class="gi-fill" cx="21" cy="21" r="18" stroke-dasharray="${(c * v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 21 21)"></circle>` : ''}<circle class="gi-disc" cx="21" cy="21" r="14"></circle>${v >= 1 ? '<path class="gi-line" d="M15.5 21.5l4 4 7.5-8.5"></path>' : '<circle class="gi-line" cx="21" cy="21" r="7"></circle><circle class="gi-dot" cx="21" cy="21" r="2.6"></circle>'}</svg>`; };
@@ -8995,7 +9036,7 @@
         const list = activeGoals(period);
         const el = document.getElementById(`${period}-goals`);
         if (!list.length) {
-          el.innerHTML = `<p style="font-size: 0.86rem; color: var(--text-muted); padding: 4px 0;">No ${periodWord(period)}ly goals yet. Pick 1–3 that would make this ${periodWord(period)} feel like a win.</p>`;
+          el.innerHTML = period === 'long' ? '<p style="font-size: 0.86rem; color: var(--text-muted); padding: 4px 0;">For bigger things, like saving for a holiday. Pick how long and keep photos along the way.</p>' : `<p style="font-size: 0.86rem; color: var(--text-muted); padding: 4px 0;">No ${periodWord(period)}ly goals yet. Pick 1–3 that would make this ${periodWord(period)} feel like a win.</p>`;
         } else {
           el.innerHTML = list.map((g) => {
             const r = lastReflectionFor('goal', g.id);
@@ -9005,7 +9046,7 @@
                 <button type="button" class="goal-toggle check-btn" aria-label="${g.done ? 'Mark not done' : 'Mark done'}">
                   <span class="check-box ${g.done ? 'checked' : ''}">${g.done ? ICON_TICK : ''}</span>
                 </button>
-                <p class="item-text ${g.done ? 'done' : ''}">${escapeHtml(g.text)}${g.rolledFrom ? ' <span class="badge pill-neutral" style="font-size: 0.76rem; padding: 1px 6px;">rolled over</span>' : ''}${g.link ? `<span class="link-row">${linkChip(g.link)}</span>` : ''}</p>
+                <div class="item-text ${g.done ? 'done' : ''}">${gsName('goal', g)}${g.rolledFrom ? ' <span class="badge pill-neutral" style="font-size: 0.76rem; padding: 1px 6px;">rolled over</span>' : ''}${g.link ? `<span class="link-row">${linkChip(g.link)}</span>` : ''}${gsLine(g, false) ? `<span class="gs-line">${escapeHtml(gsLine(g, false))}</span>` : ''}</div>
                 <div class="goal-actions">
                   ${g.done ? '' : `<button type="button" class="goal-reflect icon-sm-btn" aria-label="Something got in the way? Reflect" title="Something got in the way?">${ICON_REFLECT}</button>`}
                   <button type="button" class="goal-link icon-sm-btn" aria-label="${g.link ? 'Change link' : 'Add a link'}" title="${g.link ? 'Change link' : 'Add a link'}">${LINK_ICON}</button>
@@ -9061,8 +9102,8 @@
             <div class="habit-item" data-habit-id="${h.id}">
               <div class="row-between" style="flex-wrap: nowrap;">
                 <div style="min-width: 0;">
-                  <p style="font-weight: 600; word-break: break-word;">${escapeHtml(h.text)}</p>
-                  <p class="habit-meta">${count} / ${h.target} this week${met ? ' · target hit!' : ''}${streak >= 2 ? ` · ${streak}-day streak` : ''}</p>
+                  ${gsName('habit', h)}
+                  <p class="habit-meta">${count} / ${h.target} this week${met ? ' · target hit!' : ''}${streak >= 2 ? ` · ${streak}-day streak` : ''}${gsLine(h, true) ? ` · ${escapeHtml(gsLine(h, true))}` : ''}</p>
                 </div>
                 <div class="goal-actions">
                   <button type="button" class="habit-reflect icon-sm-btn" aria-label="Something got in the way? Reflect" title="Something got in the way?">${ICON_REFLECT}</button>
@@ -9126,6 +9167,7 @@
         document.getElementById('month-range').textContent = new Date().toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
         renderGoalList('week');
         renderGoalList('month');
+        renderGoalList('long');
         renderHabits();
         renderReflections();
         const pending = pendingReviews();
@@ -9133,24 +9175,279 @@
         banner.classList.toggle('hidden', !pending.length);
         if (pending.length) {
           const weeks = pending.filter((g) => g.period === 'week').length;
-          const months = pending.length - weeks;
+          const longs = pending.filter((g) => g.period === 'long').length, months = pending.length - weeks - longs;
           const parts = [];
           if (weeks) parts.push(`${weeks} weekly`);
           if (months) parts.push(`${months} monthly`);
+          if (longs) parts.push(`${longs} longer`);
           document.getElementById('goals-review-text').textContent =
             `Fresh start! ${parts.join(' and ')} goal${pending.length === 1 ? '' : 's'} from last time didn't get done. Take a minute to reflect, then roll ${pending.length === 1 ? 'it' : 'them'} over or let ${pending.length === 1 ? 'it' : 'them'} go.`;
         }
         renderTodayGH();
       }
 
+      /* ---------- How long a goal runs. Week and month are fixed. Anything longer runs from its start day to its end day ---------- */
+      const LONG = [[3, '3 months'], [6, '6 months'], [12, '1 year'], [24, '2 years'], [36, '3 years'], [60, '5 years']];
+      const addMonths = (iso, n) => { const d = new Date(iso + 'T12:00:00'), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return isoDate(d); };
+      const longLabel = (n) => (LONG.find((x) => x[0] === n) || [0, 'Longer goal'])[1];
+      const gDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', ...(iso.slice(0, 4) === todayKey().slice(0, 4) ? {} : { year: 'numeric' }) });
+      const msDay = (t) => (t ? isoDate(new Date(t)) : '');
+      const periodAdj = (p) => (p === 'week' ? 'Weekly' : p === 'month' ? 'Monthly' : 'Longer');
+      function goalStretch(g) {
+        if (g.period === 'week') return 'This week'; if (g.period === 'month') return 'This month';
+        const left = Math.round((new Date(g.periodKey + 'T12:00:00') - new Date(todayKey() + 'T12:00:00')) / 86400000);
+        return `${longLabel(g.len)}, to ${gDay(g.periodKey)}${g.done || left < 0 ? '' : left === 0 ? ' · last day' : ` · ${left} day${left === 1 ? '' : 's'} left`}`;
+      }
+      const goalEnd = (g) => (g.period === 'week' ? laAddDays(g.periodKey, 6) : g.period === 'month' ? laAddDays(addMonths(g.periodKey + '-01', 1), -1) : g.periodKey);
+      function setGoalLength(g, v) { // 'week', 'month' or a number of months
+        const period = v === 'week' || v === 'month' ? v : 'long', len = period === 'long' ? Number(v) : 0;
+        if (period !== g.period && !g.done && activeGoals(period).length >= MAX_GOALS) { showToast(`You already have 3 ${period === 'long' ? 'longer' : periodWord(period) + 'ly'} goals. Finish or let one go first`); return false; }
+        g.period = period; if (period === 'long') { g.len = len; g.start = g.start || msDay(g.createdAt) || todayKey(); g.periodKey = addMonths(g.start, len); if (g.periodKey < todayKey()) { g.start = todayKey(); g.periodKey = addMonths(g.start, len); } } else { delete g.len; delete g.start; g.periodKey = currentKey(period); }
+        return true;
+      }
+
+      /* ---------- Money saved by a goal or habit ---------- */
+      const SAVE_PER = [['day', 'a day'], ['week', 'a week'], ['fortnight', 'a fortnight'], ['month', 'a month']];
+      const perSay = (k) => (k === 'tick' ? 'each time' : (SAVE_PER.find((x) => x[0] === k) || ['', ''])[1]);
+      const money = (n) => `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString('en-AU', { minimumFractionDigits: Math.round(n * 100) % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+      const readMoney = (v) => { const n = Math.round(parseFloat(String(v || '').replace(/[^\d.]/g, '')) * 100) / 100; return n > 0 && n < 1e8 ? n : 0; };
+      const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+      function savedIn(x, habit, from = '0000-01-01', to = '9999-12-31') {
+        const s = x.save; if (!s || !(s.a > 0) || x.status === 'rolled') return 0;
+        const ends = [to, todayKey(), ...(habit ? [x.until, x.paused ? x.pausedOn || s.from : ''] : [goalEnd(x), x.done ? msDay(x.doneAt) : '', x.status === 'dropped' ? x.droppedOn || s.from : '']).filter(Boolean)].sort();
+        const a = from > s.from ? from : s.from, b = ends[0]; if (b < a) return 0;
+        if (s.per === 'tick') return Math.round(Object.keys(x.log || {}).filter((d) => x.log[d] && d >= a && d <= b).length * s.a * 100) / 100;
+        return Math.round((daysBetween(a, b) + 1) * (s.a / { day: 1, week: 7, fortnight: 14, month: 30.4375 }[s.per]));
+      }
+      const savedAll = (from, to) => (state.goals || []).reduce((t, g) => t + savedIn(g, false, from, to), 0) + (state.habits || []).reduce((t, h) => t + savedIn(h, true, from, to), 0);
+
+      /* ---------- One goal or habit: updates, photos, how long, money saved ---------- */
+      let gsAt = null, gsPics = [], gsBusy = false, gsYear = '', gsText = '';
+      const gsItem = () => (!gsAt ? null : gsAt.k === 'goal' ? state.goals.find((g) => g.id === gsAt.id) : gsAt.k === 'habit' ? state.habits.find((h) => h.id === gsAt.id) : null);
+      const gsPicN = (x) => (x.ups || []).reduce((n, u) => n + (u.ph || []).length, 0);
+      const gsLine = (x, habit) => [habit ? (x.until ? `${x.until < todayKey() ? 'Ran' : 'Runs'} to ${gDay(x.until)}` : '') : x.period === 'long' ? goalStretch(x) : '', savedIn(x, habit) ? `${money(savedIn(x, habit))} saved` : '', gsPicN(x) ? `${gsPicN(x)} photo${gsPicN(x) === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+      const GS_GO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
+      const gsName = (k, x, cls = '') => `<button type="button" class="gs-open ${cls}" data-gs="${k}:${escapeHtml(x.id)}" aria-label="${escapeHtml(x.text)}. Add an update, a photo or savings"><span>${escapeHtml(x.text)}</span>${GS_GO}</button>`;
+      function openGs(k, id) {
+        gsPics.forEach((p) => URL.revokeObjectURL(p.url)); gsPics = []; gsText = ''; gsAt = { k, id }; gsYear = k === 'year' ? id || todayKey().slice(0, 4) : ''; if (k !== 'year' && k !== 'cost' && !gsItem()) return;
+        openGs.back = document.activeElement; renderGs(); document.getElementById('gs-sheet').classList.remove('hidden'); document.getElementById('gs-body').scrollTop = 0; setTimeout(() => document.getElementById('gs-body').focus({ preventScroll: true }), 30);
+      }
+      function closeGs() {
+        if (gsText.trim() || gsPics.length) { if (!gsBusy && !confirm('Close without saving your update?')) return; }
+        document.getElementById('gs-sheet').classList.add('hidden'); gsAt = null; gsText = ''; gsPics.forEach((p) => URL.revokeObjectURL(p.url)); gsPics = [];
+        if (openGs.back && openGs.back.isConnected) openGs.back.focus({ preventScroll: true });
+      }
+      const gsTop = (t, sub, main = '') => `<div class="ss-head"><div class="ss-top"><h2 id="gs-title">${escapeHtml(t)}</h2><button type="button" class="ss-x" data-gsx="close" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>${sub ? `<p class="ss-sub">${escapeHtml(sub)}</p>` : ''}${main}</div>`;
+      const gsUp = (u, who) => `<li class="gs-up"><small>${escapeHtml([gDay(u.d), who || ''].filter(Boolean).join(' · '))}</small>${u.t ? `<p>${escapeHtml(u.t)}</p>` : ''}${photoThumbs(u.ph)}${who ? '' : `<button type="button" class="gs-del" data-gsx="updel" data-id="${escapeHtml(u.i)}" aria-label="Remove this update">×</button>`}</li>`;
+      function renderGs() {
+        const box = document.getElementById('gs-body'); if (!gsAt) return;
+        if (gsAt.k === 'year') { box.innerHTML = gsYearHtml(); hydratePhotos(box); return; }
+        if (gsAt.k === 'cost') { box.innerHTML = `${gsTop(costSrcName(gsAt.id) || 'Costs', 'What it costs. Only you see this')}<div class="gs-b">${costBox(gsAt.id)}</div>`; return; }
+        const x = gsItem(), habit = gsAt.k === 'habit'; if (!x) { document.getElementById('gs-sheet').classList.add('hidden'); gsAt = null; return; }
+        const today = todayKey(), on = habit && !!x.log[today], mon = mondayOf();
+        const week = habit ? Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return d; }) : [];
+        const sub = habit ? `${week.filter((d) => x.log[isoDate(d)]).length} of ${x.target} this week${x.until ? ` · ${gsLine({ ...x, save: null, ups: [] }, true).toLowerCase()}` : ''}` : [goalStretch(x), x.target ? `${x.progress} of ${x.target}` : x.done ? 'Done' : ''].filter(Boolean).join(' · ');
+        const main = habit ? `<button type="button" class="ss-main ${on ? 'on' : ''}" data-gsx="tick" aria-pressed="${on}"><b>${on ? 'Done today ✓' : 'I did it today'}</b></button>` : `<button type="button" class="ss-main ${x.done ? 'on' : ''}" data-gsx="tick" aria-pressed="${!!x.done}"><b>${x.done ? 'Done ✓' : x.target ? 'Add one' : 'Mark it done'}</b></button>`;
+        const s = x.save || {}, pers = habit ? [['tick', 'each time I do it'], ...SAVE_PER] : SAVE_PER, ups = (x.ups || []).slice().sort((a, b) => b.i.localeCompare(a.i)).sort((a, b) => b.d.localeCompare(a.d));
+        const len = habit ? [['', 'Keep going'], ...LONG] : [['week', 'This week'], ['month', 'This month'], ...LONG], cur = habit ? (x.until ? x.len || 'x' : '') : x.period === 'long' ? x.len : x.period;
+        box.innerHTML = `${gsTop(x.text, sub, main)}<div class="gs-b">
+          ${habit ? `<div class="habit-days">${week.map((d) => { const k = isoDate(d), o = !!x.log[k]; return `<span class="habit-day ${k === today ? 'today' : ''}"><button type="button" class="habit-dot ${o ? 'on' : ''} ${k === today ? 'today' : ''}" data-gsx="day" data-id="${k}" aria-pressed="${o}" aria-label="${k}" ${k > today ? 'disabled' : ''}>${o ? ICON_TICK : ''}</button>${d.toLocaleDateString('en-AU', { weekday: 'narrow' })}</span>`; }).join('')}</div>` : ''}
+          <section><h3>Add an update</h3><textarea id="gs-text" class="input-field" rows="2" maxlength="500" placeholder="How’s it going?" aria-label="Your update">${escapeHtml(gsText)}</textarea>
+            ${gsPics.length ? `<div class="ph-row">${gsPics.map((p, i) => `<span class="ph"><img src="${p.url}" alt="Your photo" /><button type="button" class="ph-x" data-gsx="unpic" data-id="${i}" aria-label="Remove photo">×</button></span>`).join('')}</div>` : ''}
+            <div class="gs-two"><button type="button" class="btn-secondary" data-gsx="pic" ${gsPics.length >= 3 ? 'disabled' : ''}>${CAM_ICO} Add a photo</button><button type="button" class="btn-primary" data-gsx="save" ${gsBusy ? 'disabled' : ''}>${gsBusy ? 'Saving…' : 'Save update'}</button></div></section>
+          <section><h3><label for="gs-len">How long for</label></h3><select id="gs-len" class="input-field">${cur === 'x' ? '<option value="x" selected>Set already</option>' : ''}${len.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select></section>
+          <section><h3>Money it saves</h3><div class="gs-save"><span aria-hidden="true">$</span><input id="gs-amt" class="input-field" inputmode="decimal" maxlength="9" placeholder="25" aria-label="How much it saves" value="${s.a || ''}" /><select id="gs-per" class="input-field" aria-label="How often">${pers.map(([v, l]) => `<option value="${v}" ${(s.per || (habit ? 'tick' : 'week')) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+            ${s.a ? `<p class="gs-sum"><b>${money(savedIn(x, habit))}</b> saved since ${gDay(s.from)}</p><p class="gs-from"><label for="gs-from">Count from</label><input id="gs-from" type="date" class="input-field" max="${today}" value="${s.from}" /></p>` : '<p class="help-text">Like $25 a week from giving up takeaway coffee. It adds up by itself.</p>'}</section>
+          <section><h3>Looking back</h3>${ups.length ? `<ul class="gs-ups">${ups.slice(0, 60).map((u) => gsUp(u)).join('')}</ul>` : '<p class="help-text">Your updates and photos show up here.</p>'}</section>
+          <div class="gs-foot"><button type="button" class="link-btn" data-gsx="rename">Rename</button><button type="button" class="link-btn" data-gsx="stuck">Something got in the way</button></div></div>`;
+        hydratePhotos(box);
+      }
+      function gsYearHtml() {
+        const all = [...state.goals.map((g) => ['goal', g]), ...state.habits.map((h) => ['habit', h])], ups = all.flatMap(([, x]) => (x.ups || []).map((u) => ({ ...u, who: x.text }))), done = state.goals.filter((g) => g.done && g.doneAt).map((g) => ({ i: g.id, d: msDay(g.doneAt), t: 'Goal done', who: g.text, ph: [] }));
+        const years = [...new Set([todayKey().slice(0, 4), gsYear, ...ups.map((u) => u.d.slice(0, 4)), ...done.map((u) => u.d.slice(0, 4))])].sort().reverse(), mine = [...ups, ...done].filter((u) => u.d.startsWith(gsYear)).sort((a, b) => b.d.localeCompare(a.d)), saved = savedAll(`${gsYear}-01-01`, `${gsYear}-12-31`);
+        const months = [...new Set(mine.map((u) => u.d.slice(0, 7)))], pics = mine.reduce((n, u) => n + (u.ph || []).length, 0), dn = done.filter((u) => u.d.startsWith(gsYear)).length;
+        return `${gsTop(`Your ${gsYear}`, [dn ? `${dn} goal${dn === 1 ? '' : 's'} done` : '', pics ? `${pics} photo${pics === 1 ? '' : 's'}` : '', saved ? `${money(saved)} saved` : ''].filter(Boolean).join(' · '))}<div class="gs-b">${years.length > 1 ? `<div class="row-wrap">${years.map((y) => `<button type="button" class="chip-f ${y === gsYear ? 'on' : ''}" data-gsx="year" data-id="${y}" aria-pressed="${y === gsYear}">${y}</button>`).join('')}</div>` : ''}
+          ${months.length ? months.map((m) => `<section><h3>${new Date(m + '-15T12:00:00').toLocaleDateString('en-AU', { month: 'long' })}</h3><ul class="gs-ups">${mine.filter((u) => u.d.startsWith(m)).map((u) => gsUp(u, u.who)).join('')}</ul></section>`).join('') : '<p class="help-text">Nothing here yet. Tap a goal or habit and add an update or a photo, and your year builds up here.</p>'}</div>`;
+      }
+      async function gsSave() {
+        const x = gsItem(), at = gsAt, t = gsText.trim(); if (!x || gsBusy) return;
+        if (!t && !gsPics.length) { const f = document.getElementById('gs-text'); if (f) f.focus(); showToast('Write a line or add a photo first'); return; }
+        gsBusy = true; renderGs();
+        try {
+          const ph = []; for (const p of gsPics) ph.push(await putPhoto(await callShare({ action: 'photo_upload' }), p.blob));
+          const now = at.k === 'goal' ? state.goals.find((g) => g.id === at.id) : state.habits.find((h) => h.id === at.id); if (!now) return;
+          now.ups = [...(now.ups || []), { i: 'u_' + Date.now(), d: todayKey(), t, ...(ph.length ? { ph } : {}) }].slice(-200); gsText = ''; gsPics.forEach((p) => URL.revokeObjectURL(p.url)); gsPics = [];
+          saveState(); gsRefresh(); sfx('task'); showToast(ph.length ? 'Saved, with your photo' : 'Update saved');
+        } catch (e) { showToast('Couldn’t save that photo. Check your connection and try again'); }
+        finally { gsBusy = false; renderGs(); }
+      }
+      function gsPick() {
+        if (!signedIn()) { showToast('Sign in to add photos'); return; }
+        let inp = document.getElementById('gs-file');
+        if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.id = 'gs-file'; inp.hidden = true; document.body.append(inp);
+          inp.addEventListener('change', async () => { const files = [...(inp.files || [])]; inp.value = ''; for (const f of files.slice(0, 3 - gsPics.length)) { try { const blob = await compressImage(f); gsPics.push({ blob, url: URL.createObjectURL(blob) }); } catch (e) { showToast('That picture couldn’t be opened. Try another'); } } if (gsPics.length + files.length > 3 && files.length > 1) showToast('Up to 3 photos in one update'); renderGs(); }); }
+        inp.click();
+      }
+      const gsRefresh = () => { renderGoals(); renderPlans(); };
+      function bindGs() {
+        const sheet = document.getElementById('gs-sheet');
+        document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-gs]'); if (!b) return; const [k, id] = b.dataset.gs.split(/:(.*)/s); openGs(k, id || ''); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.classList.contains('hidden')) { e.stopPropagation(); closeGs(); } }, true);
+        sheet.addEventListener('input', (e) => { if (e.target.id === 'gs-text') gsText = e.target.value; });
+        sheet.addEventListener('change', (e) => {
+          const x = gsItem(), habit = gsAt && gsAt.k === 'habit'; if (!x) return; const v = e.target.value;
+          if (e.target.id === 'gs-len') { if (v === 'x') return; if (habit) { if (v) { x.len = Number(v); x.until = addMonths(todayKey(), x.len); } else { delete x.len; delete x.until; } } else if (!setGoalLength(x, v === 'week' || v === 'month' ? v : Number(v))) { renderGs(); return; } }
+          else if (['gs-amt', 'gs-per', 'gs-from'].includes(e.target.id)) { const a = readMoney(document.getElementById('gs-amt').value), per = document.getElementById('gs-per').value, f = (document.getElementById('gs-from') || {}).value; if (!a && !x.save) return; if (a) x.save = { a, per, from: laValidDate(f) && f <= todayKey() ? f : (x.save || {}).from || todayKey() }; else delete x.save; }
+          else return;
+          saveState(); gsRefresh(); const id = e.target.id; renderGs(); const n = document.getElementById(id); if (n) n.focus({ preventScroll: true });
+        });
+        sheet.addEventListener('click', (e) => {
+          if (e.target === sheet) { closeGs(); return; }
+          const b = e.target.closest('[data-gsx]'); if (!b) return; const a = b.dataset.gsx, x = gsItem(), habit = gsAt && gsAt.k === 'habit';
+          if (a === 'close') { closeGs(); return; } if (a === 'year') { gsYear = b.dataset.id; renderGs(); return; } if (!x) return;
+          if (a === 'tick') { if (habit) toggleHabitDay(x, todayKey(), b); else if (x.done) { if (x.target) x.progress = Math.max(0, x.target - 1); setGoalDone(x, false); } else if (x.target) { x.progress = Math.min(x.target, x.progress + 1); if (x.progress >= x.target) setGoalDone(x, true, b); else { sfx('task'); saveState(); } } else setGoalDone(x, true, b); gsRefresh(); renderGs(); }
+          else if (a === 'day') { toggleHabitDay(x, b.dataset.id, b); gsRefresh(); renderGs(); }
+          else if (a === 'pic') gsPick(); else if (a === 'save') gsSave();
+          else if (a === 'unpic') { const p = gsPics.splice(Number(b.dataset.id), 1)[0]; if (p) URL.revokeObjectURL(p.url); renderGs(); }
+          else if (a === 'updel') { const was = x.ups; x.ups = (x.ups || []).filter((u) => u.i !== b.dataset.id); saveState(); gsRefresh(); renderGs(); showUndo('Update removed', () => { x.ups = was; saveState(); gsRefresh(); renderGs(); }); }
+          else if (a === 'rename') { const v = window.prompt('New name', x.text); if (v && v.trim()) { x.text = v.trim().slice(0, 120); saveState(); gsRefresh(); renderGs(); } }
+          else if (a === 'stuck') { const k = gsAt.k; closeGs(); if (!gsAt) openReflection({ type: k, id: x.id, past: false }); }
+        });
+      }
+
+      /* ---------- Costs: on a task, event, project or birthday, or by themselves. Paid or not, by month, pay cycle or year ----------
+         { id, t: what, a: amount, d: its own day, paid: the day it was paid, r: what it belongs to, n + sd: that thing's name and day } */
+      const costFor = (p) => (state.costs || []).find((c) => c.id === 'c_' + p.id);
+      const TEXT_COST = /\$\s?(\d[\d,]*(?:\.\d{1,2})?)/;
+      function costSrc(r) {
+        const [k, id] = String(r || '').split(/:(.*)/s);
+        if (k === 'task') { const p = state.priorities.find((x) => x.id === id); return p && { n: p.text, d: p.due || '' }; }
+        if (k === 'project') { const p = pjGet(id); return p && { n: p.name, d: p.due || '' }; }
+        if (k === 'birthday') { const b = (state.birthdays || []).find((x) => x.id === id); return b && { n: bdTitle(b), d: bdNext(b) }; }
+        if (k === 'event') { const e = evGet(id); return e && { n: e.name, d: e.on_date || '' }; }
+        return null;
+      }
+      const costSrcName = (r) => (costSrc(r) || {}).n || '';
+      // A bill with its price in the name ("Power bill $240") counts by itself. Names and days follow the thing it's on until it's paid
+      function costSync() {
+        state.costs = state.costs || []; let changed = false; const set = (c, k, v) => { if (c[k] !== v) { c[k] = v; changed = true; } };
+        laTasks().forEach((p) => {
+          const m = p.text.match(TEXT_COST), a = m ? readMoney(m[1]) : 0, c = costFor(p);
+          if (!c) { if (a) { state.costs.push({ id: 'c_' + p.id, t: '', a, d: '', paid: p.done ? todayKey() : '', r: 'task:' + p.id, auto: true, n: p.text, sd: p.due || '' }); changed = true; } }
+          else if (c.auto && !c.paid) { if (a) set(c, 'a', a); if (!!c.off !== !a) set(c, 'off', !a); }
+        });
+        state.costs.forEach((c) => { const s = c.r && !c.paid && costSrc(c.r); if (s) { set(c, 'n', s.n); set(c, 'sd', s.d); } });
+        return changed;
+      }
+      const costOn = (c) => !c.off && (!c.r || !!c.paid || !!c.dn || /^event:/.test(c.r) || !!costSrc(c.r));
+      const costsAll = () => (state.costs || []).filter((c) => c && c.a > 0 && costOn(c));
+      const costDay = (c) => c.paid || c.d || c.sd || '';
+      const costName = (c) => c.t || String(c.n || 'Cost').replace(TEXT_COST, '').replace(/\s+/g, ' ').trim() || 'Cost';
+      function costDone(item, done) { // a ticked bill is a paid bill. Anything else stays unpaid until you say so
+        costSync(); const c = costFor(item); if (!c || c.off) return;
+        if (done) { c.dn = true; if (!c.paid && laKindOf(item) === 'bill') { c.paid = todayKey(); c.pd = true; } } else { delete c.dn; if (c.pd) { c.paid = ''; delete c.pd; } }
+      }
+      function costRepeat(item, nx) { const c = costFor(item); if (nx && c && !c.auto && !c.off) state.costs.push({ id: 'c_' + nx.id, t: c.t, a: c.a, d: '', paid: '', r: 'task:' + nx.id, n: nx.text, sd: nx.due || '' }); }
+      const costTick = (c) => `<button type="button" class="co-tick ${c.paid ? 'on' : ''}" data-co="paid" data-id="${escapeHtml(c.id)}" aria-pressed="${!!c.paid}" aria-label="${escapeHtml(costName(c))}, ${money(c.a)}. ${c.paid ? 'Paid. Tap to mark unpaid' : 'Not paid. Tap to mark paid'}">${c.paid ? 'Paid ✓' : 'Mark paid'}</button>`;
+      function costBox(r) { // the costs on one event, project or birthday
+        const list = costsAll().filter((c) => c.r === r), tot = list.reduce((t, c) => t + c.a, 0), left = list.filter((c) => !c.paid).reduce((t, c) => t + c.a, 0);
+        return `<div class="co-box" data-co-ref="${escapeHtml(r)}">${list.length ? `<div class="pl-rows">${list.map((c) => `<div class="pl-row co-row"><span class="pl-rt"><b>${escapeHtml(c.t || 'Cost')}</b><small>${money(c.a)}</small></span>${costTick(c)}<button type="button" class="co-x" data-co="del" data-id="${escapeHtml(c.id)}" aria-label="Remove ${escapeHtml(c.t || 'cost')}">×</button></div>`).join('')}</div><p class="co-sum">${money(tot)} all up${left ? `, ${money(left)} still to pay` : ', all paid'}</p>` : ''}
+          <form class="co-add" data-co-form="${escapeHtml(r)}"><input class="input-field" name="t" maxlength="80" placeholder="What for" aria-label="What the cost is for" autocomplete="off" /><input class="input-field co-amt" name="a" inputmode="decimal" maxlength="12" placeholder="$" aria-label="Amount in dollars" autocomplete="off" /><button type="submit" class="btn-primary">Add</button></form></div>`;
+      }
+      const costTaskVal = (item) => { const c = costFor(item); return c && !c.off && c.a ? `${money(c.a)}${c.paid ? ', paid' : ''}` : 'None'; };
+      function costTaskHtml(item) {
+        const c = costFor(item), on = c && !c.off && c.a;
+        return `<div class="gs-save"><span aria-hidden="true">$</span><input class="input-field" data-co-task="${escapeHtml(item.id)}" inputmode="decimal" maxlength="12" placeholder="80" aria-label="What it costs" value="${on ? c.a : ''}" />${on ? costTick(c) : ''}</div><p class="cm-remind">${on ? 'It’s in Plans, under Costs.' : 'Add what it costs and it counts towards what’s coming up.'}</p>`;
+      }
+      // The stretch of time being looked at: first day, last day, and what to call it
+      let moOff = 0, moEdit = '';
+      const MO_KINDS = [['month', 'Month'], ['pay', 'Pay cycle'], ['year', 'Year'], ['fy', 'Financial year']], PAY_EVERY = [['7', 'Every week'], ['14', 'Every fortnight'], ['28', 'Every 4 weeks'], ['month', 'Every month']];
+      function moRange(kind, off, t = todayKey()) {
+        const y = Number(t.slice(0, 4));
+        if (kind === 'year') return [`${y + off}-01-01`, `${y + off}-12-31`, String(y + off)];
+        if (kind === 'fy') { const s = (t.slice(5) >= '07-01' ? y : y - 1) + off; return [`${s}-07-01`, `${s + 1}-06-30`, `July ${s} to June ${s + 1}`]; }
+        if (kind === 'pay') {
+          const p = state.payCycle; if (!p || !laValidDate(p.day)) return null; let a, b;
+          if (p.every === 'month') { let n = (y - Number(p.day.slice(0, 4))) * 12 + Number(t.slice(5, 7)) - Number(p.day.slice(5, 7)); if (addMonths(p.day, n) > t) n--; a = addMonths(p.day, n + off); b = laAddDays(addMonths(p.day, n + off + 1), -1); }
+          else { const L = Number(p.every) || 14; a = laAddDays(p.day, (Math.floor(daysBetween(p.day, t) / L) + off) * L); b = laAddDays(a, L - 1); }
+          return [a, b, `${gDay(a)} to ${gDay(b)}`];
+        }
+        const a = addMonths(t.slice(0, 8) + '01', off); return [a, laAddDays(addMonths(a, 1), -1), new Date(a + 'T12:00:00').toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })];
+      }
+      // Bills that repeat: the ones after the next one aren't on the list yet, so count them here
+      function moAhead(from, to) {
+        const out = [];
+        state.priorities.forEach((p) => { const c = !p.done && p.repeat && laValidDate(p.due) && costFor(p); if (!c || !costOn(c) || !c.a) return; let d = p.due, n = 0; for (let i = 0; i < 800; i++) { const nx = nextRepeatDate(d, p.repeat); if (!nx || nx <= d || nx > to) break; d = nx; if (d >= from) n++; } if (n) out.push({ c, n, a: Math.round(n * c.a * 100) / 100, r: p.repeat }); });
+        return out;
+      }
+      function moSum(range, now) {
+        const all = costsAll(), [from, to] = range, t = todayKey(), inn = (c) => { const d = costDay(c); return d >= from && d <= to; };
+        const late = now ? all.filter((c) => !c.paid && costDay(c) && costDay(c) < t) : all.filter((c) => !c.paid && inn(c) && costDay(c) < t), due = all.filter((c) => !c.paid && inn(c) && costDay(c) >= t), none = now ? all.filter((c) => !c.paid && !costDay(c)) : [], paid = all.filter((c) => c.paid && inn(c)), ahead = to >= t ? moAhead(from > t ? from : t, to) : [];
+        const sum = (l) => l.reduce((n, c) => n + c.a, 0); const by = (a, b) => costDay(a).localeCompare(costDay(b));
+        return { late: late.sort(by), due: due.sort(by), none, paid: paid.sort((a, b) => by(b, a)), ahead, toPay: sum(late) + sum(due) + sum(none) + sum(ahead), paidSum: sum(paid), lateSum: sum(late) };
+      }
+      function moRow(c) {
+        if (moEdit === c.id) return `<form class="pl-row co-edit" data-co-form="edit"><input class="input-field" name="t" maxlength="80" value="${escapeHtml(costName(c))}" aria-label="What for" /><div><input class="input-field co-amt" name="a" inputmode="decimal" maxlength="12" value="${c.a}" aria-label="Amount in dollars" /><input class="input-field" name="d" type="date" value="${costDay(c)}" aria-label="${c.paid ? 'Day it was paid' : 'Day it’s due'}" /></div><div><button type="submit" class="btn-primary">Save</button><button type="button" class="btn-secondary" data-co="del" data-id="${escapeHtml(c.id)}">Remove</button></div></form>`;
+        const d = costDay(c), on = c.t && c.n ? c.n : '';
+        return `<div class="pl-row co-row"><button type="button" class="pl-rt" data-co="edit" data-id="${escapeHtml(c.id)}" aria-label="Change ${escapeHtml(costName(c))}"><b>${escapeHtml(costName(c))}</b><small>${escapeHtml([d ? (c.paid ? `Paid ${gDay(d)}` : gDay(d)) : 'No date', on].filter(Boolean).join(' · '))}</small></button><span class="co-a">${money(c.a)}</span>${costTick(c)}</div>`;
+      }
+      function renderMoney() {
+        if (costSync()) saveState();
+        const el = document.getElementById('mo-pane'), kind = MO_KINDS.some((x) => x[0] === state.moneyBy) ? state.moneyBy : 'month', range = moRange(kind, moOff), pc = state.payCycle || {};
+        const chips = `<div class="chips mo-by" role="group" aria-label="Show costs by">${MO_KINDS.map(([k, l]) => `<button type="button" class="chip-f ${k === kind ? 'on' : ''}" data-co="by" data-id="${k}" aria-pressed="${k === kind}">${l}</button>`).join('')}</div>`;
+        const setup = kind === 'pay' && (!range || moEdit === 'pay') ? `<form class="card mo-pay" data-co-form="pay"><h4>When do you get paid?</h4><label>Your last payday<input class="input-field" type="date" name="day" max="${todayKey()}" value="${pc.day || ''}" required /></label><label>How often<select class="input-field" name="every">${PAY_EVERY.map(([v, l]) => `<option value="${v}" ${(pc.every || '14') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><button type="submit" class="btn-primary">Save</button></form>` : '';
+        const add = `<form class="card mo-add" data-co-form=""><h4>Add a cost</h4><input class="input-field" name="t" maxlength="80" placeholder="What for, like school camp" aria-label="What for" autocomplete="off" /><div><input class="input-field co-amt" name="a" inputmode="decimal" maxlength="12" placeholder="$" aria-label="Amount in dollars" autocomplete="off" /><input class="input-field" name="d" type="date" aria-label="When it’s due" value="${todayKey()}" /><button type="submit" class="btn-primary">Add</button></div></form>`;
+        if (!range) { el.innerHTML = `<h3 class="mo-h">Costs</h3>${chips}${setup}`; return; }
+        const s = moSum(range, moOff === 0), saved = savedAll(range[0], range[1]), sec = (t, l) => (l.length ? `<div class="pl-h"><span>${t}</span></div><div class="pl-rows">${l.map(moRow).join('')}</div>` : '');
+        const any = s.late.length + s.due.length + s.none.length + s.paid.length + s.ahead.length;
+        el.innerHTML = `<h3 class="mo-h">Costs</h3>${chips}${setup}
+          <div class="mo-nav"><button type="button" data-co="go" data-id="-1" aria-label="Earlier">‹</button><b>${range[2]}</b><button type="button" data-co="go" data-id="1" aria-label="Later">›</button></div>
+          <div class="mo-sum"><div class="main"><small>To pay</small><b>${money(s.toPay)}</b>${s.lateSum ? `<span>${money(s.lateSum)} is overdue</span>` : ''}</div><div><small>Paid</small><b>${money(s.paidSum)}</b></div><div><small>All up</small><b>${money(s.toPay + s.paidSum)}</b></div></div>
+          ${saved ? `<p class="mo-saved"><b>${money(saved)}</b> saved by your goals and habits</p>` : ''}${kind === 'pay' && !setup ? '<button type="button" class="link-btn" data-co="payset">Change my payday</button>' : ''}
+          ${sec('Overdue', s.late)}${sec('Coming up', s.due)}${s.ahead.length ? `<div class="pl-h"><span>And these repeat</span></div><div class="pl-rows">${s.ahead.map((x) => `<div class="pl-row co-row"><span class="pl-rt"><b>${escapeHtml(costName(x.c))}</b><small>${x.n} more, ${repeatLabel(x.r).toLowerCase()} at ${money(x.c.a)}</small></span><span class="co-a">${money(x.a)}</span></div>`).join('')}</div>` : ''}${sec('No date yet', s.none)}${sec('Paid', s.paid)}
+          ${any ? '' : '<p class="pl-empty mo-none">No costs here yet. Add one below, or open a task, event, project or birthday and put a cost on it. Bills with a price in the name show up by themselves.</p>'}${add}`;
+      }
+      function plMoneyHtml() {
+        if (costSync()) saveState(); if (!costsAll().length) return '';
+        const s = moSum(moRange('month', 0), true);
+        return `<div class="pl-h"><span>Costs</span></div><div class="pl-rows"><button type="button" class="pl-row" data-pl-view="money"><span class="pl-rt"><b>${s.toPay ? `${money(s.toPay)} to pay this month` : 'Nothing left to pay this month'}</b><small>${[s.lateSum ? `${money(s.lateSum)} overdue` : '', s.paidSum ? `${money(s.paidSum)} paid` : 'Tap to see what’s coming up'].filter(Boolean).join(' · ')}</small></span><span class="pl-tag t-bill">Costs</span></button></div>`;
+      }
+      const costRefresh = () => { saveState(); renderPlans(); if (sheetTaskId) renderTaskSheet(); if (gsAt && gsAt.k === 'cost') renderGs(); };
+      function bindCosts() {
+        document.addEventListener('click', (e) => {
+          const b = e.target.closest && e.target.closest('[data-co]'); if (!b) return; const a = b.dataset.co, id = b.dataset.id, c = (state.costs || []).find((x) => x.id === id);
+          if (a === 'by') { state.moneyBy = id; moOff = 0; moEdit = ''; saveState(); renderPlans(); const f = document.querySelector(`[data-co="by"][data-id="${id}"]`); if (f) f.focus({ preventScroll: true }); return; }
+          if (a === 'go') { moOff += Number(id); moEdit = ''; renderPlans(); const f = document.querySelector(`[data-co="go"][data-id="${id}"]`); if (f) f.focus({ preventScroll: true }); return; }
+          if (a === 'payset') { moEdit = 'pay'; renderPlans(); return; }
+          if (!c) return;
+          if (a === 'paid') { c.paid = c.paid ? '' : todayKey(); delete c.pd; if (c.paid) sfx('task'); costRefresh(); }
+          else if (a === 'edit') { moEdit = id; renderPlans(); const f = document.querySelector('.co-edit input'); if (f) f.focus(); }
+          else if (a === 'del') { const was = { off: c.off, auto: c.auto }; c.off = true; c.auto = false; moEdit = ''; costRefresh(); showUndo('Cost removed', () => { Object.assign(c, was); costRefresh(); }); }
+        });
+        document.addEventListener('change', (e) => {
+          const id = e.target.dataset && e.target.dataset.coTask; if (!id) return; const p = state.priorities.find((x) => x.id === id), a = readMoney(e.target.value); if (!p) return; costSync(); const c = costFor(p);
+          if (a) { if (c) { c.a = a; c.auto = false; c.off = false; } else state.costs.push({ id: 'c_' + id, t: '', a, d: '', paid: '', r: 'task:' + id, n: p.text, sd: p.due || '' }); } else if (c) { c.off = true; c.auto = false; } else return;
+          costRefresh();
+        });
+        document.addEventListener('submit', (e) => {
+          const f = e.target, k = f.dataset && f.dataset.coForm; if (k === undefined) return; e.preventDefault(); const v = (n) => ((f.elements[n] || {}).value || '').trim();
+          if (k === 'pay') { if (!laValidDate(v('day'))) return; state.payCycle = { day: v('day'), every: v('every') }; moEdit = ''; moOff = 0; saveState(); renderPlans(); return; }
+          const a = readMoney(v('a')); if (!a) { showToast('Add the amount'); f.elements.a.focus(); return; }
+          if (k === 'edit') { const c = state.costs.find((x) => x.id === moEdit); if (!c) return; if (v('t') && v('t') !== costName(c)) c.t = v('t'); if (c.a !== a) { c.a = a; c.auto = false; } if (c.paid) { if (laValidDate(v('d'))) c.paid = v('d'); } else if (v('d') !== costDay(c)) c.d = laValidDate(v('d')) ? v('d') : ''; moEdit = ''; costRefresh(); showToast('Saved'); return; }
+          if (!k && !v('t')) { showToast('Add what it’s for'); f.elements.t.focus(); return; }
+          const s = k ? costSrc(k) || {} : {}; state.costs = [...(state.costs || []), { id: 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: v('t'), a, d: k ? '' : laValidDate(v('d')) ? v('d') : '', paid: '', ...(k ? { r: k, n: s.n || '', sd: s.d || '' } : {}) }];
+          costRefresh(); showToast('Cost added'); const back = document.querySelector(`[data-co-form="${CSS.escape(k)}"] input`); if (back) back.focus({ preventScroll: true });
+        });
+      }
+
       /* Goal actions */
-      function addGoal(period, text, target) {
+      function addGoal(period, text, target, len) {
         if (activeGoals(period).length >= MAX_GOALS) {
-          showToast(`3 ${periodWord(period)}ly goals max. Finish or let one go first`);
+          showToast(`3 ${period === 'long' ? 'longer' : periodWord(period) + 'ly'} goals max. Finish or let one go first`);
           return false;
         }
         state.goals.push({
-          id: 'g_' + Date.now(), text, period, periodKey: currentKey(period),
+          id: 'g_' + Date.now(), text, period, periodKey: period === 'long' ? addMonths(todayKey(), len || 3) : currentKey(period), ...(period === 'long' ? { len: len || 3, start: todayKey() } : {}),
           target: target >= 2 ? target : null, progress: 0, done: false, status: 'active', createdAt: Date.now()
         });
         saveState();
@@ -9165,7 +9462,7 @@
           addWin({ type: 'goal', text: g.text, goalId: g.id, period: g.period });
           sfx('fanfare');
           confettiFrom(sourceEl, { count: 110, power: 1 });
-          showToast(`${g.period === 'week' ? 'Weekly' : 'Monthly'} goal smashed: ${g.text}`);
+          showToast(`${g.period === 'long' ? 'Goal' : periodAdj(g.period) + ' goal'} smashed: ${g.text}`);
         } else {
           const idx = state.wins.map((w) => w.type === 'goal' && w.goalId === g.id).lastIndexOf(true);
           if (idx >= 0) state.wins.splice(idx, 1);
@@ -9219,7 +9516,8 @@
         const g = state.goals.find((x) => x.id === target.id);
         const w = periodWord(g.period);
         return target.past
-          ? [['roll', `Roll it into this ${w}`], ['drop', 'Let it go, it was the right call']]
+          ? [['roll', g.period === 'long' ? `Keep going for another ${longLabel(g.len).replace(/^1 /, '')}` : `Roll it into this ${w}`], ['drop', 'Let it go, it was the right call']]
+          : g.period === 'long' ? [['keep', 'Keep going'], ['roll', `Give it another ${longLabel(g.len).replace(/^1 /, '')}`], ['drop', 'Let it go']]
           : [['keep', `Keep going this ${w}`], ['roll', `Move it to next ${w}`], ['drop', 'Let it go']];
       }
 
@@ -9230,8 +9528,8 @@
           : state.habits.find((h) => h.id === target.id);
         if (!item) return;
         document.getElementById('reflect-eyebrow').textContent = target.past
-          ? `Review · last ${periodWord(item.period)}`
-          : target.type === 'goal' ? `${item.period === 'week' ? 'Weekly' : 'Monthly'} goal` : 'Habit';
+          ? (item.period === 'long' ? 'Review · time’s up' : `Review · last ${periodWord(item.period)}`)
+          : target.type === 'goal' ? `${periodAdj(item.period)} goal` : 'Habit';
         document.getElementById('reflect-item').textContent = item.text;
         document.querySelectorAll('.chip-multi').forEach((c) => {
           c.setAttribute('aria-pressed', 'false');
@@ -9261,20 +9559,21 @@
           const g = state.goals.find((x) => x.id === t.id);
           state.reflections.push({ id: 'r_' + Date.now(), date: todayKey(), time: nowTime(), itemType: 'goal', itemId: g.id, itemText: g.text, period: g.period, blockers, helps, note, decision: reflectDecision, decisionLabel });
           if (reflectDecision === 'drop') {
-            g.status = 'dropped';
+            g.status = 'dropped'; g.droppedOn = todayKey();
             toast = 'Let go. Clearing space is a decision, not a failure.';
           } else if (reflectDecision === 'roll') {
             if (t.past) {
               g.status = 'rolled';
               if (activeGoals(g.period).length < MAX_GOALS) {
-                state.goals.push({ ...g, id: 'g_' + Date.now(), periodKey: currentKey(g.period), progress: 0, done: false, status: 'active', rolledFrom: g.id, createdAt: Date.now() });
-                toast = `Rolled into this ${periodWord(g.period)}${helps.length ? `, with "${helps[0]}" this time` : ''}.`;
+                state.goals.push({ ...g, id: 'g_' + Date.now(), periodKey: g.period === 'long' ? addMonths(todayKey(), g.len || 3) : currentKey(g.period), progress: 0, done: false, status: 'active', rolledFrom: g.id, createdAt: Date.now(), ...(g.period === 'long' ? { start: todayKey() } : {}) });
+                delete g.ups; // the updates and photos go with it
+                toast = g.period === 'long' ? 'Okay. It keeps going.' : `Rolled into this ${periodWord(g.period)}${helps.length ? `, with "${helps[0]}" this time` : ''}.`;
               } else {
-                toast = `This ${periodWord(g.period)} already has 3 goals, so it's parked as rolled.`;
+                toast = g.period === 'long' ? 'You already have 3 longer goals, so this one is put away.' : `This ${periodWord(g.period)} already has 3 goals, so it's parked as rolled.`;
               }
             } else {
-              g.periodKey = nextKey(g.period, g.periodKey);
-              toast = `Moved to next ${periodWord(g.period)}. One less thing for now.`;
+              g.periodKey = nextKey(g.period, g.periodKey, g.len);
+              toast = g.period === 'long' ? `Okay. It runs to ${gDay(g.periodKey)} now.` : `Moved to next ${periodWord(g.period)}. One less thing for now.`;
             }
           } else if (helps.length) {
             toast = `Keep going. Try "${helps[0]}".`;
@@ -9286,7 +9585,7 @@
             h.target -= 1;
             toast = `Target eased to ${h.target}/week. Small and steady wins.`;
           } else if (reflectDecision === 'pause') {
-            h.paused = true;
+            h.paused = true; h.pausedOn = todayKey();
             toast = 'Habit paused. You can add it back any time.';
           }
         }
@@ -9304,6 +9603,7 @@
       }
 
       function bindGoals() {
+        bindGs(); bindCosts();
         document.querySelectorAll('.goal-add-form').forEach((form) => {
           form.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -9311,15 +9611,15 @@
             const targetEl = form.querySelector('.target-input');
             const text = textEl.value.trim();
             if (!text) return;
-            if (addGoal(form.dataset.period, text, Number(targetEl.value) || 0)) {
+            if (addGoal(form.dataset.period, text, Number((targetEl || {}).value) || 0, Number((form.querySelector('.len-input') || {}).value) || 0)) {
               textEl.value = '';
-              targetEl.value = '';
-              showToast(`${form.dataset.period === 'week' ? 'Weekly' : 'Monthly'} goal set`);
+              if (targetEl) targetEl.value = '';
+              showToast(`${periodAdj(form.dataset.period)} goal set`);
             }
           });
         });
 
-        ['week-goals', 'month-goals'].forEach((id) => {
+        ['week-goals', 'month-goals', 'long-goals'].forEach((id) => {
           document.getElementById(id).addEventListener('click', (e) => {
             const card = e.target.closest('[data-goal-id]');
             if (!card) return;
@@ -9343,7 +9643,7 @@
             } else if (e.target.closest('.goal-reflect')) {
               openReflection({ type: 'goal', id: g.id, past: false });
             } else if (e.target.closest('.goal-delete')) {
-              g.status = 'dropped';
+              g.status = 'dropped'; g.droppedOn = todayKey();
               saveState();
               renderGoals();
               showToast('Goal removed');
@@ -9421,6 +9721,7 @@
         return [
           `Weekly goals:\n${w.length ? w.map(fmt).join('\n') : '- none set'}`,
           `Monthly goals:\n${m.length ? m.map(fmt).join('\n') : '- none set'}`,
+          `Longer goals:\n${activeGoals('long').map((g) => `${fmt(g)} (${goalStretch(g)})`).join('\n') || '- none set'}`,
           `Habits:\n${habits.length ? habits.join('\n') : '- none'}`,
           `Recent reflections on what got in the way:\n${recent.length ? recent.join('\n') : '- none'}`
         ].join('\n');
@@ -9639,7 +9940,7 @@
         return copy;
       }
 
-      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'sleepLogs', 'projects', 'threads', 'birthdays', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections']
+      const hasMeaningfulData = (st) => ['priorities', 'parkItems', 'feelingsLogs', 'sleepLogs', 'projects', 'threads', 'birthdays', 'pulseLogs', 'wins', 'goals', 'habits', 'reflections', 'costs']
         .some((k) => Array.isArray(st[k]) && st[k].length);
 
       const idTime = (id) => { const n = parseInt(String(id || '').split('_')[1], 10); return Number.isFinite(n) ? n : 0; };
@@ -9693,6 +9994,8 @@
           const starts = [n.start, o.start].filter(Boolean).sort();
           if (starts.length) out.tour.start = starts[0];
         }
+        // "Got it" on the new day note counts on every device
+        const cn = [older.carryNote, newer.carryNote].filter((c) => c && c.seen && out.carryNote && c.day === out.carryNote.day); if (cn.length) out.carryNote = { ...out.carryNote, seen: true };
         out.gone = mergeGone(a.gone, b.gone);
         return dropGone(out);
       }
@@ -14831,14 +15134,14 @@
       function showFirstTip(tab) {
         document.querySelectorAll('.first-tip:not(#sh-moved)').forEach((e) => e.remove());
         const t = tourState();
-        if (!FIRST_TIPS[tab] || !t.seen || t.tips.includes(tab)) return;
+        if (!FIRST_TIPS[tab] || !t.seen || t.tips.includes(tab) || hadIt(`tip:${session && session.user ? session.user.id : ''}:${tab}`)) return;
         const panel = document.getElementById(`tab-${tab}`);
         const el = document.createElement('div');
         el.className = 'first-tip';
         el.setAttribute('role', 'note');
         el.innerHTML = `<p>${FIRST_TIPS[tab]}</p><button type="button">Got it</button>`;
         el.querySelector('button').addEventListener('click', () => {
-          tourState().tips = [...new Set([...tourState().tips, tab])];
+          gotIt(`tip:${session && session.user ? session.user.id : ''}:${tab}`); tourState().tips = [...new Set([...tourState().tips, tab])];
           saveState();
           el.remove();
         });
@@ -16750,7 +17053,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         return false;
       }
       // One place decides what each plan can add. Seeing, ticking off, exporting and what others share with you are never on this list.
-      const PLAN_FORMS = [['#quick-add, #priority-form, #tk-form, #park-form', 'base'], ['#pj-create, #pj-add, #la-add, .goal-add-form, #habit-form, [data-sl-form="new"]', 'all']];
+      const PLAN_FORMS = [['#quick-add, #priority-form, #tk-form, #park-form', 'base'], ['#pj-create, #pj-add, #la-add, .goal-add-form, #habit-form, form[data-co-form], [data-sl-form="new"]', 'all']];
       const PLAN_TAPS = [['#dump-add, [data-mic="quick-add-input"]', 'base'], ['[data-sl="new"], #pj-new, #pj-import, #la-snap, #la-mic, [data-mic="pj-add-input"]', 'all']];
       const planStop = (list) => (e) => {
         if (!e.target || !e.target.closest) return;
@@ -17993,6 +18296,7 @@ How to reply:
           ${off ? '' : `<details class="ev-set"${evSetOpen ? ' open' : ''}><summary>Group link settings</summary>${appr}${linkRow}</details>`}
           ${edit}
           ${photos}
+          <div class="pl-h"><span>Costs</span><small>Only you see these</small></div>${costBox('event:' + e.t)}
           <div class="pl-h"><span>What to bring</span></div>
           <div class="pl-rows">${bring || '<p class="pl-empty" style="padding:12px">Add what you need, like salads, drinks or chairs. Guests pick one.</p>'}
             <div class="ev-addrow"><input id="ev-bring-in" maxlength="80" placeholder="Add something to bring" enterkeyhint="done"><button type="button" data-ev="bring">Add</button></div></div>
@@ -18087,6 +18391,7 @@ How to reply:
             <button type="button" class="ss-row" data-bd="edit">${BD_CAKE}<b>Birthday</b>${val(`${b.day} ${BD_MONTHS[b.mon - 1]}`)}</button>
             <button type="button" class="ss-row" data-bd="year">${ic('<rect x="4" y="5.5" width="16" height="15" rx="3"></rect><path d="M4 10.5h16M8.5 3v4M15.5 3v4"></path>')}<b>Turning</b>${val(bdAge(b) ? String(bdAge(b)) : '', 'Add a year')}</button>
             <button type="button" class="ss-row" data-bd="note">${ic('<path d="M6.5 3.5h8l4 4v13h-12z"></path><path d="M9.5 11.5h6M9.5 15.5h4"></path>')}<b>Gift ideas</b>${val((b.note || '').replace(/\s+/g, ' '), 'Add a note')}</button>
+            <button type="button" class="ss-row" data-bd="cost">${ic(TC.cost)}<b>Cost</b>${val((() => { const t = costsAll().filter((c) => c.r === 'birthday:' + b.id && !c.paid).reduce((n, c) => n + c.a, 0); return t ? money(t) : ''; })(), 'Add a cost')}</button>
           </div>
           <div class="ss-two"><button type="button" class="btn-secondary" data-bd="cal"><b>Add to calendar</b></button></div>
           <button type="button" class="ss-del" data-bd="remove"><b>Remove birthday</b></button>`;
@@ -18097,14 +18402,14 @@ How to reply:
       // Today: from a week out until you tap Got it, then again on the day
       function renderTodayBD() {
         const el = document.getElementById('bd-strip'); if (!el) return;
-        const due = bdSorted().filter((b) => { const n = plDiff(b.next); return n <= 7 && b.ok !== (n === 0 ? `${b.next} day` : b.next) && b.ok !== `${b.next} day`; });
+        const due = bdSorted().filter((b) => { const n = plDiff(b.next); return n <= 7 && !hadIt(`bd:${b.id}:${b.next}${n === 0 ? ':day' : ''}`) && b.ok !== (n === 0 ? `${b.next} day` : b.next) && b.ok !== `${b.next} day`; });
         el.classList.toggle('hidden', !due.length);
         el.innerHTML = due.length ? `<div class="gh-card th-today">${due.slice(0, 3).map((b) => `<div class="bd-today"><button type="button" class="th-today-row" data-bd-open="${escapeHtml(b.id)}"><span class="th-today-ico" aria-hidden="true">${BD_CAKE}</span><span class="th-row-main"><span class="th-row-t">${escapeHtml(bdTitle(b))}</span><span class="pj-row-meta"><span>${escapeHtml([plDiff(b.next) > 1 ? `${plWhen(b.next)}, ${bdIn(b.next).toLowerCase()}` : bdIn(b.next), bdTurns(b).toLowerCase()].filter(Boolean).join(', '))}</span></span></span></button><button type="button" class="bd-ok" data-bd-ok="${escapeHtml(b.id)}" aria-label="Got it: ${escapeHtml(bdTitle(b))}">Got it</button></div>`).join('')}</div>` : '';
       }
       function bindBirthdays() {
         document.getElementById('bd-strip').addEventListener('click', (e) => {
           const ok = e.target.closest('[data-bd-ok]');
-          if (ok) { const b = (state.birthdays || []).find((x) => x.id === ok.dataset.bdOk); if (b) { const n = bdNext(b); b.ok = plDiff(n) === 0 ? `${n} day` : n; saveState(); renderTodayBD(); if (plDiff(n) > 0) showToast('Okay. It’ll be back here on the day'); } return; }
+          if (ok) { const b = (state.birthdays || []).find((x) => x.id === ok.dataset.bdOk); if (b) { const n = bdNext(b); gotIt(`bd:${b.id}:${n}${plDiff(n) === 0 ? ':day' : ''}`); b.ok = plDiff(n) === 0 ? `${n} day` : n; saveState(); renderTodayBD(); if (plDiff(n) > 0) showToast('Okay. It’ll be back here on the day'); } return; }
           const o = e.target.closest('[data-bd-open]'); if (o) openBdSheet(o.dataset.bdOpen);
         });
         const sheet = document.getElementById('bd-sheet');
@@ -18115,6 +18420,7 @@ How to reply:
           closeBdSheet();
           if (!b || act === 'close') return;
           if (act === 'plan') { openPlQuick('', 'event'); Object.assign(plQ, { name: bdTitle(b), date: bdNext(b) }); renderPlQuick(); }
+          else if (act === 'cost') openGs('cost', 'birthday:' + b.id);
           else if (act === 'cal') openCal(bdTitle(b), b.note || '', bdNext(b), '09:00', true);
           else if (act === 'remove') {
             const i = state.birthdays.indexOf(b); state.birthdays.splice(i, 1);
@@ -18176,12 +18482,12 @@ How to reply:
       function renderPlansHome() {
         renderCalPane();
         const inv = plNewInvite(), coming = plComingItems().filter((x) => !(inv && x.k === 'invite' && x.id === inv.t));
-        document.getElementById('pl-home').innerHTML = (inv ? plInviteHtml(inv) : '') + plComingHtml(coming) + plWorkingHtml() + plMoreHtml(coming);
+        document.getElementById('pl-home').innerHTML = (inv ? plInviteHtml(inv) : '') + plComingHtml(coming) + plMoneyHtml() + plWorkingHtml() + plMoreHtml(coming);
       }
       // Ways in to every kind of plan. What you use shows as links. The rest waits behind one quiet line
       function plMoreHtml(coming) {
-        const used = { projects: (state.projects || []).length > 0, goals: (state.goals || []).length > 0 || (state.habits || []).length > 0, admin: laTasks().length > 0, threads: (state.threads || []).length + (state.localThreads || []).length > 0, birthdays: bdSorted().length > 0 };
-        const all = [['projects', 'Projects', 'Big things in small steps'], ['goals', 'Goals and habits', 'One small goal a week'], ['admin', 'Bills and bookings', 'Due dates and repeats'], ['threads', 'Threads', 'Calls, claims and follow-ups'], ['birthdays', 'Birthdays', 'Add once, see them every year']];
+        const used = { projects: (state.projects || []).length > 0, goals: (state.goals || []).length > 0 || (state.habits || []).length > 0, admin: laTasks().length > 0, threads: (state.threads || []).length + (state.localThreads || []).length > 0, birthdays: bdSorted().length > 0, money: costsAll().length > 0 };
+        const all = [['projects', 'Projects', 'Big things in small steps'], ['goals', 'Goals and habits', 'One small goal a week'], ['admin', 'Bills and bookings', 'Due dates and repeats'], ['threads', 'Threads', 'Calls, claims and follow-ups'], ['birthdays', 'Birthdays', 'Add once, see them every year'], ['money', 'Costs', 'What’s coming up, paid and unpaid']];
         const on = all.filter((x) => used[x[0]]), off = all.filter((x) => !used[x[0]]);
         return `${on.length ? `<div class="pl-h"><span>See everything in</span></div><div class="chips pl-all">${on.map(([k, l]) => `<button type="button" class="chip-f" data-pl-view="${k}">${l}</button>`).join('')}</div>` : ''}
           ${off.length ? `<button type="button" class="tk-fold pl-morebtn" data-pl-more aria-expanded="${plMore}"><span>${on.length ? 'More you can plan here' : 'What you can plan here'}</span><i aria-hidden="true">${plMore ? '▴' : '▾'}</i></button>${plMore ? `<div class="pl-rows">${off.map(([k, l, d]) => `<button type="button" class="pl-row" data-pl-view="${k}"><span class="pl-rt"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>` : ''}` : ''}`;
@@ -18547,17 +18853,17 @@ How to reply:
       function plWorkingHtml() {
         const today = todayKey();
         const habits = (state.habits || []).filter((h) => !h.paused);
-        const goals = [...activeGoals('week'), ...activeGoals('month')];
+        const goals = [...activeGoals('week'), ...activeGoals('month'), ...activeGoals('long')];
         const pjs = pjActive();
         const onToday = new Set(state.priorities.filter((x) => !x.done && x.projTaskId).map((x) => x.projTaskId));
         let h = '';
-        if (habits.length) h += `<div class="pl-sm"><span>Today’s habits · ${habits.filter((x) => x.log && x.log[today]).length} of ${habits.length}</span></div><div class="pl-habits">${habits.map((x) => { const on = !!(x.log && x.log[today]); return `<button type="button" class="pl-habit ${on ? 'on' : ''}" data-pl-habit="${escapeHtml(x.id)}" aria-pressed="${on}"><i>${on ? PL_TICK : ''}</i>${escapeHtml(x.text)}</button>`; }).join('')}</div>`;
+        if (habits.length) h += `<div class="pl-sm"><span>Today’s habits · ${habits.filter((x) => x.log && x.log[today]).length} of ${habits.length}</span></div><div class="pl-rows">${habits.map((x) => { const on = !!(x.log && x.log[today]), mon = mondayOf(), n = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return isoDate(d); }).filter((d) => x.log && x.log[d]).length; return `<div class="pl-row pl-hab"><button type="button" class="pl-habit ${on ? 'on' : ''}" data-pl-habit="${escapeHtml(x.id)}" aria-pressed="${on}" aria-label="${escapeHtml(x.text)}, done today"><i>${on ? PL_TICK : ''}</i></button><button type="button" class="pl-rt" data-gs="habit:${escapeHtml(x.id)}"><b>${escapeHtml(x.text)}</b><small>${escapeHtml([`${n} of ${x.target} this week`, gsLine(x, true)].filter(Boolean).join(' · '))}</small></button>${GS_GO}</div>`; }).join('')}</div>`;
         const pjHtml = plPjRows(pjs, onToday); h = pjHtml + h;
         if (goals.length) h += `<div class="pl-rows">${goals.map((g) => {
           const p = g.done ? 1 : g.target ? g.progress / g.target : 0;
-          const sub = [g.period === 'week' ? 'This week' : 'This month', g.target ? `${g.progress} of ${g.target}` : g.done ? 'Done' : ''].filter(Boolean).join(' · ');
+          const sub = [g.period === 'long' ? '' : goalStretch(g), gsLine(g, false), g.target ? `${g.progress} of ${g.target}` : g.done ? 'Done' : ''].filter(Boolean).join(' · ');
           const btn = g.done ? `<span class="pl-tag">Done</span>` : g.target ? `<button type="button" class="pl-plus" data-pl-goal="${escapeHtml(g.id)}" aria-label="Add one to ${escapeHtml(g.text)}">+1</button>` : `<button type="button" class="pl-plus" data-pl-goal="${escapeHtml(g.id)}" aria-label="Mark ${escapeHtml(g.text)} done">${PL_TICK}</button>`;
-          return `<div class="pl-row pl-goal">${goalIcon(p)}<span class="pl-rt"><b>${escapeHtml(g.text)}</b><small>${escapeHtml(sub)}</small></span>${btn}</div>`;
+          return `<div class="pl-row pl-goal">${goalIcon(p)}<button type="button" class="pl-rt" data-gs="goal:${escapeHtml(g.id)}"><b>${escapeHtml(g.text)}</b><small>${escapeHtml(sub)}</small></button>${btn}</div>`;
         }).join('')}</div>`;
         const th = [...(state.threads || []), ...(state.localThreads || [])].filter((t) => t && !t.closed && t.status !== 'done').length;
         if (th) h += `<div class="pl-rows"><button type="button" class="pl-row" data-pl-view="threads"><span class="pl-rt"><b>${th} thread${th === 1 ? '' : 's'} you’re managing</b><small>Calls, claims and follow-ups</small></span><span class="pl-tag t-project">Threads</span></button></div>`;
@@ -18678,7 +18984,7 @@ How to reply:
             <p class="help-text">${q.bd.id ? 'Add the year if you want to see the age they’re turning.' : 'It comes back every year. You’ll see it on Today a week before, and on the day.'}</p>
             <div class="pl-qbtns"><button type="button" data-plq="make">${q.bd.id ? 'Save' : 'Add birthday'}</button><button type="button" class="plain" data-plq="close">Not now</button></div>`;
         else body = `<div class="pl-grid"><label class="full">${q.kind === 'project' ? 'Project name' : q.kind === 'goal' ? 'Goal' : 'Habit'}<input id="plq-name" value="${escapeHtml(q.name)}" maxlength="120"></label></div>
-            ${q.kind === 'goal' ? '<div class="pl-kinds" role="radiogroup" aria-label="When by"><button type="button" class="on" data-plq-period="week">This week</button><button type="button" data-plq-period="month">This month</button></div>' : ''}
+            ${q.kind === 'goal' ? '<div class="pl-kinds" role="radiogroup" aria-label="When by"><button type="button" class="on" data-plq-period="week">This week</button><button type="button" data-plq-period="month">This month</button><button type="button" data-plq-period="3">3 months</button><button type="button" data-plq-period="6">6 months</button><button type="button" data-plq-period="12">1 year</button><button type="button" data-plq-period="24">2 years</button></div>' : ''}
             <div class="pl-qbtns"><button type="button" data-plq="make">${q.kind === 'project' ? 'Create project' : q.kind === 'goal' ? 'Add goal' : 'Add habit'}</button><button type="button" class="plain" data-plq="close">Not now</button></div>`;
         if (q.from) body = body.replace(/<div class="pl-qbtns">[\s\S]*?<\/div>\s*$/, `<div class="pl-qbtns"><button type="button" data-plq="make" ${q.kind === q.from.kind ? 'disabled' : ''}>${q.kind === q.from.kind ? 'Pick a new type above' : 'Change to ' + KIND_WORD[q.kind].replace(/^an? /, '')}</button><button type="button" class="plain" data-plq="close">Not now</button></div>`);
         el.innerHTML = `<div class="pl-qbox"><h3>${q.from ? 'Change it to…' : q.bd && q.bd.id ? 'Change birthday' : 'What is it?'}</h3><div class="pl-kinds ${q.bd && q.bd.id ? 'hidden' : ''}" role="radiogroup" aria-label="Kind of plan">${kinds.map(([k, l]) => `<button type="button" role="radio" aria-checked="${q.kind === k}" class="${q.kind === k ? 'on' : ''}" data-plq-kind="${k}">${l}</button>`).join('')}</div>${body}</div>`;
@@ -18711,7 +19017,7 @@ How to reply:
             openNewProject(); pjTpl = 'blank'; renderTemplates(); document.getElementById('pj-name').value = name;
           } else if (plQ.kind === 'goal') {
             const period = (el.querySelector('[data-plq-period].on') || {}).dataset?.plqPeriod || 'week';
-            if (addGoal(period, name, 0)) { showToast('Goal added'); state.plansHome = 'working'; saveState(); renderPlans(); }
+            if (Number(period) ? addGoal('long', name, 0, Number(period)) : addGoal(period, name, 0)) { showToast('Goal added'); state.plansHome = 'working'; saveState(); renderPlans(); }
           } else {
             state.habits = state.habits || [];
             state.habits.push({ id: 'h_' + Date.now(), text: name.slice(0, 80), target: 5, log: {}, createdAt: Date.now(), paused: false });
@@ -18841,7 +19147,7 @@ How to reply:
             evOp({ type: 'cancel', on: !ev.cancelled });
           } else if (act === 'delete') {
             if (!confirm('Delete this event for good? The link will stop working and replies are lost.')) return;
-            callEvents({ action: 'ev_delete', token: ev.t }).then(() => { evList = evList.filter((x) => x.t !== ev.t); evSave(); state.plansView = 'home'; saveState(); renderPlans(); showToast('Event deleted'); }).catch(() => showToast('Couldn’t delete it. Check your connection'));
+            callEvents({ action: 'ev_delete', token: ev.t }).then(() => { evList = evList.filter((x) => x.t !== ev.t); evSave(); (state.costs || []).forEach((c) => { if (c.r === 'event:' + ev.t && !c.paid) c.off = true; }); state.plansView = 'home'; saveState(); renderPlans(); showToast('Event deleted'); }).catch(() => showToast('Couldn’t delete it. Check your connection'));
           }
         });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tab.classList.contains('active')) evLoad(); });
@@ -18849,20 +19155,22 @@ How to reply:
       function renderPlans() {
         const tab = document.getElementById('tab-goals');
         if (!tab) return;
-        let view = ['goals', 'projects', 'threads', 'admin', 'event', 'birthdays', 'calendar'].includes(state.plansView) ? state.plansView : 'home';
+        let view = ['goals', 'projects', 'threads', 'admin', 'event', 'birthdays', 'money', 'calendar'].includes(state.plansView) ? state.plansView : 'home';
         if (view === 'event' && !evGet(evOpenTok)) view = 'home';
         if (view === 'calendar') { view = 'home'; state.plansView = 'home'; calMode = 'month'; calFeedsFresh(); } // the month opens on the Plans page itself
         const laOn = true;
         tab.classList.toggle('show-home', view === 'home');
         tab.classList.toggle('show-event', view === 'event');
         tab.classList.toggle('show-bd', view === 'birthdays');
+        tab.classList.toggle('show-mo', view === 'money'); if (view !== 'money') { moOff = 0; moEdit = ''; }
         tab.classList.toggle('show-cal', view === 'home' && !!calMode);
         document.getElementById('pl-back').classList.toggle('hidden', view === 'home' || (view === 'projects' && !!(pjOpenId && pjGet(pjOpenId))));
         clearInterval(evTimer); evTimer = 0;
-        if (view === 'home' || view === 'event' || view === 'birthdays' || view === 'calendar') {
+        if (view === 'home' || view === 'event' || view === 'birthdays' || view === 'money' || view === 'calendar') {
           tab.classList.remove('show-threads', 'show-admin', 'show-goals');
           renderShStrip();
           if (view === 'birthdays') { renderBdPane(); return; }
+          if (view === 'money') { renderMoney(); return; }
           if (view === 'home') renderPlansHome(); else { renderEventPane(); evTimer = setInterval(() => { if (document.visibilityState === 'visible' && tab.classList.contains('active')) { evLoadedAt = 0; evLoad(); } }, 30000); }
           evLoad();
           return;
@@ -19105,6 +19413,7 @@ How to reply:
         const pjPh = document.getElementById('pj-photos');
         pjPh.innerHTML = `<div class="plph">${pph.map((x, i) => `<span class="plph-i"><a href="#" target="_blank" rel="noopener" aria-label="Open photo"><img data-photo="${escapeHtml(x)}" alt="Project photo" loading="lazy" /></a><button type="button" class="plph-x" data-pjph-del="${i}" aria-label="Remove photo">×</button></span>`).join('')}${pph.length < 6 ? `<button type="button" class="plph-add" data-ph-pick="project">${CAM_ICO}<span>${pph.length ? 'Add' : 'Add a photo'}</span></button>` : ''}</div>`;
         hydratePhotos(pjPh);
+        document.getElementById('pj-costs').innerHTML = `<div class="pl-h"><span>Costs</span>${p.share ? '<small>Only you see these</small>' : ''}</div>${costBox('project:' + p.id)}`;
         const next = pjNext(p);
         const onToday = new Set(state.priorities.filter((x) => !x.done && x.projTaskId).map((x) => x.projTaskId));
         const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
@@ -20498,7 +20807,7 @@ How to reply:
 
       function setTaskDone(item, done, fromEl) {
         if (!item || !!item.done === !!done) return;
-        item.done = !!done;
+        item.done = !!done; costDone(item, item.done);
         if (item.done) {
           buzz(14);
           addWin({ type: 'task', text: item.text, taskId: item.id, top: !!item.isPriority });
@@ -20506,10 +20815,10 @@ How to reply:
           maxiHop();
           if (fromEl) confettiFrom(fromEl, { count: item.isPriority ? 60 : 35, power: 0.7 });
           else confetti({ count: item.isPriority ? 70 : 45 });
-          const nx = item.projTaskId ? null : spawnRepeat(item);
+          const nx = item.projTaskId ? null : spawnRepeat(item); costRepeat(item, nx);
           if (nx) repeatToast(nx.due); else showToast(pick(TASK_CHEERS));
         } else {
-          if (item.repeatNext) { state.priorities = state.priorities.filter((x) => !(x.id === item.repeatNext && !x.done)); delete item.repeatNext; }
+          if (item.repeatNext) { state.costs = (state.costs || []).filter((c) => c.id !== 'c_' + item.repeatNext || c.paid); state.priorities = state.priorities.filter((x) => !(x.id === item.repeatNext && !x.done)); delete item.repeatNext; }
           const idx = state.wins.map((w) => w.taskId === item.id && w.date === todayKey()).lastIndexOf(true);
           if (idx >= 0) state.wins.splice(idx, 1);
         }
@@ -21627,7 +21936,8 @@ How to reply:
             runs: Array.isArray(parsed.runs) ? parsed.runs.filter((x) => x && x.id && Array.isArray(x.stops)) : [],
             run: parsed.run && Array.isArray(parsed.run.stops) ? parsed.run : null,
             goals: Array.isArray(parsed.goals) ? parsed.goals : [],
-            habits: Array.isArray(parsed.habits) ? parsed.habits : [],
+            habits: Array.isArray(parsed.habits) ? parsed.habits.filter((h) => h && h.id).map((h) => (h.log && typeof h.log === 'object' ? h : { ...h, log: {} })) : [],
+            costs: Array.isArray(parsed.costs) ? parsed.costs.filter((c) => c && c.id) : [],
             reflections: Array.isArray(parsed.reflections) ? parsed.reflections : []
             };
             state.gone = mergeGone(goneBefore, parsed.gone);
@@ -23211,11 +23521,15 @@ Reply with JSON only, no other text:
 
         // New-day carry-over
         document.getElementById('carryover-keep').addEventListener('click', () => {
-          if (state.carryNote) state.carryNote.seen = true;
+          gotIt('carry:' + todayKey()); if (state.carryNote) state.carryNote.seen = true;
           saveState();
           renderCarryOverBanner();
         });
       }
+
+      // What's been tapped away on this phone. An older copy from another device can't bring it back
+      const hadIt = (k) => readJSON('du_gotit', []).includes(k);
+      const gotIt = (k) => writeJSON('du_gotit', [...readJSON('du_gotit', []).filter((x) => x !== k), k].slice(-60));
 
       function getStaleTasks() {
         return state.priorities.filter((p) => p.date && p.date !== todayKey());
@@ -23238,7 +23552,7 @@ Reply with JSON only, no other text:
           if (typeof renderPriorities === 'function' && document.getElementById('priorities-list')) { try { renderPriorities(); renderTimerAnchorOptions(); } catch (e) {} }
         }
         const note = state.carryNote;
-        const show = !!(note && note.day === today && !note.seen && note.count > 0);
+        const show = !!(note && note.day === today && !note.seen && note.count > 0 && !hadIt('carry:' + today));
         const banner = document.getElementById('carryover-banner');
         banner.classList.toggle('hidden', !show);
         if (show) {
@@ -24134,7 +24448,7 @@ Reply with JSON only, no other text:
       /* The card's pieces. `tcOpen` is the one row that's open */
       let tcOpen = '';
       const tcSvg = (d, w = 21) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-      const TC = { basket: '<path d="M4 10h16l-1.600 9a1.500 1.500 0 0 1-1.500 1.200H7.100A1.500 1.500 0 0 1 5.600 19zM8 10l3-6M16 10l-3-6M10 13.500v3.500M14 13.500v3.500"></path>', when: '<rect x="3.500" y="5" width="17" height="15.500" rx="3"></rect><path d="M3.500 10h17M8 3v4M16 3v4"></path>', repeat: '<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"></path>', who: '<circle cx="12" cy="8" r="4"></circle><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"></path>', place: '<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"></path><circle cx="12" cy="9.500" r="2.500"></circle>', project: '<path d="M3.500 7a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"></path>', cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="3"></rect><path d="M3.500 10h17M12 12.500v5M9.500 15h5"></path>', send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"></path>', move: '<circle cx="9" cy="8" r="3.500"></circle><path d="M2.500 20a6.500 6.500 0 0 1 13 0M19 8v6M16 11h6"></path>', del: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"></path>', talk: '<path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"></path>', play: '<path d="M7.500 4.800v14.400L19 12z" fill="currentColor"></path>', half: '<circle cx="12" cy="12" r="8.500"></circle><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor" stroke="none"></path>', up: '<path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"></path>', tick: '<circle cx="12" cy="12" r="8.500"></circle><path d="M8 12.300l2.800 2.800L16 9.500"></path>', arrow: '<path d="M12 19V5M6 11l6-6 6 6"></path>' };
+      const TC = { basket: '<path d="M4 10h16l-1.600 9a1.500 1.500 0 0 1-1.500 1.200H7.100A1.500 1.500 0 0 1 5.600 19zM8 10l3-6M16 10l-3-6M10 13.500v3.500M14 13.500v3.500"></path>', when: '<rect x="3.500" y="5" width="17" height="15.500" rx="3"></rect><path d="M3.500 10h17M8 3v4M16 3v4"></path>', repeat: '<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"></path>', who: '<circle cx="12" cy="8" r="4"></circle><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"></path>', place: '<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"></path><circle cx="12" cy="9.500" r="2.500"></circle>', project: '<path d="M3.500 7a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"></path>', cost: '<circle cx="12" cy="12" r="8.5"></circle><path d="M14.700 9.300c-.5-.9-1.500-1.300-2.700-1.300-1.500 0-2.600.8-2.600 2 0 2.800 5.400 1.300 5.400 4.100 0 1.200-1.200 2-2.800 2-1.200 0-2.300-.5-2.800-1.400M12 6.300v11.400"></path>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"></path>', cal: '<rect x="3.500" y="5" width="17" height="15.500" rx="3"></rect><path d="M3.500 10h17M12 12.500v5M9.500 15h5"></path>', send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"></path>', move: '<circle cx="9" cy="8" r="3.500"></circle><path d="M2.500 20a6.500 6.500 0 0 1 13 0M19 8v6M16 11h6"></path>', del: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"></path>', talk: '<path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"></path>', play: '<path d="M7.500 4.800v14.400L19 12z" fill="currentColor"></path>', half: '<circle cx="12" cy="12" r="8.500"></circle><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor" stroke="none"></path>', up: '<path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"></path>', tick: '<circle cx="12" cy="12" r="8.500"></circle><path d="M8 12.300l2.800 2.800L16 9.500"></path>', arrow: '<path d="M12 19V5M6 11l6-6 6 6"></path>' };
       const TC_V = tcSvg('<path d="M6 9l6 6 6-6"></path>', 17).replace('<svg', '<svg class="tc-v"');
       // attr is what the row's button does. Without one it opens and closes here
       const tcRow = (k, ico, label, value, body, on, attr) => { const open = on === undefined ? tcOpen === k : on; return `<div class="tc-row"><button type="button" class="tc-h" ${attr || `data-tc-open="${k}"`} aria-expanded="${open}">${tcSvg(TC[ico])}<span>${label}</span><b>${value}</b>${TC_V}</button>${open ? `<div class="tc-b">${body}</div>` : ''}</div>`; };
@@ -24183,6 +24497,7 @@ Reply with JSON only, no other text:
                   ${pjActive().length ? `<optgroup label="Projects">${pjActive().map((pr) => `<option value="project:${escapeHtml(pr.id)}" ${item.projectId === pr.id ? 'selected' : ''}>${escapeHtml((pr.emoji || '') + ' ' + pr.name)}</option>`).join('')}</optgroup>` : ''}
                   ${openGoals().length ? `<optgroup label="Goals">${openGoals().map((g) => `<option value="goal:${escapeHtml(g.id)}" ${item.goalId === g.id && !item.projectId ? 'selected' : ''}>${escapeHtml(g.text)}</option>`).join('')}</optgroup>` : ''}
                 </select>`)}
+            ${tcRow('cost', 'cost', 'Cost', escapeHtml(costTaskVal(item)), costTaskHtml(item))}
             ${tcRow('link', 'link', 'Link', item.link ? 'Added' : 'None', `<input type="url" inputmode="url" class="cm-owner cm-link" maxlength="500" placeholder="https://" aria-label="Link" value="${escapeHtml(item.link || '')}">${item.link ? `<span class="link-row">${linkChip(item.link)}</span>` : ''}`)}
           </div>
           ${sh ? `<p class="share-line">On ${escapeHtml(sh.name)}'s page <button type="button" class="sg-skip" data-take-off="${item.id}">Take it off</button></p>` : ''}
