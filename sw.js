@@ -1,7 +1,7 @@
 /* Diverse Universe — offline service worker.
    Caches the app itself so it opens with no connection.
    Never touches AI requests (other websites) — those always go straight to the network. */
-const CACHE = 'diverse-universe-v238';
+const CACHE = 'diverse-universe-v239';
 // Kept small so the first visit is quick. The reading fonts are saved the first time someone picks one
 const APP_FILES = [
   './',
@@ -161,6 +161,7 @@ self.addEventListener('notificationclick', (event) => {
           if (target.includes('#pulse')) c.postMessage({ open: 'pulse' });
           if (target.includes('#replies')) c.postMessage({ open: 'replies' }); if (target.includes('plans=shared')) c.postMessage({ open: 'shared', list: named.searchParams.get('list') || '' });
           if (target.includes('plans=invite')) c.postMessage({ open: 'withme', kind: 'invite', tok: named.searchParams.get('ev') || '' });
+          if (target.includes('plans=costs')) c.postMessage({ open: 'costs', tok: named.searchParams.get('g') || '' });
           if (target.includes('plans=withme')) c.postMessage({ open: 'withme', kind: 'list', tok: named.searchParams.get('list') || '' });
           return c.focus();
         }

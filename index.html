@@ -1708,6 +1708,9 @@
     .mo-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mo-sum > div { padding: 12px 14px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; } .mo-sum .main { grid-column: 1 / -1; } .mo-sum small { color: var(--text-secondary); } .mo-sum b { font-size: 1.25rem; overflow-wrap: anywhere; } .mo-sum .main b { font-size: 2rem; line-height: 1.2; } .mo-sum span { color: #A5371F; font-weight: 600; font-size: 0.9rem; } [data-theme="dark"] .mo-sum span { color: #F0A08D; }
     .mo-saved { margin: 10px 2px 0; } .mo-pay, .mo-add { margin-top: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; } .mo-pay h4, .mo-add h4 { margin: 0; font-size: 1rem; } .mo-pay label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; } .mo-add > div, .co-edit > div, .co-add { display: flex; gap: 8px; } .mo-add input, .co-edit input, .co-add input { flex: 1; min-width: 0; } .co-amt { flex: 0 1 92px !important; } .mo-add .btn-primary, .co-add .btn-primary { min-height: 46px; padding: 0 16px; } .mo-none { padding: 14px 4px; }
     .co-row { gap: 8px; } .co-row .pl-rt { flex: 1; min-width: 0; } .co-a { font-weight: 700; white-space: nowrap; } .co-tick { flex: none; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: none; color: var(--text-primary); font: inherit; font-size: 0.84rem; font-weight: 700; white-space: nowrap; } .co-tick.on { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-text); }
+    #gs-body .pl-rows + .co-add { margin-top: 10px; }
+    .cg-start, .cg-go { width: 100%; min-height: 48px; margin-top: 10px; } .cg-share { align-self: flex-start; min-height: 44px; } .cg-who { margin: 8px 0; } .cg-pick { display: flex; align-items: center; gap: 12px; min-height: 48px; } .cg-pick input { width: 22px; height: 22px; flex: none; } .cg-pick span { flex: 1; min-width: 0; } .cg-pick small { display: block; color: var(--text-secondary); }
+    .cg-bal { padding: 14px 16px; border-radius: 16px; background: var(--bg-card-elevated); display: flex; flex-direction: column; } .cg-bal b { font-size: 2rem; line-height: 1.2; } .cg-form { width: 100%; display: flex; flex-direction: column; gap: 8px; } .cg-form .gs-two { margin: 0; } .cg-by { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 0.9rem; } .cg-by select { flex: 1; min-width: 0; } button.co-row { width: 100%; text-align: left; }
     form.co-edit { flex-direction: column; align-items: stretch; } .co-edit button { flex: 1; min-height: 44px; } .co-box { display: flex; flex-direction: column; gap: 8px; } .co-sum { margin: 0 2px; font-size: 0.9rem; }
     .pl-plus { flex: none; min-width: 44px; height: 36px; padding: 0 12px; border-radius: 12px; background: var(--accent-primary-soft); color: var(--accent-primary); font-weight: 800; font-size: 0.9rem; }
     .pl-plus.on { background: var(--accent-primary); color: var(--accent-text); }
@@ -9229,7 +9232,7 @@
       const GS_GO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
       const gsName = (k, x, cls = '') => `<button type="button" class="gs-open ${cls}" data-gs="${k}:${escapeHtml(x.id)}" aria-label="${escapeHtml(x.text)}. Add an update, a photo or savings"><span>${escapeHtml(x.text)}</span>${GS_GO}</button>`;
       function openGs(k, id) {
-        gsPics.forEach((p) => URL.revokeObjectURL(p.url)); gsPics = []; gsText = ''; gsAt = { k, id }; gsYear = k === 'year' ? id || todayKey().slice(0, 4) : ''; if (k !== 'year' && k !== 'cost' && !gsItem()) return;
+        gsPics.forEach((p) => URL.revokeObjectURL(p.url)); gsPics = []; gsText = ''; gsAt = { k, id }; gsYear = k === 'year' ? id || todayKey().slice(0, 4) : ''; if (!['year', 'cost', 'kitty', 'kitnew'].includes(k) && !gsItem()) return; cgEdit = ''; cgGone = false; if (k === 'kitty') cgLoad(true); if (k === 'kitnew') cgNew = null;
         openGs.back = document.activeElement; renderGs(); document.getElementById('gs-sheet').classList.remove('hidden'); document.getElementById('gs-body').scrollTop = 0; setTimeout(() => document.getElementById('gs-body').focus({ preventScroll: true }), 30);
       }
       function closeGs() {
@@ -9242,6 +9245,7 @@
       function renderGs() {
         const box = document.getElementById('gs-body'); if (!gsAt) return;
         if (gsAt.k === 'year') { box.innerHTML = gsYearHtml(); hydratePhotos(box); return; }
+        if (gsAt.k === 'kitty') { box.innerHTML = cgHtml(gsAt.id); return; } if (gsAt.k === 'kitnew') { box.innerHTML = cgNewHtml(gsAt.id); return; }
         if (gsAt.k === 'cost') { box.innerHTML = `${gsTop(costSrcName(gsAt.id) || 'Costs', 'What it costs. Only you see this')}<div class="gs-b">${costBox(gsAt.id)}</div>`; return; }
         const x = gsItem(), habit = gsAt.k === 'habit'; if (!x) { document.getElementById('gs-sheet').classList.add('hidden'); gsAt = null; return; }
         const today = todayKey(), on = habit && !!x.log[today], mon = mondayOf();
@@ -9324,6 +9328,7 @@
         if (k === 'task') { const p = state.priorities.find((x) => x.id === id); return p && { n: p.text, d: p.due || '' }; }
         if (k === 'project') { const p = pjGet(id); return p && { n: p.name, d: p.due || '' }; }
         if (k === 'birthday') { const b = (state.birthdays || []).find((x) => x.id === id); return b && { n: bdTitle(b), d: bdNext(b) }; }
+        if (k === 'shared') { const [t, n] = id.split(':'), l = slLists.find((x) => x.token === t), x = l && (l.items || []).find((y) => y.id === n); return x && { n: x.text, d: x.due || '' }; }
         if (k === 'event') { const e = evGet(id); return e && { n: e.name, d: e.on_date || '' }; }
         return null;
       }
@@ -9339,26 +9344,22 @@
         state.costs.forEach((c) => { const s = c.r && !c.paid && costSrc(c.r); if (s) { set(c, 'n', s.n); set(c, 'sd', s.d); } });
         return changed;
       }
-      const costOn = (c) => !c.off && (!c.r || !!c.paid || !!c.dn || /^event:/.test(c.r) || !!costSrc(c.r));
+      const costOn = (c) => !c.off && (!c.r || !!c.paid || !!c.dn || /^(event|shared):/.test(c.r) || !!costSrc(c.r));
       const costsAll = () => (state.costs || []).filter((c) => c && c.a > 0 && costOn(c));
       const costDay = (c) => c.paid || c.d || c.sd || '';
       const costName = (c) => c.t || String(c.n || 'Cost').replace(TEXT_COST, '').replace(/\s+/g, ' ').trim() || 'Cost';
+      const costsFor = (item) => (state.costs || []).filter((c) => c.r === 'task:' + item.id && !c.off && c.a > 0);
       function costDone(item, done) { // a ticked bill is a paid bill. Anything else stays unpaid until you say so
-        costSync(); const c = costFor(item); if (!c || c.off) return;
-        if (done) { c.dn = true; if (!c.paid && laKindOf(item) === 'bill') { c.paid = todayKey(); c.pd = true; } } else { delete c.dn; if (c.pd) { c.paid = ''; delete c.pd; } }
+        costSync(); costsFor(item).forEach((c) => { if (done) { c.dn = true; if (!c.paid && laKindOf(item) === 'bill') { c.paid = todayKey(); c.pd = true; } } else { delete c.dn; if (c.pd) { c.paid = ''; delete c.pd; } } });
       }
-      function costRepeat(item, nx) { const c = costFor(item); if (nx && c && !c.auto && !c.off) state.costs.push({ id: 'c_' + nx.id, t: c.t, a: c.a, d: '', paid: '', r: 'task:' + nx.id, n: nx.text, sd: nx.due || '' }); }
+      function costRepeat(item, nx) { if (nx) costsFor(item).filter((c) => !c.auto).forEach((c, i) => state.costs.push({ id: c.id === 'c_' + item.id ? 'c_' + nx.id : `c_${nx.id}_${i}`, t: c.t, a: c.a, d: '', paid: '', r: 'task:' + nx.id, n: nx.text, sd: nx.due || '' })); }
       const costTick = (c) => `<button type="button" class="co-tick ${c.paid ? 'on' : ''}" data-co="paid" data-id="${escapeHtml(c.id)}" aria-pressed="${!!c.paid}" aria-label="${escapeHtml(costName(c))}, ${money(c.a)}. ${c.paid ? 'Paid. Tap to mark unpaid' : 'Not paid. Tap to mark paid'}">${c.paid ? 'Paid ✓' : 'Mark paid'}</button>`;
       function costBox(r) { // the costs on one event, project or birthday
         const list = costsAll().filter((c) => c.r === r), tot = list.reduce((t, c) => t + c.a, 0), left = list.filter((c) => !c.paid).reduce((t, c) => t + c.a, 0);
-        return `<div class="co-box" data-co-ref="${escapeHtml(r)}">${list.length ? `<div class="pl-rows">${list.map((c) => `<div class="pl-row co-row"><span class="pl-rt"><b>${escapeHtml(c.t || 'Cost')}</b><small>${money(c.a)}</small></span>${costTick(c)}<button type="button" class="co-x" data-co="del" data-id="${escapeHtml(c.id)}" aria-label="Remove ${escapeHtml(c.t || 'cost')}">×</button></div>`).join('')}</div><p class="co-sum">${money(tot)} all up${left ? `, ${money(left)} still to pay` : ', all paid'}</p>` : ''}
-          <form class="co-add" data-co-form="${escapeHtml(r)}"><input class="input-field" name="t" maxlength="80" placeholder="What for" aria-label="What the cost is for" autocomplete="off" /><input class="input-field co-amt" name="a" inputmode="decimal" maxlength="12" placeholder="$" aria-label="Amount in dollars" autocomplete="off" /><button type="submit" class="btn-primary">Add</button></form></div>`;
+        return `<div class="co-box" data-co-ref="${escapeHtml(r)}">${list.length ? `<div class="pl-rows">${list.map((c) => `<div class="pl-row co-row"><span class="pl-rt"><b>${escapeHtml(costName(c))}</b><small>${money(c.a)}</small></span>${costTick(c)}<button type="button" class="co-x" data-co="del" data-id="${escapeHtml(c.id)}" aria-label="Remove ${escapeHtml(c.t || 'cost')}">×</button></div>`).join('')}</div><p class="co-sum">${money(tot)} all up${left ? `, ${money(left)} still to pay` : ', all paid'}</p>` : ''}
+          <form class="co-add" data-co-form="${escapeHtml(r)}"><input class="input-field" name="t" maxlength="80" placeholder="What for" aria-label="What the cost is for" autocomplete="off" /><input class="input-field co-amt" name="a" inputmode="decimal" maxlength="12" placeholder="$" aria-label="Amount in dollars" autocomplete="off" /><button type="submit" class="btn-primary">Add</button></form>${list.length ? `<button type="button" class="link-btn cg-share" data-gs="kitnew:${escapeHtml(r)}">Share these costs with a group</button>` : ''}</div>`;
       }
-      const costTaskVal = (item) => { const c = costFor(item); return c && !c.off && c.a ? `${money(c.a)}${c.paid ? ', paid' : ''}` : 'None'; };
-      function costTaskHtml(item) {
-        const c = costFor(item), on = c && !c.off && c.a;
-        return `<div class="gs-save"><span aria-hidden="true">$</span><input class="input-field" data-co-task="${escapeHtml(item.id)}" inputmode="decimal" maxlength="12" placeholder="80" aria-label="What it costs" value="${on ? c.a : ''}" />${on ? costTick(c) : ''}</div><p class="cm-remind">${on ? 'It’s in Plans, under Costs.' : 'Add what it costs and it counts towards what’s coming up.'}</p>`;
-      }
+      const costTaskVal = (item) => { const l = costsFor(item), t = l.reduce((n, c) => n + c.a, 0), left = l.filter((c) => !c.paid).reduce((n, c) => n + c.a, 0); return !l.length ? 'None' : `${money(t)}${!left ? ', paid' : left < t ? `, ${money(left)} to pay` : ''}`; };
       // The stretch of time being looked at: first day, last day, and what to call it
       let moOff = 0, moEdit = '';
       const MO_KINDS = [['month', 'Month'], ['pay', 'Pay cycle'], ['year', 'Year'], ['fy', 'Financial year']], PAY_EVERY = [['7', 'Every week'], ['14', 'Every fortnight'], ['28', 'Every 4 weeks'], ['month', 'Every month']];
@@ -9377,7 +9378,7 @@
       // Bills that repeat: the ones after the next one aren't on the list yet, so count them here
       function moAhead(from, to) {
         const out = [];
-        state.priorities.forEach((p) => { const c = !p.done && p.repeat && laValidDate(p.due) && costFor(p); if (!c || !costOn(c) || !c.a) return; let d = p.due, n = 0; for (let i = 0; i < 800; i++) { const nx = nextRepeatDate(d, p.repeat); if (!nx || nx <= d || nx > to) break; d = nx; if (d >= from) n++; } if (n) out.push({ c, n, a: Math.round(n * c.a * 100) / 100, r: p.repeat }); });
+        state.priorities.forEach((p) => (!p.done && p.repeat && laValidDate(p.due) ? costsFor(p) : []).forEach((c) => { let d = p.due, n = 0; for (let i = 0; i < 800; i++) { const nx = nextRepeatDate(d, p.repeat); if (!nx || nx <= d || nx > to) break; d = nx; if (d >= from) n++; } if (n) out.push({ c, n, a: Math.round(n * c.a * 100) / 100, r: p.repeat }); }));
         return out;
       }
       function moSum(range, now) {
@@ -9405,14 +9406,120 @@
           <div class="mo-sum"><div class="main"><small>To pay</small><b>${money(s.toPay)}</b>${s.lateSum ? `<span>${money(s.lateSum)} is overdue</span>` : ''}</div><div><small>Paid</small><b>${money(s.paidSum)}</b></div><div><small>All up</small><b>${money(s.toPay + s.paidSum)}</b></div></div>
           ${saved ? `<p class="mo-saved"><b>${money(saved)}</b> saved by your goals and habits</p>` : ''}${kind === 'pay' && !setup ? '<button type="button" class="link-btn" data-co="payset">Change my payday</button>' : ''}
           ${sec('Overdue', s.late)}${sec('Coming up', s.due)}${s.ahead.length ? `<div class="pl-h"><span>And these repeat</span></div><div class="pl-rows">${s.ahead.map((x) => `<div class="pl-row co-row"><span class="pl-rt"><b>${escapeHtml(costName(x.c))}</b><small>${x.n} more, ${repeatLabel(x.r).toLowerCase()} at ${money(x.c.a)}</small></span><span class="co-a">${money(x.a)}</span></div>`).join('')}</div>` : ''}${sec('No date yet', s.none)}${sec('Paid', s.paid)}
-          ${any ? '' : '<p class="pl-empty mo-none">No costs here yet. Add one below, or open a task, event, project or birthday and put a cost on it. Bills with a price in the name show up by themselves.</p>'}${add}`;
+          ${any ? '' : '<p class="pl-empty mo-none">No costs here yet. Add one below, or open a task, event, project or birthday and put a cost on it. Bills with a price in the name show up by themselves.</p>'}${add}${cgListHtml()}`; cgLoad();
       }
       function plMoneyHtml() {
         if (costSync()) saveState(); if (!costsAll().length) return '';
         const s = moSum(moRange('month', 0), true);
         return `<div class="pl-h"><span>Costs</span></div><div class="pl-rows"><button type="button" class="pl-row" data-pl-view="money"><span class="pl-rt"><b>${s.toPay ? `${money(s.toPay)} to pay this month` : 'Nothing left to pay this month'}</b><small>${[s.lateSum ? `${money(s.lateSum)} overdue` : '', s.paidSum ? `${money(s.paidSum)} paid` : 'Tap to see what’s coming up'].filter(Boolean).join(' · ')}</small></span><span class="pl-tag t-bill">Costs</span></button></div>`;
       }
-      const costRefresh = () => { saveState(); renderPlans(); if (sheetTaskId) renderTaskSheet(); if (gsAt && gsAt.k === 'cost') renderGs(); };
+      /* ---------- Shared costs: who paid what, and who owes who ----------
+         The groups live on the server, which does the sums in cents. Only costs someone picks go in. No money moves here */
+      let cgList = (() => { try { const x = JSON.parse(localStorage.getItem('du_cost_groups') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } })(), cgAt = 0, cgNew = null, cgEdit = '', cgBusy = false, cgGone = false;
+      const cgGet = (t) => cgList.find((g) => g.t === t), cgM = (c) => money(c / 100), cgCents = (v) => Math.round(readMoney(v) * 100);
+      const cgSaveList = () => writeJSON('du_cost_groups', cgList);
+      const cgPut = (g) => { const i = cgList.findIndex((x) => x.t === g.t); if (i >= 0) cgList[i] = g; else cgList.unshift(g); cgSaveList(); };
+      const cgNm = (g, pid) => (pid === g.me ? 'You' : (g.people.find((p) => p.pid === pid) || { name: 'Someone' }).name);
+      const cgMine = (g) => (g.people.find((p) => p.pid === g.me) || { bal: 0 }).bal;
+      const cgSay = (g) => { const b = cgMine(g); return b > 0 ? `You’re owed ${cgM(b)}` : b < 0 ? `You owe ${cgM(-b)}` : g.costs.length ? 'All square' : 'No costs yet'; };
+      const cgLink = (g, p) => `https://diverseuniverse.org/c#${g.t}~${p.key}`;
+      async function callCosts(body) {
+        await ensureFreshSession();
+        const res = await signedFetch(`${CLOUD.url}/functions/v1/costs`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client: clientName(), ...body }) }, 20000);
+        let data = null; try { data = await res.json(); } catch (e) {}
+        if (res.status === 402) setTimeout(() => openPlus(PLAN_WHY.all), 300);
+        if (!res.ok) { const err = new Error((data && data.error) || `HTTP ${res.status}`); err.status = res.status; throw err; }
+        return data || {};
+      }
+      const cgShow = () => { if (gsAt && (gsAt.k === 'kitty' || gsAt.k === 'kitnew')) renderGs(); if (state.plansView === 'money') renderPlans(); };
+      async function cgLoad(force) {
+        if (!signedIn()) { if (cgList.length) { cgList = []; cgSaveList(); } return; } if (!force && Date.now() - cgAt < 60000) return; cgAt = Date.now(); const uid = session.user.id;
+        try { const d = await callCosts({ action: 'g_mine' }); if (!signedIn() || session.user.id !== uid) return; const was = JSON.stringify(cgList); cgList = d.groups || []; cgSaveList(); if (was !== JSON.stringify(cgList) && !document.querySelector('#gs-body input:focus, #mo-pane input:focus')) cgShow(); } catch (e) { cgAt = 0; }
+      }
+      const CG_ERR = { changed: 'The amounts have changed. Have another look', not_yours: 'Only the person who added it can change that', has_costs: 'They’ve paid for something, so they need to stay in', same_name: 'Someone here already has that name', too_many: 'That’s as many as a group can hold', not_found: 'This group has gone, or you’re no longer in it' };
+      async function cgOp(g, op, said) {
+        if (cgBusy) return false; cgBusy = true;
+        try { const d = await callCosts({ action: 'g_op', token: g.t, op }); cgPut(d.group); cgEdit = ''; if (said) showToast(said); return true; }
+        catch (e) { showToast(CG_ERR[e.message] || 'Couldn’t save that. Check your connection and try again'); if (e.message === 'changed' || e.message === 'not_found') cgLoad(true); return false; }
+        finally { cgBusy = false; cgShow(); }
+      }
+      function cgListHtml() { // on the Costs page
+        return `<div class="pl-h"><span>Shared with a group</span></div>${cgList.length ? `<div class="pl-rows">${cgList.map((g) => `<button type="button" class="pl-row" data-gs="kitty:${escapeHtml(g.t)}"><span class="pl-rt"><b>${escapeHtml(g.name)}</b><small>${escapeHtml(g.people.filter((p) => p.pid !== g.me).map((p) => p.name).join(', '))}</small></span><span class="co-a">${cgSay(g)}</span></button>`).join('')}</div>` : '<p class="pl-empty">Going away together, or sharing a house? Add what each person paid and see who owes who.</p>'}<button type="button" class="btn-secondary cg-start" data-gs="kitnew:">Share costs with a group</button>`;
+      }
+      function cgNewHtml(ref) {
+        if (!signedIn()) return `${gsTop('Share costs', 'So everyone sees the same thing')}<div class="gs-b"><p>You need to be signed in to share costs.</p><button type="button" class="btn-primary" data-cg="signin">Sign in</button></div>`;
+        if (!cgNew || cgNew.ref !== ref) { const l = ref ? costsAll().filter((c) => c.r === ref) : []; cgNew = { ref, name: ref ? costSrcName(ref).replace(TEXT_COST, '').trim() : '', me: myName(), who: [], on: l.filter((c) => c.paid).map((c) => c.id) }; }
+        const l = ref ? costsAll().filter((c) => c.r === ref) : [], known = [...new Set([...slPeople.map((p) => p.guest_name), ...slLists.map((x) => x.guest_name)].filter(Boolean))].filter((n) => !cgNew.who.some((w) => w.toLowerCase() === n.toLowerCase())).slice(0, 6);
+        return `${gsTop('Share costs', 'Add what each person paid, and see who owes who')}<div class="gs-b">
+          <section><h3><label for="cg-name">What’s it for?</label></h3><input id="cg-name" class="input-field" maxlength="80" placeholder="Weekend away" autocomplete="off" value="${escapeHtml(cgNew.name)}" /></section>
+          ${myName() ? '' : `<section><h3><label for="cg-me">Your name</label></h3><input id="cg-me" class="input-field" maxlength="40" placeholder="So they know it’s you" autocomplete="given-name" value="${escapeHtml(cgNew.me)}" /></section>`}
+          <section><h3><label for="cg-who">Who’s in?</label></h3>${cgNew.who.length ? `<div class="row-wrap cg-who">${cgNew.who.map((n, i) => `<button type="button" class="chip-f on" data-cg="unwho" data-id="${i}" aria-label="Take ${escapeHtml(n)} out">${escapeHtml(n)} ×</button>`).join('')}</div>` : ''}<form class="co-add" data-cg-form="who"><input id="cg-who" class="input-field" name="n" maxlength="40" placeholder="Their name" autocomplete="off" /><button type="submit" class="btn-secondary">Add</button></form>${known.length ? `<div class="row-wrap cg-who">${known.map((n) => `<button type="button" class="chip-f" data-cg="know" data-id="${escapeHtml(n)}">+ ${escapeHtml(n)}</button>`).join('')}</div>` : ''}</section>
+          ${l.length ? `<section><h3>What you’ve paid</h3><p class="help-text">Tick the ones to share. Anything else stays private.</p>${l.map((c) => `<label class="cg-pick"><input type="checkbox" data-cg-pick="${escapeHtml(c.id)}" ${cgNew.on.includes(c.id) ? 'checked' : ''} /><span>${escapeHtml(costName(c))}${c.paid ? '' : '<small>Not paid yet</small>'}</span><b>${money(c.a)}</b></label>`).join('')}</section>` : ''}
+          <button type="button" class="btn-primary cg-go" data-cg="create" ${cgBusy ? 'disabled' : ''}>${cgBusy ? 'Setting it up…' : 'Start the group'}</button><p class="help-text">Costs are split evenly. No money moves through the app, so pay each other the way you usually do.</p></div>`;
+      }
+      function cgAddForm(g, c) {
+        const who = g.owner && g.people.length > 1 ? `<label class="cg-by">Who paid?<select class="input-field" name="by">${g.people.map((p) => `<option value="${p.pid}" ${(c ? c.by : g.me) === p.pid ? 'selected' : ''}>${escapeHtml(p.pid === g.me ? 'Me' : p.name)}</option>`).join('')}</select></label>` : '';
+        return `<form class="cg-form" data-cg-form="${c ? 'edit' : 'add'}"><div class="co-add"><input class="input-field" name="t" maxlength="80" placeholder="What for" aria-label="What the cost is for" autocomplete="off" value="${c ? escapeHtml(c.t) : ''}" /><input class="input-field co-amt" name="a" inputmode="decimal" maxlength="12" placeholder="$" aria-label="Amount in dollars" autocomplete="off" value="${c ? c.a / 100 : ''}" /></div>${who}<div class="gs-two">${c ? '<button type="button" class="btn-secondary" data-cg="del">Remove</button>' : ''}<button type="submit" class="btn-primary">${c ? 'Save' : g.owner ? 'Add cost' : 'Add what I paid'}</button></div></form>`;
+      }
+      function cgHtml(tok) {
+        const g = cgGet(tok); if (!g) return `${gsTop('Shared costs', '')}<div class="gs-b"><p>${cgAt ? 'This group has gone, or you’re no longer in it.' : 'Opening…'}</p></div>`;
+        const b = cgMine(g), n = g.people.length, rows = g.pay;
+        return `${gsTop(g.name, ['You', ...g.people.filter((p) => p.pid !== g.me).map((p) => p.name)].join(', ').replace(/, ([^,]*)$/, ' and $1'))}<div class="gs-b">
+          <div class="cg-bal ${b < 0 ? 'owe' : ''}"><small>${b > 0 ? 'You’re owed' : b < 0 ? 'You owe' : g.costs.length ? 'You’re all square' : 'Nothing to square up yet'}</small>${b ? `<b>${cgM(Math.abs(b))}</b>` : ''}</div>
+          ${rows.length ? `<section><h3>To square up</h3><div class="pl-rows">${rows.map((p) => `<div class="pl-row co-row"><span class="pl-rt"><b>${escapeHtml(cgNm(g, p.from))} ${p.from === g.me ? 'pay' : 'pays'} ${escapeHtml(p.to === g.me ? 'you' : cgNm(g, p.to))}</b><small>${cgM(p.a)}</small></span>${p.mine ? `<button type="button" class="co-tick" data-cg="paid" data-id="${p.from}:${p.to}:${p.a}" aria-label="${escapeHtml(cgNm(g, p.from))} paid ${escapeHtml(cgNm(g, p.to))} ${cgM(p.a)}. Tap to mark it paid">Mark paid</button>` : ''}</div>`).join('')}</div></section>` : ''}
+          <section><h3>Add a cost</h3>${cgAddForm(g)}</section>
+          ${g.costs.length ? `<section><h3>Costs, ${cgM(g.total)} all up</h3><div class="pl-rows">${g.costs.map((c) => (cgEdit === c.id ? `<div class="pl-row">${cgAddForm(g, c)}</div>` : `<${c.mine ? 'button type="button" data-cg="edit" data-id="' + c.id + '"' : 'div'} class="pl-row co-row"><span class="pl-rt"><b>${escapeHtml(c.t)}</b><small>${escapeHtml(cgNm(g, c.by))} paid, split ${n} ways</small></span><span class="co-a">${cgM(c.a)}</span></${c.mine ? 'button' : 'div'}>`)).join('')}</div></section>` : ''}
+          ${g.settled.length ? `<section><h3>Paid back</h3><div class="pl-rows">${g.settled.map((s) => `<div class="pl-row co-row"><span class="pl-rt"><b>${escapeHtml(cgNm(g, s.from))} paid ${escapeHtml(s.to === g.me ? 'you' : cgNm(g, s.to))}</b><small>${gDay(s.d)}</small></span><span class="co-a">${cgM(s.a)}</span>${s.mine ? `<button type="button" class="co-x" data-cg="unpaid" data-id="${s.id}" aria-label="Undo this payment">×</button>` : ''}</div>`).join('')}</div></section>` : ''}
+          ${g.owner ? `<section><h3>People</h3><p class="help-text">Send each person their own link. They don’t need the app.</p><div class="pl-rows">${g.people.filter((p) => p.pid !== 'o').map((p) => `<div class="pl-row co-row"><span class="pl-rt"><b>${escapeHtml(p.name)}</b><small>${p.app ? 'Has it in their app' : 'This link is just for them'}</small></span><button type="button" class="co-tick" data-cg="send" data-id="${p.pid}">Send link</button><button type="button" class="co-x" data-cg="unperson" data-id="${p.pid}" aria-label="Take ${escapeHtml(p.name)} out of the group">×</button></div>`).join('')}</div><form class="co-add" data-cg-form="person"><input class="input-field" name="n" maxlength="40" placeholder="Add someone" aria-label="Name of someone to add" autocomplete="off" /><button type="submit" class="btn-secondary">Add</button></form></section>
+          <div class="gs-foot"><button type="button" class="link-btn" data-cg="rename">Rename</button><button type="button" class="link-btn" data-cg="end">${cgGone ? 'Tap again to delete for everyone' : 'Delete this group'}</button></div>` : ''}</div>`;
+      }
+      async function cgSend(g, p) {
+        const text = `Hi ${p.name}, here are our shared costs for ${g.name}. Add what you paid and see who owes who. This link is just for you.`, url = cgLink(g, p);
+        if (navigator.share) { try { await navigator.share({ text: `${text}\n${url}` }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+        try { await navigator.clipboard.writeText(`${text}\n${url}`); showToast(`${p.name}’s link is copied. Paste it in a message`); } catch (e) { window.prompt('Copy this link', url); }
+      }
+      async function cgOpen(tok) { state.plansView = 'money'; switchTab('goals'); renderPlans(); openGs('kitty', tok); cgAt = 0; await cgLoad(true); if (gsAt && gsAt.k === 'kitty') renderGs(); }
+      async function cgFromLink(v) { // their own link, opened in the app
+        if (!signedIn()) { window.open(v.url, '_blank', 'noopener'); return; }
+        try { const d = await callCosts({ action: 'g_join', token: v.tok, key: v.key }); cgPut(d.group); cgOpen(d.group.t); }
+        catch (e) { if (e.message === 'taken') { showToast('That link is already in someone else’s app'); return; } showToast(e.status === 404 ? 'That link doesn’t work any more. Ask for a new one' : 'Couldn’t open it. Check your connection and try again'); }
+      }
+      async function cgCreate() {
+        if (cgBusy || !cgNew) return; const extra = document.getElementById('cg-who'), typed = extra && extra.value.trim(); if (typed && !cgNew.who.some((w) => w.toLowerCase() === typed.toLowerCase())) cgNew.who.push(typed);
+        if (!cgNew.name.trim()) { showToast('Add what it’s for'); document.getElementById('cg-name').focus(); return; } if (!cgNew.who.length) { showToast('Add at least one person'); if (extra) extra.focus(); return; }
+        const me = cgNew.me.trim() || myName(); if (!me) { showToast('Add your name'); document.getElementById('cg-me').focus(); return; } try { localStorage.setItem('du_my_name', me); } catch (e) {}
+        cgBusy = true; renderGs();
+        try { const d = await callCosts({ action: 'g_create', name: cgNew.name.trim(), from: me, people: cgNew.who, costs: costsAll().filter((c) => cgNew.on.includes(c.id)).map((c) => ({ t: costName(c), a: Math.round(c.a * 100), d: c.paid || todayKey() })) }); cgNew = null; cgPut(d.group); gsAt = { k: 'kitty', id: d.group.t }; showToast('Done. Now send each person their link'); document.getElementById('gs-body').scrollTop = 0; }
+        catch (e) { if (e.status !== 402) showToast('Couldn’t set that up. Check your connection and try again'); }
+        finally { cgBusy = false; cgShow(); }
+      }
+      function bindKitty() {
+        const box = document.getElementById('gs-sheet');
+        box.addEventListener('input', (e) => { if (!cgNew) return; if (e.target.id === 'cg-name') cgNew.name = e.target.value; if (e.target.id === 'cg-me') cgNew.me = e.target.value; });
+        box.addEventListener('change', (e) => { const id = e.target.dataset.cgPick; if (id && cgNew) cgNew.on = e.target.checked ? [...cgNew.on, id] : cgNew.on.filter((x) => x !== id); });
+        box.addEventListener('submit', (e) => {
+          const f = e.target, k = f.dataset.cgForm; if (!k) return; e.preventDefault(); const v = (n) => ((f.elements[n] || {}).value || '').trim(), g = gsAt && cgGet(gsAt.id);
+          if (k === 'who') { const n = v('n'); if (n && cgNew && !cgNew.who.some((w) => w.toLowerCase() === n.toLowerCase())) cgNew.who.push(n); renderGs(); const i = document.getElementById('cg-who'); if (i) i.focus({ preventScroll: true }); return; }
+          if (!g) return; if (k === 'person') { if (v('n')) cgOp(g, { type: 'person', name: v('n') }, `${v('n')} is in. Send them their link`); return; }
+          const t = v('t'), a = cgCents(v('a')); if (!t) { showToast('Add what it’s for'); f.elements.t.focus(); return; } if (!a) { showToast('Add the amount'); f.elements.a.focus(); return; }
+          cgOp(g, { type: k, ...(k === 'edit' ? { id: cgEdit } : { d: todayKey() }), t, a, by: v('by') || undefined }, k === 'edit' ? 'Saved' : 'Cost added');
+        });
+        box.addEventListener('click', async (e) => {
+          const b = e.target.closest('[data-cg]'); if (!b) return; const a = b.dataset.cg, id = b.dataset.id, g = gsAt && cgGet(gsAt.id); if (a !== 'end') cgGone = false;
+          if (a === 'signin') { closeGs(); openAccount('signin'); return; } if (a === 'create') { cgCreate(); return; }
+          if (a === 'unwho') { cgNew.who.splice(Number(id), 1); renderGs(); return; } if (a === 'know') { cgNew.who.push(id); renderGs(); return; }
+          if (!g) return;
+          if (a === 'edit') { cgEdit = id; renderGs(); const i = document.querySelector('[data-cg-form="edit"] input'); if (i) i.focus({ preventScroll: true }); }
+          else if (a === 'del') cgOp(g, { type: 'del', id: cgEdit }, 'Cost removed');
+          else if (a === 'paid') { const [from, to, n] = id.split(':'); cgOp(g, { type: 'paid', from, to, a: Number(n) }, 'Marked as paid back'); }
+          else if (a === 'unpaid') cgOp(g, { type: 'unpaid', id }, 'Payment undone');
+          else if (a === 'send') cgSend(g, g.people.find((p) => p.pid === id));
+          else if (a === 'unperson') { const p = g.people.find((x) => x.pid === id); if (p && confirm(`Take ${p.name} out of this group? Their link will stop working, and costs are split between everyone left.`)) cgOp(g, { type: 'unperson', pid: id }, `${p.name} is out of the group`); }
+          else if (a === 'rename') { const v = window.prompt('New name', g.name); if (v && v.trim()) cgOp(g, { type: 'name', name: v.trim() }, 'Renamed'); }
+          else if (a === 'end') { if (!cgGone) { cgGone = true; renderGs(); return; } cgGone = false; try { await callCosts({ action: 'g_end', token: g.t }); cgList = cgList.filter((x) => x.t !== g.t); cgSaveList(); closeGs(); cgShow(); showToast('Group deleted'); } catch (err) { showToast('Couldn’t delete it. Try again'); } }
+        });
+      }
+      const costRefresh = () => { saveState(); renderPlans(); if (sheetTaskId) renderTaskSheet(); else if (slCard) renderSlCard(); if (gsAt && gsAt.k === 'cost') renderGs(); };
       function bindCosts() {
         document.addEventListener('click', (e) => {
           const b = e.target.closest && e.target.closest('[data-co]'); if (!b) return; const a = b.dataset.co, id = b.dataset.id, c = (state.costs || []).find((x) => x.id === id);
@@ -9423,11 +9530,6 @@
           if (a === 'paid') { c.paid = c.paid ? '' : todayKey(); delete c.pd; if (c.paid) sfx('task'); costRefresh(); }
           else if (a === 'edit') { moEdit = id; renderPlans(); const f = document.querySelector('.co-edit input'); if (f) f.focus(); }
           else if (a === 'del') { const was = { off: c.off, auto: c.auto }; c.off = true; c.auto = false; moEdit = ''; costRefresh(); showUndo('Cost removed', () => { Object.assign(c, was); costRefresh(); }); }
-        });
-        document.addEventListener('change', (e) => {
-          const id = e.target.dataset && e.target.dataset.coTask; if (!id) return; const p = state.priorities.find((x) => x.id === id), a = readMoney(e.target.value); if (!p) return; costSync(); const c = costFor(p);
-          if (a) { if (c) { c.a = a; c.auto = false; c.off = false; } else state.costs.push({ id: 'c_' + id, t: '', a, d: '', paid: '', r: 'task:' + id, n: p.text, sd: p.due || '' }); } else if (c) { c.off = true; c.auto = false; } else return;
-          costRefresh();
         });
         document.addEventListener('submit', (e) => {
           const f = e.target, k = f.dataset && f.dataset.coForm; if (k === undefined) return; e.preventDefault(); const v = (n) => ((f.elements[n] || {}).value || '').trim();
@@ -9603,7 +9705,7 @@
       }
 
       function bindGoals() {
-        bindGs(); bindCosts();
+        bindGs(); bindCosts(); bindKitty();
         document.querySelectorAll('.goal-add-form').forEach((form) => {
           form.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -10564,7 +10666,7 @@
       }
 
       async function signOut(clearDevice) {
-        ['du_with_me', 'du_with_keys', 'du_guest_join'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+        cgList = []; cgAt = 0; ['du_with_me', 'du_with_keys', 'du_guest_join', 'du_cost_groups'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
         wmWith = { lists: [], invites: [], at: 0 };
         reelIndex = 0;
         if (syncMeta.dirty && syncAllowed()) { try { await syncNow('signout'); } catch (e) {} }
@@ -16256,6 +16358,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
               <div class="tsx-two"><input type="date" id="sc-date" class="cm-due" value="${escapeHtml(i.due || '')}" aria-label="Due date"></div>`)}
             ${tcRow('who', 'who', 'Who', escapeHtml(i.who === 'me' ? 'Me' : i.who ? slWho(i.who, them) : 'Anyone'), `<div class="row-wrap">${people.map(([v, t]) => chip('who', v, t, (i.who || '') === v)).join('')}${slCard.np ? '' : '<button type="button" class="chip-sm due-chip who-new" data-sc="new-person">+ Someone else</button>'}</div>
               ${slCard.np ? `<div class="sc-np"><input type="text" id="sc-np-name" class="input-field" maxlength="40" autocomplete="off" placeholder="Their name" aria-label="Their name"><input type="email" id="sc-np-email" class="input-field" maxlength="254" inputmode="email" autocomplete="off" placeholder="Their email" aria-label="Their email"><p class="cm-remind">${SL_NP_HELP}</p><div class="tsx-two"><button type="button" class="btn-primary" data-sc="add-person">Add them</button><button type="button" class="btn-secondary" data-sc="no-person">Cancel</button></div></div>` : ''}`, !!slCard.np || tcOpen === 'who')}
+            ${tcRow('cost', 'cost', 'Cost', escapeHtml((() => { const t = costsAll().filter((c) => c.r === `shared:${l.token}:${i.id}`).reduce((n, c) => n + c.a, 0); return t ? money(t) : 'None'; })()), `<p class="cm-remind">Only you see these, unless you share them with a group.</p>${costBox(`shared:${l.token}:${i.id}`)}`)}
             ${i.done ? '' : `<div class="tc-row"><button type="button" class="tc-h" data-sc="talk" aria-pressed="${!!i.talk}">${tcSvg(TC.talk)}<span>To discuss</span><b>${i.talk ? 'Yes. Tap when it’s sorted' : 'No'}</b></button></div>`}
           </div>
           <div class="tsx-sec"><section class="cm-thread" aria-label="Notes">
@@ -16907,12 +17010,14 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
       // An invite or shared list link from an email or message, tapped on a phone with the app. Gives back its parts, or null for anything else
       function inviteLink(link) {
         let u; try { u = new URL(String(link)); } catch (e) { return null; }
-        const page = (/^\/([el])(?:\.html)?$/.exec(u.pathname) || [])[1]; if (u.protocol !== 'https:' || !/^(www\.)?diverseuniverse\.org$/.test(u.host) || !page) return null;
+        const page = (/^\/([elc])(?:\.html)?$/.exec(u.pathname) || [])[1]; if (u.protocol !== 'https:' || !/^(www\.)?diverseuniverse\.org$/.test(u.host) || !page) return null;
         const tok = (/^#([A-Za-z0-9_-]{20,64})(?=$|[~&?])/.exec(u.hash) || [])[1] || (page === 'l' && /^[A-Za-z0-9_-]{20,64}$/.test(u.searchParams.get('list') || '') ? u.searchParams.get('list') : ''); if (!tok) return null;
+        if (page === 'c') { const k = (/~([A-Za-z0-9_-]{20,64})(?=$|[&?])/.exec(u.hash) || [])[1]; return k ? { kind: 'costs', tok, key: k, own: true, url: `https://diverseuniverse.org/c#${tok}~${k}` } : null; }
         const gid = page === 'e' ? (/~([A-Za-z0-9_-]{12,40})(?=$|[&?])/.exec(u.hash) || [])[1] || '' : '', key = page === 'l' ? (/[#&]k=([A-Za-z0-9_-]{30,80})(?=$|&)/.exec(u.hash) || [])[1] || '' : '';
         return { kind: page === 'e' ? 'invite' : 'list', tok, own: !!(gid || key), url: `https://diverseuniverse.org/${page}#${tok}${gid ? '~' + gid : ''}${key ? '&k=' + key : ''}` };
       }
       async function openInvite(v) {
+        if (v.kind === 'costs') { cgFromLink(v); return; }
         if (signedIn()) {
           openShared();
           if (!v.own) { await wmWithLoad(); if ((v.kind === 'list' ? wmWith.lists : wmWith.invites).some((x) => x.t === v.tok)) { openGuestView(v.kind, v.tok); return; } } // already theirs, so it opens as them
@@ -16928,6 +17033,7 @@ ${l.guest_email ? alertsHtml('list', them, l.token) : ''}`;
         else if (plans === 'shared') { openSharedList(q.get('list') || ''); slRefresh(true); }
         else if (plans === 'invite') openWithMe('invite', q.get('ev') || '');
         else if (plans === 'withme') openWithMe('list', q.get('list') || '');
+        else if (plans === 'costs') cgOpen(q.get('g') || '');
         else if (plans === 'event') { state.plansView = 'event'; evOpenTok = q.get('ev') || ''; switchTab('goals'); renderPlans(); evLoad(true); }
         else if (q.get('do')) handleLaunchParams(new URLSearchParams(u.search));
         else switchTab('priorities');
@@ -20230,7 +20336,7 @@ How to reply:
         });
         document.getElementById('ci-pop').addEventListener('click', (e) => { if (e.target.id === 'ci-pop') { ciState().snoozeUntil = Date.now() + 60 * 60000; saveState(); closeCheckinPop(); } });
         // Opened from the check-in notification
-        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { openSharedList(e.data.list); slRefresh(true); } if (e.data && e.data.open === 'withme') openWithMe(e.data.kind, e.data.tok); if (e.data && e.data.ticked) pullDone(); if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
+        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.open === 'mood') goToMoodCheckin(); if (e.data && e.data.open === 'pulse') switchTab('pulse'); if (e.data && e.data.open === 'replies') { switchTab('priorities'); pullReplies(true); } if (e.data && e.data.open === 'shared') { openSharedList(e.data.list); slRefresh(true); } if (e.data && e.data.open === 'costs') cgOpen(e.data.tok); if (e.data && e.data.open === 'withme') openWithMe(e.data.kind, e.data.tok); if (e.data && e.data.ticked) pullDone(); if (e.data && e.data.go) handleLaunchParams(new URLSearchParams(e.data.go.replace(/^\?/, ''))); });
         renderCheckinCard();
         setInterval(maybeShowCheckinPopup, 5 * 60000);
         setTimeout(maybeShowCheckinPopup, 1500);
@@ -20818,7 +20924,7 @@ How to reply:
           const nx = item.projTaskId ? null : spawnRepeat(item); costRepeat(item, nx);
           if (nx) repeatToast(nx.due); else showToast(pick(TASK_CHEERS));
         } else {
-          if (item.repeatNext) { state.costs = (state.costs || []).filter((c) => c.id !== 'c_' + item.repeatNext || c.paid); state.priorities = state.priorities.filter((x) => !(x.id === item.repeatNext && !x.done)); delete item.repeatNext; }
+          if (item.repeatNext) { state.costs = (state.costs || []).filter((c) => c.r !== 'task:' + item.repeatNext || c.paid); state.priorities = state.priorities.filter((x) => !(x.id === item.repeatNext && !x.done)); delete item.repeatNext; }
           const idx = state.wins.map((w) => w.taskId === item.id && w.date === todayKey()).lastIndexOf(true);
           if (idx >= 0) state.wins.splice(idx, 1);
         }
@@ -24497,7 +24603,7 @@ Reply with JSON only, no other text:
                   ${pjActive().length ? `<optgroup label="Projects">${pjActive().map((pr) => `<option value="project:${escapeHtml(pr.id)}" ${item.projectId === pr.id ? 'selected' : ''}>${escapeHtml((pr.emoji || '') + ' ' + pr.name)}</option>`).join('')}</optgroup>` : ''}
                   ${openGoals().length ? `<optgroup label="Goals">${openGoals().map((g) => `<option value="goal:${escapeHtml(g.id)}" ${item.goalId === g.id && !item.projectId ? 'selected' : ''}>${escapeHtml(g.text)}</option>`).join('')}</optgroup>` : ''}
                 </select>`)}
-            ${tcRow('cost', 'cost', 'Cost', escapeHtml(costTaskVal(item)), costTaskHtml(item))}
+            ${tcRow('cost', 'cost', 'Cost', escapeHtml(costTaskVal(item)), costBox('task:' + item.id))}
             ${tcRow('link', 'link', 'Link', item.link ? 'Added' : 'None', `<input type="url" inputmode="url" class="cm-owner cm-link" maxlength="500" placeholder="https://" aria-label="Link" value="${escapeHtml(item.link || '')}">${item.link ? `<span class="link-row">${linkChip(item.link)}</span>` : ''}`)}
           </div>
           ${sh ? `<p class="share-line">On ${escapeHtml(sh.name)}'s page <button type="button" class="sg-skip" data-take-off="${item.id}">Take it off</button></p>` : ''}
@@ -24636,6 +24742,7 @@ Reply with JSON only, no other text:
           state.plansView = 'projects'; switchTab('goals'); if (p) openProject(p.id); else renderPlans();
         }
         if (params.get('plans') === 'invite' || params.get('plans') === 'withme') { const inv = params.get('plans') === 'invite', tk = params.get(inv ? 'ev' : 'list') || ''; history.replaceState(null, '', location.pathname); openWithMe(inv ? 'invite' : 'list', /^[A-Za-z0-9_-]{20,64}$/.test(tk) ? tk : ''); }
+        if (params.get('plans') === 'costs') { const tk = params.get('g') || ''; history.replaceState(null, '', location.pathname); if (/^[A-Za-z0-9_-]{20,64}$/.test(tk)) setTimeout(() => cgOpen(tk), 350); }
         // "Open it there" on an invite or a shared list, or that link tapped on a phone with the Android app
         if (params.get('invite')) { const inv = inviteLink(params.get('invite')); history.replaceState(null, '', location.pathname); if (inv) setTimeout(() => openInvite(inv), 300); }
         // From "Get the free app" on an invite or a shared list
